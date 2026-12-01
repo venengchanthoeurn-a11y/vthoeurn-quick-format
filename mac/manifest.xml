@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
+  <Version>13.0.0.0</Version>
+  <ProviderName>V-thoeurn</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="V-thoeurn (Quick Format)" />
+  <Description DefaultValue="V-thoeurn (Quick Format) for Khmer Spacing, Justify, Clean AI Format, Math LaTeX to Word Equation, Auto TOC, Page/Table/Image Tools, and Visual Pro Graphics." />
+  <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
+  <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
+  <AppDomains>
+    <AppDomain>https://venengchanthoeurn-a11y.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title" />
+            <Description resid="GetStarted.Description" />
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl" />
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Vthoeurn.Group">
+                <Label resid="Vthoeurn.GroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16" />
+                  <bt:Image size="32" resid="Icon.32x32" />
+                  <bt:Image size="80" resid="Icon.80x80" />
+                </Icon>
+                <Control xsi:type="Button" id="Vthoeurn.OpenPaneButton">
+                  <Label resid="Vthoeurn.ButtonLabel" />
+                  <Supertip>
+                    <Title resid="Vthoeurn.ButtonLabel" />
+                    <Description resid="Vthoeurn.ButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16" />
+                    <bt:Image size="32" resid="Icon.32x32" />
+                    <bt:Image size="80" resid="Icon.80x80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
+                    <SourceLocation resid="Taskpane.Url" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-16.png" />
+        <bt:Image id="Icon.32x32" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
+        <bt:Image id="Icon.80x80" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
+        <bt:Url id="Taskpane.Url" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="V-thoeurn (Quick Format) Ready!" />
+        <bt:String id="Vthoeurn.GroupLabel" DefaultValue="V-thoeurn" />
+        <bt:String id="Vthoeurn.ButtonLabel" DefaultValue="Quick Format" />
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="Open V-thoeurn (Quick Format) to fix Khmer spacing, clean AI formatting, convert math equations, build Auto TOC, and insert graphics." />
+        <bt:String id="Vthoeurn.ButtonTooltip" DefaultValue="Open V-thoeurn (Quick Format) panel for Khmer spacing, Clean AI, Math Equations, Auto TOC, and Visual Pro." />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

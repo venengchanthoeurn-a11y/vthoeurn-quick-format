@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-thoeurn (Quick Format)</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <script src="math_omml.js"></script>
+  <script src="ooxml_tools.js"></script>
+  <script src="visual_templates.js"></script>
+  <script src="icons.js"></script>
+  <link rel="stylesheet" href="taskpane.css" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <img src="assets/icon-80.png" class="logo-img" alt="V-thoeurn" />
+      <div style="flex:1; min-width:0;">
+        <h1>V-thoeurn (Quick Format)</h1>
+        <p class="subtitle">MacBook M1 &amp; Cloud Auto-Update (v13)</p>
+      </div>
+      <button id="btnMacReload" class="header-reload-btn" title="ពិនិត្យ Update / Reload កម្មវិធី">↻ Update</button>
+    </div>
+    <div id="statusBar" class="status-bar">រួចរាល់សម្រាប់ប្រើប្រាស់</div>
+  </header>
+
+  <main class="sections">
+    <!-- 1. Character Spacing -->
+    <section class="card">
+      <h2 data-icon="secChar">១. គម្លាតតួអក្សរ (Char Spacing)</h2>
+      <div class="btn-grid-2">
+        <button class="btn" data-action="char-0.1" data-icon="char-0.1">បង្រួម -0.1 pt</button>
+        <button class="btn" data-action="char+0.1" data-icon="char+0.1">ពង្រីក +0.1 pt</button>
+        <button class="btn" data-action="char-0.2" data-icon="char-0.2">បង្រួម -0.2 pt</button>
+        <button class="btn" data-action="char+0.2" data-icon="char+0.2">ពង្រីក +0.2 pt</button>
+        <button class="btn" data-action="char-0.5" data-icon="char-0.5">បង្រួម -0.5 pt</button>
+        <button class="btn" data-action="char+0.5" data-icon="char+0.5">ពង្រីក +0.5 pt</button>
+        <button class="btn btn-secondary" data-action="char0" data-icon="char0">គម្លាតធម្មតា 0 pt</button>
+        <button class="btn btn-secondary" data-action="charCustom" data-icon="charCustom">បញ្ចូលលេខ pt</button>
+      </div>
+      <div id="customPtBox" class="inline-prompt hidden">
+        <input id="customPtInput" type="number" step="0.05" value="-0.2" placeholder="ឧ. -0.3" />
+        <button id="applyCustomPt" class="btn btn-primary">យល់ព្រម</button>
+      </div>
+    </section>
+
+    <!-- 2. Paragraph & Smart Khmer Justify -->
+    <section class="card">
+      <h2 data-icon="secPara">២. គម្លាតកថាខណ្ឌ &amp; តម្រឹមសងខាង</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-primary full-span" data-action="justify" data-icon="justify">តម្រឹមសងខាងស្អាត (Smart Justify)</button>
+        <button class="btn" data-action="alignLeft" data-icon="alignLeft">តម្រឹមឆ្វេង</button>
+        <button class="btn" data-action="fixLineBreaks" data-icon="fixLineBreaks">កែ Shift+Enter</button>
+        <button class="btn" data-action="fixSpaces" data-icon="fixSpaces">លុបដកឃ្លាលើស</button>
+        <button class="btn" data-action="paraReset" data-icon="paraReset">លុបគម្លាត 0 pt</button>
+        <button class="btn" data-action="paraBefore+6" data-icon="paraBefore+6">ខាងលើ +6 pt</button>
+        <button class="btn" data-action="paraBefore-6" data-icon="paraBefore-6">ខាងលើ -6 pt</button>
+        <button class="btn" data-action="paraAfter+6" data-icon="paraAfter+6">ខាងក្រោម +6 pt</button>
+        <button class="btn" data-action="paraAfter-6" data-icon="paraAfter-6">ខាងក្រោម -6 pt</button>
+      </div>
+    </section>
+
+    <!-- 3. Line Spacing -->
+    <section class="card">
+      <h2 data-icon="secLine">៣. គម្លាតបន្ទាត់ (Line Spacing)</h2>
+      <div class="btn-row">
+        <button class="btn" data-action="line1.0" data-icon="line1.0">1.0</button>
+        <button class="btn" data-action="line1.15" data-icon="line1.15">1.15</button>
+        <button class="btn" data-action="line1.25" data-icon="line1.25">1.25</button>
+        <button class="btn" data-action="line1.5" data-icon="line1.5">1.5</button>
+        <button class="btn" data-action="line2.0" data-icon="line2.0">2.0</button>
+      </div>
+    </section>
+
+    <!-- 4. Clean AI Format & Clean Paste (Web/PDF) -->
+    <section class="card">
+      <h2 data-icon="secClean">៤. សម្អាត Format AI &amp; Paste ស្អាត</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-accent" data-action="cleanAISel" data-icon="cleanAISel">លុប Format AI (Select)</button>
+        <button class="btn btn-secondary" data-action="cleanAIDoc" data-icon="cleanAIDoc">សម្អាតទាំងឯកសារ</button>
+        <button class="btn" data-action="smartPaste" data-icon="smartPaste">Paste ស្អាត (Web/PDF)</button>
+        <button class="btn" data-action="mergePdfLines" data-icon="mergePdfLines">តភ្ជាប់បន្ទាត់ដាច់ (PDF)</button>
+      </div>
+      <div id="pasteFallbackBox" class="inline-panel hidden">
+        <textarea id="pasteFallbackInput" placeholder="Paste (Cmd+V) អត្ថបទពី Web ឬ PDF នៅទីនេះ រួចចុច «បញ្ចូលស្អាត»..."></textarea>
+        <div class="row">
+          <button id="applyPasteFallback" class="btn btn-primary">បញ្ចូលស្អាត</button>
+          <button id="cancelPasteFallback" class="btn btn-secondary">បិទ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Math & Science Equations -->
+    <section class="card">
+      <h2 data-icon="secMath">៥. គណិតវិទ្យា &amp; វិទ្យាសាស្ត្រ (Math AI)</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-accent" data-action="mathSel" data-icon="mathSel">បម្លែងរូបមន្តគណិត (Select)</button>
+        <button class="btn btn-secondary" data-action="mathDoc" data-icon="mathDoc">បម្លែងរូបមន្តទាំងឯកសារ</button>
+      </div>
+    </section>
+
+    <!-- 6. Auto Table of Contents & Multilevel List -->
+    <section class="card">
+      <h2 data-icon="secToc">៦. មាតិកា &amp; លេខរៀង (TOC &amp; List)</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-primary full-span" data-action="tocAuto" data-icon="tocAuto">បង្កើតមាតិកាស្វ័យប្រវត្តិ</button>
+        <button class="btn" data-action="tocL1" data-icon="tocL1">+ កម្រិត ១ (ជំពូក)</button>
+        <button class="btn" data-action="tocL2" data-icon="tocL2">+ កម្រិត ២ (២-១ / ២.១)</button>
+        <button class="btn" data-action="tocL3" data-icon="tocL3">+ កម្រិត ៣ (២.១.១)</button>
+        <button class="btn" data-action="tocL4" data-icon="tocL4">+ កម្រិត ៤ (២.១.១.១)</button>
+        <button class="btn" data-action="tocRemove" data-icon="tocRemove">ដកចេញពីមាតិកា</button>
+        <button class="btn btn-secondary" data-action="tocUpdate" data-icon="tocUpdate">Update មាតិកា</button>
+        <button class="btn" data-action="applyHeadingStyles" data-icon="applyHeadingStyles">បម្លែងក្បាល់ៗទៅ Heading Styles</button>
+        <button class="btn" data-action="fixListIndent" data-icon="fixListIndent">ជួសជុល Indent លេខរៀង</button>
+        <button class="btn full-span" data-action="listRestart1" data-icon="listRestart1">ចាប់ផ្តើមលេខរៀងពី 1 វិញ (Restart List)</button>
+      </div>
+    </section>
+
+    <!-- 7. Page Numbers & Sections -->
+    <section class="card">
+      <h2 data-icon="secPage">៧. ទំព័រ &amp; Section Breaks</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-primary full-span" data-action="pageSetup3Parts" data-icon="pageSetup3Parts">ទម្រង់ ៣ ផ្នែក (គម្រប | i, ii | 1, 2)</button>
+        <button class="btn" data-action="pageNumRoman" data-icon="pageNumRoman">ផ្នែកនេះ៖ លេខរ៉ូម៉ាំង (i, ii)</button>
+        <button class="btn" data-action="pageNumArabic" data-icon="pageNumArabic">ផ្នែកនេះ៖ លេខធម្មតា (1, 2)</button>
+        <button class="btn" data-action="pageNumRemove" data-icon="pageNumRemove">លុបលេខទំព័រផ្នែកនេះ (គម្រប)</button>
+        <button class="btn" data-action="insertSectionNext" data-icon="insertSectionNext">បំបែក Section (ផ្តាច់ Link)</button>
+        <button class="btn" data-action="unlinkSections" data-icon="unlinkSections">ផ្តាច់ Link គ្រប់ Section</button>
+        <button class="btn" data-action="makePageLandscape" data-icon="makePageLandscape">ទំព័រផ្តេកតែ ១ ទំព័រ (Landscape)</button>
+      </div>
+    </section>
+
+    <!-- 8. Images & Tables -->
+    <section class="card">
+      <h2 data-icon="secImgTbl">៨. រូបភាព &amp; តារាង (Images &amp; Tables)</h2>
+      <div class="sub-group">
+        <h3>រូបភាព (ការពារកុំឱ្យលោត)</h3>
+        <div class="btn-grid-2">
+          <button class="btn" data-action="imgInLine" data-icon="imgInLine">ជាប់បន្ទាត់ (In Line)</button>
+          <button class="btn" data-action="imgTopBottom" data-icon="imgTopBottom">អក្សរលើ-ក្រោម (Top/Bot)</button>
+          <button class="btn" data-action="imgSquare" data-icon="imgSquare">អក្សររុំជុំវិញ (Square)</button>
+          <button class="btn" data-action="imgFitPage" data-icon="imgFitPage">សមទំព័រ (Fit Page)</button>
+          <button class="btn btn-secondary full-span" data-action="imgFixAllDoc" data-icon="imgFixAllDoc">ជួសជុលរូបភាពទាំងឯកសារ (In Line + Fit)</button>
+        </div>
+      </div>
+      <div class="sub-group">
+        <h3>តារាងវែងឆ្លងទំព័រ</h3>
+        <div class="btn-grid-2">
+          <button class="btn" data-action="tableFixCurrent" data-icon="tableFixCurrent">ជួសជុលតារាងនេះ (Header)</button>
+          <button class="btn" data-action="tableFixAll" data-icon="tableFixAll">ជួសជុលតារាងទាំងឯកសារ</button>
+          <button class="btn" data-action="tableHeader2Rows" data-icon="tableHeader2Rows">ក្បាលតារាង ២ ជួរ</button>
+          <button class="btn" data-action="tableFitWindow" data-icon="tableFitWindow">តម្រឹមសមទំព័រ (100%)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9. Khmer Font Sync & Performance -->
+    <section class="card">
+      <h2 data-icon="secKhmer">៩. ខ្មែរ &amp; ឯកសារធំ (Font &amp; Speed)</h2>
+      <div class="btn-grid-2">
+        <button class="btn btn-primary full-span" data-action="toggleFontSync" data-icon="khmerEnFontSync">ផ្គូផ្គង Font ខ្មែរ + អង់គ្លេស &amp; គម្លាតបន្ទាត់ថេរ</button>
+        <button class="btn" data-action="compressImages" data-icon="compressImages">បង្រួមទំហំរូបភាព (Compress)</button>
+        <button class="btn" data-action="optimizeDoc" data-icon="optimizeDoc">បង្កើនល្បឿនឯកសារយឺត</button>
+        <button class="btn btn-secondary full-span" data-action="macPortabilityGuide" data-icon="macPortabilityGuide">របៀប Embed Font &amp; Export PDF លើ MacBook</button>
+      </div>
+      <div id="fontSyncBox" class="inline-panel hidden">
+        <div class="row">
+          <label>Font ខ្មែរ:</label>
+          <select id="fsKhFont">
+            <option value="Khmer OS Siemreap" selected>Khmer OS Siemreap</option>
+            <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+            <option value="Khmer OS Content">Khmer OS Content</option>
+            <option value="Khmer OS">Khmer OS</option>
+            <option value="Khmer OS Muol Light">Khmer OS Muol Light</option>
+            <option value="Noto Sans Khmer">Noto Sans Khmer</option>
+          </select>
+          <input id="fsKhSize" type="number" step="0.5" min="8" max="72" value="11" style="max-width:58px" />
+        </div>
+        <div class="row">
+          <label>Font EN:</label>
+          <select id="fsEnFont">
+            <option value="Times New Roman" selected>Times New Roman</option>
+            <option value="Calibri">Calibri</option>
+            <option value="Arial">Arial</option>
+            <option value="Cambria">Cambria</option>
+          </select>
+          <input id="fsEnSize" type="number" step="0.5" min="8" max="72" value="12" style="max-width:58px" />
+        </div>
+        <div class="row">
+          <label>បន្ទាត់ថេរ:</label>
+          <select id="fsLineOpt">
+            <option value="exact20" selected>Exactly 20 pt (មិនលោត)</option>
+            <option value="exact18">Exactly 18 pt (សម 11pt)</option>
+            <option value="mult115">Multiple 1.15</option>
+            <option value="mult15">Multiple 1.5</option>
+            <option value="keep">រក្សាគម្លាតដើម</option>
+          </select>
+        </div>
+        <div class="row">
+          <button id="applyFontSyncSel" class="btn btn-primary" style="flex:1">អនុវត្តលើ Selection</button>
+          <button id="applyFontSyncDoc" class="btn btn-accent" style="flex:1">ទូទាំងឯកសារ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Visual & Design Pro -->
+    <section class="card">
+      <h2 data-icon="secVisual">១០. រចនា &amp; ក្រាហ្វិក (Visual Pro)</h2>
+      <div class="sub-group">
+        <h3>SmartArt &amp; Flowchart</h3>
+        <div class="btn-grid-2">
+          <button class="btn" data-tpl="btnDiagFlow4" data-icon="btnDiagFlow4">លំហូរ ៤ ជំហាន</button>
+          <button class="btn" data-tpl="btnDiagDecision" data-icon="btnDiagDecision">គំនូសតាងសម្រេចចិត្ត</button>
+          <button class="btn" data-tpl="btnDiagTimeline" data-icon="btnDiagTimeline">Timeline Roadmap</button>
+          <button class="btn" data-tpl="btnDiagCompare" data-icon="btnDiagCompare">ប្រៀបធៀប ២ ចំណុច</button>
+          <button class="btn" data-tpl="btnSmartOrg" data-icon="btnSmartOrg">Hierarchy Org Chart</button>
+          <button class="btn" data-tpl="btnSmartCycle" data-icon="btnSmartCycle">វដ្តដំណើរការ Cycle</button>
+          <button class="btn full-span" data-tpl="btnSmartPyramid" data-icon="btnSmartPyramid">ពីរ៉ាមីត Pyramid</button>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <h3>Chart ស្អាតៗ</h3>
+        <div class="btn-grid-3">
+          <button class="btn" data-tpl="btnChartColumn" data-icon="btnChartColumn">Column</button>
+          <button class="btn" data-tpl="btnChartBar" data-icon="btnChartBar">Bar</button>
+          <button class="btn" data-tpl="btnChartLine" data-icon="btnChartLine">Line</button>
+          <button class="btn" data-tpl="btnChartDonut" data-icon="btnChartDonut">Donut %</button>
+          <button class="btn" data-tpl="btnChartPie" data-icon="btnChartPie">Pie %</button>
+          <button class="btn" data-tpl="btnChartRadar" data-icon="btnChartRadar">Radar</button>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <h3>Shape &amp; Callout</h3>
+        <div class="btn-grid-2">
+          <button class="btn" data-tpl="btnShapeBanner" data-icon="btnShapeBanner">Navy &amp; Gold Banner</button>
+          <button class="btn" data-tpl="btnShapeInfoCard" data-icon="btnShapeInfoCard">Info Card (ខៀវ)</button>
+          <button class="btn" data-tpl="btnShapeWarnCard" data-icon="btnShapeWarnCard">Tip Card (មាស)</button>
+          <button class="btn" data-tpl="btnShapeSuccessCard" data-icon="btnShapeSuccessCard">Summary Card (បៃតង)</button>
+          <button class="btn" data-tpl="btnShapeQuote" data-icon="btnShapeQuote">Quote Box</button>
+          <button class="btn" data-tpl="btnShapeBadge" data-icon="btnShapeBadge">Pill Badge</button>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <h3>Icons វិជ្ជាជីវៈ</h3>
+        <div class="btn-grid-4">
+          <button class="btn" data-tpl="btnIconCheck" data-icon="btnIconCheck">✓</button>
+          <button class="btn" data-tpl="btnIconStar" data-icon="btnIconStar">★</button>
+          <button class="btn" data-tpl="btnIconInfo" data-icon="btnIconInfo">i</button>
+          <button class="btn" data-tpl="btnIconWarn" data-icon="btnIconWarn">!</button>
+          <button class="btn" data-tpl="btnIconArrow" data-icon="btnIconArrow">➜</button>
+          <button class="btn" data-tpl="btnIconIdea" data-icon="btnIconIdea">✦</button>
+          <button class="btn" data-tpl="btnIconTarget" data-icon="btnIconTarget">◎</button>
+          <button class="btn" data-tpl="btnIconDiamond" data-icon="btnIconDiamond">◆</button>
+        </div>
+      </div>
+
+      <div class="sub-group">
+        <h3>WordArt ទំនើប</h3>
+        <div class="btn-grid-2">
+          <button class="btn" data-tpl="btnWaRoyal" data-icon="btnWaRoyal">Royal Navy &amp; Gold</button>
+          <button class="btn" data-tpl="btnWaOcean" data-icon="btnWaOcean">Ocean Blue</button>
+          <button class="btn" data-tpl="btnWaEmerald" data-icon="btnWaEmerald">Emerald Green</button>
+          <button class="btn" data-tpl="btnWaCrimson" data-icon="btnWaCrimson">Crimson Gold</button>
+          <button class="btn full-span" data-tpl="btnWaArch" data-icon="btnWaArch">អក្សរកោង (Arched Curve)</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="taskpane.js"></script>
+</body>
+</html>

@@ -1,0 +1,720 @@
+/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons */
+(function () {
+  "use strict";
+
+  const CURRENT_MAC_VERSION = 13;
+  const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
+
+  function setStatus(msg, type) {
+    const el = document.getElementById("statusBar");
+    if (!el) return;
+    el.textContent = msg;
+    el.className = "status-bar" + (type ? " " + type : "");
+  }
+
+  async function checkMacAutoUpdate(manual) {
+    try {
+      const resp = await fetch(VERSION_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      const data = await resp.json();
+      const remoteVer = parseInt(data.version, 10) || 0;
+      if (remoteVer > CURRENT_MAC_VERSION) {
+        const key = "vthoeurn_reloaded_v" + remoteVer;
+        if (manual || !sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          setStatus("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "ok");
+          const url = new URL(window.location.href);
+          url.searchParams.set("v", String(remoteVer));
+          url.searchParams.set("t", String(Date.now()));
+          window.location.replace(url.toString());
+          return;
+        }
+      } else if (manual) {
+        const url = new URL(window.location.href);
+        url.searchParams.set("t", String(Date.now()));
+        window.location.replace(url.toString());
+      }
+    } catch (e) {
+      if (manual) {
+        window.location.reload();
+      }
+    }
+  }
+
+  function initIconsAndEvents() {
+    if (window.VthoeurnIcons) {
+      window.VthoeurnIcons.decorateAll();
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", initIconsAndEvents);
+  } else {
+    initIconsAndEvents();
+  }
+
+  Office.onReady(function (info) {
+    initIconsAndEvents();
+    if (info.host === Office.HostType.Word) {
+      setStatus("បានភ្ជាប់ជាមួយ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "ok");
+    } else {
+      setStatus("សូមបើកក្នុង Microsoft Word");
+    }
+    bindEvents();
+    checkMacAutoUpdate(false);
+  });
+
+  let eventsBound = false;
+  function bindEvents() {
+    if (eventsBound) return;
+    eventsBound = true;
+
+    const reloadBtn = document.getElementById("btnMacReload");
+    if (reloadBtn) {
+      reloadBtn.addEventListener("click", () => checkMacAutoUpdate(true));
+    }
+
+    document.querySelectorAll("[data-action]").forEach(btn => {
+      btn.addEventListener("click", () => handleAction(btn.getAttribute("data-action")));
+    });
+    document.querySelectorAll("[data-tpl]").forEach(btn => {
+      btn.addEventListener("click", () => insertTemplate(btn.getAttribute("data-tpl")));
+    });
+
+    const applyPtBtn = document.getElementById("applyCustomPt");
+    if (applyPtBtn) {
+      applyPtBtn.addEventListener("click", async () => {
+        const val = parseFloat(document.getElementById("customPtInput").value);
+        if (isNaN(val)) {
+          setStatus("សូមបញ្ចូលតម្លៃ pt ជាលេខត្រឹមត្រូវ", "error");
+          return;
+        }
+        await runCharSpacing(0, Math.round(val * 20));
+        document.getElementById("customPtBox").classList.add("hidden");
+      });
+    }
+
+    const applyPasteBtn = document.getElementById("applyPasteFallback");
+    if (applyPasteBtn) {
+      applyPasteBtn.addEventListener("click", async () => {
+        const txt = document.getElementById("pasteFallbackInput").value;
+        if (!txt.trim()) {
+          setStatus("សូម Paste អត្ថបទចូលប្រអប់ជាមុនសិន", "error");
+          return;
+        }
+        await insertCleanMergedText(txt);
+        document.getElementById("pasteFallbackInput").value = "";
+        document.getElementById("pasteFallbackBox").classList.add("hidden");
+      });
+    }
+    const cancelPasteBtn = document.getElementById("cancelPasteFallback");
+    if (cancelPasteBtn) {
+      cancelPasteBtn.addEventListener("click", () => {
+        document.getElementById("pasteFallbackBox").classList.add("hidden");
+      });
+    }
+
+    const applyFsSel = document.getElementById("applyFontSyncSel");
+    const applyFsDoc = document.getElementById("applyFontSyncDoc");
+    if (applyFsSel) applyFsSel.addEventListener("click", () => runKhmerEnFontSync(false));
+    if (applyFsDoc) applyFsDoc.addEventListener("click", () => runKhmerEnFontSync(true));
+  }
+
+  async function getTargetRange(context, fullDocument) {
+    if (fullDocument) return context.document.body.getRange();
+    const sel = context.document.getSelection();
+    sel.load("isEmpty");
+    await context.sync();
+    if (sel.isEmpty) {
+      return sel.paragraphs.getFirst().getRange();
+    }
+    return sel;
+  }
+
+  async function runCharSpacing(deltaTwips, absTwips) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const oxmlRes = target.getOoxml();
+      await context.sync();
+      const updated = VthoeurnOoxml.adjustCharSpacingInOoxml(oxmlRes.value, deltaTwips, absTwips);
+      target.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានកែគម្លាតតួអក្សរជោគជ័យ", "ok");
+    });
+  }
+
+  async function runParagraphSpacing(beforeDelta, afterDelta, reset) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const paras = target.paragraphs;
+      paras.load("items");
+      await context.sync();
+      for (const p of paras.items) p.load("spaceBefore,spaceAfter");
+      await context.sync();
+      for (const p of paras.items) {
+        if (reset) {
+          p.spaceBefore = 0;
+          p.spaceAfter = 0;
+        } else {
+          if (beforeDelta !== 0) p.spaceBefore = Math.max(0, (p.spaceBefore || 0) + beforeDelta);
+          if (afterDelta !== 0) p.spaceAfter = Math.max(0, (p.spaceAfter || 0) + afterDelta);
+        }
+      }
+      await context.sync();
+      setStatus("បានកែគម្លាតកថាខណ្ឌជោគជ័យ", "ok");
+    });
+  }
+
+  async function runLineSpacing(multiplier) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const paras = target.paragraphs;
+      paras.load("items");
+      await context.sync();
+      for (const p of paras.items) p.lineSpacing = 12 * multiplier;
+      await context.sync();
+      setStatus("បានកំណត់គម្លាតបន្ទាត់ " + multiplier + " រួចរាល់", "ok");
+    });
+  }
+
+  async function runAlignLeft() {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const paras = target.paragraphs;
+      paras.load("items");
+      await context.sync();
+      for (const p of paras.items) p.alignment = Word.Alignment.left;
+      await context.sync();
+      setStatus("បានតម្រឹមខាងឆ្វេងរួចរាល់", "ok");
+    });
+  }
+
+  async function runOoxmlTransform(fullDocument, transformFn, successMsg) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, fullDocument);
+      const oxmlRes = target.getOoxml();
+      await context.sync();
+      const updated = transformFn(oxmlRes.value);
+      target.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus(successMsg, "ok");
+    });
+  }
+
+  async function insertCleanMergedText(rawText) {
+    const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText);
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      const inserted = sel.insertText(merged, Word.InsertLocation.replace);
+      const oxmlRes = inserted.getOoxml();
+      await context.sync();
+      const cleaned = VthoeurnOoxml.cleanAIOoxml(oxmlRes.value);
+      inserted.insertOoxml(cleaned, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បាន Paste ស្អាត និងតម្រឹមសងខាងរួចរាល់!", "ok");
+    });
+  }
+
+  async function runSmartPaste() {
+    if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text && text.trim()) {
+          await insertCleanMergedText(text);
+          return;
+        }
+      } catch (e) {
+        // Clipboard permission blocked in WebView; show clean inline paste box
+      }
+    }
+    const box = document.getElementById("pasteFallbackBox");
+    box.classList.remove("hidden");
+    const ta = document.getElementById("pasteFallbackInput");
+    ta.focus();
+    setStatus("សូមចុច Cmd+V ក្នុងប្រអប់ខាងក្រោម រួចចុច «បញ្ចូលស្អាត»");
+  }
+
+  async function runMergePdfLines() {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const oxmlRes = target.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.mergeBrokenPdfLinesInOoxml(oxmlRes.value);
+      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានតភ្ជាប់បន្ទាត់ដាច់ចំនួន " + res.mergedCount + " កន្លែងរួចរាល់", "ok");
+    });
+  }
+
+  async function runMathConvert(fullDocument) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, fullDocument);
+      const oxmlRes = target.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.convertMathInOoxml(oxmlRes.value);
+      if (res.count === 0) {
+        setStatus("រកមិនឃើញកូដរូបមន្ត LaTeX ($...$, \\frac...) ទេ");
+        return;
+      }
+      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានបម្លែងរូបមន្តគណិតចំនួន " + res.count + " ទៅជា Word Equation", "ok");
+    });
+  }
+
+  async function scanAndCollectHeadings(context) {
+    const paras = context.document.body.paragraphs;
+    paras.load("items");
+    await context.sync();
+    for (const p of paras.items) p.load("text");
+    await context.sync();
+
+    const headings = [];
+    for (const p of paras.items) {
+      const raw = p.text || "";
+      const clean = raw.replace(/[\u200B\r\n]/g, "").trim();
+      if (!clean || clean === "មាតិកា") continue;
+      p._cachedClean = clean;
+      p._cachedOxRes = p.getRange().getOoxml();
+    }
+    await context.sync();
+
+    for (const p of paras.items) {
+      if (!p._cachedOxRes) continue;
+      const oxml = p._cachedOxRes.value;
+      const match = oxml.match(/<w:outlineLvl\s+w:val="(\d)"/);
+      let level = match ? parseInt(match[1], 10) + 1 : 0;
+      if (level < 1 || level > 4) {
+        level = VthoeurnOoxml.detectKhmerHeadingLevel(p._cachedClean);
+        if (level >= 1 && level <= 4) {
+          const updated = VthoeurnOoxml.setOutlineLevelInOoxml(oxml, level);
+          p.getRange().insertOoxml(updated, Word.InsertLocation.replace);
+        }
+      }
+      if (level >= 1 && level <= 4) headings.push({ level, text: p._cachedClean });
+    }
+    await context.sync();
+    return headings;
+  }
+
+  async function runAutoToc() {
+    await Word.run(async (context) => {
+      setStatus("កំពុងស្វែងរកចំណុចក្បាល់ៗ និងបង្កើតមាតិកា...");
+      const headings = await scanAndCollectHeadings(context);
+      const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
+
+      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      existing.load("items");
+      await context.sync();
+
+      if (existing.items.length > 0) {
+        existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
+      } else {
+        const sel = context.document.getSelection();
+        const r = sel.getRange(Word.RangeLocation.start);
+        r.insertOoxml(tocOoxml, Word.InsertLocation.before);
+      }
+      await context.sync();
+      setStatus("បានបង្កើត/Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
+    });
+  }
+
+  async function runSetHeadingLevel(level1Based) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const oxRes = target.getOoxml();
+      await context.sync();
+      const updated = VthoeurnOoxml.setOutlineLevelInOoxml(oxRes.value, level1Based);
+      target.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+
+      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      existing.load("items");
+      await context.sync();
+      if (existing.items.length > 0) {
+        const headings = await scanAndCollectHeadings(context);
+        const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
+        existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
+        await context.sync();
+      }
+      setStatus(level1Based <= 4 ? "បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " និង Update រួចរាល់" : "បានដកចេញពីមាតិកា", "ok");
+    });
+  }
+
+  async function runUpdateToc() {
+    await Word.run(async (context) => {
+      const headings = await scanAndCollectHeadings(context);
+      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      existing.load("items");
+      await context.sync();
+      if (existing.items.length === 0) {
+        setStatus("មិនទាន់មានមាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»", "error");
+        return;
+      }
+      const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
+      existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បាន Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
+    });
+  }
+
+  async function runApplyHeadingStyles() {
+    await Word.run(async (context) => {
+      const paras = context.document.body.paragraphs;
+      paras.load("items");
+      await context.sync();
+      for (const p of paras.items) p.load("text");
+      await context.sync();
+
+      const styleMap = ["", "Heading 1", "Heading 2", "Heading 3", "Heading 4"];
+      let count = 0;
+      for (const p of paras.items) {
+        const clean = (p.text || "").replace(/[\u200B\r\n]/g, "").trim();
+        if (!clean || clean === "មាតិកា") continue;
+        const lvl = VthoeurnOoxml.detectKhmerHeadingLevel(clean);
+        if (lvl >= 1 && lvl <= 4) {
+          p.style = styleMap[lvl];
+          count++;
+        }
+      }
+      await context.sync();
+      setStatus("បានបម្លែងចំណងជើងចំនួន " + count + " ទៅជា Heading 1–4 Styles", "ok");
+    });
+  }
+
+  async function runFixListIndent() {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, false);
+      const oxRes = target.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.fixListIndentInOoxml(oxRes.value);
+      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានតម្រឹម Indent លេខរៀងចំនួន " + res.count + " បន្ទាត់រួចរាល់", "ok");
+    });
+  }
+
+  async function runListRestart1() {
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      const p = sel.paragraphs.getFirst();
+      if (typeof p.startNewList === "function") {
+        p.startNewList();
+        await context.sync();
+        setStatus("បានចាប់ផ្តើមលេខរៀងពី 1 វិញរួចរាល់!", "ok");
+      } else {
+        setStatus("កំណែ Word នេះមិនទាន់គាំទ្រ startNewList ទេ (សូមប្រើ Right-Click > Restart at 1)", "error");
+      }
+    });
+  }
+
+  // ==================== PAGE NUMBERS & SECTIONS ====================
+
+  function tryUnlinkFooter(hf) {
+    try {
+      if (hf && "linkToPrevious" in hf) {
+        hf.linkToPrevious = false;
+      }
+    } catch (e) { /* ignored if older WordApi */ }
+  }
+
+  async function getCurrentSectionIndex(context, sections) {
+    const sel = context.document.getSelection();
+    const selRange = sel.getRange(Word.RangeLocation.start);
+    let idx = 0;
+    for (let i = 0; i < sections.items.length; i++) {
+      const secRange = sections.items[i].body.getRange();
+      const cmpStart = selRange.compareLocationWith(secRange);
+      cmpStart.load("value");
+      sections.items[i]._cmp = cmpStart;
+    }
+    await context.sync();
+    for (let i = 0; i < sections.items.length; i++) {
+      const v = sections.items[i]._cmp.value;
+      if (v === Word.LocationRelation.inside || v === Word.LocationRelation.equal || v === Word.LocationRelation.containsStart) {
+        idx = i;
+        break;
+      }
+    }
+    return idx;
+  }
+
+  async function runSetSectionPageNumbers(fmt) {
+    await Word.run(async (context) => {
+      const sections = context.document.sections;
+      sections.load("items");
+      await context.sync();
+      const idx = await getCurrentSectionIndex(context, sections);
+      const sec = sections.items[idx];
+      const nextSec = idx + 1 < sections.items.length ? sections.items[idx + 1] : null;
+      if (nextSec) tryUnlinkFooter(nextSec.getFooter(Word.HeaderFooterType.primary));
+      const footer = sec.getFooter(Word.HeaderFooterType.primary);
+      tryUnlinkFooter(footer);
+
+      if (fmt === "none") {
+        footer.clear();
+        await context.sync();
+        setStatus("បានលុបលេខទំព័រក្នុង Section ទី " + (idx + 1) + " រួចរាល់", "ok");
+      } else {
+        footer.insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml(fmt), Word.InsertLocation.replace);
+        await context.sync();
+        setStatus("បានកំណត់លេខទំព័រ (" + (fmt === "lowerRoman" ? "i, ii, iii" : "1, 2, 3") + ") ក្នុង Section ទី " + (idx + 1), "ok");
+      }
+    });
+  }
+
+  async function runSetupThreePartPageNumbers() {
+    await Word.run(async (context) => {
+      const sections = context.document.sections;
+      sections.load("items");
+      await context.sync();
+
+      if (sections.items.length < 3) {
+        const bodyStart = context.document.body.getRange(Word.RangeLocation.start);
+        const needed = 3 - sections.items.length;
+        for (let k = 0; k < needed; k++) {
+          bodyStart.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+        }
+        await context.sync();
+        sections.load("items");
+        await context.sync();
+      }
+
+      for (let i = 1; i < sections.items.length; i++) {
+        tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
+      }
+      sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
+      sections.items[1].getFooter(Word.HeaderFooterType.primary).insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml("lowerRoman"), Word.InsertLocation.replace);
+      sections.items[2].getFooter(Word.HeaderFooterType.primary).insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml("decimal"), Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានរៀបចំលេខទំព័រ ៣ ផ្នែក (គម្រប | i, ii | 1, 2) រួចរាល់!", "ok");
+    });
+  }
+
+  async function runInsertSectionBreak() {
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      const r = sel.getRange(Word.RangeLocation.start);
+      r.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+      await context.sync();
+      const sections = context.document.sections;
+      sections.load("items");
+      await context.sync();
+      for (let i = 1; i < sections.items.length; i++) {
+        tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
+        tryUnlinkFooter(sections.items[i].getHeader(Word.HeaderFooterType.primary));
+      }
+      await context.sync();
+      setStatus("បានបំបែក Section ថ្មី និងផ្តាច់ Link to Previous រួចរាល់!", "ok");
+    });
+  }
+
+  async function runUnlinkAllSections() {
+    await Word.run(async (context) => {
+      const sections = context.document.sections;
+      sections.load("items");
+      await context.sync();
+      for (let i = 1; i < sections.items.length; i++) {
+        tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
+        tryUnlinkFooter(sections.items[i].getHeader(Word.HeaderFooterType.primary));
+      }
+      await context.sync();
+      setStatus("បានផ្តាច់ Link to Previous គ្រប់ Section ទាំង " + sections.items.length + " រួចរាល់", "ok");
+    });
+  }
+
+  async function runMakePageLandscape() {
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      sel.load("isEmpty");
+      await context.sync();
+      const oxRes = sel.getOoxml();
+      await context.sync();
+      const updated = VthoeurnOoxml.wrapContentAsLandscapeOoxml(oxRes.value, sel.isEmpty);
+      sel.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានបង្កើតទំព័រផ្តេក (Landscape) ដាច់ដោយឡែករួចរាល់!", "ok");
+    });
+  }
+
+  // ==================== IMAGES & TABLES ====================
+
+  async function runImageFix(mode, fullDoc, label) {
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, fullDoc);
+      const oxRes = target.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.fixImagesInOoxml(oxRes.value, mode);
+      if (res.count === 0 && !fullDoc) {
+        setStatus("សូមជ្រើសរើសរូបភាពជាមុនសិន (ឬប្រើជួសជុលទាំងឯកសារ)");
+        return;
+      }
+      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus(label + " (" + res.count + " រូបភាព)", "ok");
+    });
+  }
+
+  async function runTableFix(mode, fullDoc, label) {
+    await Word.run(async (context) => {
+      const target = fullDoc ? context.document.body.getRange() : context.document.getSelection();
+      const oxRes = target.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.fixTablesInOoxml(oxRes.value, mode);
+      if (res.count === 0) {
+        setStatus("រកមិនឃើញតារាងទេ (សូមដាក់ Cursor ឬ Select តារាងជាមុន)", "error");
+        return;
+      }
+      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus(label + " (" + res.count + " តារាង)", "ok");
+    });
+  }
+
+  // ==================== FONT SYNC, COMPRESS IMAGES & OPTIMIZE ====================
+
+  async function runKhmerEnFontSync(fullDoc) {
+    const opts = {
+      khFont: document.getElementById("fsKhFont").value,
+      khSize: parseFloat(document.getElementById("fsKhSize").value) || 11,
+      enFont: document.getElementById("fsEnFont").value,
+      enSize: parseFloat(document.getElementById("fsEnSize").value) || 12,
+      lineOpt: document.getElementById("fsLineOpt").value
+    };
+    await Word.run(async (context) => {
+      const target = await getTargetRange(context, fullDoc);
+      const oxRes = target.getOoxml();
+      await context.sync();
+      const updated = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(oxRes.value, opts);
+      target.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានផ្គូផ្គង Font ខ្មែរ (" + opts.khSize + "pt) + EN (" + opts.enSize + "pt) រួចរាល់!", "ok");
+    });
+  }
+
+  async function runCompressImages() {
+    setStatus("កំពុងបង្រួមទំហំរូបភាពក្នុងឯកសារ...");
+    await Word.run(async (context) => {
+      const body = context.document.body.getRange();
+      const oxRes = body.getOoxml();
+      await context.sync();
+      const res = await VthoeurnOoxml.compressImagesInOoxml(oxRes.value);
+      if (res.compressedCount > 0) {
+        body.insertOoxml(res.oxml, Word.InsertLocation.replace);
+        await context.sync();
+      }
+      const savedMb = (res.savedBytes / (1024 * 1024)).toFixed(2);
+      setStatus("បង្រួមរូបភាពបាន " + res.compressedCount + " (សន្សំ " + savedMb + " MB)", "ok");
+    });
+  }
+
+  async function runOptimizeDoc() {
+    setStatus("កំពុងបង្កើនល្បឿនឯកសារ...");
+    await Word.run(async (context) => {
+      const body = context.document.body.getRange();
+      const oxRes = body.getOoxml();
+      await context.sync();
+      const updated = VthoeurnOoxml.optimizeDocInOoxml(oxRes.value);
+      body.insertOoxml(updated, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus("បានបិទ Spell Check លើអក្សរខ្មែរ និងសម្អាតឯកសាររួចរាល់!", "ok");
+    });
+  }
+
+  async function insertTemplate(tplKey) {
+    const templates = window.VTHOEURN_TEMPLATES;
+    if (!templates || !templates[tplKey]) {
+      setStatus("រកមិនឃើញគំរូក្រាហ្វិក " + tplKey, "error");
+      return;
+    }
+    try {
+      await Word.run(async (context) => {
+        const sel = context.document.getSelection();
+        const r = sel.getRange(Word.RangeLocation.end);
+        r.insertOoxml(templates[tplKey], Word.InsertLocation.after);
+        await context.sync();
+        setStatus("បានបញ្ចូលក្រាហ្វិកជោគជ័យ", "ok");
+      });
+    } catch (err) {
+      setStatus("កំហុស៖ " + err.message, "error");
+    }
+  }
+
+  async function handleAction(action) {
+    try {
+      switch (action) {
+        case "char-0.1": await runCharSpacing(-2, null); break;
+        case "char+0.1": await runCharSpacing(2, null); break;
+        case "char-0.2": await runCharSpacing(-4, null); break;
+        case "char+0.2": await runCharSpacing(4, null); break;
+        case "char-0.5": await runCharSpacing(-10, null); break;
+        case "char+0.5": await runCharSpacing(10, null); break;
+        case "char0": await runCharSpacing(0, 0); break;
+        case "charCustom": document.getElementById("customPtBox").classList.toggle("hidden"); break;
+
+        case "justify": await runOoxmlTransform(false, VthoeurnOoxml.justifyKhmerOoxml, "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត!"); break;
+        case "alignLeft": await runAlignLeft(); break;
+        case "fixLineBreaks": await runOoxmlTransform(false, VthoeurnOoxml.justifyKhmerOoxml, "បានកែ Shift+Enter រួចរាល់"); break;
+        case "fixSpaces": await runOoxmlTransform(false, VthoeurnOoxml.justifyKhmerOoxml, "បានសម្អាតដកឃ្លាលើសរួចរាល់"); break;
+        case "paraReset": await runParagraphSpacing(0, 0, true); break;
+        case "paraBefore+6": await runParagraphSpacing(6, 0, false); break;
+        case "paraBefore-6": await runParagraphSpacing(-6, 0, false); break;
+        case "paraAfter+6": await runParagraphSpacing(0, 6, false); break;
+        case "paraAfter-6": await runParagraphSpacing(0, -6, false); break;
+
+        case "line1.0": await runLineSpacing(1.0); break;
+        case "line1.15": await runLineSpacing(1.15); break;
+        case "line1.25": await runLineSpacing(1.25); break;
+        case "line1.5": await runLineSpacing(1.5); break;
+        case "line2.0": await runLineSpacing(2.0); break;
+
+        case "cleanAISel": await runOoxmlTransform(false, VthoeurnOoxml.cleanAIOoxml, "បានលុប Format AI និងរក្សាពណ៌/Shapes រួចរាល់!"); break;
+        case "cleanAIDoc": await runOoxmlTransform(true, VthoeurnOoxml.cleanAIOoxml, "បានសម្អាត Format AI ទូទាំងឯកសាររួចរាល់!"); break;
+        case "smartPaste": await runSmartPaste(); break;
+        case "mergePdfLines": await runMergePdfLines(); break;
+
+        case "mathSel": await runMathConvert(false); break;
+        case "mathDoc": await runMathConvert(true); break;
+
+        case "tocAuto": await runAutoToc(); break;
+        case "tocL1": await runSetHeadingLevel(1); break;
+        case "tocL2": await runSetHeadingLevel(2); break;
+        case "tocL3": await runSetHeadingLevel(3); break;
+        case "tocL4": await runSetHeadingLevel(4); break;
+        case "tocRemove": await runSetHeadingLevel(10); break;
+        case "tocUpdate": await runUpdateToc(); break;
+        case "applyHeadingStyles": await runApplyHeadingStyles(); break;
+        case "fixListIndent": await runFixListIndent(); break;
+        case "listRestart1": await runListRestart1(); break;
+
+        case "pageSetup3Parts": await runSetupThreePartPageNumbers(); break;
+        case "pageNumRoman": await runSetSectionPageNumbers("lowerRoman"); break;
+        case "pageNumArabic": await runSetSectionPageNumbers("decimal"); break;
+        case "pageNumRemove": await runSetSectionPageNumbers("none"); break;
+        case "insertSectionNext": await runInsertSectionBreak(); break;
+        case "unlinkSections": await runUnlinkAllSections(); break;
+        case "makePageLandscape": await runMakePageLandscape(); break;
+
+        case "imgInLine": await runImageFix("inline", false, "បានចាក់សោរូបភាព In Line"); break;
+        case "imgTopBottom": await runImageFix("topBottom", false, "បានកំណត់ Top & Bottom + Lock"); break;
+        case "imgSquare": await runImageFix("square", false, "បានកំណត់ Square + Lock"); break;
+        case "imgFitPage": await runImageFix("fitPage", false, "បានសម្រួលទំហំសមទំព័រ"); break;
+        case "imgFixAllDoc": await runImageFix("fixAll", true, "បានជួសជុលរូបភាពទាំងឯកសារ"); break;
+
+        case "tableFixCurrent": await runTableFix("fix1", false, "បានកំណត់ Repeat Header & កុំឱ្យដាច់ជួរ"); break;
+        case "tableFixAll": await runTableFix("fix1", true, "បានជួសជុលតារាងទាំងអស់"); break;
+        case "tableHeader2Rows": await runTableFix("fix2", false, "បានដាក់ក្បាលតារាង ២ ជួរ"); break;
+        case "tableFitWindow": await runTableFix("fitWindow", false, "បានតម្រឹមតារាងសមទំព័រ 100%"); break;
+
+        case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); break;
+        case "compressImages": await runCompressImages(); break;
+        case "optimizeDoc": await runOptimizeDoc(); break;
+        case "macPortabilityGuide":
+          setStatus("លើ Mac៖ Word → Preferences → Save (Embed fonts) ឬ File → Save As → PDF", "ok");
+          break;
+      }
+    } catch (err) {
+      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+    }
+  }
+})();
