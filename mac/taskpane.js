@@ -1,9 +1,14 @@
-/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons */
+﻿/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons, VthoeurnVisualCatalog, VthoeurnPptMac */
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 13;
+  const CURRENT_MAC_VERSION = 14;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
+  let currentHost = null;
+
+  function isPowerPoint() {
+    return currentHost === Office.HostType.PowerPoint || (typeof Office !== "undefined" && Office.context && Office.context.host === Office.HostType.PowerPoint);
+  }
 
   function setStatus(msg, type) {
     const el = document.getElementById("statusBar");
@@ -45,6 +50,11 @@
     if (window.VthoeurnIcons) {
       window.VthoeurnIcons.decorateAll();
     }
+    if (window.VthoeurnVisualCatalog) {
+      window.VthoeurnVisualCatalog.renderVisualCatalogUI((tplKey, customWaText) => {
+        insertTemplate(tplKey, customWaText);
+      });
+    }
   }
 
   if (document.readyState === "loading") {
@@ -54,11 +64,14 @@
   }
 
   Office.onReady(function (info) {
+    currentHost = info.host;
     initIconsAndEvents();
     if (info.host === Office.HostType.Word) {
       setStatus("បានភ្ជាប់ជាមួយ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "ok");
+    } else if (info.host === Office.HostType.PowerPoint) {
+      setStatus("បានភ្ជាប់ជាមួយ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "ok");
     } else {
-      setStatus("សូមបើកក្នុង Microsoft Word");
+      setStatus("រួចរាល់សម្រាប់ Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")", "ok");
     }
     bindEvents();
     checkMacAutoUpdate(false);
@@ -89,7 +102,16 @@
           setStatus("សូមបញ្ចូលតម្លៃ pt ជាលេខត្រឹមត្រូវ", "error");
           return;
         }
-        await runCharSpacing(0, Math.round(val * 20));
+        try {
+          if (isPowerPoint()) {
+            const msg = await VthoeurnPptMac.runCharSpacing(0, val);
+            setStatus(msg, "ok");
+          } else {
+            await runCharSpacing(0, Math.round(val * 20));
+          }
+        } catch (err) {
+          setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+        }
         document.getElementById("customPtBox").classList.add("hidden");
       });
     }
@@ -202,16 +224,28 @@
   }
 
   async function insertCleanMergedText(rawText) {
-    const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText);
+    if (isPowerPoint()) {
+      const msg = await VthoeurnPptMac.insertCleanMergedText(rawText);
+      setStatus(msg, "ok");
+      return;
+    }
+    const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText, true);
     await Word.run(async (context) => {
       const sel = context.document.getSelection();
       const inserted = sel.insertText(merged, Word.InsertLocation.replace);
       const oxmlRes = inserted.getOoxml();
       await context.sync();
       const cleaned = VthoeurnOoxml.cleanAIOoxml(oxmlRes.value);
-      inserted.insertOoxml(cleaned, Word.InsertLocation.replace);
+      const synced = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(cleaned, {
+        khFont: "Khmer OS Siemreap",
+        khSize: 11,
+        enFont: "Times New Roman",
+        enSize: 12,
+        lineOpt: "keep"
+      });
+      inserted.insertOoxml(synced, Word.InsertLocation.replace);
       await context.sync();
-      setStatus("បាន Paste ស្អាត និងតម្រឹមសងខាងរួចរាល់!", "ok");
+      setStatus("បាន Paste ស្អាត (ជួសជុលដៃជើងខ្មែរ) និងតម្រឹមសងខាងរួចរាល់!", "ok");
     });
   }
 
@@ -581,15 +615,24 @@
       enSize: parseFloat(document.getElementById("fsEnSize").value) || 12,
       lineOpt: document.getElementById("fsLineOpt").value
     };
-    await Word.run(async (context) => {
-      const target = await getTargetRange(context, fullDoc);
-      const oxRes = target.getOoxml();
-      await context.sync();
-      const updated = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(oxRes.value, opts);
-      target.insertOoxml(updated, Word.InsertLocation.replace);
-      await context.sync();
-      setStatus("បានផ្គូផ្គង Font ខ្មែរ (" + opts.khSize + "pt) + EN (" + opts.enSize + "pt) រួចរាល់!", "ok");
-    });
+    try {
+      if (isPowerPoint()) {
+        const msg = await VthoeurnPptMac.runFontSync(opts, fullDoc);
+        setStatus(msg, "ok");
+        return;
+      }
+      await Word.run(async (context) => {
+        const target = await getTargetRange(context, fullDoc);
+        const oxRes = target.getOoxml();
+        await context.sync();
+        const updated = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(oxRes.value, opts);
+        target.insertOoxml(updated, Word.InsertLocation.replace);
+        await context.sync();
+        setStatus("បានផ្គូផ្គង Font ខ្មែរ (" + opts.khSize + "pt) + EN (" + opts.enSize + "pt) រួចរាល់!", "ok");
+      });
+    } catch (err) {
+      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+    }
   }
 
   async function runCompressImages() {
@@ -621,27 +664,96 @@
     });
   }
 
-  async function insertTemplate(tplKey) {
-    const templates = window.VTHOEURN_TEMPLATES;
-    if (!templates || !templates[tplKey]) {
-      setStatus("រកមិនឃើញគំរូក្រាហ្វិក " + tplKey, "error");
-      return;
-    }
+  async function insertTemplate(tplKey, customWaText) {
     try {
-      await Word.run(async (context) => {
-        const sel = context.document.getSelection();
-        const r = sel.getRange(Word.RangeLocation.end);
-        r.insertOoxml(templates[tplKey], Word.InsertLocation.after);
-        await context.sync();
-        setStatus("បានបញ្ចូលក្រាហ្វិកជោគជ័យ", "ok");
-      });
+      if (isPowerPoint()) {
+        await VthoeurnVisualCatalog.insertVisualInPowerPoint(tplKey, customWaText);
+      } else {
+        await VthoeurnVisualCatalog.insertVisualInWord(tplKey, customWaText);
+      }
+      setStatus("បានបញ្ចូលក្រាហ្វិកជោគជ័យ", "ok");
     } catch (err) {
-      setStatus("កំហុស៖ " + err.message, "error");
+      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
     }
   }
 
   async function handleAction(action) {
     try {
+      if (isPowerPoint()) {
+        let msg = null;
+        switch (action) {
+          case "char-0.1": msg = await VthoeurnPptMac.runCharSpacing(-0.1, null); break;
+          case "char+0.1": msg = await VthoeurnPptMac.runCharSpacing(0.1, null); break;
+          case "char-0.2": msg = await VthoeurnPptMac.runCharSpacing(-0.2, null); break;
+          case "char+0.2": msg = await VthoeurnPptMac.runCharSpacing(0.2, null); break;
+          case "char-0.5": msg = await VthoeurnPptMac.runCharSpacing(-0.5, null); break;
+          case "char+0.5": msg = await VthoeurnPptMac.runCharSpacing(0.5, null); break;
+          case "char0": msg = await VthoeurnPptMac.runCharSpacing(0, 0); break;
+          case "charCustom": document.getElementById("customPtBox").classList.toggle("hidden"); return;
+
+          case "justify": msg = await VthoeurnPptMac.runAlignOrJustify("justify"); break;
+          case "alignLeft": msg = await VthoeurnPptMac.runAlignOrJustify("alignLeft"); break;
+          case "fixLineBreaks": msg = await VthoeurnPptMac.runAlignOrJustify("fixLineBreaks"); break;
+          case "fixSpaces": msg = await VthoeurnPptMac.runAlignOrJustify("fixSpaces"); break;
+          case "paraReset": msg = await VthoeurnPptMac.runParagraphSpacing(0, 0, true); break;
+          case "paraBefore+6": msg = await VthoeurnPptMac.runParagraphSpacing(6, 0, false); break;
+          case "paraBefore-6": msg = await VthoeurnPptMac.runParagraphSpacing(-6, 0, false); break;
+          case "paraAfter+6": msg = await VthoeurnPptMac.runParagraphSpacing(0, 6, false); break;
+          case "paraAfter-6": msg = await VthoeurnPptMac.runParagraphSpacing(0, -6, false); break;
+
+          case "line1.0": msg = await VthoeurnPptMac.runLineSpacing(1.0); break;
+          case "line1.15": msg = await VthoeurnPptMac.runLineSpacing(1.15); break;
+          case "line1.25": msg = await VthoeurnPptMac.runLineSpacing(1.25); break;
+          case "line1.5": msg = await VthoeurnPptMac.runLineSpacing(1.5); break;
+          case "line2.0": msg = await VthoeurnPptMac.runLineSpacing(2.0); break;
+
+          case "cleanAISel": msg = await VthoeurnPptMac.runCleanAI(false); break;
+          case "cleanAIDoc": msg = await VthoeurnPptMac.runCleanAI(true); break;
+          case "smartPaste": await runSmartPaste(); return;
+          case "mergePdfLines": msg = await VthoeurnPptMac.runMergePdfLines(); break;
+
+          case "mathSel": msg = await VthoeurnPptMac.runMathConvert(false); break;
+          case "mathDoc": msg = await VthoeurnPptMac.runMathConvert(true); break;
+
+          case "tocAuto": msg = await VthoeurnPptMac.runAgendaOrToc(false); break;
+          case "tocUpdate": msg = await VthoeurnPptMac.runAgendaOrToc(true); break;
+          case "tocL1": msg = await VthoeurnPptMac.runHeadingLevel(1); break;
+          case "tocL2": msg = await VthoeurnPptMac.runHeadingLevel(2); break;
+          case "tocL3": msg = await VthoeurnPptMac.runHeadingLevel(3); break;
+          case "tocL4": msg = await VthoeurnPptMac.runHeadingLevel(4); break;
+          case "tocRemove": msg = await VthoeurnPptMac.runHeadingLevel(10); break;
+          case "applyHeadingStyles": msg = await VthoeurnPptMac.runHeadingLevel(1); break;
+          case "fixListIndent": msg = await VthoeurnPptMac.runListHelper("indent"); break;
+          case "listRestart1": msg = await VthoeurnPptMac.runListHelper("restart"); break;
+
+          case "pageSetup3Parts": msg = await VthoeurnPptMac.runSlideNumbers("decimal"); break;
+          case "pageNumRoman": msg = await VthoeurnPptMac.runSlideNumbers("lowerRoman"); break;
+          case "pageNumArabic": msg = await VthoeurnPptMac.runSlideNumbers("decimal"); break;
+          case "pageNumRemove": msg = await VthoeurnPptMac.runSlideNumbers("none"); break;
+          case "insertSectionNext": msg = await VthoeurnPptMac.runInsertSectionSlide(); break;
+          case "unlinkSections": msg = await VthoeurnPptMac.runInsertSectionSlide(); break;
+          case "makePageLandscape": msg = await VthoeurnPptMac.runInsertSectionSlide(); break;
+
+          case "imgInLine": msg = await VthoeurnPptMac.runFixImages("inline", false); break;
+          case "imgTopBottom": msg = await VthoeurnPptMac.runFixImages("topBottom", false); break;
+          case "imgSquare": msg = await VthoeurnPptMac.runFixImages("square", false); break;
+          case "imgFitPage": msg = await VthoeurnPptMac.runFixImages("fitPage", false); break;
+          case "imgFixAllDoc": msg = await VthoeurnPptMac.runFixImages("fixAll", true); break;
+
+          case "tableFixCurrent": msg = await VthoeurnPptMac.runFixTables("fix1", false); break;
+          case "tableFixAll": msg = await VthoeurnPptMac.runFixTables("fix1", true); break;
+          case "tableHeader2Rows": msg = await VthoeurnPptMac.runFixTables("fix2", false); break;
+          case "tableFitWindow": msg = await VthoeurnPptMac.runFixTables("fitWindow", false); break;
+
+          case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); return;
+          case "compressImages": msg = "លើ Mac PowerPoint៖ File → Compress Pictures ដើម្បីបង្រួមទំហំរូបភាព"; break;
+          case "optimizeDoc": msg = await VthoeurnPptMac.runOptimize(); break;
+          case "macPortabilityGuide": msg = "លើ Mac PowerPoint៖ Preferences → Save (Embed fonts) ឬ File → Export → PDF"; break;
+        }
+        if (msg) setStatus(msg, "ok");
+        return;
+      }
+
       switch (action) {
         case "char-0.1": await runCharSpacing(-2, null); break;
         case "char+0.1": await runCharSpacing(2, null); break;
@@ -718,3 +830,4 @@
     }
   }
 })();
+

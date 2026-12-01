@@ -23,6 +23,59 @@
     if (prev === "\u17D2" || curr === "\u17D2" || isDependentVowelOrSign(curr)) return false;
     return isKhmerLetter(prev) && isConsonantOrIndep(curr);
   }
+  function repairKhmerPdfText(raw) {
+    if (!raw) return "";
+    let s = String(raw)
+      .replace(/[\u25CC\uFFFD\u200B\u200C\u200D\uFEFF\u2060\u00AD\u200E\u200F\u202A-\u202E\u2028\u2029]/g, "")
+      .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+      .replace(/\r\n?/g, "\n");
+
+    // 1. Fix visual-order pre-base Coeng Ro and pre-base vowels at boundaries first
+    s = s.replace(/(^|[^\u1780-\u17D3\u17DD])(\u17D2\u179A)([\u1780-\u17A2])/g, "$1$3$2");
+    s = s.replace(/(^|[\n.\?!:៖,\-\(\)\[\]0-9\u17E0-\u17E9][ \t]*)([\u17C1-\u17C5])([\u1780-\u17B3](?:\u17D2[\u1780-\u17B3])*)/g, "$1$3$2");
+
+    // 2. Reattach combining vowels, coeng, and signs separated by spaces/newlines from PDF copy
+    s = s.replace(/[ \t]*\n[ \t]*(?=[\u17B6-\u17D3\u17DD])/g, "");
+    s = s.replace(/(?<=\u17D2)[ \t]*\n[ \t]*(?=[\u1780-\u17B3])/g, "");
+    s = s.replace(/[ \t]+(?=[\u17B6-\u17D3\u17DD])/g, "");
+    s = s.replace(/\u17D2[ \t]+(?=[\u1780-\u17B3])/g, "\u17D2");
+
+    const mergeVowels = (str) => str
+      .replace(/\u17C1\u17B6|\u17B6\u17C1/g, "\u17C4")
+      .replace(/\u17C1\u17B8|\u17B8\u17C1/g, "\u17BE")
+      .replace(/\u17C1\u17B9/g, "\u17BF")
+      .replace(/\u17C1\u17BA/g, "\u17C0")
+      .replace(/\u17C1\u17C4/g, "\u17C4")
+      .replace(/\u17C1\u17C5/g, "\u17C5");
+
+    s = mergeVowels(s);
+
+    // 3. Canonical Khmer cluster order: Base + Coeng* + Shifter? + Vowel* + Sign*
+    for (let pass = 0; pass < 3; pass++) {
+      let next = s
+        .replace(/([\u17B6-\u17C5])(\u17D2[\u1780-\u17B3])/g, "$2$1")
+        .replace(/([\u17B6-\u17C5])([\u17C9\u17CA])/g, "$2$1")
+        .replace(/([\u17C6-\u17C8\u17CB-\u17D1\u17D3\u17DD])([\u17B6-\u17C5])/g, "$2$1");
+      next = mergeVowels(next);
+      if (next === s) break;
+      s = next;
+    }
+
+    s = s.replace(/[ \t]{2,}/g, " ");
+    s = s.replace(/[ \t]+([។៕៖ៗ\?!.,;:])/g, "$1");
+    return s;
+  }
+
+  function cleanAITextString(raw) {
+    if (!raw) return "";
+    let s = repairKhmerPdfText(raw);
+    s = s.replace(/ \u2014 /g, " - ").replace(/[\u2014\u2013]/g, "-");
+    s = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
+    s = s.replace(/\*\*/g, "").replace(/`/g, "");
+    const lines = s.split("\n").map(ln => ln.replace(/^#{1,6}\s+/, "").trim()).filter(ln => ln !== "---");
+    return lines.join("\n");
+  }
+
   function containsKhmer(text) {
     return /[\u1780-\u17FF]/.test(text);
   }
@@ -248,10 +301,7 @@
 
         const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
         for (const t of ts) {
-          let s = t.textContent || "";
-          s = s.replace(/\u200B/g, "");
-          s = s.replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ");
-          s = s.replace(/ {2,}/g, " ");
+          let s = repairKhmerPdfText(t.textContent || "");
           s = segmentKhmerText(s);
           t.textContent = s;
           t.setAttributeNS(XML_NS, "xml:space", "preserve");
@@ -348,8 +398,7 @@
       }
       const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
       for (const t of ts) {
-        let s = t.textContent || "";
-        s = s.replace(/[\u200B\uFEFF\u2060\u00AD\u200E\u200F\u202A-\u202E\u2028\u2029]/g, "");
+        let s = repairKhmerPdfText(t.textContent || "");
         s = s.replace(/ \u2014 /g, " - ").replace(/[\u2014\u2013]/g, "-");
         s = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
         s = s.replace(/\*\*/g, "").replace(/`/g, "");
@@ -608,9 +657,10 @@
     return detectKhmerHeadingLevel(t) > 0;
   }
 
-  function mergePdfBrokenLinesText(rawText) {
+  function mergePdfBrokenLinesText(rawText, stripAi) {
     if (!rawText) return "";
-    const lines = rawText.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
+    const repaired = stripAi ? cleanAITextString(rawText) : repairKhmerPdfText(rawText);
+    const lines = repaired.split("\n");
     const out = [];
     let cur = "";
     for (const raw of lines) {
@@ -1074,7 +1124,357 @@
     return { oxml: serializePackage(doc), compressedCount, savedBytes };
   }
 
+  // ==================== DYNAMIC VISUAL PRO OOXML BUILDERS (WORD MAC) ====================
+
+  const WPG_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingGroup";
+  const WPS_NS = "http://schemas.microsoft.com/office/word/2010/wordprocessingShape";
+  const A14_NS = "http://schemas.microsoft.com/office/drawing/2010/main";
+  const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const EMU_PER_PT = 12700;
+
+  function bgrToHex(bgr) {
+    const r = (bgr & 0xFF).toString(16).padStart(2, "0");
+    const g = ((bgr >> 8) & 0xFF).toString(16).padStart(2, "0");
+    const b = ((bgr >> 16) & 0xFF).toString(16).padStart(2, "0");
+    return (r + g + b).toUpperCase();
+  }
+
+  function wrapDrawingPackage(drawingInnerXml, wEmu, hEmu) {
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+    <pkg:xmlData>
+      <w:document xmlns:w="${W_NS}" xmlns:wp="${WP_NS}" xmlns:a="${A_NS}" xmlns:wps="${WPS_NS}" xmlns:wpg="${WPG_NS}" xmlns:a14="${A14_NS}" xmlns:r="${R_NS}">
+        <w:body>
+          <w:p>
+            <w:pPr><w:jc w:val="center"/></w:pPr>
+            <w:r>
+              <w:drawing>
+                <wp:inline distT="0" distB="0" distL="0" distR="0">
+                  <wp:extent cx="${wEmu}" cy="${hEmu}"/>
+                  <wp:effectExtent l="0" t="0" r="0" b="0"/>
+                  <wp:docPr id="${Math.floor(Math.random() * 90000) + 1000}" name="VthoeurnGraphic"/>
+                  <wp:cNvGraphicFramePr/>
+                  <a:graphic>
+                    ${drawingInnerXml}
+                  </a:graphic>
+                </wp:inline>
+              </w:drawing>
+            </w:r>
+          </w:p>
+        </w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+</pkg:package>`;
+  }
+
+  function buildWpsShapeXml(opts) {
+    const id = opts.id || 1;
+    const x = Math.round((opts.x || 0) * EMU_PER_PT);
+    const y = Math.round((opts.y || 0) * EMU_PER_PT);
+    const w = Math.round((opts.w || 100) * EMU_PER_PT);
+    const h = Math.round((opts.h || 40) * EMU_PER_PT);
+    const prst = opts.prst || "roundRect";
+    const fillHex = opts.fillHex;
+    const lineHex = opts.lineHex;
+    const lineW = Math.round((opts.lineW || 1.2) * EMU_PER_PT);
+    const textColor = opts.textColor || "FFFFFF";
+    const fontName = opts.fontName || "Khmer OS Siemreap";
+    const fontSize = Math.round((opts.fontSize || 10) * 100);
+    const bold = opts.bold ? ' b="1"' : "";
+    const align = opts.align || "ctr";
+    const lines = String(opts.text || "").split(/\r?\n/);
+
+    const fillXml = fillHex
+      ? `<a:solidFill><a:srgbClr val="${fillHex}"/></a:solidFill>`
+      : `<a:noFill/>`;
+    const lineXml = lineHex
+      ? `<a:ln w="${lineW}"><a:solidFill><a:srgbClr val="${lineHex}"/></a:solidFill>${opts.dashed ? '<a:prstDash val="dash"/>' : ""}</a:ln>`
+      : `<a:ln><a:noFill/></a:ln>`;
+
+    const parasXml = lines.map((ln, idx) => {
+      const sz = (idx === 0 && opts.titleSize) ? Math.round(opts.titleSize * 100) : fontSize;
+      const clr = (idx === 0 && opts.titleColor) ? opts.titleColor : textColor;
+      const bAttr = (idx === 0 && opts.titleBold) ? ' b="1"' : bold;
+      return `<w:p><w:pPr><w:jc w:val="${align === "ctr" ? "center" : "left"}"/></w:pPr><w:r><w:rPr><w:rFonts w:ascii="${escapeXml(fontName)}" w:hAnsi="${escapeXml(fontName)}" w:cs="${escapeXml(fontName)}"/>${bAttr ? "<w:b/>" : ""}<w:noProof/><w:color w:val="${clr}"/><w:sz w:val="${Math.round(sz / 50)}"/><w:szCs w:val="${Math.round(sz / 50)}"/></w:rPr><w:t xml:space="preserve">${escapeXml(ln)}</w:t></w:r></w:p>`;
+    }).join("");
+
+    return `<wps:wsp>
+      <wps:cNvSpPr${opts.isTextBox ? ' txBox="1"' : ""}/>
+      <wps:spPr>
+        <a:xfrm><a:off x="${x}" y="${y}"/><a:ext cx="${w}" cy="${h}"/></a:xfrm>
+        <a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>
+        ${fillXml}
+        ${lineXml}
+      </wps:spPr>
+      ${opts.text !== undefined && opts.text !== null ? `<wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx>` : ""}
+      <wps:bodyPr rot="0" vert="horz" wrap="square" lIns="63500" tIns="38100" rIns="63500" bIns="38100" anchor="ctr"/>
+    </wps:wsp>`;
+  }
+
+  function buildGroupOoxml(wPt, hPt, items) {
+    const wEmu = Math.round(wPt * EMU_PER_PT);
+    const hEmu = Math.round(hPt * EMU_PER_PT);
+    const shapesXml = items.map((it, idx) => buildWpsShapeXml(Object.assign({ id: idx + 1 }, it))).join("\n");
+    const inner = `<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingGroup">
+      <wpg:wgp>
+        <wpg:cNvGrpSpPr/>
+        <wpg:grpSpPr>
+          <a:xfrm><a:off x="0" y="0"/><a:ext cx="${wEmu}" cy="${hEmu}"/><a:chOff x="0" y="0"/><a:chExt cx="${wEmu}" cy="${hEmu}"/></a:xfrm>
+        </wpg:grpSpPr>
+        ${shapesXml}
+      </wpg:wgp>
+    </a:graphicData>`;
+    return wrapDrawingPackage(inner, wEmu, hEmu);
+  }
+
+  function buildEditableWordArtOoxml(spec, customText) {
+    const wPt = 450;
+    const hPt = 68;
+    const wEmu = Math.round(wPt * EMU_PER_PT);
+    const hEmu = Math.round(hPt * EMU_PER_PT);
+    const txt = (customText && customText.trim()) ? customText.trim() : (spec.title || "ចំណងជើងទំនើប");
+    const fillHex = bgrToHex(spec.c1);
+    const accHex = bgrToHex(spec.c2 || spec.c1);
+    const darkBg = (spec.id === "wa_darkPill" || spec.id === "wa_slant" || spec.id === "wa_neonBlue" || spec.id === "wa_neonGreen" || spec.id === "wa_neonPink");
+    const boxFill = darkBg
+      ? `<a:solidFill><a:srgbClr val="${spec.id === "wa_darkPill" ? "1B4A8B" : (spec.id === "wa_slant" ? "1F8D43" : "141B28")}"/></a:solidFill><a:ln w="19050"><a:solidFill><a:srgbClr val="${accHex}"/></a:solidFill></a:ln>`
+      : ((spec.id === "wa_framedTitle" || spec.id === "wa_khmerDouble")
+        ? `<a:solidFill><a:srgbClr val="F0F6FA"/></a:solidFill><a:ln w="25400"><a:solidFill><a:srgbClr val="${accHex}"/></a:solidFill></a:ln>`
+        : `<a:noFill/><a:ln><a:noFill/></a:ln>`);
+    const warpPrst = spec.warp === 9 ? "textArchUp" : (spec.warp === 10 ? "textArchDown" : (spec.warp === 21 ? "textWave1" : "textNoShape"));
+
+    const inner = `<a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+      <wps:wsp>
+        <wps:cNvSpPr txBox="1"/>
+        <wps:spPr>
+          <a:xfrm><a:off x="0" y="0"/><a:ext cx="${wEmu}" cy="${hEmu}"/></a:xfrm>
+          <a:prstGeom prst="roundRect"><a:avLst/></a:prstGeom>
+          ${boxFill}
+        </wps:spPr>
+        <wps:txbx>
+          <w:txbxContent>
+            <w:p>
+              <w:pPr><w:jc w:val="center"/></w:pPr>
+              <w:r>
+                <w:rPr>
+                  <w:rFonts w:ascii="Khmer OS Muol Light" w:hAnsi="Khmer OS Muol Light" w:cs="Khmer OS Muol Light"/>
+                  <w:b/><w:noProof/>
+                  <w:color w:val="${fillHex}"/>
+                  <w:sz w:val="48"/><w:szCs w:val="48"/>
+                  ${spec.outline ? `<a14:textOutline w="14000"><a14:solidFill><a14:srgbClr val="${accHex}"/></a14:solidFill></a14:textOutline>` : ""}
+                  ${spec.glow ? `<a14:glow rad="76200"><a14:srgbClr val="${accHex}"/></a14:glow>` : ""}
+                </w:rPr>
+                <w:t xml:space="preserve">${escapeXml(txt)}</w:t>
+              </w:r>
+            </w:p>
+          </w:txbxContent>
+        </wps:txbx>
+        <wps:bodyPr rot="0" vert="horz" wrap="square" anchor="ctr">
+          <a:prstTxWarp prst="${warpPrst}"><a:avLst/></a:prstTxWarp>
+        </wps:bodyPr>
+      </wps:wsp>
+    </a:graphicData>`;
+    return wrapDrawingPackage(inner, wEmu, hEmu);
+  }
+
+  function buildIconOoxml(spec) {
+    const items = [{
+      x: 1, y: 1, w: 22, h: 22, prst: "ellipse",
+      fillHex: bgrToHex(spec.c1), text: spec.glyph || "★",
+      fontName: "Segoe UI Symbol", fontSize: 11, bold: true, align: "ctr", textColor: "FFFFFF"
+    }];
+    return buildGroupOoxml(24, 24, items);
+  }
+
+  function buildShapeOoxml(spec) {
+    const ly = spec.layout || "callout";
+    const c1 = bgrToHex(spec.c1);
+    const c2 = bgrToHex(spec.c2 || spec.c1);
+    const c3 = bgrToHex(spec.c3 || 0x222222);
+    if (ly === "badge" || ly === "star" || ly === "hex") {
+      const bw = ly === "badge" ? 140 : 72;
+      const bh = ly === "badge" ? 28 : 72;
+      const prst = ly === "star" ? "star8" : (ly === "hex" ? "hexagon" : "roundRect");
+      return buildGroupOoxml(bw, bh, [{
+        x: 0, y: 0, w: bw, h: bh, prst, fillHex: c1,
+        lineHex: c2 !== c1 ? c2 : null, text: spec.title,
+        fontName: "Khmer OS Siemreap", fontSize: 10, bold: true, align: "ctr", textColor: c3
+      }]);
+    }
+    const cw = 468;
+    const ch = (ly === "banner" || ly === "split" || ly === "chevron") ? 76 : ((ly === "stat" || ly === "frame") ? 88 : 68);
+    const items = [];
+    if (ly === "banner" || ly === "chevron") {
+      items.push({ x: 0, y: 0, w: cw, h: ch, prst: ly === "chevron" ? "homePlate" : "rect", fillHex: c1 });
+      items.push({ x: 0, y: 0, w: 8, h: ch, prst: "rect", fillHex: c2 });
+      items.push({ x: 16, y: 6, w: cw - 24, h: ch - 12, isTextBox: true, prst: "rect", text: spec.title + "\n" + spec.body, fontName: "Khmer OS Muol Light", titleSize: 12.5, fontSize: 10, titleBold: true, align: "l", textColor: c3 });
+    } else if (ly === "split") {
+      items.push({ x: 0, y: 0, w: 160, h: ch, prst: "rect", fillHex: c1, text: spec.title, fontName: "Khmer OS Muol Light", fontSize: 11.5, bold: true, align: "ctr", textColor: "FFFFFF" });
+      items.push({ x: 160, y: 0, w: cw - 160, h: ch, prst: "rect", fillHex: c2, text: spec.body, fontName: "Khmer OS Siemreap", fontSize: 10.5, align: "l", textColor: "FFFFFF" });
+    } else if (ly === "underline") {
+      items.push({ x: 4, y: 4, w: cw - 8, h: ch - 12, isTextBox: true, prst: "rect", text: spec.title + "\n" + spec.body, fontName: "Khmer OS Muol Light", titleSize: 12.5, fontSize: 10, titleBold: true, align: "l", textColor: c3 });
+      items.push({ x: 4, y: ch - 6, w: cw - 8, h: 4, prst: "rect", fillHex: c2 });
+    } else if (ly === "stat") {
+      items.push({ x: 0, y: 0, w: cw, h: ch, prst: "roundRect", fillHex: c1, lineHex: c2 });
+      items.push({ x: 14, y: 6, w: 150, h: ch - 12, isTextBox: true, prst: "rect", text: spec.title, fontName: "Segoe UI", fontSize: 22, bold: true, align: "ctr", textColor: c3 });
+      items.push({ x: 170, y: 12, w: cw - 184, h: ch - 24, isTextBox: true, prst: "rect", text: spec.body, fontName: "Khmer OS Siemreap", fontSize: 11, align: "l", textColor: c3 });
+    } else if (ly === "bubbleLeft" || ly === "bubbleRight" || ly === "cloud" || ly === "calloutUp" || ly === "calloutDown") {
+      const prst = ly === "cloud" ? "cloudCallout" : "wedgeRoundRectCallout";
+      items.push({ x: 0, y: 0, w: cw, h: ch, prst, fillHex: c1, lineHex: c2, text: spec.title + "\n" + spec.body, fontName: "Khmer OS Siemreap", titleSize: 11, fontSize: 10, titleBold: true, titleColor: c3, textColor: "222222", align: "l" });
+    } else if (ly === "frame" || ly === "dashed") {
+      items.push({ x: 0, y: 0, w: cw, h: ch, prst: "rect", fillHex: c1, lineHex: c2, lineW: 2.2, dashed: ly === "dashed", text: spec.title + "\n" + spec.body, fontName: "Khmer OS Muol Light", titleSize: 12, fontSize: 10, titleBold: true, align: "ctr", textColor: c3 });
+    } else {
+      const prst = ly === "folded" ? "foldedCorner" : (ly === "arrowTag" ? "homePlate" : "roundRect");
+      items.push({ x: 0, y: 0, w: cw, h: ch, prst, fillHex: c1, lineHex: (ly === "card" || ly === "sticky") ? c2 : null });
+      if (ly !== "arrowTag" && ly !== "folded") {
+        items.push({ x: 0, y: 0, w: 7, h: ch, prst: "rect", fillHex: c2 });
+      }
+      items.push({ x: 14, y: 5, w: cw - 24, h: ch - 10, isTextBox: true, prst: "rect", text: spec.title + "\n" + spec.body, fontName: "Khmer OS Siemreap", titleSize: 11, fontSize: 10, titleBold: true, titleColor: ly === "arrowTag" ? "FFFFFF" : c3, textColor: ly === "arrowTag" ? "FFFFFF" : "222222", align: "l" });
+    }
+    return buildGroupOoxml(cw, ch, items);
+  }
+
+  function buildSmartArtOoxml(spec) {
+    const ly = spec.layout || "chevron3";
+    const items = spec.items || ["១", "២", "៣", "៤"];
+    const cols = [bgrToHex(spec.c1), bgrToHex(spec.c2), bgrToHex(spec.c3), bgrToHex(spec.c4 || spec.c1), "743EB8", "0E888A"];
+    const cw = 468;
+    const tall = ["vertFlow4", "vTimeline5", "funnel5", "invPyramid", "gantt4", "orgExt", "hubSpoke", "cycle5", "onion4"].includes(ly);
+    const ch = tall ? 210 : 165;
+    const shapes = [];
+
+    if (ly === "chevron3" || ly === "chevron5" || ly === "ipo") {
+      const n = items.length, gap = 6, bw = (cw - gap * (n - 1)) / n;
+      const prst = ly === "ipo" ? "roundRect" : "chevron";
+      for (let i = 0; i < n; i++) {
+        shapes.push({ x: i * (bw + gap), y: 38, w: bw, h: 84, prst, fillHex: cols[i % cols.length], text: items[i], fontSize: 9.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "vertFlow4" || ly === "vTimeline5") {
+      const n = items.length, rh = (ch - 10 - (n - 1) * 10) / n;
+      for (let i = 0; i < n; i++) {
+        const y = 5 + i * (rh + 10);
+        const c = cols[i % cols.length];
+        shapes.push({ x: 12, y: y + (rh - 26) / 2, w: 26, h: 26, prst: "ellipse", fillHex: c, text: String(i + 1), fontName: "Segoe UI", fontSize: 10, bold: true, align: "ctr" });
+        shapes.push({ x: 48, y, w: cw - 58, h: rh, prst: "roundRect", fillHex: c, text: items[i], fontSize: 9.5, bold: true, align: "l" });
+      }
+    } else if (ly === "swot" || ly === "priorityMatrix" || ly === "pdca") {
+      const bw = 226, bh = 74;
+      for (let i = 0; i < Math.min(4, items.length); i++) {
+        shapes.push({ x: i % 2 === 0 ? 4 : 238, y: i < 2 ? 6 : 86, w: bw, h: bh, prst: "roundRect", fillHex: cols[i % cols.length], text: items[i] + "\n• ចំណុចសំខាន់...", fontSize: 9.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "compare3" || ly === "prosCons") {
+      const bw = 148;
+      for (let i = 0; i < Math.min(3, items.length); i++) {
+        const x = 6 + i * 156, c = cols[i % cols.length];
+        shapes.push({ x, y: 8, w: bw, h: 148, prst: "roundRect", fillHex: "F7F8FA", lineHex: c });
+        shapes.push({ x, y: 8, w: bw, h: 34, prst: "rect", fillHex: c, text: items[i], fontSize: 9.5, bold: true, align: "ctr" });
+        shapes.push({ x: x + 6, y: 46, w: bw - 12, h: 102, isTextBox: true, prst: "rect", text: "• ចំណុចទី ១\n• ចំណុចទី ២\n• ចំណុចទី ៣", fontSize: 9, textColor: "222222", align: "l" });
+      }
+    } else if (ly === "funnel5" || ly === "invPyramid") {
+      const n = items.length, rh = (ch - 12) / n - 4;
+      for (let i = 0; i < n; i++) {
+        const w = Math.max(130, cw - 30 - i * 54);
+        shapes.push({ x: (cw - w) / 2, y: 6 + i * (rh + 4), w, h: rh, prst: "roundRect", fillHex: cols[i % cols.length], text: items[i], fontSize: 9, bold: true, align: "ctr" });
+      }
+    } else if (ly === "venn2" || ly === "venn3") {
+      const n = ly === "venn2" ? 2 : 3, r = 112;
+      const pos = n === 2 ? [[115, 24], [235, 24]] : [[178, 6], [116, 52], [240, 52]];
+      for (let i = 0; i < n; i++) {
+        shapes.push({ x: pos[i][0], y: pos[i][1], w: r, h: r, prst: "ellipse", fillHex: cols[i % cols.length], lineHex: "FFFFFF", text: items[i], fontSize: 9.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "onion4") {
+      for (let i = 0; i < 4; i++) {
+        const sz = 196 - i * 42;
+        shapes.push({ x: (cw - sz) / 2, y: (ch - sz) / 2, w: sz, h: sz, prst: "ellipse", fillHex: cols[i % cols.length], lineHex: "FFFFFF", text: i === 3 ? items[3] : "", fontSize: 8.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "staircase4") {
+      for (let i = 0; i < 4; i++) {
+        const h = 38 + i * 28;
+        shapes.push({ x: 14 + i * 112, y: ch - h - 8, w: 104, h, prst: "roundRect", fillHex: cols[i % cols.length], text: items[i], fontSize: 9.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "orgExt" || ly === "dualDecision") {
+      shapes.push({ x: 154, y: 6, w: 160, h: 44, prst: "roundRect", fillHex: cols[0], text: spec.title, fontSize: 10, bold: true, align: "ctr" });
+      shapes.push({ x: 44, y: 74, w: 170, h: 40, prst: "roundRect", fillHex: cols[1], text: items[0], fontSize: 9.5, bold: true, align: "ctr" });
+      shapes.push({ x: 254, y: 74, w: 170, h: 40, prst: "roundRect", fillHex: cols[2], text: items[1] || "ផ្នែកទី ២", fontSize: 9.5, bold: true, align: "ctr" });
+      for (let i = 0; i < 4 && (i + 2) < items.length; i++) {
+        shapes.push({ x: 8 + i * 115, y: 138, w: 106, h: 42, prst: "roundRect", fillHex: cols[(i + 2) % cols.length], text: items[i + 2], fontSize: 8.5, bold: true, align: "ctr" });
+      }
+    } else if (ly === "hubSpoke" || ly === "cycle5") {
+      shapes.push({ x: 184, y: 68, w: 100, h: 74, prst: "ellipse", fillHex: cols[0], text: spec.title, fontSize: 9.5, bold: true, align: "ctr" });
+      const n = items.length;
+      for (let i = 0; i < n; i++) {
+        const ang = (2 * Math.PI * i / n) - Math.PI / 2;
+        const cx = 234 + Math.cos(ang) * 155 - 52;
+        const cy = 105 + Math.sin(ang) * 74 - 20;
+        shapes.push({ x: cx, y: cy, w: 104, h: 40, prst: "roundRect", fillHex: cols[(i + 1) % cols.length], text: items[i], fontSize: 8.8, bold: true, align: "ctr" });
+      }
+    } else {
+      const n = Math.min(items.length, 4), gap = 8, bw = (cw - gap * (n + 1)) / n;
+      for (let i = 0; i < n; i++) {
+        const x = gap + i * (bw + gap), c = cols[i % cols.length];
+        shapes.push({ x, y: 14, w: bw, h: 42, prst: "roundRect", fillHex: c, text: items[i], fontSize: 9.2, bold: true, align: "ctr" });
+        shapes.push({ x, y: 62, w: bw, h: 88, prst: "roundRect", fillHex: "F5F7FA", lineHex: c, text: "សរសេរខ្លឹមសារ\n• ចំណុច ១\n• ចំណុច ២", fontSize: 8.5, textColor: "222222", align: "l" });
+      }
+    }
+    return buildGroupOoxml(cw, ch, shapes);
+  }
+
+  function buildChartOoxmlFromTemplate(baseOoxml, spec) {
+    if (!baseOoxml) return null;
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(baseOoxml, "application/xml");
+    const C_NS = "http://schemas.openxmlformats.org/drawingml/2006/chart";
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const c1 = bgrToHex(spec.c1), c2 = bgrToHex(spec.c2), c3 = bgrToHex(spec.c3);
+
+    for (const part of parts) {
+      const name = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
+      if (name === "/word/charts/chart1.xml") {
+        // Update chart title text
+        const titleTs = Array.from(part.getElementsByTagNameNS(A_NS, "t"));
+        if (titleTs.length > 0 && spec.title) {
+          titleTs[0].textContent = spec.title;
+        }
+        // Update grouping if stacked/percentStacked
+        const groupings = Array.from(part.getElementsByTagNameNS(C_NS, "grouping"));
+        if (groupings.length > 0) {
+          if (spec.id.includes("Stacked") || spec.id.includes("stacked")) {
+            groupings[0].setAttribute("val", spec.id.includes("Pct100") ? "percentStacked" : "stacked");
+          }
+        }
+        // Update holeSize for thin donut
+        if (spec.id === "ch_donutThin") {
+          const holes = Array.from(part.getElementsByTagNameNS(C_NS, "holeSize"));
+          if (holes.length > 0) holes[0].setAttribute("val", "75");
+        }
+        // Update radarStyle for filled radar
+        if (spec.id === "ch_radarFilled") {
+          const rStyles = Array.from(part.getElementsByTagNameNS(C_NS, "radarStyle"));
+          if (rStyles.length > 0) rStyles[0].setAttribute("val", "filled");
+        }
+      } else if (name === "/word/charts/colors1.xml") {
+        const clrs = Array.from(part.getElementsByTagNameNS(A_NS, "srgbClr"));
+        const pal = [c1, c2, c3, "0E888A", "743EB8", "DA9414"];
+        clrs.forEach((el, idx) => {
+          el.setAttribute("val", pal[idx % pal.length]);
+        });
+      }
+    }
+    return serializePackage(doc);
+  }
+
   global.VthoeurnOoxml = {
+    repairKhmerPdfText,
+    cleanAITextString,
     segmentKhmerText,
     adjustCharSpacingInOoxml,
     justifyKhmerOoxml,
@@ -1092,6 +1492,11 @@
     fixListIndentInOoxml,
     syncKhmerEnglishFontsInOoxml,
     optimizeDocInOoxml,
-    compressImagesInOoxml
+    compressImagesInOoxml,
+    buildEditableWordArtOoxml,
+    buildIconOoxml,
+    buildShapeOoxml,
+    buildSmartArtOoxml,
+    buildChartOoxmlFromTemplate
   };
 })(window);

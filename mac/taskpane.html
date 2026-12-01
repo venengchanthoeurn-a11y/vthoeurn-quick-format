@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
@@ -8,6 +8,8 @@
   <script src="math_omml.js"></script>
   <script src="ooxml_tools.js"></script>
   <script src="visual_templates.js"></script>
+  <script src="visual_catalog.js"></script>
+  <script src="ppt_mac.js"></script>
   <script src="icons.js"></script>
   <link rel="stylesheet" href="taskpane.css" />
 </head>
@@ -17,7 +19,7 @@
       <img src="assets/icon-80.png" class="logo-img" alt="V-thoeurn" />
       <div style="flex:1; min-width:0;">
         <h1>V-thoeurn (Quick Format)</h1>
-        <p class="subtitle">MacBook M1 &amp; Cloud Auto-Update (v13)</p>
+        <p class="subtitle">MacBook M1 &amp; Word/PowerPoint Edition (v14)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" title="ពិនិត្យ Update / Reload កម្មវិធី">↻ Update</button>
     </div>
@@ -203,73 +205,14 @@
       </div>
     </section>
 
-    <!-- 10. Visual & Design Pro -->
+    <!-- 10. Visual & Design Pro (212 Templates) -->
     <section class="card">
-      <h2 data-icon="secVisual">១០. រចនា &amp; ក្រាហ្វិក (Visual Pro)</h2>
-      <div class="sub-group">
-        <h3>SmartArt &amp; Flowchart</h3>
-        <div class="btn-grid-2">
-          <button class="btn" data-tpl="btnDiagFlow4" data-icon="btnDiagFlow4">លំហូរ ៤ ជំហាន</button>
-          <button class="btn" data-tpl="btnDiagDecision" data-icon="btnDiagDecision">គំនូសតាងសម្រេចចិត្ត</button>
-          <button class="btn" data-tpl="btnDiagTimeline" data-icon="btnDiagTimeline">Timeline Roadmap</button>
-          <button class="btn" data-tpl="btnDiagCompare" data-icon="btnDiagCompare">ប្រៀបធៀប ២ ចំណុច</button>
-          <button class="btn" data-tpl="btnSmartOrg" data-icon="btnSmartOrg">Hierarchy Org Chart</button>
-          <button class="btn" data-tpl="btnSmartCycle" data-icon="btnSmartCycle">វដ្តដំណើរការ Cycle</button>
-          <button class="btn full-span" data-tpl="btnSmartPyramid" data-icon="btnSmartPyramid">ពីរ៉ាមីត Pyramid</button>
-        </div>
-      </div>
-
-      <div class="sub-group">
-        <h3>Chart ស្អាតៗ</h3>
-        <div class="btn-grid-3">
-          <button class="btn" data-tpl="btnChartColumn" data-icon="btnChartColumn">Column</button>
-          <button class="btn" data-tpl="btnChartBar" data-icon="btnChartBar">Bar</button>
-          <button class="btn" data-tpl="btnChartLine" data-icon="btnChartLine">Line</button>
-          <button class="btn" data-tpl="btnChartDonut" data-icon="btnChartDonut">Donut %</button>
-          <button class="btn" data-tpl="btnChartPie" data-icon="btnChartPie">Pie %</button>
-          <button class="btn" data-tpl="btnChartRadar" data-icon="btnChartRadar">Radar</button>
-        </div>
-      </div>
-
-      <div class="sub-group">
-        <h3>Shape &amp; Callout</h3>
-        <div class="btn-grid-2">
-          <button class="btn" data-tpl="btnShapeBanner" data-icon="btnShapeBanner">Navy &amp; Gold Banner</button>
-          <button class="btn" data-tpl="btnShapeInfoCard" data-icon="btnShapeInfoCard">Info Card (ខៀវ)</button>
-          <button class="btn" data-tpl="btnShapeWarnCard" data-icon="btnShapeWarnCard">Tip Card (មាស)</button>
-          <button class="btn" data-tpl="btnShapeSuccessCard" data-icon="btnShapeSuccessCard">Summary Card (បៃតង)</button>
-          <button class="btn" data-tpl="btnShapeQuote" data-icon="btnShapeQuote">Quote Box</button>
-          <button class="btn" data-tpl="btnShapeBadge" data-icon="btnShapeBadge">Pill Badge</button>
-        </div>
-      </div>
-
-      <div class="sub-group">
-        <h3>Icons វិជ្ជាជីវៈ</h3>
-        <div class="btn-grid-4">
-          <button class="btn" data-tpl="btnIconCheck" data-icon="btnIconCheck">✓</button>
-          <button class="btn" data-tpl="btnIconStar" data-icon="btnIconStar">★</button>
-          <button class="btn" data-tpl="btnIconInfo" data-icon="btnIconInfo">i</button>
-          <button class="btn" data-tpl="btnIconWarn" data-icon="btnIconWarn">!</button>
-          <button class="btn" data-tpl="btnIconArrow" data-icon="btnIconArrow">➜</button>
-          <button class="btn" data-tpl="btnIconIdea" data-icon="btnIconIdea">✦</button>
-          <button class="btn" data-tpl="btnIconTarget" data-icon="btnIconTarget">◎</button>
-          <button class="btn" data-tpl="btnIconDiamond" data-icon="btnIconDiamond">◆</button>
-        </div>
-      </div>
-
-      <div class="sub-group">
-        <h3>WordArt ទំនើប</h3>
-        <div class="btn-grid-2">
-          <button class="btn" data-tpl="btnWaRoyal" data-icon="btnWaRoyal">Royal Navy &amp; Gold</button>
-          <button class="btn" data-tpl="btnWaOcean" data-icon="btnWaOcean">Ocean Blue</button>
-          <button class="btn" data-tpl="btnWaEmerald" data-icon="btnWaEmerald">Emerald Green</button>
-          <button class="btn" data-tpl="btnWaCrimson" data-icon="btnWaCrimson">Crimson Gold</button>
-          <button class="btn full-span" data-tpl="btnWaArch" data-icon="btnWaArch">អក្សរកោង (Arched Curve)</button>
-        </div>
-      </div>
+      <h2 data-icon="secVisual">១០. រចនា &amp; ក្រាហ្វិក (Visual Pro — 212 ម៉ូដ)</h2>
+      <div id="visualCatalogMount"></div>
     </section>
   </main>
 
   <script src="taskpane.js"></script>
 </body>
 </html>
+
