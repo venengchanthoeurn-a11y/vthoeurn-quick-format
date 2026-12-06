@@ -267,3 +267,158 @@ body {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* v15 Language Switcher, Quick Essentials & Excel Chart Modal */
+.lang-bar {
+  display: flex;
+  gap: 5px;
+  margin-top: 7px;
+}
+.lang-pill {
+  flex: 1;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.14);
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 10.8px;
+  font-weight: 700;
+  padding: 4px 6px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.lang-pill:hover {
+  background: rgba(255, 255, 255, 0.25);
+}
+.lang-pill.active {
+  background: #ffffff;
+  color: var(--primary);
+  border-color: #ffffff;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.15);
+}
+
+.card-essentials {
+  border: 1.5px solid #93c5fd;
+  background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+  box-shadow: 0 2px 8px rgba(27, 74, 139, 0.08);
+}
+.card-essentials h2 {
+  color: #0f3a75;
+}
+
+.chart-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: rgba(15, 23, 42, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+}
+.chart-modal-card {
+  width: 100%;
+  max-width: 440px;
+  max-height: 92vh;
+  background: #ffffff;
+  border-radius: 10px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.chart-modal-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: linear-gradient(135deg, #0e7c66, #1b4a8b);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+}
+.xl-close-btn {
+  border: none;
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 700;
+}
+.chart-modal-body {
+  padding: 10px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.xl-lbl {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.xl-title-inp {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 12px;
+}
+.xl-toolbar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.xl-table-wrap {
+  max-height: 240px;
+  overflow: auto;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+}
+.xl-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+.xl-table th, .xl-table td {
+  border: 1px solid #cbd5e1;
+  padding: 2px;
+}
+.xl-table th {
+  background: #eef4fb;
+  color: #1e293b;
+  font-weight: 700;
+  text-align: center;
+}
+.xl-corner, .xl-rownum {
+  background: #f1f5f9;
+  color: #64748b;
+  text-align: center;
+  width: 26px;
+  font-weight: 700;
+}
+.xl-hdr-inp, .xl-cat-inp, .xl-num-inp {
+  width: 100%;
+  min-width: 68px;
+  border: none;
+  background: transparent;
+  padding: 4px 5px;
+  font-family: inherit;
+  font-size: 11px;
+  outline: none;
+}
+.xl-hdr-inp { font-weight: 700; text-align: center; }
+.xl-num-inp { text-align: right; }
+.xl-hdr-inp:focus, .xl-cat-inp:focus, .xl-num-inp:focus {
+  background: #eff6ff;
+}
+.chart-modal-ftr {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px;
+  border-top: 1px solid #e2e8f0;
+  background: #f8fafc;
+}

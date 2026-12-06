@@ -255,7 +255,7 @@
   const BY_ID = {};
   ITEMS.forEach(it => { BY_ID[it.id] = it; });
 
-  function renderChartPngBase64(spec) {
+  function renderChartPngBase64(spec, customData) {
     const W = 1200, H = 720;
     const canvas = document.createElement("canvas");
     canvas.width = W; canvas.height = H;
@@ -270,21 +270,36 @@
     const c1 = bgrToCss(spec.c1), c2 = bgrToCss(spec.c2), c3 = bgrToCss(spec.c3);
     const pal = [c1, c2, c3, "#0E888A", "#743EB8", "#DA9414"];
 
+    const chartTitle = (customData && customData.title) || spec.title || "របាយការណ៍ទិន្នន័យ";
     ctx.fillStyle = c1;
     ctx.font = 'bold 34px "Khmer OS Siemreap", -apple-system, sans-serif';
     ctx.textAlign = "center";
-    ctx.fillText(spec.title || "របាយការណ៍ទិន្នន័យ", W / 2, 68);
+    ctx.fillText(chartTitle, W / 2, 68);
 
     const ct = spec.ctype || "col";
-    const cats = ["ត្រីមាស ១", "ត្រីមាស ២", "ត្រីមាស ៣", "ត្រីមាស ៤"];
-    const d1 = [65, 82, 74, 95], d2 = [48, 60, 88, 72];
+    const cats = (customData && customData.categories && customData.categories.length)
+      ? customData.categories
+      : ["ត្រីមាស ១", "ត្រីមាស ២", "ត្រីមាស ៣", "ត្រីមាស ៤"];
+    const d1 = (customData && customData.series && customData.series[0] && customData.series[0].values.length)
+      ? customData.series[0].values
+      : [65, 82, 74, 95];
+    const d2 = (customData && customData.series && customData.series[1] && customData.series[1].values.length)
+      ? customData.series[1].values
+      : [48, 60, 88, 72];
+    const maxVal = Math.max(100, ...d1.map(Number), ...d2.map(Number), 1);
     const px = 120, py = 120, pw = 980, ph = 490;
 
     if (ct === "pie" || ct === "pieExploded" || ct === "donut" || ct === "donutThin" || ct === "gauge") {
-      const vals = ct === "gauge" ? [82, 18] : [35, 28, 22, 15];
-      const lbls = ct === "gauge" ? ["សម្រេចបាន 82%", "នៅសល់ 18%"] : ["ផ្នែក A 35%", "ផ្នែក B 28%", "ផ្នែក C 22%", "ផ្នែក D 15%"];
-      const cx = W * 0.42, cy = H * 0.54, rad = 210;
-      const total = vals.reduce((a, b) => a + b, 0);
+      const vals = (customData && customData.series && customData.series[0])
+        ? customData.series[0].values.map(v => Math.max(0.01, Number(v) || 0))
+        : (ct === "gauge" ? [82, 18] : [35, 28, 22, 15]);
+      const total = vals.reduce((a, b) => a + b, 0) || 1;
+      const lbls = cats.map((c, idx) => {
+        const v = vals[idx] !== undefined ? vals[idx] : 0;
+        const pct = Math.round((v / total) * 100);
+        return c + " (" + v + " / " + pct + "%)";
+      });
+      const cx = W * 0.40, cy = H * 0.54, rad = 210;
       let start = ct === "gauge" ? Math.PI : -Math.PI / 2;
       const spanTotal = ct === "gauge" ? Math.PI : Math.PI * 2;
       vals.forEach((v, idx) => {
@@ -305,19 +320,20 @@
         ctx.fillStyle = "#FFFFFF";
         ctx.fill();
         ctx.fillStyle = c1;
-        ctx.font = 'bold 48px "Segoe UI", sans-serif';
-        ctx.fillText(ct === "gauge" ? "82%" : "100%", cx, cy + 16);
+        ctx.font = 'bold 44px "Segoe UI", sans-serif';
+        const gPct = Math.round((vals[0] / total) * 100) + "%";
+        ctx.fillText(ct === "gauge" ? gPct : String(Math.round(total)), cx, cy + 16);
       }
-      lbls.forEach((lb, idx) => {
+      lbls.slice(0, 8).forEach((lb, idx) => {
         ctx.fillStyle = ct === "gauge" && idx === 1 ? "#CBD5E1" : pal[idx % pal.length];
-        ctx.fillRect(W * 0.72, 230 + idx * 54, 24, 24);
+        ctx.fillRect(W * 0.68, 190 + idx * 50, 22, 22);
         ctx.fillStyle = "#1E293B";
-        ctx.font = '22px "Khmer OS Siemreap", -apple-system, sans-serif';
+        ctx.font = '20px "Khmer OS Siemreap", -apple-system, sans-serif';
         ctx.textAlign = "left";
-        ctx.fillText(lb, W * 0.72 + 36, 250 + idx * 54);
+        ctx.fillText(lb, W * 0.68 + 32, 209 + idx * 50);
       });
     } else if (ct === "radar" || ct === "radarFilled") {
-      const cx = W / 2, cy = H * 0.55, rad = 210, n = 5;
+      const cx = W / 2, cy = H * 0.55, rad = 210, n = Math.max(3, Math.min(8, cats.length));
       for (let r = 1; r <= 4; r++) {
         ctx.beginPath();
         for (let i = 0; i < n; i++) {
@@ -329,7 +345,7 @@
         ctx.closePath();
         ctx.strokeStyle = "#CBD5E1"; ctx.lineWidth = 2; ctx.stroke();
       }
-      const scores = [0.85, 0.72, 0.92, 0.68, 0.80];
+      const scores = Array.from({ length: n }, (_, i) => Math.max(0.1, Math.min(1, (Number(d1[i]) || 60) / maxVal)));
       ctx.beginPath();
       scores.forEach((sc, i) => {
         const a = (2 * Math.PI * i / n) - Math.PI / 2;
@@ -341,30 +357,32 @@
       ctx.fill();
       ctx.strokeStyle = c1; ctx.lineWidth = 4; ctx.stroke();
     } else if (ct === "bar" || ct === "barStacked" || ct === "barPct100" || ct === "progress" || ct === "funnel" || ct === "bullet" || ct === "diverge") {
-      const vals = ct === "funnel" ? [95, 75, 52, 30] : (ct === "diverge" ? [45, -25, 68, -15] : [88, 72, 94, 65]);
+      const vals = cats.map((_, i) => Number(d1[i] !== undefined ? d1[i] : 60));
+      const rowStep = Math.min(115, Math.floor(ph / Math.max(1, vals.length)));
       vals.forEach((v, i) => {
-        const y = py + 30 + i * 115;
+        const y = py + 24 + i * rowStep;
         ctx.fillStyle = "#334155";
-        ctx.font = '22px "Khmer OS Siemreap", sans-serif';
+        ctx.font = '20px "Khmer OS Siemreap", sans-serif';
         ctx.textAlign = "left";
-        ctx.fillText(cats[i], 45, y + 36);
+        ctx.fillText(cats[i] || ("Item " + (i + 1)), 38, y + 34);
         if (ct === "funnel") {
-          const w = (v / 100) * pw;
+          const w = Math.max(40, (Math.abs(v) / maxVal) * pw);
           ctx.fillStyle = pal[i % pal.length];
-          ctx.fillRect(px + (pw - w) / 2, y, w, 64);
+          ctx.fillRect(px + (pw - w) / 2, y, w, Math.min(60, rowStep - 16));
         } else if (ct === "diverge") {
-          const mid = px + pw * 0.4;
-          const bw = (Math.abs(v) / 80) * (pw * 0.45);
+          const mid = px + pw * 0.45;
+          const bw = (Math.abs(v) / maxVal) * (pw * 0.45);
           ctx.fillStyle = v >= 0 ? c1 : c2;
-          ctx.fillRect(v >= 0 ? mid : mid - bw, y + 8, bw, 52);
+          ctx.fillRect(v >= 0 ? mid : mid - bw, y + 6, bw, Math.min(48, rowStep - 18));
         } else {
           ctx.fillStyle = "#F1F5F9";
-          ctx.fillRect(px + 90, y + 8, pw - 140, 52);
+          ctx.fillRect(px + 100, y + 6, pw - 160, Math.min(48, rowStep - 18));
+          const barW = Math.max(6, (Math.max(0, v) / maxVal) * (pw - 160));
           ctx.fillStyle = pal[i % pal.length];
-          ctx.fillRect(px + 90, y + 8, (v / 100) * (pw - 140), 52);
+          ctx.fillRect(px + 100, y + 6, barW, Math.min(48, rowStep - 18));
           ctx.fillStyle = "#0F172A";
-          ctx.font = 'bold 22px "Segoe UI", sans-serif';
-          ctx.fillText(v + "%", px + 90 + (v / 100) * (pw - 140) + 14, y + 42);
+          ctx.font = 'bold 20px "Segoe UI", sans-serif';
+          ctx.fillText(String(v), px + 100 + barW + 12, y + 38);
         }
       });
     } else if (ct === "line" || ct === "lineSmooth" || ct === "lineMarkers" || ct === "lineMulti" || ct === "area" || ct === "areaStacked" || ct === "lineForecast" || ct === "scatter") {
@@ -373,70 +391,83 @@
         ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
       }
+      const nPts = Math.max(2, cats.length);
       const drawSeries = (arr, col, isArea) => {
         ctx.beginPath();
-        arr.forEach((v, i) => {
-          const x = px + (i * (pw / (arr.length - 1)));
-          const y = py + ph - (v / 100) * ph;
+        for (let i = 0; i < nPts; i++) {
+          const v = Number(arr[i] !== undefined ? arr[i] : 50);
+          const x = px + (i * (pw / (nPts - 1)));
+          const y = py + ph - (Math.max(0, v) / maxVal) * ph;
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
+        }
         if (isArea) {
           ctx.lineTo(px + pw, py + ph); ctx.lineTo(px, py + ph); ctx.closePath();
           ctx.fillStyle = col + "44"; ctx.fill();
           ctx.beginPath();
-          arr.forEach((v, i) => {
-            const x = px + (i * (pw / (arr.length - 1)));
-            const y = py + ph - (v / 100) * ph;
+          for (let i = 0; i < nPts; i++) {
+            const v = Number(arr[i] !== undefined ? arr[i] : 50);
+            const x = px + (i * (pw / (nPts - 1)));
+            const y = py + ph - (Math.max(0, v) / maxVal) * ph;
             if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          });
+          }
         }
         ctx.strokeStyle = col; ctx.lineWidth = 5; ctx.stroke();
-        arr.forEach((v, i) => {
-          const x = px + (i * (pw / (arr.length - 1)));
-          const y = py + ph - (v / 100) * ph;
+        for (let i = 0; i < nPts; i++) {
+          const v = Number(arr[i] !== undefined ? arr[i] : 50);
+          const x = px + (i * (pw / (nPts - 1)));
+          const y = py + ph - (Math.max(0, v) / maxVal) * ph;
           ctx.beginPath(); ctx.arc(x, y, 9, 0, Math.PI * 2);
           ctx.fillStyle = col; ctx.fill();
           ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 3; ctx.stroke();
-        });
+        }
       };
       drawSeries(d1, c1, ct.startsWith("area"));
-      if (ct === "lineMulti" || ct === "areaStacked") drawSeries(d2, c2, ct === "areaStacked");
+      if (ct === "lineMulti" || ct === "areaStacked" || (customData && customData.series && customData.series.length > 1)) {
+        drawSeries(d2, c2, ct === "areaStacked");
+      }
       cats.forEach((lb, i) => {
-        ctx.fillStyle = "#334155"; ctx.font = '22px "Khmer OS Siemreap", sans-serif'; ctx.textAlign = "center";
-        ctx.fillText(lb, px + i * (pw / 3), py + ph + 42);
+        ctx.fillStyle = "#334155"; ctx.font = '20px "Khmer OS Siemreap", sans-serif'; ctx.textAlign = "center";
+        ctx.fillText(lb, px + i * (pw / Math.max(1, nPts - 1)), py + ph + 42);
       });
     } else {
-      // Column / Stacked / Combo / Waterfall / KPI Dash / Bubble
       for (let g = 0; g <= 4; g++) {
         const gy = py + (ph * g / 4);
         ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
       }
+      const step = pw / Math.max(1, cats.length);
+      const barW = Math.max(24, Math.min(68, step * 0.30));
       cats.forEach((lb, i) => {
-        const gx = px + 60 + i * 240;
-        const h1 = (d1[i] / 100) * ph;
-        const h2 = (d2[i] / 100) * ph;
+        const gx = px + i * step + step * 0.18;
+        const v1 = Number(d1[i] !== undefined ? d1[i] : 50);
+        const v2 = Number(d2[i] !== undefined ? d2[i] : 40);
+        const h1 = (Math.max(0, v1) / maxVal) * ph;
+        const h2 = (Math.max(0, v2) / maxVal) * ph;
         ctx.fillStyle = c1;
-        ctx.fillRect(gx, py + ph - h1, 68, h1);
+        ctx.fillRect(gx, py + ph - h1, barW, h1);
         ctx.fillStyle = c2;
-        ctx.fillRect(gx + 76, py + ph - h2, 68, h2);
-        ctx.fillStyle = "#334155"; ctx.font = '22px "Khmer OS Siemreap", sans-serif'; ctx.textAlign = "center";
-        ctx.fillText(lb, gx + 72, py + ph + 42);
+        ctx.fillRect(gx + barW + 8, py + ph - h2, barW, h2);
+        ctx.fillStyle = "#334155"; ctx.font = '20px "Khmer OS Siemreap", sans-serif'; ctx.textAlign = "center";
+        ctx.fillText(lb, gx + barW + 4, py + ph + 42);
       });
     }
 
     return canvas.toDataURL("image/png").split(",")[1];
   }
 
-  async function insertVisualInWord(tplKey, customWaText) {
+  async function insertVisualInWord(tplKey, customWaText, customChartData) {
     const spec = BY_ID[tplKey];
     let ooxml = null;
 
     if (spec && spec.kind === "wordart") {
       ooxml = VthoeurnOoxml.buildEditableWordArtOoxml(spec, customWaText);
     } else if (spec && spec.kind === "chart" && spec.base) {
-      const base = (global.VTHOEURN_TEMPLATES || {})[spec.base];
-      ooxml = spec.id === spec.base ? base : VthoeurnOoxml.buildChartOoxmlFromTemplate(base, spec);
+      if (customChartData && global.VthoeurnChartEditor) {
+        ooxml = global.VthoeurnChartEditor.buildWordChartOoxmlWithData(spec, customChartData);
+      } else {
+        const base = (global.VTHOEURN_TEMPLATES || {})[spec.base];
+        ooxml = spec.id === spec.base ? base : VthoeurnOoxml.buildChartOoxmlFromTemplate(base, spec);
+      }
     } else if (global.VTHOEURN_TEMPLATES && global.VTHOEURN_TEMPLATES[tplKey]) {
       ooxml = global.VTHOEURN_TEMPLATES[tplKey];
     } else if (spec) {
@@ -455,12 +486,21 @@
     });
   }
 
-  async function insertVisualInPowerPoint(tplKey, customWaText) {
+  async function insertVisualInPowerPoint(tplKey, customWaText, customChartData, mode) {
     const spec = BY_ID[tplKey];
     if (!spec) throw new Error("រកមិនឃើញគំរូក្រាហ្វិក " + tplKey);
 
     if (spec.kind === "chart") {
-      const b64 = renderChartPngBase64(spec);
+      if (mode === "nativeSlide" && global.VthoeurnChartEditor) {
+        const b64Pptx = global.VthoeurnChartEditor.buildNativeChartPptxBase64(spec, customChartData);
+        await PowerPoint.run(async (context) => {
+          context.presentation.insertSlidesFromBase64(b64Pptx);
+          await context.sync();
+        });
+        return;
+      }
+
+      const b64 = renderChartPngBase64(spec, customChartData);
       await new Promise((resolve, reject) => {
         Office.context.document.setSelectedDataAsync(
           b64,
@@ -568,31 +608,36 @@
     const container = document.getElementById("visualCatalogMount");
     if (!container) return;
 
+    const i18n = global.VthoeurnMacI18n;
+    const t = (kh, en) => (i18n ? i18n.t(kh, en) : kh);
+    const fmt = (lbl) => (i18n ? i18n.formatMixedLabel(lbl) : lbl);
+
     const groups = [
-      { kind: "smartart", title: "SmartArt & Flowchart (37)", cols: 2 },
-      { kind: "chart", title: "Chart ស្អាតៗ (36)", cols: 3 },
-      { kind: "shape", title: "Shape & Callout (56)", cols: 2 },
-      { kind: "icon", title: "Icons វិជ្ជាជីវៈ (48)", cols: 4 },
-      { kind: "wordart", title: "WordArt ទំនើប — អាចសរសេរអក្សរចូលបាន (35)", cols: 2 }
+      { kind: "smartart", title: t("SmartArt & Flowchart (37)", "SmartArt & Flowchart (37)"), cols: 2 },
+      { kind: "chart", title: t("Chart ស្អាតៗ (+តារាង Excel) (36)", "Charts (+Excel Data Table) (36)"), cols: 3 },
+      { kind: "shape", title: t("Shape & Callout (56)", "Shapes & Callouts (56)"), cols: 2 },
+      { kind: "icon", title: t("Icons វិជ្ជាជីវៈ (48)", "Professional Icons (48)"), cols: 4 },
+      { kind: "wordart", title: t("WordArt ទំនើប (35)", "Modern WordArt (35)"), cols: 2 }
     ];
 
     container.innerHTML = `
       <div class="row" style="margin-bottom:8px;">
-        <input id="visualSearchInput" type="text" placeholder="🔍 ស្វែងរកគំរូក្រាហ្វិក (ឧ. SWOT, Funnel, Neon, Pie)..." style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
+        <input id="visualSearchInput" type="text" placeholder="${t("🔍 ស្វែងរកគំរូក្រាហ្វិក (SWOT, Funnel, Pie)...", "🔍 Search templates (SWOT, Funnel, Pie)...")}" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
       </div>
       <div class="row" style="margin-bottom:8px;">
-        <input id="wordArtCustomText" type="text" placeholder="✏️ អក្សរ WordArt (ទុកទទេដើម្បីប្រើលំនាំដើម)..." style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
+        <input id="wordArtCustomText" type="text" placeholder="${t("✏️ អក្សរ WordArt (ទុកទទេដើម្បីប្រើលំនាំដើម)...", "✏️ Custom WordArt text (optional)...")}" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
       </div>
     `;
 
     groups.forEach((grp, idx) => {
       const sub = document.createElement("div");
       sub.className = "sub-group";
+      sub.setAttribute("data-vis-kind", grp.kind);
       const list = ITEMS.filter(it => it.kind === grp.kind);
 
       const header = document.createElement("div");
       header.className = "vis-acc-hdr";
-      header.innerHTML = `<span>${grp.title}</span><span class="vis-chev">${idx === 0 ? "▾" : "▸"}</span>`;
+      header.innerHTML = `<span class="vis-grp-title">${grp.title}</span><span class="vis-chev">${idx === 0 ? "▾" : "▸"}</span>`;
       const grid = document.createElement("div");
       grid.className = `btn-grid-${grp.cols}` + (idx === 0 ? "" : " hidden");
 
@@ -605,12 +650,13 @@
         const btn = document.createElement("button");
         btn.className = "btn vis-item";
         btn.setAttribute("data-tpl", it.id);
+        btn.setAttribute("data-raw-label", it.label);
         btn.setAttribute("data-label", (it.label + " " + (it.title || "")).toLowerCase());
         const dotColor = bgrToCss(it.c1);
         const icoSpan = it.kind === "icon"
           ? `<span class="vis-ico-pill" style="background:${dotColor}">${it.glyph}</span>`
           : `<span class="vis-dot" style="background:${dotColor}"></span>`;
-        btn.innerHTML = `${icoSpan}<span class="vis-lbl">${it.label}</span>`;
+        btn.innerHTML = `${icoSpan}<span class="vis-lbl">${fmt(it.label)}</span>`;
         btn.addEventListener("click", () => {
           const waTxt = (document.getElementById("wordArtCustomText") || {}).value || "";
           onPick(it.id, waTxt);
@@ -645,11 +691,35 @@
     }
   }
 
+  function refreshVisualCatalogLabels() {
+    const i18n = global.VthoeurnMacI18n;
+    if (!i18n) return;
+    const t = (kh, en) => i18n.t(kh, en);
+    const titles = {
+      smartart: t("SmartArt & Flowchart (37)", "SmartArt & Flowchart (37)"),
+      chart: t("Chart ស្អាតៗ (+តារាង Excel) (36)", "Charts (+Excel Data Table) (36)"),
+      shape: t("Shape & Callout (56)", "Shapes & Callouts (56)"),
+      icon: t("Icons វិជ្ជាជីវៈ (48)", "Professional Icons (48)"),
+      wordart: t("WordArt ទំនើប (35)", "Modern WordArt (35)")
+    };
+    document.querySelectorAll(".sub-group[data-vis-kind]").forEach(sg => {
+      const k = sg.getAttribute("data-vis-kind");
+      const titleEl = sg.querySelector(".vis-grp-title");
+      if (titleEl && titles[k]) titleEl.textContent = titles[k];
+      sg.querySelectorAll(".vis-item[data-raw-label]").forEach(b => {
+        const lblEl = b.querySelector(".vis-lbl");
+        if (lblEl) lblEl.textContent = i18n.formatMixedLabel(b.getAttribute("data-raw-label"));
+      });
+    });
+  }
+
   global.VthoeurnVisualCatalog = {
     ITEMS,
     BY_ID,
+    renderChartPngBase64,
     insertVisualInWord,
     insertVisualInPowerPoint,
-    renderVisualCatalogUI
+    renderVisualCatalogUI,
+    refreshVisualCatalogLabels
   };
 })(window);

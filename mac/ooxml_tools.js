@@ -79,12 +79,15 @@
   function containsKhmer(text) {
     return /[\u1780-\u17FF]/.test(text);
   }
-  function hasVowelAfterConsonant(s, idx) {
+  function hasVowelOrCoengSyllableAfter(s, idx) {
     let j = idx + 1;
+    let hasCoeng = false;
     while (j + 1 < s.length && s[j] === "\u17D2" && isConsonantOrIndep(s[j + 1])) {
+      hasCoeng = true;
       j += 2;
     }
-    return j < s.length && isDependentVowelOrSign(s[j]);
+    if (j < s.length && isDependentVowelOrSign(s[j])) return true;
+    return hasCoeng && j < s.length;
   }
 
   function segmentKhmerText(text) {
@@ -100,15 +103,17 @@
           const pos = prev + part.segment.length;
           if (pos - prev >= 6 && containsKhmer(part.segment)) {
             let seenVowel = false;
+            let lastBreak = prev;
             for (let k = prev; k < pos; k++) {
               if (isDependentVowelOrSign(clean[k])) {
                 seenVowel = true;
                 continue;
               }
-              if (k > prev && seenVowel && isValidBreakPosition(clean, k)) {
-                if (hasVowelAfterConsonant(clean, k)) {
+              if (k > prev && isValidBreakPosition(clean, k)) {
+                if ((seenVowel && hasVowelOrCoengSyllableAfter(clean, k)) || (k - lastBreak >= 8)) {
                   breakSet.add(k);
                   seenVowel = false;
+                  lastBreak = k;
                 }
               }
             }
@@ -124,15 +129,17 @@
 
     if (breakSet.size === 0) {
       let seenVowel = false;
+      let lastBreak = 0;
       for (let k = 0; k < clean.length; k++) {
         if (isDependentVowelOrSign(clean[k])) {
           seenVowel = true;
           continue;
         }
-        if (k > 0 && seenVowel && isValidBreakPosition(clean, k)) {
-          if (hasVowelAfterConsonant(clean, k)) {
+        if (k > 0 && isValidBreakPosition(clean, k)) {
+          if ((seenVowel && hasVowelOrCoengSyllableAfter(clean, k)) || (k - lastBreak >= 8)) {
             breakSet.add(k);
             seenVowel = false;
+            lastBreak = k;
           }
         }
       }
@@ -195,6 +202,34 @@
       if (c.nodeType === 1 && c.localName === localName && c.namespaceURI === ns) {
         parent.removeChild(c);
       }
+    }
+  }
+
+  function isInsideMath(node) {
+    let cur = node.parentNode;
+    while (cur && cur.nodeType === 1) {
+      if (cur.namespaceURI === M_NS) return true;
+      if (cur.localName === "body") break;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function isInsideShapeTextbox(node) {
+    let cur = node.parentNode;
+    while (cur && cur.nodeType === 1) {
+      if (cur.localName === "txbxContent" || cur.localName === "textbox") return true;
+      if (cur.localName === "body") break;
+      cur = cur.parentNode;
+    }
+    return false;
+  }
+
+  function stripProofErrNodes(root) {
+    if (!root) return;
+    const errs = Array.from(root.getElementsByTagNameNS(W_NS, "proofErr"));
+    for (const err of errs) {
+      if (err.parentNode) err.parentNode.removeChild(err);
     }
   }
 
@@ -283,6 +318,7 @@
 
   function justifyBody(doc, body) {
     splitLineBreaksInBody(doc, body);
+    stripProofErrNodes(doc.documentElement || body);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
@@ -290,25 +326,28 @@
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const jc = ensureChild(doc, pPr, W_NS, "jc", false);
-      jc.setAttributeNS(W_NS, "w:val", "both");
+      const pText = p.textContent || "";
+      jc.setAttributeNS(W_NS, "w:val", containsKhmer(pText) ? "thaiDistribute" : "both");
 
-      // Clean spaces and segment Khmer runs
+      // Clean spaces and segment Khmer runs evenly without leaving big gaps
       const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
       for (const r of runs) {
         if (isInsideMathOrDrawing(r)) continue;
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
         ensureChild(doc, rPr, W_NS, "noProof", false);
+        removeDirectChild(rPr, W_NS, "spacing");
 
         const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
         for (const t of ts) {
           let s = repairKhmerPdfText(t.textContent || "");
+          s = s.replace(/[ ]{2,}/g, " ");
           s = segmentKhmerText(s);
           t.textContent = s;
           t.setAttributeNS(XML_NS, "xml:space", "preserve");
         }
       }
 
-      // Trim trailing space on last text node of paragraph
+      // Trim leading/trailing spaces on paragraph
       const allTs = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMathOrDrawing(t));
       if (allTs.length > 0) {
         allTs[0].textContent = (allTs[0].textContent || "").replace(/^ +/, "");
@@ -386,16 +425,25 @@
       parent.removeChild(hl);
     }
 
-    // 2. Clean run & paragraph AI shading/highlights/spacing/invisible chars/markdown while keeping colors & shapes
+    // 2. Strip ALL <w:proofErr/> nodes across body, tables, shapes, and drawings to eliminate red lines
+    stripProofErrNodes(doc.documentElement || body);
+
+    // 3. Clean run & paragraph AI shading/highlights/spacing/invisible chars/markdown across body, tables & shapes WITHOUT breaking alignment, fonts, colors, or designs
     const runs = Array.from(body.getElementsByTagNameNS(W_NS, "r"));
     for (const r of runs) {
-      if (isInsideMathOrDrawing(r)) continue;
-      const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
-      if (rPr) {
-        removeDirectChild(rPr, W_NS, "highlight");
+      if (isInsideMath(r)) continue;
+      const inShape = isInsideShapeTextbox(r);
+      const inTable = isInsideTable(r);
+      if (isInsideMathOrDrawing(r) && !inShape) continue;
+
+      const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+      ensureChild(doc, rPr, W_NS, "noProof", false);
+      removeDirectChild(rPr, W_NS, "highlight");
+      removeDirectChild(rPr, W_NS, "spacing");
+      if (!inShape && !inTable) {
         removeDirectChild(rPr, W_NS, "shd");
-        removeDirectChild(rPr, W_NS, "spacing");
       }
+
       const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
       for (const t of ts) {
         let s = repairKhmerPdfText(t.textContent || "");
@@ -409,8 +457,11 @@
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
-      if (isInsideMathOrDrawing(p)) continue;
-      if (!isInsideTable(p) && !paragraphHasVisualObject(p)) {
+      if (isInsideMath(p)) continue;
+      const inShape = isInsideShapeTextbox(p);
+      if (isInsideMathOrDrawing(p) && !inShape) continue;
+
+      if (!isInsideTable(p) && !inShape && !paragraphHasVisualObject(p)) {
         const pPr = Array.from(p.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr" && c.namespaceURI === W_NS);
         if (pPr) {
           removeDirectChild(pPr, W_NS, "shd");
@@ -418,13 +469,13 @@
         }
       }
       // Strip leading Markdown heading hashes like "### "
-      const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMathOrDrawing(t));
+      const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMath(t));
       if (ts.length > 0) {
         ts[0].textContent = (ts[0].textContent || "").replace(/^#{1,6}\s+/, "");
       }
     }
 
-    // 3. Remove consecutive blank paragraphs safely (never deleting Shape/Chart/Math anchors)
+    // 4. Remove consecutive blank paragraphs safely (never deleting Shape/Chart/Math anchors)
     const afterParas = Array.from(body.children).filter(c => c.nodeType === 1 && c.localName === "p");
     for (let i = afterParas.length - 1; i >= 1; i--) {
       const cur = afterParas[i];
@@ -437,7 +488,7 @@
       }
     }
 
-    justifyBody(doc, body);
+    // Preserve user/document alignments and designs (do not force justifyBody here)
     return serializePackage(doc);
   }
 
@@ -524,20 +575,22 @@
     return { oxml: serializePackage(doc), count: converted };
   }
 
-  function detectKhmerHeadingLevel(rawText) {
+  function detectKhmerHeadingLevel(rawText, isBoldOrHeadingFont) {
     if (!rawText) return 0;
-    const t = rawText.replace(/[\u200B\r\n\u0007]/g, "").trim();
+    const t = rawText.replace(/[\u200B\uFEFF\u00A0\r\n\u0007]/g, "").trim();
     if (!t || t.length > 130) return 0;
 
-    if (/^(ជំពូក|ផ្នែកទី|មេរៀនទី|CHAPTER\b|PART\b)/i.test(t)) return 1;
+    if (/^(ជំពូក(?:ទី)?|ផ្នែក(?:ទី)?|មេរៀន(?:ទី)?|ឧបសម្ព័ន្ធ|CHAPTER\b|PART\b)/i.test(t)) return 1;
 
     const frontBack = [
-      "សេចក្តីផ្តើម", "អារម្ភកថា", "សេចក្តីថ្លែងអំណរគុណ", "មូលន័យសង្ខេប",
-      "សេចក្តីសន្និដ្ឋាន", "អនុសាសន៍", "សំណូមពរ", "ឯកសារយោង", "ឧបសម្ព័ន្ធ",
-      "បញ្ជីតារាង", "បញ្ជីរូបភាព", "abstract", "introduction", "conclusion", "references", "appendix"
+      "សេចក្តីផ្តើម", "អារម្ភកថា", "សេចក្តីថ្លែងអំណរគុណ", "មូលន័យសង្ខេប", "សង្ខេបប្រតិបត្តិ",
+      "សេចក្តីសន្និដ្ឋាន", "អនុសាសន៍", "សំណូមពរ", "ឯកសារយោង", "បញ្ជីឯកសារយោង",
+      "ឧបសម្ព័ន្ធ", "បញ្ជីតារាង", "បញ្ជីរូបភាព", "មាតិកា",
+      "abstract", "executive summary", "introduction", "conclusion", "recommendations",
+      "references", "bibliography", "appendix", "acknowledgments", "acknowledgements", "table of contents"
     ];
     const lower = t.toLowerCase();
-    if (t.length <= 60) {
+    if (t.length <= 65) {
       for (const title of frontBack) {
         if (lower === title || lower.startsWith(title + " ") || lower.startsWith(title + "៖") || lower.startsWith(title + ":")) {
           return 1;
@@ -545,11 +598,16 @@
       }
     }
 
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\s+\S/.test(t)) return 4;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 3;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 2;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?\s+\S/.test(t)) return 4;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 3;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 2;
+    if (/^(មាត្រា|ប្រការ|SECTION|ARTICLE)\s+[\u17E0-\u17E90-9]+/i.test(t)) return 2;
     if (t.length <= 80 && !t.endsWith("។") && /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)\.\s+\S/.test(t)) return 2;
 
+    if (isBoldOrHeadingFont && t.length <= 85 && !t.endsWith("។") && !t.endsWith(".") &&
+        /^(?:[\u17E0-\u17E90-9]{1,2}|[\u1780-\u17A2])[\.\)]\s+\S/.test(t)) {
+      return 2;
+    }
     return 0;
   }
 

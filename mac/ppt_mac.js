@@ -70,10 +70,13 @@
       const slides = context.presentation.slides;
       slides.load("items");
       await context.sync();
-      for (const sl of slides.items) sl.shapes.load("items");
-      await context.sync();
-      for (const sl of slides.items) {
-        for (const sh of sl.shapes.items) shapes.push(sh);
+      for (let i = 0; i < slides.items.length; i += 25) {
+        const slice = slides.items.slice(i, i + 25);
+        for (const sl of slice) sl.shapes.load("items");
+        await context.sync();
+        for (const sl of slice) {
+          for (const sh of sl.shapes.items) shapes.push(sh);
+        }
       }
       return shapes;
     }
@@ -92,22 +95,104 @@
     return slide.shapes.items;
   }
 
-  async function collectTextShapes(context, allSlides) {
-    const raw = await collectTargetShapes(context, allSlides);
-    for (const sh of raw) sh.load("id,type");
+  async function expandShapesRecursive(context, rawShapes, depth) {
+    if (!rawShapes || rawShapes.length === 0 || depth > 5) return [];
+    for (const sh of rawShapes) {
+      try { sh.load("id,type"); } catch (e) { /* skip */ }
+    }
     await context.sync();
 
-    const textShapes = [];
-    for (const sh of raw) {
+    const result = [];
+    const groupChildren = [];
+    const tables = [];
+
+    for (const sh of rawShapes) {
+      const t = String(sh.type || "");
+      if (t === "Group" || (PowerPoint.ShapeType && sh.type === PowerPoint.ShapeType.group)) {
+        try {
+          sh.group.shapes.load("items");
+          groupChildren.push(sh);
+          continue;
+        } catch (e) { /* fallback */ }
+      }
+      if (t === "Table" || (PowerPoint.ShapeType && sh.type === PowerPoint.ShapeType.table)) {
+        try {
+          const tbl = sh.getTable();
+          tbl.load("rowCount,columnCount");
+          tables.push(tbl);
+          continue;
+        } catch (e) { /* fallback */ }
+      }
+      result.push(sh);
+    }
+
+    if (groupChildren.length > 0 || tables.length > 0) {
+      await context.sync();
+    }
+
+    if (groupChildren.length > 0) {
+      const nestedRaw = [];
+      for (const g of groupChildren) {
+        try {
+          if (g.group && g.group.shapes && g.group.shapes.items) {
+            for (const c of g.group.shapes.items) nestedRaw.push(c);
+          }
+        } catch (e) { /* skip */ }
+      }
+      const expanded = await expandShapesRecursive(context, nestedRaw, depth + 1);
+      for (const ex of expanded) result.push(ex);
+    }
+
+    if (tables.length > 0) {
+      const cells = [];
+      for (const tbl of tables) {
+        const rows = Math.min(tbl.rowCount || 0, 80);
+        const cols = Math.min(tbl.columnCount || 0, 30);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            try {
+              const cell = tbl.getCellOrNullObject(r, c);
+              cell.load("isNullObject");
+              cells.push(cell);
+            } catch (e) { /* skip */ }
+          }
+        }
+      }
+      if (cells.length > 0) {
+        await context.sync();
+        for (const cell of cells) {
+          if (!cell.isNullObject) {
+            try {
+              result.push({ textFrame: cell.textFrame, isTableCell: true });
+            } catch (e) { /* skip */ }
+          }
+        }
+      }
+    }
+
+    return result;
+  }
+
+  async function collectTextShapes(context, allSlides) {
+    const raw = await collectTargetShapes(context, allSlides);
+    const expanded = await expandShapesRecursive(context, raw, 0);
+
+    const candidates = [];
+    for (const sh of expanded) {
       try {
         sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
         sh.textFrame.textRange.load("text");
         sh.textFrame.textRange.font.load("size,name,color,bold,italic");
-        textShapes.push(sh);
+        candidates.push(sh);
       } catch (e) { /* skip non-text shape */ }
     }
-    await context.sync();
-    return textShapes.filter(sh => {
+    if (candidates.length > 0) {
+      for (let i = 0; i < candidates.length; i += 60) {
+        await context.sync();
+        break; // single sync loads queued batch
+      }
+    }
+    return candidates.filter(sh => {
       try { return sh.textFrame && sh.textFrame.hasText; } catch (e) { return false; }
     });
   }
@@ -191,6 +276,7 @@
   }
 
   async function runAlignOrJustify(mode) {
+    let usedFallbackJustify = false;
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
       if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
@@ -199,31 +285,77 @@
         if (mode === "alignLeft") {
           tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.left;
         } else if (mode === "fixLineBreaks") {
-          tr.text = (tr.text || "").replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
+          const orig = tr.text || "";
+          const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
+          if (fixed !== orig) tr.text = fixed;
         } else if (mode === "fixSpaces") {
-          tr.text = VthoeurnOoxml.repairKhmerPdfText(tr.text || "").replace(/\n/g, "\r");
+          const orig = tr.text || "";
+          const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
+          if (fixed !== orig) tr.text = fixed;
         } else {
-          tr.text = cleanAndJustifyString(tr.text || "", false);
-          tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+          const orig = tr.text || "";
+          const hasKh = /[\u1780-\u17FF]/.test(orig);
+          const next = cleanAndJustifyString(orig, false);
+          if (next !== orig) tr.text = next;
+          const thaiAlign = PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.thaiDistribute;
+          tr.paragraphFormat.horizontalAlignment = (hasKh && thaiAlign)
+            ? thaiAlign
+            : PowerPoint.ParagraphHorizontalAlignment.justify;
         }
       }
-      await context.sync();
+      try {
+        await context.sync();
+      } catch (syncErr) {
+        if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
+          usedFallbackJustify = true;
+          for (const sh of shapes) {
+            sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+          }
+          await context.sync();
+        } else {
+          throw syncErr;
+        }
+      }
     });
-    return mode === "alignLeft" ? "បានតម្រឹមខាងឆ្វេងរួចរាល់" : "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត!";
+    if (mode === "alignLeft") return "បានតម្រឹមខាងឆ្វេងរួចរាល់";
+    if (mode === "fixLineBreaks") return "បានបំបែកបន្ទាត់ត្រឹមត្រូវ!";
+    if (mode === "fixSpaces") return "បានលុបដកឃ្លាលើសរួចរាល់!";
+    return usedFallbackJustify
+      ? "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត!"
+      : "បានតម្រឹមសងខាងស្មើគ្មានចន្លោះធំ (Smart Justify)!";
+  }
+
+  function cleanSingleStringInPlace(rawText) {
+    if (!rawText) return rawText;
+    const norm = rawText.replace(/\r\n?/g, "\n");
+    const repaired = VthoeurnOoxml.cleanAITextString(norm);
+    return repaired.replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
   }
 
   async function runCleanAI(allShapesOnSlide) {
+    let cleanedCount = 0;
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox លើ Slide នេះទេ");
+      if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox ឬ Shape លើ Slide នេះទេ");
       for (const sh of shapes) {
         const tr = sh.textFrame.textRange;
-        tr.text = cleanAndJustifyString(tr.text || "", true);
-        tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+        const orig = tr.text || "";
+        const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
+        const next = cleanSingleStringInPlace(orig);
+        // Only overwrite text if AI noise/invisible chars/markdown/broken Khmer vowels changed, keeping alignments & designs 100% intact
+        if (next !== normOrig) {
+          tr.text = next;
+          cleanedCount++;
+        }
+        try {
+          if (typeof tr.font.noProof !== "undefined") tr.font.noProof = true;
+        } catch (e) { /* host API dependent */ }
       }
       await context.sync();
     });
-    return allShapesOnSlide ? "បានសម្អាត Format AI ទាំង Slide រួចរាល់!" : "បានលុប Format AI និងតម្រឹមសងខាងរួចរាល់!";
+    return allShapesOnSlide
+      ? "បានសម្អាត Format AI ទាំង Slide/Table/Group (" + cleanedCount + ") ដោយរក្សាទ្រង់ទ្រាយដើម!"
+      : "បានលុប Format AI (" + cleanedCount + " ប្រអប់) ដោយរក្សាទ្រង់ទ្រាយដើម!";
   }
 
   async function insertCleanMergedText(rawText) {
@@ -312,74 +444,96 @@
 
   async function runAgendaOrToc(updateOnly) {
     let count = 0;
+    let pagesCreated = 0;
     await PowerPoint.run(async (context) => {
       const slides = context.presentation.slides;
       slides.load("items");
       await context.sync();
-      for (const sl of slides.items) sl.shapes.load("items");
-      await context.sync();
 
-      let agendaSlide = null;
+      // Chunked slide shape loading so large decks (200-500+ slides) never freeze
+      const agendaSlides = [];
       const titles = [];
-      for (let i = 0; i < slides.items.length; i++) {
-        const sl = slides.items[i];
-        let firstText = "";
-        for (const sh of sl.shapes.items) {
-          try {
-            sh.textFrame.load("hasText");
-            sh.textFrame.textRange.load("text");
-          } catch (e) { /* skip */ }
+      for (let start = 0; start < slides.items.length; start += 25) {
+        const batch = slides.items.slice(start, start + 25);
+        for (const sl of batch) sl.shapes.load("items");
+        await context.sync();
+
+        for (const sl of batch) {
+          for (const sh of sl.shapes.items) {
+            try {
+              sh.textFrame.load("hasText");
+              sh.textFrame.textRange.load("text");
+            } catch (e) { /* skip */ }
+          }
         }
         await context.sync();
-        for (const sh of sl.shapes.items) {
-          try {
-            if (sh.textFrame.hasText) {
-              const t = (sh.textFrame.textRange.text || "").replace(/[\r\n]+/g, " ").trim();
-              if (t) { firstText = t; break; }
-            }
-          } catch (e) { /* skip */ }
+
+        for (let bIdx = 0; bIdx < batch.length; bIdx++) {
+          const sl = batch[bIdx];
+          const globalIdx = start + bIdx;
+          let firstText = "";
+          for (const sh of sl.shapes.items) {
+            try {
+              if (sh.textFrame.hasText) {
+                const t = (sh.textFrame.textRange.text || "").replace(/[\r\n]+/g, " ").trim();
+                if (t) { firstText = t; break; }
+              }
+            } catch (e) { /* skip */ }
+          }
+          if (firstText.includes("មាតិកាបទបង្ហាញ (Agenda)")) {
+            agendaSlides.push(sl);
+            continue;
+          }
+          titles.push((titles.length + 1) + ". " + (firstText ? firstText.slice(0, 74) : "Slide " + (globalIdx + 1)));
         }
-        if (firstText.includes("មាតិកាបទបង្ហាញ (Agenda)")) {
-          agendaSlide = sl;
-          continue;
-        }
-        titles.push((i + 1) + ". " + (firstText ? firstText.slice(0, 72) : "Slide " + (i + 1)));
       }
 
-      if (updateOnly && !agendaSlide) {
+      if (updateOnly && agendaSlides.length === 0) {
         throw new Error("មិនទាន់មាន Slide មាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»");
       }
 
-      if (!agendaSlide) {
+      const itemsPerPage = 14;
+      const neededPages = Math.max(1, Math.ceil(titles.length / itemsPerPage));
+
+      while (agendaSlides.length < neededPages) {
         slides.add();
         await context.sync();
         slides.load("items");
         await context.sync();
-        agendaSlide = slides.items[slides.items.length - 1];
-      } else {
-        agendaSlide.shapes.load("items");
-        await context.sync();
-        for (const old of agendaSlide.shapes.items) old.delete();
-        await context.sync();
+        agendaSlides.push(slides.items[slides.items.length - 1]);
       }
 
-      const hdr = agendaSlide.shapes.addGeometricShape(PowerPoint.GeometricShapeType.rectangle, { left: 0, top: 0, width: 960, height: 78 });
-      hdr.fill.setSolidColor("#183E76");
-      hdr.lineFormat.visible = false;
-      hdr.textFrame.textRange.text = "មាតិកាបទបង្ហាញ (Agenda)";
-      hdr.textFrame.textRange.font.name = "Khmer OS Muol Light";
-      hdr.textFrame.textRange.font.size = 24;
-      hdr.textFrame.textRange.font.color = "#FFFFFF";
-      hdr.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.center;
+      for (let p = 0; p < neededPages; p++) {
+        const targetSl = agendaSlides[p];
+        targetSl.shapes.load("items");
+        await context.sync();
+        for (const old of targetSl.shapes.items) old.delete();
+        await context.sync();
 
-      const body = agendaSlide.shapes.addTextBox(titles.join("\r") || "មិនទាន់មាន Slides ទេ", { left: 60, top: 100, width: 840, height: 400 });
-      body.textFrame.textRange.font.name = "Khmer OS Siemreap";
-      body.textFrame.textRange.font.size = 16;
-      body.textFrame.textRange.font.color = "#1E293B";
+        const headerText = neededPages > 1
+          ? "មាតិកាបទបង្ហាញ (Agenda - " + (p + 1) + "/" + neededPages + ")"
+          : "មាតិកាបទបង្ហាញ (Agenda)";
+
+        const hdr = targetSl.shapes.addGeometricShape(PowerPoint.GeometricShapeType.rectangle, { left: 0, top: 0, width: 960, height: 74 });
+        hdr.fill.setSolidColor("#183E76");
+        hdr.lineFormat.visible = false;
+        hdr.textFrame.textRange.text = headerText;
+        hdr.textFrame.textRange.font.name = "Khmer OS Muol Light";
+        hdr.textFrame.textRange.font.size = 22;
+        hdr.textFrame.textRange.font.color = "#FFFFFF";
+        hdr.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.center;
+
+        const slice = titles.slice(p * itemsPerPage, (p + 1) * itemsPerPage);
+        const body = targetSl.shapes.addTextBox(slice.join("\r") || "មិនទាន់មាន Slides ទេ", { left: 56, top: 96, width: 848, height: 416 });
+        body.textFrame.textRange.font.name = "Khmer OS Siemreap";
+        body.textFrame.textRange.font.size = 15;
+        body.textFrame.textRange.font.color = "#1E293B";
+        await context.sync();
+      }
       count = titles.length;
-      await context.sync();
+      pagesCreated = neededPages;
     });
-    return "បានបង្កើត/Update មាតិកា Slide (" + count + " ចំណុច) រួចរាល់!";
+    return "បានបង្កើត/Update មាតិកា Slide (" + count + " ចំណុច / " + pagesCreated + " ទំព័រ) រួចរាល់!";
   }
 
   async function runHeadingLevel(level) {

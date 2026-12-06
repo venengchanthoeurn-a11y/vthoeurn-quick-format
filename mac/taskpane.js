@@ -2,9 +2,13 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 14;
+  const CURRENT_MAC_VERSION = 15;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null;
+
+  function t(kh, en) {
+    return window.VthoeurnMacI18n ? window.VthoeurnMacI18n.t(kh, en) : kh;
+  }
 
   function isPowerPoint() {
     return currentHost === Office.HostType.PowerPoint || (typeof Office !== "undefined" && Office.context && Office.context.host === Office.HostType.PowerPoint);
@@ -27,7 +31,7 @@
         const key = "vthoeurn_reloaded_v" + remoteVer;
         if (manual || !sessionStorage.getItem(key)) {
           sessionStorage.setItem(key, "1");
-          setStatus("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "ok");
+          setStatus(t("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "Updating to v" + remoteVer + "..."), "ok");
           const url = new URL(window.location.href);
           url.searchParams.set("v", String(remoteVer));
           url.searchParams.set("t", String(Date.now()));
@@ -55,6 +59,12 @@
         insertTemplate(tplKey, customWaText);
       });
     }
+    if (window.VthoeurnMacI18n) {
+      window.VthoeurnMacI18n.setLang(window.VthoeurnMacI18n.getLang());
+      if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
+        window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
+      }
+    }
   }
 
   if (document.readyState === "loading") {
@@ -67,11 +77,11 @@
     currentHost = info.host;
     initIconsAndEvents();
     if (info.host === Office.HostType.Word) {
-      setStatus("បានភ្ជាប់ជាមួយ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "ok");
+      setStatus(t("បានភ្ជាប់ជាមួយ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
     } else if (info.host === Office.HostType.PowerPoint) {
-      setStatus("បានភ្ជាប់ជាមួយ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "ok");
+      setStatus(t("បានភ្ជាប់ជាមួយ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
     } else {
-      setStatus("រួចរាល់សម្រាប់ Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")", "ok");
+      setStatus(t("រួចរាល់សម្រាប់ Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")", "Ready for Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
     }
     bindEvents();
     checkMacAutoUpdate(false);
@@ -86,6 +96,19 @@
     if (reloadBtn) {
       reloadBtn.addEventListener("click", () => checkMacAutoUpdate(true));
     }
+
+    document.querySelectorAll(".lang-pill").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const lang = btn.getAttribute("data-lang") || "kh";
+        if (window.VthoeurnMacI18n) {
+          window.VthoeurnMacI18n.setLang(lang);
+        }
+        if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
+          window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
+        }
+        setStatus(t("បានប្តូរភាសា (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
+      });
+    });
 
     document.querySelectorAll("[data-action]").forEach(btn => {
       btn.addEventListener("click", () => handleAction(btn.getAttribute("data-action")));
@@ -300,34 +323,69 @@
     const paras = context.document.body.paragraphs;
     paras.load("items");
     await context.sync();
-    for (const p of paras.items) p.load("text");
-    await context.sync();
 
-    const headings = [];
-    for (const p of paras.items) {
-      const raw = p.text || "";
-      const clean = raw.replace(/[\u200B\r\n]/g, "").trim();
-      if (!clean || clean === "មាតិកា") continue;
-      p._cachedClean = clean;
-      p._cachedOxRes = p.getRange().getOoxml();
-    }
-    await context.sync();
+    const total = paras.items.length;
+    const candidates = [];
+    const CHUNK = 400;
 
-    for (const p of paras.items) {
-      if (!p._cachedOxRes) continue;
-      const oxml = p._cachedOxRes.value;
-      const match = oxml.match(/<w:outlineLvl\s+w:val="(\d)"/);
-      let level = match ? parseInt(match[1], 10) + 1 : 0;
-      if (level < 1 || level > 4) {
-        level = VthoeurnOoxml.detectKhmerHeadingLevel(p._cachedClean);
-        if (level >= 1 && level <= 4) {
-          const updated = VthoeurnOoxml.setOutlineLevelInOoxml(oxml, level);
-          p.getRange().insertOoxml(updated, Word.InsertLocation.replace);
+    // Step 1: Fast chunked scalar load (text + style only) so 500-1000 pages (~25,000 paras) never freezes
+    for (let i = 0; i < total; i += CHUNK) {
+      const batch = paras.items.slice(i, i + CHUNK);
+      for (const p of batch) {
+        try { p.load("text,style"); } catch (e) { p.load("text"); }
+      }
+      await context.sync();
+
+      for (const p of batch) {
+        const clean = (p.text || "").replace(/[\u200B\uFEFF\u00A0\r\n]/g, "").trim();
+        if (!clean || clean === "មាតិកា" || clean.toLowerCase() === "table of contents") continue;
+
+        let styleLvl = 0;
+        const st = String(p.style || "");
+        const sm = st.match(/(?:Heading|ចំណងជើង)\s*([1-4])/i);
+        if (sm) styleLvl = parseInt(sm[1], 10);
+
+        const detectedLvl = styleLvl > 0 ? styleLvl : VthoeurnOoxml.detectKhmerHeadingLevel(clean, false);
+        if (detectedLvl >= 1 && detectedLvl <= 4) {
+          candidates.push({ p, clean, level: detectedLvl, fromStyle: styleLvl > 0 });
         }
       }
-      if (level >= 1 && level <= 4) headings.push({ level, text: p._cachedClean });
+      if (total > CHUNK) {
+        setStatus(t("កំពុងស្កេនមាតិកា... (" + Math.min(i + CHUNK, total) + "/" + total + ")", "Scanning headings... (" + Math.min(i + CHUNK, total) + "/" + total + ")"));
+      }
     }
-    await context.sync();
+
+    // Step 2: Only inspect/update OOXML outlineLvl on matched headings (e.g. ~100 instead of 25,000!)
+    const headings = [];
+    const OOXML_BATCH = 25;
+    for (let i = 0; i < candidates.length; i += OOXML_BATCH) {
+      const sub = candidates.slice(i, i + OOXML_BATCH);
+      for (const c of sub) {
+        if (!c.fromStyle) {
+          c.oxRes = c.p.getRange().getOoxml();
+        }
+      }
+      await context.sync();
+
+      let needWrite = false;
+      for (const c of sub) {
+        if (!c.fromStyle && c.oxRes) {
+          const oxml = c.oxRes.value;
+          const m = oxml.match(/<w:outlineLvl\s+w:val="(\d)"/);
+          const curLvl = m ? parseInt(m[1], 10) + 1 : 0;
+          if (curLvl < 1 || curLvl > 4) {
+            const updated = VthoeurnOoxml.setOutlineLevelInOoxml(oxml, c.level);
+            c.p.getRange().insertOoxml(updated, Word.InsertLocation.replace);
+            needWrite = true;
+          } else {
+            c.level = curLvl;
+          }
+        }
+        headings.push({ level: c.level, text: c.clean });
+      }
+      if (needWrite) await context.sync();
+    }
+
     return headings;
   }
 
@@ -397,22 +455,31 @@
       const paras = context.document.body.paragraphs;
       paras.load("items");
       await context.sync();
-      for (const p of paras.items) p.load("text");
-      await context.sync();
 
       const styleMap = ["", "Heading 1", "Heading 2", "Heading 3", "Heading 4"];
+      const CHUNK = 400;
+      const total = paras.items.length;
       let count = 0;
-      for (const p of paras.items) {
-        const clean = (p.text || "").replace(/[\u200B\r\n]/g, "").trim();
-        if (!clean || clean === "មាតិកា") continue;
-        const lvl = VthoeurnOoxml.detectKhmerHeadingLevel(clean);
-        if (lvl >= 1 && lvl <= 4) {
-          p.style = styleMap[lvl];
-          count++;
+
+      for (let i = 0; i < total; i += CHUNK) {
+        const batch = paras.items.slice(i, i + CHUNK);
+        for (const p of batch) p.load("text");
+        await context.sync();
+
+        let appliedInChunk = false;
+        for (const p of batch) {
+          const clean = (p.text || "").replace(/[\u200B\uFEFF\u00A0\r\n]/g, "").trim();
+          if (!clean || clean === "មាតិកា") continue;
+          const lvl = VthoeurnOoxml.detectKhmerHeadingLevel(clean, false);
+          if (lvl >= 1 && lvl <= 4) {
+            p.style = styleMap[lvl];
+            count++;
+            appliedInChunk = true;
+          }
         }
+        if (appliedInChunk) await context.sync();
       }
-      await context.sync();
-      setStatus("បានបម្លែងចំណងជើងចំនួន " + count + " ទៅជា Heading 1–4 Styles", "ok");
+      setStatus(t("បានបម្លែងចំណងជើងចំនួន " + count + " ទៅជា Heading 1–4 Styles", "Converted " + count + " headings to Heading 1–4 Styles"), "ok");
     });
   }
 
@@ -666,14 +733,61 @@
 
   async function insertTemplate(tplKey, customWaText) {
     try {
+      const spec = window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.BY_ID[tplKey];
+      if (spec && spec.kind === "chart" && window.VthoeurnChartEditor) {
+        window.VthoeurnChartEditor.openChartDataModal(spec, isPowerPoint(), {
+          onInsertWord: async (s, data) => {
+            try {
+              await VthoeurnVisualCatalog.insertVisualInWord(s.id, customWaText, data);
+              setStatus(t("បានបញ្ចូល Chart និងទិន្នន័យ Excel ជោគជ័យ!", "Inserted Chart with Excel data!"), "ok");
+            } catch (e) {
+              setStatus(t("កំហុស៖ ", "Error: ") + (e && e.message ? e.message : String(e)), "error");
+            }
+          },
+          onInsertPptNativeSlide: async (s, data) => {
+            try {
+              await VthoeurnVisualCatalog.insertVisualInPowerPoint(s.id, customWaText, data, "nativeSlide");
+              setStatus(t("បានបញ្ចូល Slide ក្រាហ្វិក Excel ដើមជោគជ័យ!", "Inserted editable native Chart Slide!"), "ok");
+            } catch (e) {
+              setStatus(t("កំហុស៖ ", "Error: ") + (e && e.message ? e.message : String(e)), "error");
+            }
+          },
+          onInsertPptCurrentSlide: async (s, data) => {
+            try {
+              await VthoeurnVisualCatalog.insertVisualInPowerPoint(s.id, customWaText, data, "currentSlide");
+              setStatus(t("បានបញ្ចូល Chart លើ Slide បច្ចុប្បន្នជោគជ័យ!", "Inserted Chart on current slide!"), "ok");
+            } catch (e) {
+              setStatus(t("កំហុស៖ ", "Error: ") + (e && e.message ? e.message : String(e)), "error");
+            }
+          }
+        });
+        return;
+      }
+
       if (isPowerPoint()) {
         await VthoeurnVisualCatalog.insertVisualInPowerPoint(tplKey, customWaText);
       } else {
         await VthoeurnVisualCatalog.insertVisualInWord(tplKey, customWaText);
       }
-      setStatus("បានបញ្ចូលក្រាហ្វិកជោគជ័យ", "ok");
+      setStatus(t("បានបញ្ចូលក្រាហ្វិកជោគជ័យ", "Inserted visual successfully"), "ok");
     } catch (err) {
-      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+      setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+    }
+  }
+
+  function openQuickChartsPicker() {
+    const chartGroup = document.querySelector('.sub-group[data-vis-kind="chart"]');
+    if (chartGroup) {
+      const grid = chartGroup.querySelector("[class*='btn-grid']");
+      const chev = chartGroup.querySelector(".vis-chev");
+      if (grid) grid.classList.remove("hidden");
+      if (chev) chev.textContent = "▾";
+      chartGroup.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+    if (window.VthoeurnVisualCatalog) {
+      const defChart = window.VthoeurnVisualCatalog.BY_ID["ch_colClassic"]
+        || window.VthoeurnVisualCatalog.ITEMS.find(it => it.kind === "chart");
+      if (defChart) insertTemplate(defChart.id, "");
     }
   }
 
@@ -746,6 +860,7 @@
           case "tableFitWindow": msg = await VthoeurnPptMac.runFixTables("fitWindow", false); break;
 
           case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); return;
+          case "qCharts": openQuickChartsPicker(); return;
           case "compressImages": msg = "លើ Mac PowerPoint៖ File → Compress Pictures ដើម្បីបង្រួមទំហំរូបភាព"; break;
           case "optimizeDoc": msg = await VthoeurnPptMac.runOptimize(); break;
           case "macPortabilityGuide": msg = "លើ Mac PowerPoint៖ Preferences → Save (Embed fonts) ឬ File → Export → PDF"; break;
@@ -819,6 +934,7 @@
         case "tableFitWindow": await runTableFix("fitWindow", false, "បានតម្រឹមតារាងសមទំព័រ 100%"); break;
 
         case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); break;
+        case "qCharts": openQuickChartsPicker(); break;
         case "compressImages": await runCompressImages(); break;
         case "optimizeDoc": await runOptimizeDoc(); break;
         case "macPortabilityGuide":
