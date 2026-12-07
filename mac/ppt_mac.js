@@ -202,7 +202,14 @@
       ? VthoeurnOoxml.cleanAITextString(rawText)
       : VthoeurnOoxml.repairKhmerPdfText(rawText);
     const lines = repaired.replace(/\u000B/g, "\n").split("\n");
-    return lines.map(ln => VthoeurnOoxml.segmentKhmerText(ln)).join("\r");
+    return lines.map(ln => {
+      const cleaned = ln
+        .replace(/[ ]{2,}/g, " ")
+        .replace(/[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])/g, "$1")
+        .replace(/([(\[\u00AB])[ ]+/g, "$1")
+        .trim();
+      return VthoeurnOoxml.segmentKhmerText(cleaned);
+    }).join("\r");
   }
 
   async function runCharSpacing(deltaPt, absPt) {
@@ -294,13 +301,10 @@
           if (fixed !== orig) tr.text = fixed;
         } else {
           const orig = tr.text || "";
-          const hasKh = /[\u1780-\u17FF]/.test(orig);
           const next = cleanAndJustifyString(orig, false);
           if (next !== orig) tr.text = next;
-          const thaiAlign = PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.thaiDistribute;
-          tr.paragraphFormat.horizontalAlignment = (hasKh && thaiAlign)
-            ? thaiAlign
-            : PowerPoint.ParagraphHorizontalAlignment.justify;
+          // Standard justify aligns Khmer + English cleanly without blowing up inter-word spaces around English tokens
+          tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
         }
       }
       try {

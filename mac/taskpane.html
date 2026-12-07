@@ -13,6 +13,7 @@
   <script src="icons.js"></script>
   <script src="lang.js"></script>
   <script src="chart_editor.js"></script>
+  <script src="khmer_templates.js"></script>
   <link rel="stylesheet" href="taskpane.css" />
 </head>
 <body>
@@ -21,7 +22,7 @@
       <img src="assets/icon-80.png" class="logo-img" alt="V-thoeurn" />
       <div style="flex:1; min-width:0;">
         <h1>V-thoeurn (Quick Format)</h1>
-        <p class="subtitle" data-i18n="subtitle">MacBook &amp; Word/PowerPoint Edition (v15)</p>
+        <p class="subtitle" data-i18n="subtitle">MacBook &amp; Word/PowerPoint Edition (v16)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻ Update</button>
     </div>
@@ -30,7 +31,7 @@
       <button class="lang-pill" data-lang="en">ENG</button>
       <button class="lang-pill" data-lang="both">KH + ENG</button>
     </div>
-    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v15)</div>
+    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v16)</div>
   </header>
 
   <main class="sections">
@@ -231,9 +232,16 @@
       <h2 data-icon="secVisual" data-i18n="secVisual">១០. រចនា &amp; ក្រាហ្វិក (Visual Pro — 212 ម៉ូដ)</h2>
       <div id="visualCatalogMount"></div>
     </section>
+
+    <!-- 11. Khmer Hol Slide Templates (30) & Word Coverbooks (30) -->
+    <section class="card" id="khmerTemplatesSection">
+      <h2 data-icon="secVisual" data-i18n="secKhmerTpl">១១. គំរូ Slide ហូលខ្មែរ (30) &amp; Coverbook សាលា (30)</h2>
+      <div id="khmerTemplatesMount"></div>
+    </section>
   </main>
 
   <script src="taskpane.js"></script>
 </body>
 </html>
+
 

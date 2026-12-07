@@ -1,0 +1,1182 @@
+/* global Office, Word, PowerPoint, VthoeurnChartEditor */
+(function (global) {
+  "use strict";
+
+  const SLIDE_THEMES = [
+    { id: "st_01", cat: "crimson", label: "១. ហូលឈាមជ្រូក-មាស (UME Classic)", dk: "#4A141D", dk2: "#330B12", lt: "#FAF6EE", acc: "#C99A2E", accSoft: "#E6C973", titleLt: "#6B1E2A", pat: 0 },
+    { id: "st_02", cat: "crimson", label: "២. ហូលក្រហមរាជវង្ស-មាស (Royal Crimson)", dk: "#6B1220", dk2: "#450913", lt: "#FDF8F0", acc: "#D4AF37", accSoft: "#F0D77B", titleLt: "#6B1220", pat: 1 },
+    { id: "st_03", cat: "crimson", label: "៣. ហូលក្រហមឥដ្ឋ-សំរិទ្ធ (Terracotta Bronze)", dk: "#6E2418", dk2: "#48150D", lt: "#FBF5EE", acc: "#D98A3C", accSoft: "#F2BA7E", titleLt: "#6E2418", pat: 3 },
+    { id: "st_04", cat: "crimson", label: "៤. ហូលត្នោតខ្មែរ-មាស (Khmer Mahogany)", dk: "#3E1F14", dk2: "#26110A", lt: "#F9F5EC", acc: "#C89B3C", accSoft: "#E8C87A", titleLt: "#4E281A", pat: 2 },
+    { id: "st_05", cat: "crimson", label: "៥. ហូលផ្កាឈូកចាស់-មាស (Heritage Rose)", dk: "#5C1D35", dk2: "#3C1021", lt: "#FCF6F8", acc: "#E0B450", accSoft: "#F4D98E", titleLt: "#5C1D35", pat: 5 },
+    { id: "st_06", cat: "crimson", label: "៦. ហូលក្រហមភ្នំពេញ-ប្រាក់ (Capital Ruby)", dk: "#52101A", dk2: "#32070E", lt: "#FAF7F4", acc: "#D8C7A8", accSoft: "#EFE3CE", titleLt: "#52101A", pat: 6 },
+
+    { id: "st_07", cat: "royal", label: "៧. ហូលខៀវរាជវង្ស-មាស (Royal Navy Gold)", dk: "#102A54", dk2: "#091A36", lt: "#F4F7FC", acc: "#D4A024", accSoft: "#F0CA6C", titleLt: "#102A54", pat: 0 },
+    { id: "st_08", cat: "royal", label: "៨. ហូលខៀវកណ្តៀង-ប្រាក់ (Sapphire Silver)", dk: "#143B70", dk2: "#0B2345", lt: "#F5F9FF", acc: "#8AB8E6", accSoft: "#C4DFF8", titleLt: "#143B70", pat: 1 },
+    { id: "st_09", cat: "royal", label: "៩. ហូលទឹកសមុទ្រជ្រៅ-មាស (Deep Teal Gold)", dk: "#0C3B47", dk2: "#06242C", lt: "#F3FAFA", acc: "#D6A63A", accSoft: "#F0CE78", titleLt: "#0C3B47", pat: 4 },
+    { id: "st_10", cat: "royal", label: "១០. ហូលខៀវយប់ជ្រៅ-មាស (Midnight Indigo)", dk: "#1B234A", dk2: "#101530", lt: "#F6F7FB", acc: "#E2B34B", accSoft: "#F5D585", titleLt: "#1B234A", pat: 7 },
+    { id: "st_11", cat: "royal", label: "១១. ហូលខៀវបូព៌ា-សំរិទ្ធ (Cerulean Heritage)", dk: "#184C78", dk2: "#0E304F", lt: "#F4F8FC", acc: "#C78D3B", accSoft: "#E6B976", titleLt: "#184C78", pat: 2 },
+    { id: "st_12", cat: "royal", label: "១២. ហូលទន្លេមេគង្គ-មាស (Mekong Cyan Gold)", dk: "#0D4A5E", dk2: "#072F3C", lt: "#F2F9FB", acc: "#E0B23F", accSoft: "#F4D37C", titleLt: "#0D4A5E", pat: 3 },
+
+    { id: "st_13", cat: "emerald", label: "១៣. ហូលបៃតងមរកត-មាស (Emerald Gold)", dk: "#0E402D", dk2: "#08271B", lt: "#F3FAF6", acc: "#D4A738", accSoft: "#EED07A", titleLt: "#0E402D", pat: 0 },
+    { id: "st_14", cat: "emerald", label: "១៤. ហូលបៃតងព្រៃឈើ-សំរិទ្ធ (Forest Jade)", dk: "#1B4D24", dk2: "#103016", lt: "#F5FAF4", acc: "#C99A3B", accSoft: "#E8C478", titleLt: "#1B4D24", pat: 5 },
+    { id: "st_15", cat: "emerald", label: "១៥. ហូលបៃតងអូលីវ-មាស (Khmer Olive Gold)", dk: "#2F4216", dk2: "#1D290D", lt: "#F8FAF2", acc: "#D8A838", accSoft: "#F0CE78", titleLt: "#2F4216", pat: 1 },
+    { id: "st_16", cat: "emerald", label: "១៦. ហូលត្បូងបៃតង-ប្រាក់ (Jade Mint)", dk: "#0F4F48", dk2: "#08312D", lt: "#F3FBFA", acc: "#7AD1BD", accSoft: "#B6EBE0", titleLt: "#0F4F48", pat: 4 },
+    { id: "st_17", cat: "emerald", label: "១៧. ហូលស្លឹកត្នោត-មាស (Palm Leaf Gold)", dk: "#1F4A32", dk2: "#122E1F", lt: "#F6FAF7", acc: "#E5B84B", accSoft: "#F6D98A", titleLt: "#1F4A32", pat: 6 },
+    { id: "st_18", cat: "emerald", label: "១៨. ហូលបៃតងប្រាសាទ-សំរិទ្ធ (Moss Bronze)", dk: "#2A3E2B", dk2: "#1A281B", lt: "#F7F8F4", acc: "#C98B45", accSoft: "#E6B880", titleLt: "#2A3E2B", pat: 7 },
+
+    { id: "st_19", cat: "gold", label: "១៩. ហូលមាសបុរាណ-សូកូឡា (Temple Gold)", dk: "#4B310B", dk2: "#2E1D06", lt: "#FDF9EE", acc: "#E0AF3E", accSoft: "#F5D27B", titleLt: "#4B310B", pat: 3 },
+    { id: "st_20", cat: "gold", label: "២០. ហូលទឹកក្រូចសូត្រ-មាស (Saffron Silk)", dk: "#6E340A", dk2: "#461F05", lt: "#FEF8F1", acc: "#E8A838", accSoft: "#F8CC78", titleLt: "#6E340A", pat: 2 },
+    { id: "st_21", cat: "gold", label: "២១. ហូលសំរិទ្ធអង្គរ-ភ្លុក (Angkor Bronze)", dk: "#422B18", dk2: "#291A0E", lt: "#FAF6EF", acc: "#C79348", accSoft: "#E6BD80", titleLt: "#422B18", pat: 0 },
+    { id: "st_22", cat: "gold", label: "២២. ហូលមាសរស្មី-ត្នោត (Golden Amber)", dk: "#5E3E08", dk2: "#3B2604", lt: "#FCF8EE", acc: "#E8BA46", accSoft: "#F8DA85", titleLt: "#5E3E08", pat: 1 },
+    { id: "st_23", cat: "gold", label: "២៣. ហូលស្ពាន់បុរាណ-មាស (Copper Heritage)", dk: "#592616", dk2: "#38160C", lt: "#FCF6F2", acc: "#DDA14B", accSoft: "#F2C685", titleLt: "#592616", pat: 5 },
+    { id: "st_24", cat: "gold", label: "២៤. ហូលភ្លុកមាសស្រាល (Ivory Champagne)", dk: "#5A4520", dk2: "#382A12", lt: "#FBF9F3", acc: "#C99D3E", accSoft: "#E8C87C", titleLt: "#5A4520", pat: 6 },
+
+    { id: "st_25", cat: "modern", label: "២៥. ហូលស្វាយព្រះរាជ-មាស (Imperial Plum Gold)", dk: "#3B164A", dk2: "#240C2E", lt: "#F9F5FC", acc: "#D9A73B", accSoft: "#F2CD78", titleLt: "#3B164A", pat: 0 },
+    { id: "st_26", cat: "modern", label: "២៦. ហូលស្វាយផ្កាត្របែក-ប្រាក់ (Orchid Violet)", dk: "#4A1D5E", dk2: "#2E103B", lt: "#FAF6FC", acc: "#D6B4E8", accSoft: "#ECD8F6", titleLt: "#4A1D5E", pat: 2 },
+    { id: "st_27", cat: "modern", label: "២៧. ហូលខ្មៅប្រណីត-មាស (Charcoal Gold)", dk: "#1E222A", dk2: "#111419", lt: "#F6F7F9", acc: "#D8A83C", accSoft: "#F0CE7C", titleLt: "#1E222A", pat: 3 },
+    { id: "st_28", cat: "modern", label: "២៨. ហូលថ្មបាយ័ន-មាស (Bayon Slate Gold)", dk: "#2B3540", dk2: "#192027", lt: "#F5F7FA", acc: "#D4A438", accSoft: "#EECF78", titleLt: "#2B3540", pat: 7 },
+    { id: "st_29", cat: "modern", label: "២៩. ហូលផ្កាឈូកសូត្រ-មាស (Silk Lotus Pink)", dk: "#6E2242", dk2: "#451328", lt: "#FDF6F9", acc: "#E2B555", accSoft: "#F5D892", titleLt: "#6E2242", pat: 4 },
+    { id: "st_30", cat: "modern", label: "៣០. ហូលខៀវស្វាយទំនើប-មាស (Twilight Royal)", dk: "#262052", dk2: "#141030", lt: "#F6F6FB", acc: "#E0B245", accSoft: "#F4D484", titleLt: "#262052", pat: 1 }
+  ];
+
+  // Layout styles: 0=ClassicDarkCrest, 1=IvoryKbachOfficial, 2=HolSilkBorderCard, 3=LeftHolRibbon, 4=AngkorArchFrame, 5=DualToneHeader
+  const COVER_BOOKS = [
+    { id: "cb_01", cat: "classic", label: "១. គម្របឈាមជ្រូក-មាស (គម្រូដើម UME)", ly: 0, pat: 0, prim: "#45141A", dk: "#2B0A0E", acc: "#D4A02E", paper: "#FAF6EE", txt: "#FFFFFF", sub: "#F2D99B", motto: false },
+    { id: "cb_02", cat: "classic", label: "២. គម្របហូលឈាមជ្រូក-ស៊ុមមាសពីរជាន់", ly: 4, pat: 1, prim: "#581620", dk: "#380B12", acc: "#D9AC3E", paper: "#FAF5EC", txt: "#FFFFFF", sub: "#F5DFAA", motto: false },
+    { id: "cb_03", cat: "classic", label: "៣. គម្របក្រដាសភ្លុក-ក្បាច់ឈាមជ្រូក", ly: 1, pat: 0, prim: "#6B1E2A", dk: "#451018", acc: "#C99A2E", paper: "#FDFBF6", txt: "#4A141D", sub: "#6B1E2A", motto: true },
+    { id: "cb_04", cat: "classic", label: "៤. គម្របស៊ុមហូលក្រហមរាជវង្ស", ly: 2, pat: 3, prim: "#6B1220", dk: "#420912", acc: "#D4A535", paper: "#FFFDF8", txt: "#4E1019", sub: "#7A2430", motto: false },
+    { id: "cb_05", cat: "classic", label: "៥. គម្របបដាឈាមជ្រូកឆ្វេង-សំរិទ្ធ", ly: 3, pat: 2, prim: "#521822", dk: "#330D14", acc: "#CE9B32", paper: "#FAF7F2", txt: "#3D1219", sub: "#6E2430", motto: false },
+    { id: "cb_06", cat: "classic", label: "៦. គម្របពីរពណ៌ឈាមជ្រូក-មាស", ly: 5, pat: 6, prim: "#4A141D", dk: "#2D0A10", acc: "#D8A73A", paper: "#FCF9F3", txt: "#3F1219", sub: "#7A2A35", motto: true },
+
+    { id: "cb_07", cat: "royal", label: "៧. គម្របខៀវរាជវង្ស-មាស (Royal Navy)", ly: 0, pat: 0, prim: "#102A54", dk: "#081833", acc: "#D8A738", paper: "#F6F8FC", txt: "#FFFFFF", sub: "#F2D99B", motto: false },
+    { id: "cb_08", cat: "royal", label: "៨. គម្របក្រដាសសភ្លឺ-ក្បាច់ខៀវមាស", ly: 1, pat: 3, prim: "#143B70", dk: "#0B2345", acc: "#C9982E", paper: "#FFFFFF", txt: "#102A54", sub: "#1E4B85", motto: true },
+    { id: "cb_09", cat: "royal", label: "៩. គម្របស៊ុមហូលខៀវកណ្តៀង-ប្រាក់", ly: 2, pat: 1, prim: "#143B70", dk: "#0A2142", acc: "#D4A535", paper: "#F8FAFD", txt: "#102A54", sub: "#27518A", motto: false },
+    { id: "cb_10", cat: "royal", label: "១០. គម្របខ្លោងទ្វារខៀវយប់ជ្រៅ-មាស", ly: 4, pat: 7, prim: "#18224A", dk: "#0D132E", acc: "#E0B245", paper: "#F6F7FB", txt: "#FFFFFF", sub: "#F5DD9E", motto: false },
+    { id: "cb_11", cat: "royal", label: "១១. គម្របបដាទឹកសមុទ្រជ្រៅ-មាស", ly: 3, pat: 4, prim: "#0C3B47", dk: "#06232B", acc: "#D6A63A", paper: "#F6FAFA", txt: "#0C3B47", sub: "#1A5969", motto: false },
+    { id: "cb_12", cat: "royal", label: "១២. គម្របពីរពណ៌ខៀវរាជវង្ស-ភ្លុក", ly: 5, pat: 2, prim: "#123463", dk: "#091D3B", acc: "#D9A83C", paper: "#FAFCFF", txt: "#102A54", sub: "#244C82", motto: true },
+
+    { id: "cb_13", cat: "emerald", label: "១៣. គម្របបៃតងមរកត-មាស (Emerald Gold)", ly: 0, pat: 0, prim: "#0E402D", dk: "#07261A", acc: "#D8A838", paper: "#F4FAF6", txt: "#FFFFFF", sub: "#F2DA9A", motto: false },
+    { id: "cb_14", cat: "emerald", label: "១៤. គម្របភ្លុក-ក្បាច់បៃតងមរកត", ly: 1, pat: 5, prim: "#134D35", dk: "#0A2E1F", acc: "#C99A2E", paper: "#FCFDFB", txt: "#0E402D", sub: "#1E6346", motto: true },
+    { id: "cb_15", cat: "emerald", label: "១៥. គម្របស៊ុមហូលបៃតងព្រៃឈើ", ly: 2, pat: 1, prim: "#1B4D24", dk: "#0E2E14", acc: "#D4A438", paper: "#F9FCF8", txt: "#1B4D24", sub: "#2D6B38", motto: false },
+    { id: "cb_16", cat: "emerald", label: "១៦. គម្របខ្លោងទ្វារត្បូងបៃតង-មាស", ly: 4, pat: 4, prim: "#0F4F48", dk: "#08302C", acc: "#E0B446", paper: "#F4FBFA", txt: "#FFFFFF", sub: "#F2DEAA", motto: false },
+    { id: "cb_17", cat: "emerald", label: "១៧. គម្របបដាបៃតងស្លឹកត្នោត-មាស", ly: 3, pat: 6, prim: "#1F4A32", dk: "#112C1D", acc: "#D8A73A", paper: "#F7FBF8", txt: "#183D28", sub: "#2D6143", motto: false },
+    { id: "cb_18", cat: "emerald", label: "១៨. គម្របពីរពណ៌បៃតងអូលីវ-មាស", ly: 5, pat: 7, prim: "#2B4218", dk: "#18260D", acc: "#D9A93E", paper: "#FAFBF6", txt: "#263B14", sub: "#456328", motto: true },
+
+    { id: "cb_19", cat: "gold", label: "១៩. គម្របមាសប្រាសាទ-សូកូឡា (Temple Gold)", ly: 0, pat: 3, prim: "#4B310B", dk: "#2B1B05", acc: "#E2B142", paper: "#FDF9EE", txt: "#FFFFFF", sub: "#F7DF9E", motto: false },
+    { id: "cb_20", cat: "gold", label: "២០. គម្របភ្លុករាជសារ-ក្បាច់មាសសុទ្ធ", ly: 1, pat: 0, prim: "#7A5414", dk: "#4A3109", acc: "#C9962B", paper: "#FFFDF5", txt: "#4B310B", sub: "#7A5414", motto: true },
+    { id: "cb_21", cat: "gold", label: "២១. គម្របស៊ុមហូលទឹកក្រូចសូត្រ-មាស", ly: 2, pat: 2, prim: "#6E340A", dk: "#421E05", acc: "#E0A838", paper: "#FFFBF5", txt: "#522506", sub: "#7D3E12", motto: false },
+    { id: "cb_22", cat: "gold", label: "២២. គម្របខ្លោងទ្វារសំរិទ្ធអង្គរ-មាស", ly: 4, pat: 5, prim: "#422B18", dk: "#26180C", acc: "#DDA645", paper: "#FAF6EF", txt: "#FFFFFF", sub: "#F5DCA0", motto: false },
+    { id: "cb_23", cat: "gold", label: "២៣. គម្របបដាស្ពាន់បុរាណ-ភ្លុក", ly: 3, pat: 1, prim: "#592616", dk: "#36140A", acc: "#D89B42", paper: "#FCF8F4", txt: "#4A1E10", sub: "#783622", motto: false },
+    { id: "cb_24", cat: "gold", label: "២៤. គម្របពីរពណ៌មាសរស្មី-ស", ly: 5, pat: 6, prim: "#5E3E08", dk: "#382404", acc: "#E5B646", paper: "#FFFDF7", txt: "#4A3006", sub: "#7A5416", motto: true },
+
+    { id: "cb_25", cat: "modern", label: "២៥. គម្របស្វាយព្រះរាជ-មាស (Imperial Plum)", ly: 0, pat: 0, prim: "#3B164A", dk: "#220B2B", acc: "#DCA93E", paper: "#FAF6FC", txt: "#FFFFFF", sub: "#F4DA9C", motto: false },
+    { id: "cb_26", cat: "modern", label: "២៦. គម្របខ្មៅប្រណីត-មាស (Charcoal Gold)", ly: 0, pat: 3, prim: "#1E222A", dk: "#101318", acc: "#DBAA3E", paper: "#F7F8FA", txt: "#FFFFFF", sub: "#F4DA9C", motto: false },
+    { id: "cb_27", cat: "modern", label: "២៧. គម្របក្រដាសស-ក្បាច់ថ្មបាយ័ន", ly: 1, pat: 7, prim: "#2B3540", dk: "#181E25", acc: "#C99A2E", paper: "#FFFFFF", txt: "#1E2630", sub: "#3E4C5C", motto: true },
+    { id: "cb_28", cat: "modern", label: "២៨. គម្របស៊ុមហូលស្វាយផ្កាត្របែក", ly: 2, pat: 2, prim: "#4A1D5E", dk: "#2C0E39", acc: "#D4A43C", paper: "#FCF8FE", txt: "#3B164A", sub: "#622B7A", motto: false },
+    { id: "cb_29", cat: "modern", label: "២៩. គម្របខ្លោងទ្វារផ្កាឈូកសូត្រ-មាស", ly: 4, pat: 4, prim: "#6E2242", dk: "#421226", acc: "#E2B555", paper: "#FDF6F9", txt: "#FFFFFF", sub: "#F7DFA8", motto: false },
+    { id: "cb_30", cat: "modern", label: "៣០. គម្របពីរពណ៌ខៀវស្វាយទំនើប-មាស", ly: 5, pat: 1, prim: "#262052", dk: "#141030", acc: "#E0B245", paper: "#FAF9FD", txt: "#201A45", sub: "#41397A", motto: true }
+  ];
+
+  const SLIDE_BY_ID = Object.create(null);
+  const COMP_PALETTE = ["#1E6B52", "#1D5B8C", "#8F4818", "#6A2E7A", "#246E78"];
+  SLIDE_THEMES.forEach((s, idx) => { s.acc2 = COMP_PALETTE[idx % COMP_PALETTE.length]; SLIDE_BY_ID[s.id] = s; });
+  const COVER_BY_ID = Object.create(null);
+  COVER_BOOKS.forEach(c => { COVER_BY_ID[c.id] = c; });
+
+  function hexToRgb(hex) {
+    const h = hex.replace("#", "");
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  function rgba(hex, a) {
+    const [r, g, b] = hexToRgb(hex);
+    return `rgba(${r},${g},${b},${a})`;
+  }
+  function mixHex(h1, h2, t) {
+    const [r1, g1, b1] = hexToRgb(h1);
+    const [r2, g2, b2] = hexToRgb(h2);
+    const ch = (v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, "0");
+    return "#" + ch(r1 + (r2 - r1) * t) + ch(g1 + (g2 - g1) * t) + ch(b1 + (b2 - b1) * t);
+  }
+  function escXml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function dataUrlToBytes(dataUrl) {
+    const b64 = dataUrl.split(",")[1];
+    const bin = atob(b64);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function drawHolTile(ctx, cx, cy, cell, pat, colMain, colSoft) {
+    const r = cell * 0.40;
+    ctx.strokeStyle = colSoft;
+    ctx.lineWidth = 1.1;
+    if (pat === 0 || pat === 2) {
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - cell * 0.5); ctx.lineTo(cx + cell * 0.5, cy);
+      ctx.lineTo(cx, cy + cell * 0.5); ctx.lineTo(cx - cell * 0.5, cy); ctx.closePath();
+      ctx.stroke();
+      ctx.strokeStyle = colMain;
+      ctx.lineWidth = 1.5;
+      const petals = pat === 0 ? 8 : 4;
+      for (let i = 0; i < petals; i++) {
+        const ang = i * (Math.PI * 2 / petals);
+        const px = cx + Math.cos(ang) * r * 0.52;
+        const py = cy + Math.sin(ang) * r * 0.52;
+        ctx.beginPath(); ctx.arc(px, py, r * 0.28, 0, Math.PI * 2); ctx.stroke();
+      }
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.24, 0, Math.PI * 2); ctx.stroke();
+    } else if (pat === 1 || pat === 7) {
+      for (let layer = 1; layer <= 3; layer++) {
+        const d = cell * (0.14 * layer);
+        ctx.strokeStyle = layer === 2 ? colMain : colSoft;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - d); ctx.lineTo(cx + d, cy);
+        ctx.lineTo(cx, cy + d); ctx.lineTo(cx - d, cy); ctx.closePath(); ctx.stroke();
+      }
+    } else if (pat === 3 || pat === 6) {
+      const d1 = cell * 0.44, d2 = cell * 0.22;
+      ctx.beginPath();
+      ctx.moveTo(cx - d2, cy - d1); ctx.lineTo(cx + d2, cy - d1);
+      ctx.lineTo(cx + d1, cy - d2); ctx.lineTo(cx + d1, cy + d2);
+      ctx.lineTo(cx + d2, cy + d1); ctx.lineTo(cx - d2, cy + d1);
+      ctx.lineTo(cx - d1, cy + d2); ctx.lineTo(cx - d1, cy - d2); ctx.closePath(); ctx.stroke();
+      ctx.strokeStyle = colMain;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - d2); ctx.lineTo(cx + d2, cy);
+      ctx.lineTo(cx, cy + d2); ctx.lineTo(cx - d2, cy); ctx.closePath(); ctx.stroke();
+    } else if (pat === 4) {
+      ctx.strokeStyle = colMain;
+      ctx.beginPath(); ctx.arc(cx, cy + cell * 0.05, cell * 0.48, Math.PI, 0); ctx.stroke();
+      ctx.strokeStyle = colSoft;
+      ctx.beginPath(); ctx.arc(cx, cy + cell * 0.10, cell * 0.32, Math.PI, 0); ctx.stroke();
+    } else {
+      ctx.strokeStyle = colMain;
+      ctx.beginPath();
+      ctx.moveTo(cx - r, cy + r * 0.4);
+      ctx.bezierCurveTo(cx - r * 0.3, cy - r * 0.9, cx + r * 0.3, cy + r * 0.9, cx + r, cy - r * 0.4);
+      ctx.stroke();
+      ctx.strokeStyle = colSoft;
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.2, 0, Math.PI * 2); ctx.stroke();
+    }
+  }
+
+  function paintHolBackground(ctx, w, h, bg1, bg2, motifHex, pat, isDark) {
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, bg1);
+    grad.addColorStop(1, bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const rg = ctx.createRadialGradient(w * 0.5, h * 0.45, 20, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+    rg.addColorStop(0, isDark ? rgba(mixHex(bg1, "#FFFFFF", 0.25), 0.16) : "rgba(255,255,255,0.22)");
+    rg.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = rg;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.strokeStyle = rgba(motifHex, isDark ? 0.05 : 0.04);
+    ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += 6) {
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+
+    const cell = Math.max(64, Math.min(w, h) / 9.5);
+    const colMain = rgba(motifHex, isDark ? 0.11 : 0.10);
+    const colSoft = rgba(motifHex, isDark ? 0.07 : 0.06);
+    const cols = Math.ceil(w / cell) + 2;
+    const rows = Math.ceil(h / cell) + 2;
+    for (let r = -1; r < rows; r++) {
+      const offX = (r % 2 === 0) ? 0 : cell * 0.5;
+      for (let c = -1; c < cols; c++) {
+        drawHolTile(ctx, c * cell + offX, r * cell, cell, pat, colMain, colSoft);
+      }
+    }
+  }
+
+  function drawKbachCorner(ctx, x, y, size, idx, gold, darkGold) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(idx * Math.PI / 2);
+    ctx.strokeStyle = gold; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(0, size); ctx.lineTo(0, 0); ctx.lineTo(size, 0); ctx.stroke();
+    ctx.strokeStyle = rgba(darkGold, 0.75); ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.moveTo(8, size * 0.8); ctx.lineTo(8, 8); ctx.lineTo(size * 0.8, 8); ctx.stroke();
+    ctx.fillStyle = rgba(gold, 0.85);
+    ctx.beginPath();
+    ctx.moveTo(4, 4);
+    ctx.bezierCurveTo(size * 0.25, 4, size * 0.36, size * 0.14, size * 0.42, size * 0.05);
+    ctx.bezierCurveTo(size * 0.25, size * 0.25, size * 0.25, size * 0.25, size * 0.05, size * 0.42);
+    ctx.bezierCurveTo(size * 0.14, size * 0.36, 4, size * 0.25, 4, 4);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function renderSlidePngBytes(spec, isCover) {
+    const w = 1280, h = 720;
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    if (isCover) {
+      paintHolBackground(ctx, w, h, spec.dk, spec.dk2, mixHex(spec.dk, spec.acc, 0.50), spec.pat, true);
+    } else {
+      paintHolBackground(ctx, w, h, spec.lt, mixHex(spec.lt, spec.acc, 0.06), mixHex(spec.dk, spec.acc, 0.38), spec.pat, false);
+    }
+
+    return dataUrlToBytes(canvas.toDataURL("image/png"));
+  }
+
+  // Helper to emit individual clickable/editable/deletable DrawingML shapes (EMU: 1pt = 12700)
+  function ptE(pt) { return Math.round(pt * 12700); }
+  function pSp(id, name, prst, x, y, w, h, fillHex, alphaPct, lineHex, linePt, textOpt) {
+    const fillXml = fillHex
+      ? `<a:solidFill><a:srgbClr val="${fillHex.replace("#", "")}">${alphaPct ? `<a:alpha val="${Math.round(alphaPct * 1000)}"/>` : ""}</a:srgbClr></a:solidFill>`
+      : `<a:noFill/>`;
+    const lnXml = lineHex
+      ? `<a:ln w="${ptE(linePt || 1.2)}"><a:solidFill><a:srgbClr val="${lineHex.replace("#", "")}"/></a:solidFill></a:ln>`
+      : `<a:ln><a:noFill/></a:ln>`;
+    const txt = textOpt ? textOpt.text || "" : "";
+    const fName = (textOpt && textOpt.font) || "Khmer OS Siemreap";
+    const fSz = Math.round(((textOpt && textOpt.sz) || 14) * 100);
+    const fCol = ((textOpt && textOpt.color) || "222222").replace("#", "");
+    const algn = (textOpt && textOpt.align) || "l";
+    const txBody = textOpt
+      ? `<p:txBody><a:bodyPr wrap="square" anchor="ctr" lIns="63500" tIns="38100" rIns="63500" bIns="38100"/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="km-KH" sz="${fSz}"${textOpt.bold ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="${fCol}"/></a:solidFill><a:latin typeface="${escXml(fName)}"/><a:cs typeface="${escXml(fName)}"/></a:rPr><a:t>${escXml(txt)}</a:t></a:r></a:p></p:txBody>`
+      : `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody>`;
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr${textOpt && textOpt.isBox ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr>${txBody}</p:sp>`;
+  }
+
+  function pLine(id, name, x1, y1, x2, y2, lineHex, linePt) {
+    const x = Math.min(x1, x2), y = Math.min(y1, y2);
+    const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+    const fh = x2 < x1 ? ' flipH="1"' : "";
+    const fv = y2 < y1 ? ' flipV="1"' : "";
+    const col = (lineHex || "D4AF37").replace("#", "");
+    return `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr><p:spPr><a:xfrm${fh}${fv}><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:prstGeom prst="straightConnector1"><a:avLst/></a:prstGeom><a:ln w="${ptE(linePt || 1.5)}"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill></a:ln></p:spPr></p:cxnSp>`;
+  }
+
+  function pKbachCorners(nextId, sw, sh, topY, botY, sideM, size, acc, sec) {
+    let out = "";
+    const pts = [[sideM, topY, 1, 1], [sw - sideM, topY, -1, 1], [sw - sideM, botY, -1, -1], [sideM, botY, 1, -1]];
+    pts.forEach(([cx, cy, sx, sy], i) => {
+      out += pLine(nextId(), `KbachH_${i}`, cx, cy, cx + sx * size, cy, acc, 1.8);
+      out += pLine(nextId(), `KbachV_${i}`, cx, cy, cx, cy + sy * size, acc, 1.8);
+      out += pSp(nextId(), `KbachD_${i}`, "diamond", cx + (sx > 0 ? 4 : -13), cy + (sy > 0 ? 4 : -13), 9, 9, sec, 0, acc, 0.75, null);
+    });
+    return out;
+  }
+
+  function pHeaderShapes(nextId, sw, sh, dk, dk2, acc, accSoft, titleLt, headFont) {
+    let out = "";
+    out += pSp(nextId(), "CornerArc1", "ellipse", sw * 0.83, -sh * 0.16, sw * 0.24, sw * 0.24, acc, 12, null, 0, null);
+    out += pSp(nextId(), "CornerArc2", "ellipse", -sw * 0.08, sh * 0.75, sw * 0.21, sw * 0.21, acc, 10, null, 0, null);
+    out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw, 52, dk2, 0, null, 0, null);
+    out += pSp(nextId(), "GoldTrim", "rect", 0, 52, sw, 3.5, acc, 0, null, 0, null);
+    out += pSp(nextId(), "EmblemRingL", "ellipse", 16, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
+    out += pSp(nextId(), "EmblemRingR", "ellipse", sw - 60, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
+    out += pSp(nextId(), "FooterLine", "rect", 0, sh - 4, sw, 4, acc, 0, null, 0, null);
+    out += pKbachCorners(nextId, sw, sh, 62, sh - 10, 12, 22, acc, acc);
+    out += pSp(nextId(), "TitleAccentBar", "rect", 32, 68, 5, 38, acc, 0, null, 0, null);
+    out += pSp(nextId(), "HdrBox", "rect", 70, 8, sw - 140, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 13.5, color: accSoft, align: "l" });
+    out += pSp(nextId(), "TitleBox", "rect", 46, 63, sw - 92, 46, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 21, color: titleLt, align: "l" });
+    return out;
+  }
+
+  function pTable5x4(nextId, x, y, w, h, dk2, headFont, bodyFont) {
+    const colW = ptE(w / 4);
+    const rowH = ptE(h / 5);
+    const gridCols = Array(4).fill(`<a:gridCol w="${colW}"/>`).join("");
+    let rowsXml = "";
+    for (let r = 0; r < 5; r++) {
+      const bg = r === 0 ? dk2 : (r % 2 === 1 ? "FFFFFF" : "F5F7FA");
+      const fc = r === 0 ? "FFFFFF" : "222222";
+      const fn = r === 0 ? headFont : bodyFont;
+      const sz = r === 0 ? 1350 : 1250;
+      let cellsXml = "";
+      for (let c = 0; c < 4; c++) {
+        cellsXml += `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="km-KH" sz="${sz}"><a:solidFill><a:srgbClr val="${fc}"/></a:solidFill><a:latin typeface="${escXml(fn)}"/><a:cs typeface="${escXml(fn)}"/></a:rPr><a:t></a:t></a:r></a:p></a:txBody><a:tcPr><a:lnL w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnL><a:lnR w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnR><a:lnT w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnT><a:lnB w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill></a:tcPr></a:tc>`;
+      }
+      rowsXml += `<a:tr h="${rowH}">${cellsXml}</a:tr>`;
+    }
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${nextId()}" name="Tbl30"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid>${rowsXml}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+  }
+
+  function buildKhmerSlideTemplatePptxBase64(spec) {
+    const covPng = renderSlidePngBytes(spec, true);
+    const cntPng = renderSlidePngBytes(spec, false);
+    const sw = 960, sh = 540;
+
+    const dk = spec.dk.replace("#", "");
+    const dk2 = spec.dk2.replace("#", "");
+    const acc = spec.acc.replace("#", "");
+    const accSoft = spec.accSoft.replace("#", "");
+    const acc2 = (spec.acc2 || spec.acc).replace("#", "");
+    const titleLt = spec.titleLt.replace("#", "");
+    const lt = spec.lt.replace("#", "");
+    const headFont = "Khmer OS Muol Light";
+    const bodyFont = "Khmer OS Siemreap";
+    const altFont = "Khmer OS Battambang";
+    const greenHex = "2B7A3B", crimsonHex = "B82B2B", tealHex = "14707A", slateHex = "555555";
+
+    const totalPages = 34;
+    let slideOverrides = "";
+    let slideIdLst = "";
+    let slideRelsXml = "";
+    for (let p = 1; p <= totalPages; p++) {
+      slideOverrides += `  <Override PartName="/ppt/slides/slide${p}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n`;
+      slideIdLst += `<p:sldId id="${255 + p}" r:id="rId${1 + p}"/>`;
+      slideRelsXml += `  <Relationship Id="rId${1 + p}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${p}.xml"/>\n`;
+    }
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Default Extension="png" ContentType="image/png"/>
+  <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
+${slideOverrides}  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout3.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/slideLayouts/slideLayout4.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
+  <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
+  <Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>
+</Types>`;
+
+    const rootRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>
+</Relationships>`;
+
+    const presXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
+  <p:sldIdLst>${slideIdLst}</p:sldIdLst>
+  <p:sldSz cx="12192000" cy="6858000"/>
+  <p:notesSz cx="6858000" cy="9144000"/>
+</p:presentation>`;
+
+    const presRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
+${slideRelsXml}</Relationships>`;
+
+    const wrapSlide = (shapesXml, isCovBg, layoutIdx) => ({
+      xml: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" showMasterSp="0">
+  <p:cSld>
+    <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
+    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${shapesXml}</p:spTree>
+  </p:cSld>
+</p:sld>`,
+      rels: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout${layoutIdx}.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${isCovBg ? "cover_hol.png" : "content_hol.png"}"/>
+</Relationships>`
+    });
+
+    const pIcon = (nextId, name, cx, cy, d, fillHex, lineHex, glyph, glyphHex) =>
+      pSp(nextId(), name, "ellipse", cx - d * 0.5, cy - d * 0.5, d, d, fillHex, 0, lineHex, lineHex ? 1.4 : 0, {
+        text: glyph, font: "Segoe UI Symbol", sz: d * 0.44, color: glyphHex, align: "ctr", bold: true
+      });
+
+    const slides = [];
+    for (let page = 1; page <= totalPages; page++) {
+      let _id = 2;
+      const nextId = () => _id++;
+      let shXml = "";
+
+      if (page === 1 || page === 2 || page === 34) {
+        shXml += pSp(nextId(), "CoverArc1", "ellipse", sw * 0.66, -sh * 0.24, sw * 0.48, sw * 0.48, dk2, 65, null, 0, null);
+        shXml += pSp(nextId(), "CoverArc2", "ellipse", -sw * 0.12, sh * 0.60, sw * 0.32, sw * 0.32, dk2, 65, null, 0, null);
+        shXml += pLine(nextId(), "BorderTop", 18, 18, sw - 18, 18, acc, 2.5);
+        shXml += pLine(nextId(), "BorderBot", 18, sh - 18, sw - 18, sh - 18, acc, 2.5);
+        shXml += pLine(nextId(), "BorderLeft", 18, 18, 18, sh - 18, acc, 2.5);
+        shXml += pLine(nextId(), "BorderRight", sw - 18, 18, sw - 18, sh - 18, acc, 2.5);
+        shXml += pKbachCorners(nextId, sw, sh, 28, sh - 28, 28, 44, acc, accSoft);
+        if (page === 1) {
+          shXml += pSp(nextId(), "EmblemFrameL", "ellipse", 44, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
+          shXml += pSp(nextId(), "EmblemFrameR", "ellipse", sw - 162, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
+          shXml += pLine(nextId(), "DividerL", sw * 0.28, sh * 0.44, sw * 0.48, sh * 0.44, acc, 2.2);
+          shXml += pLine(nextId(), "DividerR", sw * 0.52, sh * 0.44, sw * 0.72, sh * 0.44, acc, 2.2);
+          shXml += pSp(nextId(), "DividerDia", "diamond", sw * 0.50 - 8, sh * 0.44 - 8, 16, 16, acc, 0, accSoft, 1, null);
+          shXml += pSp(nextId(), "MetaCard", "roundRect", sw * 0.06, sh * 0.715, sw * 0.88, sh * 0.205, dk2, 65, acc, 1.25, null);
+          shXml += pSp(nextId(), "InstBox", "rect", sw * 0.19, 38, sw * 0.62, 110, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: "FFFFFF", align: "ctr" });
+          shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.09, sh * 0.47, sw * 0.82, 112, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 28, color: accSoft, align: "ctr" });
+          shXml += pSp(nextId(), "MetaBoxL", "rect", sw * 0.08, sh * 0.735, sw * 0.40, sh * 0.165, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+          shXml += pSp(nextId(), "MetaBoxR", "rect", sw * 0.52, sh * 0.735, sw * 0.40, sh * 0.165, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: accSoft, align: "l" });
+          slides.push(wrapSlide(shXml, true, 1));
+        } else if (page === 2) {
+          shXml += pSp(nextId(), "SecRibbon", "rect", 68, sh * 0.24, 10, sh * 0.52, acc, 0, null, 0, null);
+          shXml += pIcon(nextId, "SecIcon", 148, sh * 0.33, 54, acc, "FFFFFF", "\u2756", dk2);
+          shXml += pSp(nextId(), "SecTitle", "rect", 190, sh * 0.26, sw - 260, 92, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "l" });
+          shXml += pSp(nextId(), "SecSub", "rect", 190, sh * 0.46, sw - 260, 110, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 17, color: accSoft, align: "l" });
+          slides.push(wrapSlide(shXml, true, 3));
+        } else {
+          shXml += pIcon(nextId, "EndIcon", sw * 0.5, sh * 0.28, 88, acc, "FFFFFF", "\u2726", dk2);
+          shXml += pLine(nextId(), "EndDiv", sw * 0.26, sh * 0.54, sw * 0.74, sh * 0.54, acc, 2.0);
+          shXml += pSp(nextId(), "EndTitle", "rect", sw * 0.14, sh * 0.39, sw * 0.72, 70, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "ctr" });
+          shXml += pSp(nextId(), "EndSub", "rect", sw * 0.14, sh * 0.57, sw * 0.72, 90, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 16, color: accSoft, align: "ctr" });
+          slides.push(wrapSlide(shXml, true, 3));
+        }
+        continue;
+      }
+
+      shXml += pHeaderShapes(nextId, sw, sh, dk, dk2, acc, accSoft, titleLt, headFont);
+
+      if (page === 3) {
+        for (let k = 0; k < 5; k++) {
+          const y = 128 + k * 74, c = k % 2 === 0 ? dk : acc2;
+          shXml += pSp(nextId(), `AgCard_${k}`, "roundRect", 88, y, sw - 140, 58, "FFFFFF", 85, acc, 1.1, null);
+          shXml += pIcon(nextId, `AgNum_${k}`, 64, y + 29, 44, c, acc, String(k + 1), "FFFFFF");
+          shXml += pSp(nextId(), `AgTxt_${k}`, "rect", 102, y + 6, sw - 170, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 15, color: "222222", align: "l" });
+        }
+      } else if (page === 4) {
+        const gl = ["?", "\u25A4", "\u2696", "\u2726", "\u25CE"], cols = [dk2, dk, acc2, dk, dk2], cw = (sw - 104) / 5;
+        for (let k = 0; k < 5; k++) {
+          const cx = 42 + k * (cw + 5);
+          shXml += pSp(nextId(), `Chev_${k}`, "chevron", cx, 130, cw, 88, cols[k], 0, acc, 1.2, null);
+          shXml += pIcon(nextId, `ChevIc_${k}`, cx + cw * 0.5, 254, 46, acc, dk2, gl[k], dk2);
+          shXml += pSp(nextId(), `ChevCard_${k}`, "roundRect", cx + 4, 290, cw - 8, 114, "FFFFFF", 78, acc, 1, null);
+          shXml += pSp(nextId(), `ChevTxt_${k}`, "rect", cx + 8, 296, cw - 16, 102, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
+        }
+        shXml += pSp(nextId(), "Cb4", "roundRect", 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Cp4", "roundRect", 52, sh - 83, 110, 34, acc, 0, null, 0, null);
+        shXml += pSp(nextId(), "Ct4", "rect", 172, sh - 88, sw - 224, 44, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "l" });
+      } else if (page === 5) {
+        shXml += pSp(nextId(), "Df0", "ellipse", 48, 210, 130, 64, dk2, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Da1", "rightArrow", 186, 230, 32, 24, acc, 0, null, 0, null);
+        shXml += pSp(nextId(), "Df1", "roundRect", 226, 198, 175, 88, dk, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Da2", "rightArrow", 409, 230, 32, 24, acc, 0, null, 0, null);
+        shXml += pSp(nextId(), "Df2", "diamond", 448, 172, 164, 140, acc, 0, dk2, 1.5, null);
+        shXml += pSp(nextId(), "Da3", "rightArrow", 620, 230, 34, 24, greenHex, 0, null, 0, null);
+        shXml += pSp(nextId(), "Df3", "roundRect", 662, 194, 250, 96, greenHex, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Da4", "downArrow", 518, 322, 24, 32, crimsonHex, 0, null, 0, null);
+        shXml += pSp(nextId(), "Df4", "roundRect", 416, 364, 228, 76, crimsonHex, 0, acc, 1.4, null);
+      } else if (page === 6) {
+        const cw = (sw - 126) * 0.5, rl = 42 + cw + 42;
+        shXml += pSp(nextId(), "C6L", "roundRect", 42, 128, cw, sh - 236, dk, 0, acc, 1.5, null);
+        shXml += pIcon(nextId, "Ic6L", 88, 170, 46, acc, null, "?", dk2);
+        shXml += pLine(nextId(), "D6L", 60, 206, 42 + cw - 18, 206, acc, 1.2);
+        shXml += pSp(nextId(), "T6L", "rect", 122, 148, cw - 96, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: accSoft, align: "l" });
+        shXml += pSp(nextId(), "B6L", "rect", 58, 216, cw - 32, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+        shXml += pIcon(nextId, "Ic6M", sw * 0.5, 128 + (sh - 236) * 0.5, 40, acc, "FFFFFF", "\u279C", dk2);
+        shXml += pSp(nextId(), "C6R", "roundRect", rl, 128, cw, sh - 236, "FFFFFF", 86, acc, 1.2, null);
+        shXml += pSp(nextId(), "S6R", "rect", rl, 146, 7, sh - 272, acc, 0, null, 0, null);
+        shXml += pIcon(nextId, "Ic6R", rl + 48, 170, 46, dk2, acc, "\u25CE", acc);
+        shXml += pLine(nextId(), "D6R", rl + 20, 206, rl + cw - 18, 206, acc, 1.2);
+        shXml += pSp(nextId(), "T6R", "rect", rl + 82, 148, cw - 96, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: titleLt, align: "l" });
+        shXml += pSp(nextId(), "B6R", "rect", rl + 20, 216, cw - 36, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "222222", align: "l" });
+        shXml += pSp(nextId(), "Cb6", "roundRect", 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Cp6", "roundRect", 52, sh - 83, 110, 34, acc, 0, null, 0, null);
+        shXml += pSp(nextId(), "Ct6", "rect", 172, sh - 88, sw - 224, 44, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "l" });
+      } else if (page === 7) {
+        const cols = [dk, acc2, tealHex], gl = ["\u2605", "\u2726", "\u2713"], cw = (sw - 124) / 3;
+        for (let k = 0; k < 3; k++) {
+          const cx = 42 + k * (cw + 20);
+          shXml += pSp(nextId(), `P7_${k}`, "roundRect", cx, 134, cw, sh - 180, "FFFFFF", 88, cols[k], 1.3, null);
+          shXml += pSp(nextId(), `C7_${k}`, "rect", cx, 134, cw, 56, cols[k], 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic7_${k}`, cx + cw * 0.5, 190, 48, acc, "FFFFFF", gl[k], dk2);
+          shXml += pSp(nextId(), `H7_${k}`, "rect", cx + 10, 140, cw - 20, 34, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: "FFFFFF", align: "ctr" });
+          shXml += pSp(nextId(), `B7_${k}`, "rect", cx + 14, 224, cw - 28, sh - 282, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 13.5, color: "222222", align: "l" });
+        }
+      } else if (page === 8) {
+        shXml += pSp(nextId(), "Sp8", "rect", 82, 170, sw - 164, 6, acc, 0, null, 0, null);
+        const gl = ["\u2756", "\u2699", "\u2605", "\u2713"], cols = [dk2, acc, acc2, dk], cw = (sw - 126) / 4;
+        for (let k = 0; k < 4; k++) {
+          const cx = 42 + k * (cw + 14), mx = cx + cw * 0.5;
+          shXml += pLine(nextId(), `Vl8_${k}`, mx, 174, mx, 224, acc, 1.8);
+          shXml += pIcon(nextId, `Ic8_${k}`, mx, 173, 46, cols[k], "FFFFFF", gl[k], "FFFFFF");
+          shXml += pSp(nextId(), `Pc8_${k}`, "roundRect", cx, 224, cw, sh - 274, "FFFFFF", 88, cols[k], 1.25, null);
+          shXml += pSp(nextId(), `Cap8_${k}`, "rect", cx, 224, cw, 34, cols[k], 0, null, 0, null);
+          shXml += pSp(nextId(), `Ph8_${k}`, "rect", cx + 6, 226, cw - 12, 30, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 13, color: "FFFFFF", align: "ctr" });
+          shXml += pSp(nextId(), `Pb8_${k}`, "rect", cx + 8, 266, cw - 16, sh - 324, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+        }
+      } else if (page === 9) {
+        const cols = [greenHex, crimsonHex, acc2, dk], gl = ["S", "W", "O", "T"], cw = (sw - 116) * 0.5, ch = (sh - 196) * 0.5;
+        for (let k = 0; k < 4; k++) {
+          const cx = k % 2 === 0 ? 46 : 46 + cw + 24, cy = k < 2 ? 128 : 128 + ch + 18;
+          shXml += pSp(nextId(), `Sw9_${k}`, "roundRect", cx, cy, cw, ch, "FFFFFF", 85, cols[k], 1.5, null);
+          shXml += pSp(nextId(), `Sws9_${k}`, "rect", cx, cy, 10, ch, cols[k], 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic9_${k}`, cx + 38, cy + 32, 36, cols[k], null, gl[k], "FFFFFF");
+          shXml += pSp(nextId(), `Swt9_${k}`, "rect", cx + 64, cy + 12, cw - 76, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: cols[k], align: "l" });
+          shXml += pSp(nextId(), `Swb9_${k}`, "rect", cx + 20, cy + 54, cw - 30, ch - 62, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+        }
+        shXml += pSp(nextId(), "Swc9", "diamond", sw * 0.5 - 22, 128 + ch + 9 - 22, 44, 44, acc, 0, "FFFFFF", 2, null);
+      } else if (page === 10) {
+        const cols = [dk, acc2, greenHex], gl = ["\u2B07", "\u2699", "\u2713"], cw = (sw - 172) / 3;
+        for (let k = 0; k < 3; k++) {
+          const cx = 42 + k * (cw + 44);
+          shXml += pSp(nextId(), `Ip10_${k}`, "roundRect", cx, 148, cw, 240, "FFFFFF", 88, cols[k], 1.5, null);
+          shXml += pSp(nextId(), `Iph10_${k}`, "rect", cx, 148, cw, 44, cols[k], 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic10_${k}`, cx + cw * 0.5, 192, 44, acc, "FFFFFF", gl[k], dk2);
+          shXml += pSp(nextId(), `Ipb10_${k}`, "rect", cx + 12, 224, cw - 24, 152, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+          if (k < 2) shXml += pSp(nextId(), `Ipa10_${k}`, "rightArrow", cx + cw + 7, 250, 30, 28, acc, 0, null, 0, null);
+        }
+        shXml += pSp(nextId(), "Ipf10", "roundRect", 42, sh - 102, sw - 84, 54, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Ipt10", "rect", 58, sh - 96, sw - 116, 42, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
+      } else if (page === 11) {
+        const cols = [dk, acc2, tealHex, greenHex], gl = ["P", "D", "C", "A"], cw = 340, ch = 152;
+        const pos = [[90, 132], [sw - 90 - cw, 132], [sw - 90 - cw, 316], [90, 316]];
+        for (let k = 0; k < 4; k++) {
+          shXml += pSp(nextId(), `Pd11_${k}`, "roundRect", pos[k][0], pos[k][1], cw, ch, "FFFFFF", 88, cols[k], 1.5, null);
+          shXml += pIcon(nextId, `Ic11_${k}`, pos[k][0] + 34, pos[k][1] + 34, 40, cols[k], null, gl[k], "FFFFFF");
+          shXml += pSp(nextId(), `Pdb11_${k}`, "rect", pos[k][0] + 62, pos[k][1] + 16, cw - 74, ch - 28, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+        shXml += pIcon(nextId, "Ic11C", sw * 0.5, 300, 84, acc, dk2, "\u21BB", dk2);
+      } else if (page === 12) {
+        const topW = 240, midW = 220, bw = 176;
+        shXml += pSp(nextId(), "Org0", "roundRect", sw * 0.5 - topW * 0.5, 128, topW, 56, dk2, 0, acc, 1.5, null);
+        shXml += pSp(nextId(), "Ot0", "rect", sw * 0.5 - topW * 0.5 + 8, 132, topW - 16, 48, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
+        shXml += pLine(nextId(), "Olv0", sw * 0.5, 184, sw * 0.5, 212, acc, 2);
+        shXml += pLine(nextId(), "Olh1", sw * 0.27, 212, sw * 0.73, 212, acc, 2);
+        const mx = [sw * 0.27 - midW * 0.5, sw * 0.73 - midW * 0.5];
+        for (let k = 0; k < 2; k++) {
+          const cx = mx[k] + midW * 0.5;
+          shXml += pLine(nextId(), `Olv1_${k}`, cx, 212, cx, 232, acc, 2);
+          shXml += pSp(nextId(), `Org1_${k}`, "roundRect", mx[k], 232, midW, 54, dk, 0, acc, 1.3, null);
+          shXml += pSp(nextId(), `Ot1_${k}`, "rect", mx[k] + 8, 236, midW - 16, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
+          shXml += pLine(nextId(), `Olv2_${k}`, cx, 286, cx, 326, acc, 1.6);
+        }
+        shXml += pLine(nextId(), "Olh2A", sw * 0.15, 326, sw * 0.39, 326, acc, 1.6);
+        shXml += pLine(nextId(), "Olh2B", sw * 0.61, 326, sw * 0.85, 326, acc, 1.6);
+        const bx = [sw * 0.15, sw * 0.39, sw * 0.61, sw * 0.85];
+        for (let k = 0; k < 4; k++) {
+          shXml += pLine(nextId(), `Olv3_${k}`, bx[k], 326, bx[k], 350, acc, 1.6);
+          shXml += pSp(nextId(), `Org2_${k}`, "roundRect", bx[k] - bw * 0.5, 350, bw, 118, "FFFFFF", 88, acc2, 1.25, null);
+          shXml += pSp(nextId(), `Ot2_${k}`, "rect", bx[k] - bw * 0.5 + 6, 356, bw - 12, 106, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 12.5, color: "222222", align: "ctr" });
+        }
+      } else if (page === 13 || page === 14) {
+        const levels = page === 13 ? 5 : 4, inv = page === 13, cols = [dk2, dk, acc2, tealHex, greenHex];
+        const rh = (sh - 190) / levels - 10;
+        for (let k = 0; k < levels; k++) {
+          const frac = inv ? (1 - k * 0.14) : (0.36 + k * 0.18), bw = 620 * frac;
+          const x = page === 14 ? (60 + (620 - bw) * 0.5) : (sw * 0.5 - bw * 0.5), y = 132 + k * (rh + 10);
+          shXml += pSp(nextId(), `Fp_${k}`, "roundRect", x, y, bw, rh, cols[k], 0, acc, 1.2, null);
+          shXml += pSp(nextId(), `Fpt_${k}`, "rect", x + 12, y + 4, bw - 24, rh - 8, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
+          if (page === 14) {
+            shXml += pSp(nextId(), `Fpr_${k}`, "roundRect", 700, y, sw - 742, rh, "FFFFFF", 85, cols[k], 1, null);
+            shXml += pSp(nextId(), `Fprb_${k}`, "rect", 708, y + 4, sw - 758, rh - 8, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+          }
+        }
+      } else if (page === 15) {
+        shXml += pSp(nextId(), "V2L", "ellipse", sw * 0.5 - 260, 140, 310, 310, dk, 75, acc, 2, null);
+        shXml += pSp(nextId(), "V2R", "ellipse", sw * 0.5 - 50, 140, 310, 310, acc2, 75, acc, 2, null);
+        shXml += pIcon(nextId, "V2C", sw * 0.5, 295, 54, acc, "FFFFFF", "\u2605", dk2);
+        shXml += pSp(nextId(), "V2TL", "rect", sw * 0.5 - 235, 225, 170, 140, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "ctr" });
+        shXml += pSp(nextId(), "V2TR", "rect", sw * 0.5 + 65, 225, 170, 140, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "ctr" });
+      } else if (page === 16) {
+        shXml += pSp(nextId(), "V3A", "ellipse", sw * 0.5 - 130, 126, 260, 260, dk, 72, acc, 1.8, null);
+        shXml += pSp(nextId(), "V3B", "ellipse", sw * 0.5 - 220, 232, 260, 260, acc2, 72, acc, 1.8, null);
+        shXml += pSp(nextId(), "V3C", "ellipse", sw * 0.5 - 40, 232, 260, 260, tealHex, 72, acc, 1.8, null);
+        shXml += pIcon(nextId, "V3Ic", sw * 0.5, 305, 44, acc, "FFFFFF", "\u2726", dk2);
+      } else if (page === 17) {
+        const cx = sw * 0.5, cy = 310, cols = [dk, acc2, tealHex, greenHex, dk2, slateHex];
+        const pts = [[150, 170], [150, 310], [150, 450], [sw - 150, 170], [sw - 150, 310], [sw - 150, 450]];
+        for (let k = 0; k < 6; k++) {
+          shXml += pLine(nextId(), `Ml_${k}`, cx, cy, pts[k][0], pts[k][1], acc, 1.8);
+          shXml += pSp(nextId(), `Mb_${k}`, "roundRect", pts[k][0] - 110, pts[k][1] - 34, 220, 68, "FFFFFF", 88, cols[k], 1.5, null);
+          shXml += pSp(nextId(), `Ms_${k}`, "rect", pts[k][0] - 110, pts[k][1] - 34, 10, 68, cols[k], 0, null, 0, null);
+          shXml += pSp(nextId(), `Mt_${k}`, "rect", pts[k][0] - 94, pts[k][1] - 28, 198, 56, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+        shXml += pSp(nextId(), "Mhub", "ellipse", cx - 95, cy - 60, 190, 120, dk2, 0, acc, 2.2, null);
+        shXml += pSp(nextId(), "Mht", "rect", cx - 80, cy - 42, 160, 84, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: "FFFFFF", align: "ctr" });
+      } else if (page === 18) {
+        const cols = [dk2, dk, acc2, greenHex], starts = [260, 370, 500, 640], widths = [220, 260, 250, 240];
+        for (let k = 0; k < 4; k++) {
+          const y = 148 + k * 84;
+          shXml += pSp(nextId(), `Gl_${k}`, "roundRect", 42, y, 196, 58, "FFFFFF", 85, cols[k], 1.2, null);
+          shXml += pSp(nextId(), `Glt_${k}`, "rect", 50, y + 6, 180, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+          shXml += pSp(nextId(), `Gtr_${k}`, "rect", 254, y + 26, sw - 296, 6, "E2E8F0", 0, null, 0, null);
+          shXml += pSp(nextId(), `Gb_${k}`, "roundRect", starts[k], y + 10, widths[k], 38, cols[k], 0, acc, 1.2, null);
+          shXml += pSp(nextId(), `Gd_${k}`, "diamond", starts[k] + widths[k] - 12, y + 17, 24, 24, acc, 0, "FFFFFF", 1.2, null);
+        }
+      } else if (page === 19) {
+        shXml += pSp(nextId(), "Ax19", "rect", 56, 306, sw - 112, 6, acc, 0, null, 0, null);
+        const cols = [dk2, acc2, dk, greenHex];
+        for (let k = 0; k < 4; k++) {
+          const mx = 140 + k * 225, up = k % 2 === 0, cy = up ? 132 : 376;
+          shXml += pLine(nextId(), `L19_${k}`, mx, 309, mx, up ? 242 : 376, cols[k], 2);
+          shXml += pIcon(nextId, `Ic19_${k}`, mx, 309, 36, cols[k], "FFFFFF", String(k + 1), "FFFFFF");
+          shXml += pSp(nextId(), `C19_${k}`, "roundRect", mx - 98, cy, 196, 110, "FFFFFF", 88, cols[k], 1.4, null);
+          shXml += pSp(nextId(), `T19_${k}`, "rect", mx - 90, cy + 8, 180, 94, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
+        }
+      } else if (page === 20) {
+        const cols = [slateHex, acc2, dk, dk2];
+        for (let k = 0; k < 4; k++) {
+          const x = 52 + k * 214, h = 110 + k * 66, y = sh - 46 - h;
+          shXml += pSp(nextId(), `St20_${k}`, "roundRect", x, y, 200, h, cols[k], 0, acc, 1.3, null);
+          shXml += pSp(nextId(), `Stb20_${k}`, "rect", x + 10, y + 12, 180, h - 24, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
+        }
+        shXml += pIcon(nextId, "Ic20", sw - 125, 146, 54, acc, "FFFFFF", "\u265B", dk2);
+      } else if (page === 21) {
+        shXml += pLine(nextId(), "Fbsp", 60, 305, 700, 305, dk2, 4);
+        shXml += pSp(nextId(), "Fbhd", "roundRect", 700, 250, 210, 110, dk2, 0, acc, 1.8, null);
+        shXml += pSp(nextId(), "Fbht", "rect", 712, 260, 186, 90, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: "FFFFFF", align: "ctr" });
+        const cols = [dk, acc2, tealHex, greenHex], xs = [160, 430, 160, 430];
+        for (let k = 0; k < 4; k++) {
+          const top = k < 2, bx = xs[k], cy = top ? 142 : 386;
+          shXml += pLine(nextId(), `Fbr_${k}`, bx + 95, top ? 228 : 386, bx + 150, 305, acc, 2);
+          shXml += pSp(nextId(), `Fbc_${k}`, "roundRect", bx, cy, 220, 86, "FFFFFF", 88, cols[k], 1.4, null);
+          shXml += pSp(nextId(), `Fbt_${k}`, "rect", bx + 10, cy + 8, 200, 70, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+      } else if (page === 22) {
+        shXml += pSp(nextId(), "Gbl", "roundRect", 46, 168, 220, 310, slateHex, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Gbr", "roundRect", sw - 266, 168, 220, 310, greenHex, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Gbm", "chevron", 282, 238, sw - 564, 110, acc, 0, dk2, 1.4, null);
+        shXml += pSp(nextId(), "Gblt", "rect", 58, 184, 196, 278, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "FFFFFF", align: "ctr" });
+        shXml += pSp(nextId(), "Gbrt", "rect", sw - 254, 184, 196, 278, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "FFFFFF", align: "ctr" });
+        shXml += pSp(nextId(), "Gbmt", "rect", 298, 252, sw - 596, 82, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: dk2, align: "ctr" });
+      } else if (page === 23) {
+        const cols = [accSoft, acc, acc2, dk2], szs = [340, 260, 180, 100], cx = 250, cy = 310;
+        for (let k = 0; k < 4; k++) {
+          const ry = 148 + k * 84;
+          shXml += pSp(nextId(), `On_${k}`, "ellipse", cx - szs[k] * 0.5, cy - szs[k] * 0.5, szs[k], szs[k], cols[k], 0, "FFFFFF", 1.5, null);
+          shXml += pSp(nextId(), `Onc_${k}`, "roundRect", 468, ry, sw - 512, 68, "FFFFFF", 88, cols[k], 1.4, null);
+          shXml += pSp(nextId(), `Ons_${k}`, "rect", 468, ry, 10, 68, cols[k], 0, null, 0, null);
+          shXml += pSp(nextId(), `Ont_${k}`, "rect", 488, ry + 8, sw - 542, 52, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+      } else if (page === 24) {
+        const lCols = [dk2, acc2];
+        for (let r = 0; r < 2; r++) {
+          const ly = 136 + r * 184;
+          shXml += pSp(nextId(), `Swl_${r}`, "roundRect", 42, ly, sw - 84, 166, "FFFFFF", 75, lCols[r], 1.25, null);
+          shXml += pSp(nextId(), `Swh_${r}`, "rect", 42, ly, 148, 166, lCols[r], 0, null, 0, null);
+          shXml += pSp(nextId(), `Swht_${r}`, "rect", 50, ly + 18, 132, 130, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
+          for (let c = 0; c < 3; c++) {
+            const sx = 212 + c * 238;
+            shXml += pSp(nextId(), `Swb_${r}_${c}`, "roundRect", sx, ly + 26, 206, 114, "FFFFFF", 0, lCols[r], 1.3, null);
+            shXml += pSp(nextId(), `Swbt_${r}_${c}`, "rect", sx + 10, ly + 34, 186, 98, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
+            if (c < 2) shXml += pSp(nextId(), `Swa_${r}_${c}`, "rightArrow", sx + 211, ly + 71, 22, 22, acc, 0, null, 0, null);
+          }
+        }
+      } else if (page === 25) {
+        const cols = [dk2, greenHex, acc2], pcts = [0.85, 0.72, 0.92], cw = (sw - 124) / 3;
+        for (let k = 0; k < 3; k++) {
+          const cx = 42 + k * (cw + 20);
+          shXml += pSp(nextId(), `Kp_${k}`, "roundRect", cx, 136, cw, 226, "FFFFFF", 88, cols[k], 1.5, null);
+          shXml += pSp(nextId(), `Kpv_${k}`, "rect", cx + 14, 154, cw - 28, 76, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 32, color: cols[k], align: "ctr", bold: true });
+          shXml += pSp(nextId(), `Kpl_${k}`, "rect", cx + 14, 232, cw - 28, 64, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "ctr" });
+          shXml += pSp(nextId(), `Kpb_${k}`, "roundRect", cx + 24, 320, cw - 48, 14, "E2E8F0", 0, null, 0, null);
+          shXml += pSp(nextId(), `Kpf_${k}`, "roundRect", cx + 24, 320, (cw - 48) * pcts[k], 14, cols[k], 0, null, 0, null);
+        }
+        shXml += pSp(nextId(), "Kpsum", "roundRect", 42, 384, sw - 84, 110, dk, 0, acc, 1.25, null);
+        shXml += pSp(nextId(), "Kpst", "rect", 60, 396, sw - 120, 86, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+      } else if (page === 26) {
+        shXml += pSp(nextId(), "Qbg", "roundRect", 70, 144, sw - 140, 320, dk2, 0, acc, 2, null);
+        shXml += pSp(nextId(), "Qbar", "rect", 70, 144, 14, 320, acc, 0, null, 0, null);
+        shXml += pIcon(nextId, "IcQ", 140, 206, 60, acc, "FFFFFF", "\u275D", dk2);
+        shXml += pLine(nextId(), "Qdiv", 190, 390, sw - 130, 390, acc, 1.4);
+        shXml += pSp(nextId(), "Qt", "rect", 186, 174, sw - 296, 198, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: "FFFFFF", align: "l" });
+        shXml += pSp(nextId(), "Qa", "rect", 186, 400, sw - 296, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: accSoft, align: "l" });
+      } else if (page === 27) {
+        const cw = (sw - 108) * 0.5, rx = 42 + cw + 24;
+        shXml += pSp(nextId(), "Pr1", "roundRect", 42, 128, cw, 232, "FFFFFF", 88, greenHex, 1.5, null);
+        shXml += pSp(nextId(), "Prh1", "rect", 42, 128, cw, 42, greenHex, 0, null, 0, null);
+        shXml += pIcon(nextId, "IcPr1", 72, 149, 32, "FFFFFF", null, "\u2713", greenHex);
+        shXml += pSp(nextId(), "Prt1", "rect", 56, 180, cw - 28, 168, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+        shXml += pSp(nextId(), "Pr2", "roundRect", rx, 128, cw, 232, "FFFFFF", 88, crimsonHex, 1.5, null);
+        shXml += pSp(nextId(), "Prh2", "rect", rx, 128, cw, 42, crimsonHex, 0, null, 0, null);
+        shXml += pIcon(nextId, "IcPr2", rx + 30, 149, 32, "FFFFFF", null, "!", crimsonHex);
+        shXml += pSp(nextId(), "Prt2", "rect", rx + 14, 180, cw - 28, 168, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+        shXml += pSp(nextId(), "Pr3", "roundRect", 42, 378, sw - 84, 118, dk2, 0, acc, 1.5, null);
+        shXml += pSp(nextId(), "Prt3", "rect", 60, 390, sw - 120, 94, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+      } else if (page === 28) {
+        const cols = [dk2, acc2, tealHex, dk, greenHex, acc];
+        for (let k = 0; k < 6; k++) {
+          const r = Math.floor(k / 3), c = k % 3;
+          const x = 52 + c * 170 + (r === 1 ? 85 : 0), y = 148 + r * 144;
+          shXml += pSp(nextId(), `Hex_${k}`, "hexagon", x, y, 152, 132, cols[k], 0, accSoft, 1.4, null);
+          shXml += pSp(nextId(), `Hext_${k}`, "rect", x + 16, y + 24, 120, 84, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "ctr" });
+        }
+        shXml += pSp(nextId(), "Hexs", "roundRect", 640, 136, sw - 682, sh - 186, "FFFFFF", 86, acc, 1.4, null);
+        shXml += pSp(nextId(), "Hexst", "rect", 654, 150, sw - 710, sh - 214, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+      } else if (page === 29) {
+        shXml += pSp(nextId(), "VisL", "roundRect", 42, 132, 380, sh - 182, "FFFFFF", 80, acc, 1.6, null);
+        shXml += pIcon(nextId, "IcV29", 232, 132 + (sh - 182) * 0.5, 64, dk2, acc, "\u25A3", acc);
+        const cols = [dk2, acc2, tealHex, greenHex];
+        for (let k = 0; k < 4; k++) {
+          const y = 132 + k * 90;
+          shXml += pSp(nextId(), `Vr_${k}`, "roundRect", 464, y, sw - 506, 76, "FFFFFF", 88, cols[k], 1.25, null);
+          shXml += pIcon(nextId, `IcVr_${k}`, 496, y + 38, 40, cols[k], null, String(k + 1), "FFFFFF");
+          shXml += pSp(nextId(), `Vrt_${k}`, "rect", 526, y + 8, sw - 580, 60, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+      } else if (page === 30) {
+        shXml += pTable5x4(nextId, 42, 134, sw - 84, sh - 190, dk2, headFont, bodyFont);
+      } else if (page === 31) {
+        shXml += pLine(nextId(), "Sp31", sw * 0.5, 134, sw * 0.5, sh - 56, acc, 2.5);
+        const cols = [dk2, acc2, greenHex];
+        for (let k = 0; k < 3; k++) {
+          const y = 138 + k * 116, left = k % 2 === 0, cx = left ? 56 : sw * 0.5 + 44, cw = sw * 0.5 - 100;
+          shXml += pSp(nextId(), `Ac31_${k}`, "roundRect", cx, y, cw, 96, "FFFFFF", 88, cols[k], 1.4, null);
+          shXml += pIcon(nextId, `Ic31_${k}`, sw * 0.5, y + 48, 44, cols[k], "FFFFFF", String(k + 1), "FFFFFF");
+          shXml += pSp(nextId(), `Act31_${k}`, "rect", cx + 14, y + 10, cw - 28, 76, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        }
+      } else if (page === 32) {
+        const sw2 = (sw - 108) * 0.5, bCols = [dk2, dk, acc, acc2, greenHex], bH = [90, 145, 120, 178, 155];
+        shXml += pSp(nextId(), "St32A", "roundRect", 42, 130, sw2, 92, dk2, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "St32B", "roundRect", 42 + sw2 + 24, 130, sw2, 92, acc2, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "St32AT", "rect", 56, 140, sw2 - 28, 72, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 18, color: "FFFFFF", align: "ctr" });
+        shXml += pSp(nextId(), "St32BT", "rect", 56 + sw2 + 24, 140, sw2 - 28, 72, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 18, color: "FFFFFF", align: "ctr" });
+        shXml += pSp(nextId(), "Bcard32", "roundRect", 42, 238, sw - 84, sh - 286, "FFFFFF", 88, acc, 1.25, null);
+        for (let b = 0; b < 5; b++) {
+          shXml += pSp(nextId(), `Bar32_${b}`, "rect", 110 + b * 155, sh - 76 - bH[b], 82, bH[b], bCols[b], 0, null, 0, null);
+        }
+      } else if (page === 33) {
+        const cx = sw * 0.5, cy = 312, R = 148, cols = [dk2, acc2, tealHex, greenHex, dk], gl = ["\u2605", "\u2699", "\u2726", "\u2696", "\u2713"];
+        shXml += pSp(nextId(), "Ring33", "ellipse", cx - R, cy - R, R * 2, R * 2, null, 0, acc, 3, null);
+        for (let k = 0; k < 5; k++) {
+          const ang = -Math.PI / 2 + k * (Math.PI * 2 / 5);
+          const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
+          shXml += pIcon(nextId, `Ic33_${k}`, nx, ny, 56, cols[k], "FFFFFF", gl[k], "FFFFFF");
+          const bx = nx < cx - 30 ? nx - 190 : (nx > cx + 30 ? nx + 40 : nx - 90);
+          const by = ny < cy - 50 ? ny - 54 : (ny > cy + 50 ? ny + 34 : ny - 26);
+          shXml += pSp(nextId(), `C33_${k}`, "roundRect", bx, by, 156, 54, "FFFFFF", 86, cols[k], 1.2, null);
+          shXml += pSp(nextId(), `T33_${k}`, "rect", bx + 6, by + 4, 144, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12, color: "222222", align: "ctr" });
+        }
+      }
+
+      slides.push(wrapSlide(shXml, false, 2));
+    }
+
+    const masterRel = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout2.xml"/>
+  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout3.xml"/>
+  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout4.xml"/>
+  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/content_hol.png"/>
+</Relationships>`;
+
+    const masterXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
+  <p:cSld>
+    <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId6"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
+    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree>
+  </p:cSld>
+  <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
+  <p:sldLayoutIdLst>
+    <p:sldLayoutId id="2147483649" r:id="rId1"/>
+    <p:sldLayoutId id="2147483650" r:id="rId2"/>
+    <p:sldLayoutId id="2147483651" r:id="rId3"/>
+    <p:sldLayoutId id="2147483652" r:id="rId4"/>
+  </p:sldLayoutIdLst>
+</p:sldMaster>`;
+
+    const layoutBaseRels = (withCoverImg) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
+  ${withCoverImg ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/cover_hol.png"/>' : ""}
+</Relationships>`;
+
+    const layout1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="title" showMasterSp="0">
+  <p:cSld name="Title Slide">
+    <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="GoldDivider"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="3657600" y="3120000"/><a:ext cx="4876800" cy="31750"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="975360" y="1097280"/><a:ext cx="10241280" cy="1851660"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="3200"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="Subtitle 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="1219200" y="3320000"/><a:ext cx="9753600" cy="1371600"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="2000"><a:solidFill><a:srgbClr val="${accSoft}"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sldLayout>`;
+
+    const layout2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="obj" showMasterSp="1">
+  <p:cSld name="Title and Content">
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="TitleAccentBar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="406400" y="965200"/><a:ext cx="57150" cy="508000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="584200" y="914400"/><a:ext cx="11023600" cy="609600"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="2200"><a:solidFill><a:srgbClr val="${titleLt}"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="Content Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="558800" y="1625600"/><a:ext cx="11074400" cy="4775200"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="1600"><a:solidFill><a:srgbClr val="222222"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sldLayout>`;
+
+    const layout3Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="secHead" showMasterSp="0">
+  <p:cSld name="Section Header">
+    <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
+    <p:spTree>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="SecRibbon"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="660400" y="1920240"/><a:ext cx="101600" cy="3017520"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="990600" y="1920240"/><a:ext cx="10541000" cy="1508760"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="2800"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+      <p:sp><p:nvSpPr><p:cNvPr id="4" name="Text Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="990600" y="3566160"/><a:ext cx="10541000" cy="1234440"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="1600"><a:solidFill><a:srgbClr val="${accSoft}"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
+    </p:spTree>
+  </p:cSld>
+</p:sldLayout>`;
+
+    const layout4Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" showMasterSp="1">
+  <p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+</p:sldLayout>`;
+
+    const themeXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="VthoeurnKhmerHol">
+  <a:themeElements>
+    <a:clrScheme name="VthoeurnKhmerHol">
+      <a:dk1><a:srgbClr val="222222"/></a:dk1>
+      <a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>
+      <a:dk2><a:srgbClr val="${titleLt}"/></a:dk2>
+      <a:lt2><a:srgbClr val="${lt}"/></a:lt2>
+      <a:accent1><a:srgbClr val="${dk}"/></a:accent1>
+      <a:accent2><a:srgbClr val="${acc}"/></a:accent2>
+      <a:accent3><a:srgbClr val="1F8D43"/></a:accent3>
+      <a:accent4><a:srgbClr val="0E888A"/></a:accent4>
+      <a:accent5><a:srgbClr val="743EB8"/></a:accent5>
+      <a:accent6><a:srgbClr val="D12B2B"/></a:accent6>
+      <a:hlink><a:srgbClr val="1E6CD4"/></a:hlink>
+      <a:folHlink><a:srgbClr val="743EB8"/></a:folHlink>
+    </a:clrScheme>
+    <a:fontScheme name="VthoeurnKhmerHol">
+      <a:majorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="Khmer OS Muol Light"/></a:majorFont>
+      <a:minorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="Khmer OS Siemreap"/></a:minorFont>
+    </a:fontScheme>
+    <a:fmtScheme name="VthoeurnKhmerHol"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>
+  </a:themeElements>
+</a:theme>`;
+
+    const entries = [
+      { name: "[Content_Types].xml", data: contentTypes },
+      { name: "_rels/.rels", data: rootRels },
+      { name: "ppt/presentation.xml", data: presXml },
+      { name: "ppt/_rels/presentation.xml.rels", data: presRels }
+    ];
+    for (let p = 1; p <= totalPages; p++) {
+      entries.push({ name: `ppt/slides/slide${p}.xml`, data: slides[p - 1].xml });
+      entries.push({ name: `ppt/slides/_rels/slide${p}.xml.rels`, data: slides[p - 1].rels });
+    }
+    entries.push(
+      { name: "ppt/slideLayouts/slideLayout1.xml", data: layout1Xml },
+      { name: "ppt/slideLayouts/_rels/slideLayout1.xml.rels", data: layoutBaseRels(true) },
+      { name: "ppt/slideLayouts/slideLayout2.xml", data: layout2Xml },
+      { name: "ppt/slideLayouts/_rels/slideLayout2.xml.rels", data: layoutBaseRels(false) },
+      { name: "ppt/slideLayouts/slideLayout3.xml", data: layout3Xml },
+      { name: "ppt/slideLayouts/_rels/slideLayout3.xml.rels", data: layoutBaseRels(true) },
+      { name: "ppt/slideLayouts/slideLayout4.xml", data: layout4Xml },
+      { name: "ppt/slideLayouts/_rels/slideLayout4.xml.rels", data: layoutBaseRels(false) },
+      { name: "ppt/slideMasters/slideMaster1.xml", data: masterXml },
+      { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: masterRel },
+      { name: "ppt/theme/theme1.xml", data: themeXml },
+      { name: "ppt/media/cover_hol.png", data: covPng },
+      { name: "ppt/media/content_hol.png", data: cntPng }
+    );
+    const zipBytes = VthoeurnChartEditor.buildZipBytes(entries);
+    return VthoeurnChartEditor.bytesToBase64(zipBytes);
+  }
+
+  function drawUniversitySeal(ctx, cx, cy, radius, prim, gold) {
+    ctx.fillStyle = "#FFFFFF";
+    ctx.beginPath(); ctx.arc(cx, cy, radius, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = gold; ctx.lineWidth = radius * 0.11;
+    ctx.beginPath(); ctx.arc(cx, cy, radius * 0.94, 0, Math.PI * 2); ctx.stroke();
+    ctx.strokeStyle = prim; ctx.lineWidth = radius * 0.04;
+    ctx.beginPath(); ctx.arc(cx, cy, radius * 0.72, 0, Math.PI * 2); ctx.stroke();
+
+    ctx.strokeStyle = rgba(gold, 0.55); ctx.lineWidth = radius * 0.04;
+    for (let i = -3; i <= 3; i++) {
+      const a = -Math.PI / 2 + i * 0.28;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - radius * 0.05);
+      ctx.lineTo(cx + Math.cos(a) * radius * 0.48, cy - radius * 0.05 + Math.sin(a) * radius * 0.48);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = prim; ctx.strokeStyle = gold; ctx.lineWidth = radius * 0.04;
+    ctx.beginPath();
+    ctx.moveTo(cx, cy + radius * 0.05);
+    ctx.lineTo(cx - radius * 0.42, cy - radius * 0.05);
+    ctx.lineTo(cx - radius * 0.42, cy + radius * 0.28);
+    ctx.lineTo(cx, cy + radius * 0.36);
+    ctx.lineTo(cx + radius * 0.42, cy + radius * 0.28);
+    ctx.lineTo(cx + radius * 0.42, cy - radius * 0.05);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillStyle = gold;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy - radius * 0.22, radius * 0.11, radius * 0.14, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawKhmerCrest(ctx, cx, cy, size, gold, darkShadow) {
+    ctx.fillStyle = gold;
+    ctx.strokeStyle = rgba(darkShadow, 0.65);
+    ctx.lineWidth = size * 0.015;
+    for (let i = -5; i <= 5; i++) {
+      const ang = -Math.PI / 2 + i * 0.16;
+      const len = size * (0.48 - Math.abs(i) * 0.03);
+      const w = size * 0.032;
+      const tipX = cx + Math.cos(ang) * len;
+      const tipY = cy + Math.sin(ang) * len;
+      const perpX = -Math.sin(ang) * w;
+      const perpY = Math.cos(ang) * w;
+      ctx.beginPath();
+      ctx.moveTo(cx - perpX, cy - perpY);
+      ctx.lineTo(tipX, tipY);
+      ctx.lineTo(cx + perpX, cy + perpY);
+      ctx.closePath(); ctx.fill();
+    }
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.24, cy + size * 0.05);
+    ctx.lineTo(cx + size * 0.24, cy + size * 0.05);
+    ctx.lineTo(cx + size * 0.16, cy + size * 0.22);
+    ctx.lineTo(cx - size * 0.16, cy + size * 0.22);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillRect(cx - size * 0.065, cy + size * 0.22, size * 0.13, size * 0.13);
+    ctx.beginPath();
+    ctx.moveTo(cx - size * 0.14, cy + size * 0.35);
+    ctx.lineTo(cx + size * 0.14, cy + size * 0.35);
+    ctx.lineTo(cx + size * 0.20, cy + size * 0.44);
+    ctx.lineTo(cx - size * 0.20, cy + size * 0.44);
+    ctx.closePath(); ctx.fill(); ctx.stroke();
+
+    ctx.fillRect(cx - size * 0.22, cy - size * 0.04, size * 0.44, size * 0.09);
+    ctx.strokeRect(cx - size * 0.22, cy - size * 0.04, size * 0.44, size * 0.09);
+  }
+
+  function renderCoverBookPngB64(spec) {
+    const w = 1240, h = 1754;
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+
+    const isDarkCover = (spec.ly === 0 || spec.ly === 4);
+    if (isDarkCover) {
+      paintHolBackground(ctx, w, h, spec.prim, spec.dk, mixHex(spec.prim, spec.acc, 0.45), spec.pat, true);
+      ctx.fillStyle = spec.acc;
+      ctx.fillRect(0, 0, 18, h);
+      ctx.fillRect(w - 18, 0, 18, h);
+      ctx.strokeStyle = rgba(spec.acc, 0.65); ctx.lineWidth = 2.5;
+      ctx.strokeRect(36, 36, w - 72, h - 72);
+      if (spec.ly === 4) {
+        ctx.strokeStyle = spec.acc; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.moveTo(60, 180); ctx.bezierCurveTo(w * 0.25, 40, w * 0.75, 40, w - 60, 180); ctx.stroke();
+        drawKbachCorner(ctx, 36, 36, 95, 0, spec.acc, spec.dk);
+        drawKbachCorner(ctx, w - 36, 36, 95, 1, spec.acc, spec.dk);
+        drawKbachCorner(ctx, w - 36, h - 36, 95, 2, spec.acc, spec.dk);
+        drawKbachCorner(ctx, 36, h - 36, 95, 3, spec.acc, spec.dk);
+      }
+    } else if (spec.ly === 1) {
+      paintHolBackground(ctx, w, h, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.prim, spec.pat, false);
+      ctx.strokeStyle = spec.prim; ctx.lineWidth = 6; ctx.strokeRect(44, 44, w - 88, h - 88);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(58, 58, w - 116, h - 116);
+      drawKbachCorner(ctx, 58, 58, 105, 0, spec.acc, spec.prim);
+      drawKbachCorner(ctx, w - 58, 58, 105, 1, spec.acc, spec.prim);
+      drawKbachCorner(ctx, w - 58, h - 58, 105, 2, spec.acc, spec.prim);
+      drawKbachCorner(ctx, 58, h - 58, 105, 3, spec.acc, spec.prim);
+    } else if (spec.ly === 2) {
+      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.fillStyle = spec.paper; ctx.fillRect(72, 72, w - 144, h - 144);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 5; ctx.strokeRect(72, 72, w - 144, h - 144);
+      ctx.strokeStyle = spec.prim; ctx.lineWidth = 2; ctx.strokeRect(86, 86, w - 172, h - 172);
+      drawKbachCorner(ctx, 86, 86, 84, 0, spec.acc, spec.prim);
+      drawKbachCorner(ctx, w - 86, 86, 84, 1, spec.acc, spec.prim);
+      drawKbachCorner(ctx, w - 86, h - 86, 84, 2, spec.acc, spec.prim);
+      drawKbachCorner(ctx, 86, h - 86, 84, 3, spec.acc, spec.prim);
+    } else if (spec.ly === 3) {
+      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, w, h);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 170, h); ctx.clip();
+      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.restore();
+      ctx.fillStyle = spec.acc; ctx.fillRect(170, 0, 12, h);
+      ctx.strokeStyle = rgba(spec.acc, 0.55); ctx.lineWidth = 2; ctx.strokeRect(210, 44, w - 254, h - 88);
+    } else {
+      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, w, h);
+      const hdrH = Math.round(h * 0.32);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, hdrH); ctx.clip();
+      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.restore();
+      ctx.fillStyle = spec.acc;
+      ctx.fillRect(0, hdrH, w, 10);
+      ctx.fillRect(0, h - 18, w, 18);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(40, 40, w - 80, h - 80);
+    }
+
+    const sealX = spec.ly === 3 ? (w + 170) * 0.5 : w * 0.5;
+    const sealY = spec.motto ? 285 : 230;
+    const divY = sealY + 325;
+    ctx.strokeStyle = spec.acc; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.moveTo(sealX - 240, divY); ctx.lineTo(sealX - 28, divY); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(sealX + 28, divY); ctx.lineTo(sealX + 240, divY); ctx.stroke();
+    ctx.fillStyle = spec.acc;
+    ctx.beginPath();
+    ctx.moveTo(sealX, divY - 12); ctx.lineTo(sealX + 12, divY);
+    ctx.lineTo(sealX, divY + 12); ctx.lineTo(sealX - 12, divY);
+    ctx.closePath(); ctx.fill();
+
+    return canvas.toDataURL("image/png").split(",")[1];
+  }
+
+  function renderCoverLogoPngB64(spec) {
+    const sz = 280;
+    const canvas = document.createElement("canvas");
+    canvas.width = sz; canvas.height = sz;
+    const ctx = canvas.getContext("2d");
+    drawUniversitySeal(ctx, sz * 0.5, sz * 0.5, sz * 0.44, spec.prim, spec.acc);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }
+
+  function renderCoverCrestPngB64(spec) {
+    const sz = 320;
+    const canvas = document.createElement("canvas");
+    canvas.width = sz; canvas.height = sz;
+    const ctx = canvas.getContext("2d");
+    drawKhmerCrest(ctx, sz * 0.5, sz * 0.5, sz * 0.86, spec.acc, spec.dk);
+    return canvas.toDataURL("image/png").split(",")[1];
+  }
+
+  function makeWordPicAnchor(idNum, name, relId, xEmu, yEmu, cxEmu, cyEmu, behindDoc) {
+    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + idNum}" behindDoc="${behindDoc ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000 + idNum}" name="${escXml(name)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${9000 + idNum}" name="${escXml(name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+  }
+
+  function makeWordTextBoxDrawing(idNum, xEmu, yEmu, cxEmu, cyEmu, parasXml) {
+    return `<w:r><w:rPr><w:noProof/></w:rPr><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659000 + idNum}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000 + idNum}" name="VTHOEURN_COVER_TXT_${idNum}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx><wps:bodyPr lIns="25400" tIns="12700" rIns="25400" bIns="12700" anchor="t"/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+  }
+
+  function makeWPara(runsXml, spaceAfterTwips) {
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="${spaceAfterTwips || 40}"/><w:jc w:val="center"/></w:pPr>${runsXml}</w:p>`;
+  }
+
+  function makeWRun(text, fontName, szHalfPt, hexColor, bold) {
+    const col = hexColor.replace("#", "");
+    return `<w:r><w:rPr><w:rFonts w:ascii="${escXml(fontName)}" w:hAnsi="${escXml(fontName)}" w:cs="${escXml(fontName)}"/><w:color w:val="${col}"/>${bold ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${szHalfPt}"/><w:szCs w:val="${szHalfPt}"/><w:noProof/></w:rPr><w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
+  }
+
+  function buildCoverBookWordOoxml(spec) {
+    const bgB64 = renderCoverBookPngB64(spec);
+    const logoB64 = renderCoverLogoPngB64(spec);
+    const crestB64 = renderCoverCrestPngB64(spec);
+    const pageW = 7560310; // A4 width in EMU (210mm)
+    const pageH = 10692130; // A4 height in EMU (297mm)
+    const isDarkFull = (spec.ly === 0 || spec.ly === 4);
+    const isDarkHeader = isDarkFull || spec.ly === 5;
+    const centerFrac = spec.ly === 3 ? (1.0 + 170 / 1240) * 0.5 : 0.5;
+    const boxW = pageW * (spec.ly === 3 ? 0.72 : 0.80);
+    const boxX = pageW * centerFrac - boxW * 0.5;
+    const sealY = spec.motto ? 285 : 230;
+
+    const bgAnchor = makeWordPicAnchor(0, "VTHOEURN_COVER_BG", "rIdImg1", 0, 0, pageW, pageH, true);
+    const logoSz = pageW * (246 / 1240);
+    const logoAnchor = makeWordPicAnchor(20, "VTHOEURN_COVER_LOGO", "rIdLogo", pageW * centerFrac - logoSz * 0.5, pageH * (sealY / 1754) - logoSz * 0.5, logoSz, logoSz, false);
+    const crestSz = pageW * (250 / 1240);
+    const crestAnchor = makeWordPicAnchor(21, "VTHOEURN_COVER_CREST", "rIdCrest", pageW * centerFrac - crestSz * 0.5, pageH * (1140 / 1754) - crestSz * 0.5, crestSz, crestSz, false);
+
+    let boxes = bgAnchor + logoAnchor + crestAnchor;
+    if (spec.motto) {
+      const mCol = isDarkHeader ? spec.acc : spec.prim;
+      boxes += makeWordTextBoxDrawing(1, boxX, pageH * 0.048, boxW, 560000,
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 23, mCol, false), 20) +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 23, mCol, false), 20));
+    }
+
+    const uniTop = pageH * ((sealY + 122) / 1754);
+    boxes += makeWordTextBoxDrawing(2, boxX, uniTop, boxW, 480000,
+      makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 33, isDarkHeader ? spec.acc : spec.prim, false), 20));
+    boxes += makeWordTextBoxDrawing(3, boxX, uniTop + 393700, boxW, 304800,
+      makeWPara(makeWRun("UNIVERSITY OF MANAGEMENT AND ECONOMICS", "Segoe UI", 19, isDarkHeader ? "#FFFFFF" : spec.sub, true), 20));
+
+    const titleTop = pageH * ((sealY + 355) / 1754);
+    boxes += makeWordTextBoxDrawing(4, boxX, titleTop, boxW, 711200,
+      makeWPara(makeWRun("សៀវភៅពន្យល់ស្លាយ", "Khmer OS Muol Light", 50, isDarkFull ? "#FFFFFF" : spec.txt, false), 20));
+    boxes += makeWordTextBoxDrawing(5, boxX, titleTop + 711200, boxW, 838200,
+      makeWPara(makeWRun("មាត្រា ១៧-២១ នៃរដ្ឋធម្មនុញ្ញកម្ពុជា", "Khmer OS Muol Light", 31, isDarkFull ? spec.acc : spec.prim, false), 40) +
+      makeWPara(makeWRun("ទល់នឹងទស្សនៈរបស់ប្លាតុង", "Khmer OS Muol Light", 31, isDarkFull ? spec.acc : spec.prim, false), 20));
+    boxes += makeWordTextBoxDrawing(6, boxX, titleTop + 1574800, boxW, 355600,
+      makeWPara(makeWRun("ស្តីពីបង្ហាញ • ការបកស្រាយច្បាប់ • ការប្រៀបធៀប", "Khmer OS Siemreap", 21, isDarkFull ? "#EAEAEA" : spec.sub, false), 20));
+
+    const botTop = pageH * 0.745;
+    const botBase = isDarkFull ? "#F5F5F5" : spec.txt;
+    const botHi = isDarkFull ? spec.acc : spec.prim;
+    boxes += makeWordTextBoxDrawing(7, boxX, botTop, boxW, 1460500,
+      makeWPara(makeWRun("និស្សិត៖ ", "Khmer OS Siemreap", 24, botBase, false) + makeWRun("អេង ចាន់ធឿន", "Khmer OS Siemreap", 24, botHi, true), 100) +
+      makeWPara(makeWRun("បរិញ្ញាបត្រជាន់ខ្ពស់ • ជំនាញរដ្ឋបាលសាធារណៈ", "Khmer OS Siemreap", 22, botBase, false), 100) +
+      makeWPara(makeWRun("បង្រៀនដោយ៖ លោកគ្រូ ", "Khmer OS Siemreap", 24, botBase, false) + makeWRun("បណ្ឌិត ហុង ឡុង", "Khmer OS Siemreap", 24, botHi, true), 40));
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" mc:Ignorable="w14 wp14">
+        <w:body><w:p>${boxes}</w:p></w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-officedocument.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_bg.png"/>
+        <Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_logo.png"/>
+        <Relationship Id="rIdCrest" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_crest.png"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/cover_bg.png" pkg:contentType="image/png">
+    <pkg:binaryData>${bgB64}</pkg:binaryData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/cover_logo.png" pkg:contentType="image/png">
+    <pkg:binaryData>${logoB64}</pkg:binaryData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/cover_crest.png" pkg:contentType="image/png">
+    <pkg:binaryData>${crestB64}</pkg:binaryData>
+  </pkg:part>
+</pkg:package>`;
+  }
+
+  async function insertSlideThemeMac(id) {
+    const spec = SLIDE_BY_ID[id];
+    if (!spec) throw new Error("រកមិនឃើញគំរូ Slide " + id);
+    const b64 = buildKhmerSlideTemplatePptxBase64(spec);
+    await PowerPoint.run(async (context) => {
+      try {
+        context.presentation.insertSlidesFromBase64(b64, {
+          formatting: PowerPoint.InsertSlideFormatting.keepSourceFormatting
+        });
+      } catch (e) {
+        context.presentation.insertSlidesFromBase64(b64);
+      }
+      await context.sync();
+    });
+    return "បានបន្ថែមគំរូ Slide ហូលខ្មែរ (ចុច New Slide បានរាប់មិនអស់)!";
+  }
+
+  async function insertCoverBookMac(id) {
+    const spec = COVER_BY_ID[id];
+    if (!spec) throw new Error("រកមិនឃើញគម្រប " + id);
+    const ooxml = buildCoverBookWordOoxml(spec);
+    await Word.run(async (context) => {
+      const body = context.document.body;
+      body.load("text");
+      await context.sync();
+      const hasBody = (body.text || "").trim().length > 0;
+      const startRange = body.getRange(Word.RangeLocation.start);
+      if (hasBody) {
+        startRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+        const covRange = context.document.body.getRange(Word.RangeLocation.start);
+        covRange.insertOoxml(ooxml, Word.InsertLocation.before);
+      } else {
+        startRange.insertOoxml(ooxml, Word.InsertLocation.replace);
+      }
+      await context.sync();
+    });
+    return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (អាចចុចកែអក្សរបាន)!";
+  }
+
+  global.VthoeurnKhmerTemplates = {
+    SLIDE_THEMES,
+    COVER_BOOKS,
+    insertSlideThemeMac,
+    insertCoverBookMac
+  };
+})(window);

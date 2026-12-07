@@ -689,6 +689,8 @@
   }
 
   global.VthoeurnChartEditor = {
+    buildZipBytes,
+    bytesToBase64,
     buildXlsxBytes,
     buildWordChartOoxmlWithData,
     buildNativeChartPptxBase64,

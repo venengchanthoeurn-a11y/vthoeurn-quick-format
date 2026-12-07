@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 15;
+  const CURRENT_MAC_VERSION = 16;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null;
 
@@ -59,6 +59,7 @@
         insertTemplate(tplKey, customWaText);
       });
     }
+    renderKhmerTemplatesUI();
     if (window.VthoeurnMacI18n) {
       window.VthoeurnMacI18n.setLang(window.VthoeurnMacI18n.getLang());
       if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
@@ -775,6 +776,62 @@
     }
   }
 
+  function renderKhmerTemplatesUI() {
+    const mount = document.getElementById("khmerTemplatesMount");
+    if (!mount || !window.VthoeurnKhmerTemplates) return;
+    const kt = window.VthoeurnKhmerTemplates;
+    const isPpt = isPowerPoint();
+    const isWord = currentHost === Office.HostType.Word;
+
+    let html = "";
+    if (isPpt || !isWord) {
+      html += `<div class="sub-group">
+        <div class="vis-acc-hdr"><span class="vis-grp-title">${t("គំរូ Slide ហូលខ្មែរ ៣០ ម៉ូដ (គ្មានអក្សរ • ចុច New Slide រាប់មិនអស់)", "30 Khmer Hol Slide Templates (Blank Master)")}</span><span class="vis-chev">▾</span></div>
+        <div class="btn-grid-2">`;
+      kt.SLIDE_THEMES.forEach(s => {
+        html += `<button class="btn vis-item" data-slide-tpl="${s.id}"><span class="vis-dot" style="background:linear-gradient(135deg,${s.dk},${s.acc})"></span><span class="vis-lbl">${s.label}</span></button>`;
+      });
+      html += `</div></div>`;
+    }
+    if (isWord || !isPpt) {
+      html += `<div class="sub-group">
+        <div class="vis-acc-hdr"><span class="vis-grp-title">${t("គម្រប Coverbook សាលា ៣០ ម៉ូដ (មានអក្សរគំរូស្រាប់)", "30 School Coverbooks (Sample Text)")}</span><span class="vis-chev">▾</span></div>
+        <div class="btn-grid-2">`;
+      kt.COVER_BOOKS.forEach(c => {
+        const bg = (c.ly === 1) ? c.paper : c.prim;
+        html += `<button class="btn vis-item" data-cover-tpl="${c.id}"><span class="vis-dot" style="background:${bg};border:2px solid ${c.acc}"></span><span class="vis-lbl">${c.label}</span></button>`;
+      });
+      html += `</div></div>`;
+    }
+    mount.innerHTML = html;
+
+    mount.querySelectorAll("[data-slide-tpl]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-slide-tpl");
+        try {
+          setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ...", "Applying Khmer Hol Slide Template..."));
+          const msg = await kt.insertSlideThemeMac(id);
+          setStatus(msg, "ok");
+        } catch (err) {
+          setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+        }
+      });
+    });
+
+    mount.querySelectorAll("[data-cover-tpl]").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const id = btn.getAttribute("data-cover-tpl");
+        try {
+          setStatus(t("កំពុងបង្កើតគម្រប Coverbook...", "Inserting School Coverbook..."));
+          const msg = await kt.insertCoverBookMac(id);
+          setStatus(msg, "ok");
+        } catch (err) {
+          setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+        }
+      });
+    });
+  }
+
   function openQuickChartsPicker() {
     const chartGroup = document.querySelector('.sub-group[data-vis-kind="chart"]');
     if (chartGroup) {
@@ -946,4 +1003,5 @@
     }
   }
 })();
+
 

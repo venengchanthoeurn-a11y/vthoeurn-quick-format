@@ -6,22 +6,63 @@
   const XML_NS = "http://www.w3.org/XML/1998/namespace";
   const PKG_NS = "http://schemas.openxmlformats.org/office/2006/xmlPackage";
 
+  const COMMON_KHMER_WORDS = [
+    "សាកលវិទ្យាល័យ", "គណៈកម្មាធិការ", "រដ្ឋធម្មនុញ្ញ", "ប្រជាពលរដ្ឋ", "ប្រវត្តិសាស្ត្រ",
+    "បច្ចេកវិទ្យា", "គោលនយោបាយ", "អភិវឌ្ឍន៍", "ទំនាក់ទំនង", "សកម្មភាព",
+    "សេដ្ឋកិច្ច", "ស្រាវជ្រាវ", "អន្តរជាតិ", "សាធារណៈ", "គោលការណ៍",
+    "គោលបំណង", "លទ្ធផល", "អរិយធម៌", "ភូមិសាស្ត្រ", "ព្រះមហាក្សត្រ",
+    "នយោបាយ", "វិទ្យាល័យ", "សហគមន៍", "រដ្ឋបាល", "ប្រព័ន្ធ",
+    "ស្ថាប័ន", "សេចក្តី", "សមាជិក", "ប្រជាជន", "គ្រប់គ្រង",
+    "ព្រមទាំង", "ដើម្បី", "សម្រាប់", "ជាមួយ", "ចំពោះ",
+    "ប៉ុន្តែ", "ទោះបី", "ដូច្នេះ", "ក្រសួង", "សង្គម",
+    "វប្បធម៌", "មាត្រា", "ប្រការ", "ជំពូក", "ផ្នែក",
+    "ច្បាប់", "អំពី", "រវាង", "ក្រោម", "សាលា",
+    "កម្រិត", "វិធី", "ស្តីពី", "ដោយ", "ក្នុង",
+    "ក្រៅ", "តាម", "ដល់", "ដែល", "នេះ",
+    "នោះ", "ទាំង", "អស់", "មួយ", "ត្រូវ",
+    "បាន", "មាន", "នឹង", "និង", "នៃ",
+    "លើ", "នៅ", "ពី", "ទៅ", "មក",
+    "ឱ្យ", "ជា", "គឺ", "មិន", "ការ", "ភាព"
+  ];
+
   function isKhmerLetter(c) {
-    return c >= "\u1780" && c <= "\u17DD";
+    const code = c.charCodeAt(0);
+    return (code >= 0x1780 && code <= 0x17D3) || code === 0x17D7 || code === 0x17DC || code === 0x17DD;
   }
   function isConsonantOrIndep(c) {
     return c >= "\u1780" && c <= "\u17B3";
   }
+  function isKhmerDigit(c) {
+    return c >= "\u17E0" && c <= "\u17E9";
+  }
+  function isAsciiAlphaNum(c) {
+    return (c >= "a" && c <= "z") || (c >= "A" && c <= "Z") || (c >= "0" && c <= "9");
+  }
+  function isClosingPunct(c) {
+    return "។៕៖ៗ៚៙,.;:?!)]}»\u201D\u2019\"'%-–—/".indexOf(c) !== -1;
+  }
+  function isOpeningPunct(c) {
+    return "([{«\u201C\u2018$".indexOf(c) !== -1;
+  }
   function isDependentVowelOrSign(c) {
     const code = c.charCodeAt(0);
-    return (code >= 0x17B6 && code <= 0x17D1) || code === 0x17CC || code === 0x17D3 || code === 0x17DD;
+    return (code >= 0x17B6 && code <= 0x17D1) || code === 0x17D3 || code === 0x17D6 || code === 0x17DD;
   }
   function isValidBreakPosition(text, pos) {
-    if (pos <= 0 || pos >= text.length) return false;
+    if (!text || pos <= 0 || pos >= text.length) return false;
     const prev = text[pos - 1];
     const curr = text[pos];
+    if (/\s/.test(prev) || /\s/.test(curr) || prev === "\u200B" || curr === "\u200B") return false;
     if (prev === "\u17D2" || curr === "\u17D2" || isDependentVowelOrSign(curr)) return false;
-    return isKhmerLetter(prev) && isConsonantOrIndep(curr);
+    if (isClosingPunct(curr) || isOpeningPunct(prev)) return false;
+    if (isAsciiAlphaNum(prev) && isAsciiAlphaNum(curr)) return false;
+    if (isKhmerDigit(prev) && isKhmerDigit(curr)) return false;
+
+    if (isKhmerLetter(prev) && isConsonantOrIndep(curr)) return true;
+    if (isKhmerLetter(prev) && (isKhmerDigit(curr) || isAsciiAlphaNum(curr) || isOpeningPunct(curr))) return true;
+    if ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»") &&
+        (isConsonantOrIndep(curr) || isKhmerDigit(curr))) return true;
+    return false;
   }
   function repairKhmerPdfText(raw) {
     if (!raw) return "";
@@ -62,7 +103,8 @@
     }
 
     s = s.replace(/[ \t]{2,}/g, " ");
-    s = s.replace(/[ \t]+([។៕៖ៗ\?!.,;:])/g, "$1");
+    s = s.replace(/[ \t]+([។៕៖ៗ៚\?!.,;:)\]\u00BB])/g, "$1");
+    s = s.replace(/([(\[\u00AB])[ \t]+/g, "$1");
     return s;
   }
 
@@ -79,69 +121,114 @@
   function containsKhmer(text) {
     return /[\u1780-\u17FF]/.test(text);
   }
-  function hasVowelOrCoengSyllableAfter(s, idx) {
+  function hasVowelAfterConsonant(s, idx) {
     let j = idx + 1;
-    let hasCoeng = false;
     while (j + 1 < s.length && s[j] === "\u17D2" && isConsonantOrIndep(s[j + 1])) {
-      hasCoeng = true;
       j += 2;
     }
-    if (j < s.length && isDependentVowelOrSign(s[j])) return true;
-    return hasCoeng && j < s.length;
+    return j < s.length && isDependentVowelOrSign(s[j]);
+  }
+  function skipKhmerCluster(s, idx) {
+    if (idx >= s.length) return idx;
+    let j = idx + 1;
+    while (j < s.length) {
+      if (s[j] === "\u17D2" && j + 1 < s.length && isConsonantOrIndep(s[j + 1])) {
+        j += 2;
+        continue;
+      }
+      if (isDependentVowelOrSign(s[j])) {
+        j++;
+        continue;
+      }
+      break;
+    }
+    return j;
+  }
+  function splitLongUnbrokenSegment(text, start, end, breakSet) {
+    const len = end - start;
+    if (len < 10) return;
+
+    let pos = start;
+    let matchedAny = false;
+    while (pos < end) {
+      let matched = null;
+      for (let w = 0; w < COMMON_KHMER_WORDS.length; w++) {
+        const word = COMMON_KHMER_WORDS[w];
+        if (pos + word.length <= end && text.startsWith(word, pos)) {
+          const after = pos + word.length;
+          if (after >= end || (!isDependentVowelOrSign(text[after]) && text[after] !== "\u17D2")) {
+            matched = word;
+            break;
+          }
+        }
+      }
+      if (matched) {
+        if (pos > start && isValidBreakPosition(text, pos)) breakSet.add(pos);
+        pos += matched.length;
+        if (pos < end && isValidBreakPosition(text, pos)) breakSet.add(pos);
+        matchedAny = true;
+      } else {
+        pos = skipKhmerCluster(text, pos);
+      }
+    }
+
+    if (!matchedAny && len >= 14) {
+      let cur = start;
+      let lastSplit = start;
+      while (cur < end) {
+        const next = skipKhmerCluster(text, cur);
+        if (cur - lastSplit >= 6 && next < end && isValidBreakPosition(text, cur)) {
+          const curHasVowel = hasVowelAfterConsonant(text, cur);
+          const curHasCoeng = (cur + 2 < end && text[cur + 1] === "\u17D2");
+          if (curHasVowel || curHasCoeng) {
+            breakSet.add(cur);
+            lastSplit = cur;
+          }
+        }
+        cur = next;
+      }
+    }
   }
 
   function segmentKhmerText(text) {
     if (!text || !containsKhmer(text)) return text;
     const clean = text.replace(/\u200B/g, "");
     const breakSet = new Set();
+    let usedSeg = false;
 
     if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
       try {
+        const WARM = "ការ ";
+        const padded = WARM + clean;
         const seg = new Intl.Segmenter("km", { granularity: "word" });
-        for (const part of seg.segment(clean)) {
-          const prev = part.index;
-          const pos = prev + part.segment.length;
-          if (pos - prev >= 6 && containsKhmer(part.segment)) {
-            let seenVowel = false;
-            let lastBreak = prev;
-            for (let k = prev; k < pos; k++) {
-              if (isDependentVowelOrSign(clean[k])) {
-                seenVowel = true;
-                continue;
-              }
-              if (k > prev && isValidBreakPosition(clean, k)) {
-                if ((seenVowel && hasVowelOrCoengSyllableAfter(clean, k)) || (k - lastBreak >= 8)) {
-                  breakSet.add(k);
-                  seenVowel = false;
-                  lastBreak = k;
-                }
-              }
-            }
+        usedSeg = true;
+        for (const part of seg.segment(padded)) {
+          const origPrev = part.index - WARM.length;
+          const origPos = origPrev + part.segment.length;
+          if (origPos > 0 && origPos < clean.length && isValidBreakPosition(clean, origPos)) {
+            breakSet.add(origPos);
           }
-          if (isValidBreakPosition(clean, pos)) {
-            breakSet.add(pos);
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 12) && containsKhmer(part.segment)) {
+            splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
       } catch (e) {
-        // Fallback below
+        usedSeg = false;
       }
     }
 
-    if (breakSet.size === 0) {
-      let seenVowel = false;
-      let lastBreak = 0;
-      for (let k = 0; k < clean.length; k++) {
-        if (isDependentVowelOrSign(clean[k])) {
-          seenVowel = true;
-          continue;
-        }
-        if (k > 0 && isValidBreakPosition(clean, k)) {
-          if ((seenVowel && hasVowelOrCoengSyllableAfter(clean, k)) || (k - lastBreak >= 8)) {
-            breakSet.add(k);
-            seenVowel = false;
-            lastBreak = k;
-          }
-        }
+    if (!usedSeg || (breakSet.size === 0 && clean.length >= 10)) {
+      splitLongUnbrokenSegment(clean, 0, clean.length, breakSet);
+    }
+
+    for (let i = 1; i < clean.length; i++) {
+      const prev = clean[i - 1];
+      const curr = clean[i];
+      const boundary =
+        (isKhmerLetter(prev) && (isKhmerDigit(curr) || isAsciiAlphaNum(curr) || isOpeningPunct(curr))) ||
+        ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»") && isConsonantOrIndep(curr));
+      if (boundary && isValidBreakPosition(clean, i)) {
+        breakSet.add(i);
       }
     }
 
@@ -150,8 +237,10 @@
     let out = "";
     let last = 0;
     for (const idx of indices) {
-      out += clean.slice(last, idx) + "\u200B";
-      last = idx;
+      if (idx > last && idx < clean.length) {
+        out += clean.slice(last, idx) + "\u200B";
+        last = idx;
+      }
     }
     out += clean.slice(last);
     return out;
@@ -327,32 +416,69 @@
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const jc = ensureChild(doc, pPr, W_NS, "jc", false);
       const pText = p.textContent || "";
-      jc.setAttributeNS(W_NS, "w:val", containsKhmer(pText) ? "thaiDistribute" : "both");
+      const hasKh = containsKhmer(pText);
+      jc.setAttributeNS(W_NS, "w:val", hasKh ? "thaiDistribute" : "both");
 
-      // Clean spaces and segment Khmer runs evenly without leaving big gaps
+      const wordWrap = ensureChild(doc, pPr, W_NS, "wordWrap", false);
+      wordWrap.setAttributeNS(W_NS, "w:val", "1");
+      const kinsoku = ensureChild(doc, pPr, W_NS, "kinsoku", false);
+      kinsoku.setAttributeNS(W_NS, "w:val", "1");
+      const autoDE = ensureChild(doc, pPr, W_NS, "autoSpaceDE", false);
+      autoDE.setAttributeNS(W_NS, "w:val", "0");
+      const autoDN = ensureChild(doc, pPr, W_NS, "autoSpaceDN", false);
+      autoDN.setAttributeNS(W_NS, "w:val", "0");
+      const snap = ensureChild(doc, pPr, W_NS, "snapToGrid", false);
+      snap.setAttributeNS(W_NS, "w:val", "0");
+      const adjRight = ensureChild(doc, pPr, W_NS, "adjustRightInd", false);
+      adjRight.setAttributeNS(W_NS, "w:val", "0");
+
+      // Strip uneven character spacing/width distortion and ensure noProof on all runs
       const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
       for (const r of runs) {
         if (isInsideMathOrDrawing(r)) continue;
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
         ensureChild(doc, rPr, W_NS, "noProof", false);
         removeDirectChild(rPr, W_NS, "spacing");
-
-        const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
-        for (const t of ts) {
-          let s = repairKhmerPdfText(t.textContent || "");
-          s = s.replace(/[ ]{2,}/g, " ");
-          s = segmentKhmerText(s);
-          t.textContent = s;
-          t.setAttributeNS(XML_NS, "xml:space", "preserve");
-        }
+        removeDirectChild(rPr, W_NS, "w");
       }
 
-      // Trim leading/trailing spaces on paragraph
+      // Segment across ALL <w:t> runs of the paragraph as a single unified string so words split across runs never break wrongly
       const allTs = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMathOrDrawing(t));
       if (allTs.length > 0) {
-        allTs[0].textContent = (allTs[0].textContent || "").replace(/^ +/, "");
-        const lastT = allTs[allTs.length - 1];
-        lastT.textContent = (lastT.textContent || "").replace(/ +$/, "");
+        const cleanedChunks = allTs.map(t => repairKhmerPdfText(t.textContent || ""));
+        let joined = cleanedChunks.join("");
+        joined = joined.replace(/[ ]{2,}/g, " ");
+        joined = joined.replace(/[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])/g, "$1");
+        joined = joined.replace(/([(\[\u00AB])[ ]+/g, "$1");
+        joined = joined.replace(/^ +| +$/g, "");
+
+        if (allTs.length === 1) {
+          allTs[0].textContent = segmentKhmerText(joined);
+          allTs[0].setAttributeNS(XML_NS, "xml:space", "preserve");
+        } else {
+          // Map boundaries across runs using unique run-marker tokens or cumulative length ratio
+          const rawTotal = cleanedChunks.reduce((acc, s) => acc + s.length, 0) || 1;
+          const segmented = segmentKhmerText(joined);
+          let cursor = 0;
+          let accRaw = 0;
+          for (let i = 0; i < allTs.length; i++) {
+            if (i === allTs.length - 1) {
+              allTs[i].textContent = segmented.slice(cursor);
+            } else {
+              accRaw += cleanedChunks[i].length;
+              let targetEnd = Math.round((accRaw / rawTotal) * segmented.length);
+              if (targetEnd < cursor) targetEnd = cursor;
+              if (targetEnd > segmented.length) targetEnd = segmented.length;
+              // Advance targetEnd out of any combining Khmer cluster so runs never split inside a cluster
+              while (targetEnd < segmented.length && (segmented[targetEnd] === "\u17D2" || isDependentVowelOrSign(segmented[targetEnd]) || segmented[targetEnd] === "\u200B" || (targetEnd > 0 && segmented[targetEnd - 1] === "\u17D2"))) {
+                targetEnd++;
+              }
+              allTs[i].textContent = segmented.slice(cursor, targetEnd);
+              cursor = targetEnd;
+            }
+            allTs[i].setAttributeNS(XML_NS, "xml:space", "preserve");
+          }
+        }
       }
     }
   }
