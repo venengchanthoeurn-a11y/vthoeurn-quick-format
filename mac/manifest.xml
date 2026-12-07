@@ -9,7 +9,7 @@
   <ProviderName>V-thoeurn</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="V-thoeurn (Quick Format)" />
-  <Description DefaultValue="V-thoeurn (Quick Format) v15 for Word &amp; PowerPoint on MacBook &amp; Windows: Khmer Spacing, Smart Justify, Clean AI &amp; Paste, Math Equations, TOC/Agenda, Language Switcher, and Interactive Excel Charts." />
+  <Description DefaultValue="V-thoeurn (Quick Format) v16 for Word &amp; PowerPoint on MacBook &amp; Windows: 30 Khmer Hol Slide Templates (34 pages each), 30 Coverbooks, Smart Khmer Justify, Clean AI &amp; Paste, Math Equations, TOC/Agenda, Language Switcher, and Interactive Excel Charts." />
   <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
