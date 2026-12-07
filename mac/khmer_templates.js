@@ -1083,16 +1083,16 @@ ${slideRelsXml}</Relationships>`;
     const titleTop = pageH * ((sealY + 355) / 1754);
     boxes += makeWordTextBoxDrawing(4, boxX, titleTop, boxW, 711200,
       makeWPara(makeWRun("សៀវភៅពន្យល់ស្លាយ", "Khmer OS Muol Light", 50, isDarkFull ? "#FFFFFF" : spec.txt, false), 20));
-    boxes += makeWordTextBoxDrawing(5, boxX, titleTop + 711200, boxW, 838200,
+    boxes += makeWordTextBoxDrawing(5, boxX, titleTop + 711200, boxW, 1117600,
       makeWPara(makeWRun("មាត្រា ១៧-២១ នៃរដ្ឋធម្មនុញ្ញកម្ពុជា", "Khmer OS Muol Light", 31, isDarkFull ? spec.acc : spec.prim, false), 40) +
       makeWPara(makeWRun("ទល់នឹងទស្សនៈរបស់ប្លាតុង", "Khmer OS Muol Light", 31, isDarkFull ? spec.acc : spec.prim, false), 20));
-    boxes += makeWordTextBoxDrawing(6, boxX, titleTop + 1574800, boxW, 355600,
+    boxes += makeWordTextBoxDrawing(6, boxX, titleTop + 1828800, boxW, 431800,
       makeWPara(makeWRun("ស្តីពីបង្ហាញ • ការបកស្រាយច្បាប់ • ការប្រៀបធៀប", "Khmer OS Siemreap", 21, isDarkFull ? "#EAEAEA" : spec.sub, false), 20));
 
-    const botTop = pageH * 0.745;
+    const botTop = pageH * 0.72;
     const botBase = isDarkFull ? "#F5F5F5" : spec.txt;
     const botHi = isDarkFull ? spec.acc : spec.prim;
-    boxes += makeWordTextBoxDrawing(7, boxX, botTop, boxW, 1460500,
+    boxes += makeWordTextBoxDrawing(7, boxX, botTop, boxW, 1879600,
       makeWPara(makeWRun("និស្សិត៖ ", "Khmer OS Siemreap", 24, botBase, false) + makeWRun("អេង ចាន់ធឿន", "Khmer OS Siemreap", 24, botHi, true), 100) +
       makeWPara(makeWRun("បរិញ្ញាបត្រជាន់ខ្ពស់ • ជំនាញរដ្ឋបាលសាធារណៈ", "Khmer OS Siemreap", 22, botBase, false), 100) +
       makeWPara(makeWRun("បង្រៀនដោយ៖ លោកគ្រូ ", "Khmer OS Siemreap", 24, botBase, false) + makeWRun("បណ្ឌិត ហុង ឡុង", "Khmer OS Siemreap", 24, botHi, true), 40));
