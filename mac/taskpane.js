@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 16;
+  const CURRENT_MAC_VERSION = 17;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null;
 
@@ -785,13 +785,23 @@
 
     let html = "";
     if (isPpt || !isWord) {
-      html += `<div class="sub-group">
-        <div class="vis-acc-hdr"><span class="vis-grp-title">${t("គំរូ Slide ហូលខ្មែរ ៣០ ម៉ូដ (គ្មានអក្សរ • ចុច New Slide រាប់មិនអស់)", "30 Khmer Hol Slide Templates (Blank Master)")}</span><span class="vis-chev">▾</span></div>
-        <div class="btn-grid-2">`;
-      kt.SLIDE_THEMES.forEach(s => {
-        html += `<button class="btn vis-item" data-slide-tpl="${s.id}"><span class="vis-dot" style="background:linear-gradient(135deg,${s.dk},${s.acc})"></span><span class="vis-lbl">${s.label}</span></button>`;
+      const slideCats = [
+        ["admin", t("១. គំរូ Slide រដ្ឋបាល & ច្បាប់ (+15)", "1. Slide Themes: Admin & Law (+15)")],
+        ["econ", t("២. គំរូ Slide សេដ្ឋកិច្ច & អាជីវកម្ម (+15)", "2. Slide Themes: Econ & Business (+15)")],
+        ["acad", t("៣. គំរូ Slide សិក្សា & ស្រាវជ្រាវ (+15)", "3. Slide Themes: Academic & Research (+15)")],
+        ["tech", t("៤. គំរូ Slide បច្ចេកវិទ្យា & ទំនើប (+15)", "4. Slide Themes: Tech & Modern (+15)")],
+        ["royal", t("៥. គំរូ Slide ហូលប្រពៃណី & ពិសេស (+15)", "5. Slide Themes: Royal Heritage (+15)")]
+      ];
+      slideCats.forEach(([catKey, catLabel], ci) => {
+        const items = kt.SLIDE_THEMES.filter(s => s.cat === catKey);
+        html += `<div class="sub-group${ci > 0 ? " vis-collapsed" : ""}">
+          <div class="vis-acc-hdr"><span class="vis-grp-title">${catLabel}</span><span class="vis-chev">▾</span></div>
+          <div class="btn-grid-2">`;
+        items.forEach(s => {
+          html += `<button class="btn vis-item" data-slide-tpl="${s.id}"><span class="vis-dot" style="background:linear-gradient(135deg,${s.dk},${s.acc})"></span><span class="vis-lbl">${s.label}</span></button>`;
+        });
+        html += `</div></div>`;
       });
-      html += `</div></div>`;
     }
     if (isWord || !isPpt) {
       html += `<div class="sub-group">
@@ -1003,5 +1013,6 @@
     }
   }
 })();
+
 
 

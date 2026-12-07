@@ -7,22 +7,34 @@
   const PKG_NS = "http://schemas.openxmlformats.org/office/2006/xmlPackage";
 
   const COMMON_KHMER_WORDS = [
-    "សាកលវិទ្យាល័យ", "គណៈកម្មាធិការ", "រដ្ឋធម្មនុញ្ញ", "ប្រជាពលរដ្ឋ", "ប្រវត្តិសាស្ត្រ",
-    "បច្ចេកវិទ្យា", "គោលនយោបាយ", "អភិវឌ្ឍន៍", "ទំនាក់ទំនង", "សកម្មភាព",
-    "សេដ្ឋកិច្ច", "ស្រាវជ្រាវ", "អន្តរជាតិ", "សាធារណៈ", "គោលការណ៍",
-    "គោលបំណង", "លទ្ធផល", "អរិយធម៌", "ភូមិសាស្ត្រ", "ព្រះមហាក្សត្រ",
-    "នយោបាយ", "វិទ្យាល័យ", "សហគមន៍", "រដ្ឋបាល", "ប្រព័ន្ធ",
-    "ស្ថាប័ន", "សេចក្តី", "សមាជិក", "ប្រជាជន", "គ្រប់គ្រង",
-    "ព្រមទាំង", "ដើម្បី", "សម្រាប់", "ជាមួយ", "ចំពោះ",
-    "ប៉ុន្តែ", "ទោះបី", "ដូច្នេះ", "ក្រសួង", "សង្គម",
-    "វប្បធម៌", "មាត្រា", "ប្រការ", "ជំពូក", "ផ្នែក",
-    "ច្បាប់", "អំពី", "រវាង", "ក្រោម", "សាលា",
-    "កម្រិត", "វិធី", "ស្តីពី", "ដោយ", "ក្នុង",
-    "ក្រៅ", "តាម", "ដល់", "ដែល", "នេះ",
-    "នោះ", "ទាំង", "អស់", "មួយ", "ត្រូវ",
-    "បាន", "មាន", "នឹង", "និង", "នៃ",
-    "លើ", "នៅ", "ពី", "ទៅ", "មក",
-    "ឱ្យ", "ជា", "គឺ", "មិន", "ការ", "ភាព"
+    "សាកលវិទ្យាល័យ", "គណៈកម្មាធិការ", "អធិបតេយ្យភាព", "រដ្ឋធម្មនុញ្ញ", "ប្រជាពលរដ្ឋ",
+    "ប្រវត្តិសាស្ត្រ", "ប្រជាធិបតេយ្យ", "សិក្សាស្រាវជ្រាវ", "សេចក្ដីសន្និដ្ឋាន", "សេចក្តីសន្និដ្ឋាន",
+    "បច្ចេកវិទ្យា", "គោលនយោបាយ", "ព្រះមហាក្សត្រ", "ឧត្តមសិក្សា", "សាធារណរដ្ឋ",
+    "សេចក្ដីផ្ដើម", "សេចក្តីផ្តើម", "ឆ្លុះបញ្ចាំង", "ម្យ៉ាងវិញទៀត", "ទស្សនវិជ្ជា",
+    "វិធីសាស្ត្រ", "ភូមិសាស្ត្រ", "ទំនាក់ទំនង", "សន្និដ្ឋាន", "ប្រៀបធៀប",
+    "ក្របខ័ណ្ឌ", "ទស្សនវិទូ", "អភិវឌ្ឍន៍", "សេដ្ឋកិច្ច", "ស្រាវជ្រាវ",
+    "អន្តរជាតិ", "សាធារណៈ", "គោលការណ៍", "គោលបំណង", "កែសម្រួល",
+    "វាយតម្លៃ", "ស្ថិរភាព", "យុត្តិធម៌", "ឯករាជ្យ", "បូរណភាព",
+    "សកម្មភាព", "ស័ក្តិសម", "គ្រប់គ្រង", "នយោបាយ", "វិទ្យាល័យ",
+    "សហគមន៍", "សេចក្ដី", "សេចក្តី", "សមាជិក", "ប្រជាជន",
+    "ព្រមទាំង", "ក៏ដូចជា", "ដោយឡែក", "ខាងក្រោម", "ខាងក្រោយ",
+    "ខាងស្ដាំ", "ខាងឆ្វេង", "លទ្ធផល", "អរិយធម៌", "រដ្ឋបាល",
+    "ប្រព័ន្ធ", "ស្ថាប័ន", "នីតិរដ្ឋ", "ទស្សនៈ", "ប្លាតុង",
+    "ថេស៊ីស", "ប្រាជ្ញា", "ទ្រឹស្ដី", "ទ្រឹស្តី", "អនុវត្ត",
+    "ខាងលើ", "ខាងមុខ", "បរិបទ", "នីមួយៗ", "សំណួរ",
+    "ដើម្បី", "សម្រាប់", "ជាមួយ", "ចំពោះ", "ប៉ុន្តែ",
+    "ទោះបី", "ដូច្នេះ", "ក្រសួង", "សង្គម", "វប្បធម៌",
+    "មាត្រា", "ប្រការ", "ជំពូក", "ផ្នែក", "ច្បាប់",
+    "អំពី", "រវាង", "ក្រោម", "សាលា", "កម្រិត",
+    "វិធី", "ស្តីពី", "ស្ដីពី", "ដោយ", "ក្នុង",
+    "ក្រៅ", "តាម", "ដល់", "ដែល", "របស់",
+    "ភ្ជាប់", "សង្ខេប", "សរុប", "ជាតិ", "ទៅជា",
+    "ដូចជា", "សាមញ្ញ", "ម្ដង", "ម្តង", "រីឯ",
+    "នេះ", "នោះ", "ទាំង", "អស់", "មួយ",
+    "ត្រូវ", "បាន", "មាន", "នឹង", "និង",
+    "នៃ", "លើ", "នៅ", "ពី", "ទៅ",
+    "មក", "ឱ្យ", "ជា", "គឺ", "មិន",
+    "ការ", "ភាព"
   ];
 
   function isKhmerLetter(c) {
@@ -196,6 +208,31 @@
     const breakSet = new Set();
     let usedSeg = false;
 
+    // Atomic dictionary scan: lock interiors of known words so segmenter never splits mid-word
+    const locked = new Uint8Array(clean.length);
+    let scanPos = 0;
+    while (scanPos < clean.length) {
+      if (!isKhmerLetter(clean[scanPos])) { scanPos++; continue; }
+      let hit = null;
+      for (const word of COMMON_KHMER_WORDS) {
+        if (scanPos + word.length <= clean.length && clean.startsWith(word, scanPos)) {
+          const after = scanPos + word.length;
+          if (after >= clean.length || (!isDependentVowelOrSign(clean[after]) && clean[after] !== "\u17D2")) {
+            hit = word;
+            break;
+          }
+        }
+      }
+      if (hit) {
+        if (isValidBreakPosition(clean, scanPos)) breakSet.add(scanPos);
+        for (let k = scanPos + 1; k < scanPos + hit.length; k++) locked[k] = 1;
+        scanPos += hit.length;
+        if (scanPos < clean.length && isValidBreakPosition(clean, scanPos)) breakSet.add(scanPos);
+      } else {
+        scanPos = skipKhmerCluster(clean, scanPos);
+      }
+    }
+
     if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
       try {
         const WARM = "ការ ";
@@ -205,7 +242,7 @@
         for (const part of seg.segment(padded)) {
           const origPrev = part.index - WARM.length;
           const origPos = origPrev + part.segment.length;
-          if (origPos > 0 && origPos < clean.length && isValidBreakPosition(clean, origPos)) {
+          if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
           if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 12) && containsKhmer(part.segment)) {
@@ -227,13 +264,13 @@
       const boundary =
         (isKhmerLetter(prev) && (isKhmerDigit(curr) || isAsciiAlphaNum(curr) || isOpeningPunct(curr))) ||
         ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»") && isConsonantOrIndep(curr));
-      if (boundary && isValidBreakPosition(clean, i)) {
+      if (boundary && !locked[i] && isValidBreakPosition(clean, i)) {
         breakSet.add(i);
       }
     }
 
     if (breakSet.size === 0) return clean;
-    const indices = Array.from(breakSet).sort((a, b) => a - b);
+    const indices = Array.from(breakSet).filter(idx => !locked[idx]).sort((a, b) => a - b);
     let out = "";
     let last = 0;
     for (const idx of indices) {
@@ -415,9 +452,7 @@
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const jc = ensureChild(doc, pPr, W_NS, "jc", false);
-      const pText = p.textContent || "";
-      const hasKh = containsKhmer(pText);
-      jc.setAttributeNS(W_NS, "w:val", hasKh ? "thaiDistribute" : "both");
+      jc.setAttributeNS(W_NS, "w:val", "both");
 
       const wordWrap = ensureChild(doc, pPr, W_NS, "wordWrap", false);
       wordWrap.setAttributeNS(W_NS, "w:val", "1");

@@ -3,40 +3,90 @@
   "use strict";
 
   const SLIDE_THEMES = [
-    { id: "st_01", cat: "crimson", label: "១. ហូលឈាមជ្រូក-មាស (UME Classic)", dk: "#4A141D", dk2: "#330B12", lt: "#FAF6EE", acc: "#C99A2E", accSoft: "#E6C973", titleLt: "#6B1E2A", pat: 0 },
-    { id: "st_02", cat: "crimson", label: "២. ហូលក្រហមរាជវង្ស-មាស (Royal Crimson)", dk: "#6B1220", dk2: "#450913", lt: "#FDF8F0", acc: "#D4AF37", accSoft: "#F0D77B", titleLt: "#6B1220", pat: 1 },
-    { id: "st_03", cat: "crimson", label: "៣. ហូលក្រហមឥដ្ឋ-សំរិទ្ធ (Terracotta Bronze)", dk: "#6E2418", dk2: "#48150D", lt: "#FBF5EE", acc: "#D98A3C", accSoft: "#F2BA7E", titleLt: "#6E2418", pat: 3 },
-    { id: "st_04", cat: "crimson", label: "៤. ហូលត្នោតខ្មែរ-មាស (Khmer Mahogany)", dk: "#3E1F14", dk2: "#26110A", lt: "#F9F5EC", acc: "#C89B3C", accSoft: "#E8C87A", titleLt: "#4E281A", pat: 2 },
-    { id: "st_05", cat: "crimson", label: "៥. ហូលផ្កាឈូកចាស់-មាស (Heritage Rose)", dk: "#5C1D35", dk2: "#3C1021", lt: "#FCF6F8", acc: "#E0B450", accSoft: "#F4D98E", titleLt: "#5C1D35", pat: 5 },
-    { id: "st_06", cat: "crimson", label: "៦. ហូលក្រហមភ្នំពេញ-ប្រាក់ (Capital Ruby)", dk: "#52101A", dk2: "#32070E", lt: "#FAF7F4", acc: "#D8C7A8", accSoft: "#EFE3CE", titleLt: "#52101A", pat: 6 },
+    // 1-15: Admin & Law
+    { id: "st_01", cat: "admin", label: "១. ហូលឈាមជ្រូក-មាស (UME Classic)", dk: "#4A141D", dk2: "#330B12", lt: "#FAF6EE", acc: "#C99A2E", accSoft: "#E6C973", titleLt: "#6B1E2A", pat: 0 },
+    { id: "st_02", cat: "admin", label: "២. ហូលក្រហមរាជវង្ស-មាស (Royal Crimson)", dk: "#6B1220", dk2: "#450913", lt: "#FDF8F0", acc: "#D4AF37", accSoft: "#F0D77B", titleLt: "#6B1220", pat: 1 },
+    { id: "st_03", cat: "admin", label: "៣. ហូលក្រហមឥដ្ឋ-សំរិទ្ធ (Terracotta Bronze)", dk: "#6E2418", dk2: "#48150D", lt: "#FBF5EE", acc: "#D98A3C", accSoft: "#F2BA7E", titleLt: "#6E2418", pat: 3 },
+    { id: "st_04", cat: "admin", label: "៤. ហូលត្នោតខ្មែរ-មាស (Khmer Mahogany)", dk: "#3E1F14", dk2: "#26110A", lt: "#F9F5EC", acc: "#C89B3C", accSoft: "#E8C87A", titleLt: "#4E281A", pat: 2 },
+    { id: "st_05", cat: "admin", label: "៥. ហូលផ្កាឈូកចាស់-មាស (Heritage Rose)", dk: "#5C1D35", dk2: "#3C1021", lt: "#FCF6F8", acc: "#E0B450", accSoft: "#F4D98E", titleLt: "#5C1D35", pat: 5 },
+    { id: "st_06", cat: "admin", label: "៦. ហូលក្រហមភ្នំពេញ-ប្រាក់ (Capital Ruby)", dk: "#52101A", dk2: "#32070E", lt: "#FAF7F4", acc: "#D8C7A8", accSoft: "#EFE3CE", titleLt: "#52101A", pat: 6 },
+    { id: "st_07", cat: "admin", label: "៧. ហូលរដ្ឋធម្មនុញ្ញ-មាស (Constitution Garnet)", dk: "#5A1927", dk2: "#3A0D16", lt: "#FCF7F1", acc: "#D9A438", accSoft: "#F1CE7C", titleLt: "#5A1927", pat: 7 },
+    { id: "st_08", cat: "admin", label: "៨. ហូលក្រហមត្បូងទទឹម-ប្រាក់ (Ruby Parchment)", dk: "#631524", dk2: "#3E0B15", lt: "#FDF9F5", acc: "#C9B38C", accSoft: "#E7D7BA", titleLt: "#631524", pat: 4 },
+    { id: "st_09", cat: "admin", label: "៩. ហូលឈើគ្រញូង-មាស (Rosewood Decree)", dk: "#481B18", dk2: "#2C0F0D", lt: "#FAF6F0", acc: "#DCAA44", accSoft: "#F3D082", titleLt: "#481B18", pat: 0 },
+    { id: "st_10", cat: "admin", label: "១០. ហូលក្រហមទុំ-ទឹកមាស (Imperial Vermilion)", dk: "#731C1C", dk2: "#4A0F0F", lt: "#FEF8F4", acc: "#E4B648", accSoft: "#F7DA8C", titleLt: "#731C1C", pat: 2 },
+    { id: "st_11", cat: "admin", label: "១១. ហូលនីតិរដ្ឋ-សំរិទ្ធ (Justice Bronze)", dk: "#3B1A20", dk2: "#220D11", lt: "#F8F5F3", acc: "#C89448", accSoft: "#E7C080", titleLt: "#3B1A20", pat: 3 },
+    { id: "st_12", cat: "admin", label: "១២. ហូលសភារដ្ឋ-មាស (Civic Maroon)", dk: "#56162E", dk2: "#360B1B", lt: "#FCF6F9", acc: "#DFAF46", accSoft: "#F4D588", titleLt: "#56162E", pat: 1 },
+    { id: "st_13", cat: "admin", label: "១៣. ហូលព្រះខ័ន-មាស (Sovereign Wine)", dk: "#42101B", dk2: "#27080F", lt: "#FAF7F2", acc: "#E0B442", accSoft: "#F5D882", titleLt: "#42101B", pat: 6 },
+    { id: "st_14", cat: "admin", label: "១៤. ហូលបុរាណកណ្ដាល-មាស (Archive Claret)", dk: "#60222A", dk2: "#3D1319", lt: "#FBF7F5", acc: "#CF9F3C", accSoft: "#EBCA7C", titleLt: "#60222A", pat: 5 },
+    { id: "st_15", cat: "admin", label: "១៥. ហូលក្រហមអង្គរ-ភ្លុក (Angkor Crimson)", dk: "#6B1C14", dk2: "#440F0A", lt: "#FCF6EE", acc: "#D8A83A", accSoft: "#F1CE7A", titleLt: "#6B1C14", pat: 7 },
 
-    { id: "st_07", cat: "royal", label: "៧. ហូលខៀវរាជវង្ស-មាស (Royal Navy Gold)", dk: "#102A54", dk2: "#091A36", lt: "#F4F7FC", acc: "#D4A024", accSoft: "#F0CA6C", titleLt: "#102A54", pat: 0 },
-    { id: "st_08", cat: "royal", label: "៨. ហូលខៀវកណ្តៀង-ប្រាក់ (Sapphire Silver)", dk: "#143B70", dk2: "#0B2345", lt: "#F5F9FF", acc: "#8AB8E6", accSoft: "#C4DFF8", titleLt: "#143B70", pat: 1 },
-    { id: "st_09", cat: "royal", label: "៩. ហូលទឹកសមុទ្រជ្រៅ-មាស (Deep Teal Gold)", dk: "#0C3B47", dk2: "#06242C", lt: "#F3FAFA", acc: "#D6A63A", accSoft: "#F0CE78", titleLt: "#0C3B47", pat: 4 },
-    { id: "st_10", cat: "royal", label: "១០. ហូលខៀវយប់ជ្រៅ-មាស (Midnight Indigo)", dk: "#1B234A", dk2: "#101530", lt: "#F6F7FB", acc: "#E2B34B", accSoft: "#F5D585", titleLt: "#1B234A", pat: 7 },
-    { id: "st_11", cat: "royal", label: "១១. ហូលខៀវបូព៌ា-សំរិទ្ធ (Cerulean Heritage)", dk: "#184C78", dk2: "#0E304F", lt: "#F4F8FC", acc: "#C78D3B", accSoft: "#E6B976", titleLt: "#184C78", pat: 2 },
-    { id: "st_12", cat: "royal", label: "១២. ហូលទន្លេមេគង្គ-មាស (Mekong Cyan Gold)", dk: "#0D4A5E", dk2: "#072F3C", lt: "#F2F9FB", acc: "#E0B23F", accSoft: "#F4D37C", titleLt: "#0D4A5E", pat: 3 },
+    // 16-30: Economics & Business
+    { id: "st_16", cat: "econ", label: "១៦. ហូលខៀវរាជវង្ស-មាស (Royal Navy Gold)", dk: "#102A54", dk2: "#091A36", lt: "#F4F7FC", acc: "#D4A024", accSoft: "#F0CA6C", titleLt: "#102A54", pat: 0 },
+    { id: "st_17", cat: "econ", label: "១៧. ហូលខៀវកណ្តៀង-ប្រាក់ (Sapphire Silver)", dk: "#143B70", dk2: "#0B2345", lt: "#F5F9FF", acc: "#8AB8E6", accSoft: "#C4DFF8", titleLt: "#143B70", pat: 1 },
+    { id: "st_18", cat: "econ", label: "១៨. ហូលទឹកសមុទ្រជ្រៅ-មាស (Deep Teal Gold)", dk: "#0C3B47", dk2: "#06242C", lt: "#F3FAFA", acc: "#D6A63A", accSoft: "#F0CE78", titleLt: "#0C3B47", pat: 4 },
+    { id: "st_19", cat: "econ", label: "១៩. ហូលខៀវយប់ជ្រៅ-មាស (Midnight Indigo)", dk: "#1B234A", dk2: "#101530", lt: "#F6F7FB", acc: "#E2B34B", accSoft: "#F5D585", titleLt: "#1B234A", pat: 7 },
+    { id: "st_20", cat: "econ", label: "២០. ហូលខៀវបូព៌ា-សំរិទ្ធ (Cerulean Heritage)", dk: "#184C78", dk2: "#0E304F", lt: "#F4F8FC", acc: "#C78D3B", accSoft: "#E6B976", titleLt: "#184C78", pat: 2 },
+    { id: "st_21", cat: "econ", label: "២១. ហូលទន្លេមេគង្គ-មាស (Mekong Cyan Gold)", dk: "#0D4A5E", dk2: "#072F3C", lt: "#F2F9FB", acc: "#E0B23F", accSoft: "#F4D37C", titleLt: "#0D4A5E", pat: 3 },
+    { id: "st_22", cat: "econ", label: "២២. ហូលធនាគារខៀវ-មាស (Finance Cobalt)", dk: "#16386E", dk2: "#0B2145", lt: "#F4F8FD", acc: "#DAA938", accSoft: "#F2CE7A", titleLt: "#16386E", pat: 6 },
+    { id: "st_23", cat: "econ", label: "២៣. ហូលហិរញ្ញវត្ថុ-ស្ពាន់ (Capital Azure Copper)", dk: "#1A4462", dk2: "#0E2A3D", lt: "#F5F9FC", acc: "#D88F48", accSoft: "#EFC088", titleLt: "#1A4462", pat: 5 },
+    { id: "st_24", cat: "econ", label: "២៤. ហូលអាជីវកម្មខៀវចាស់-មាស (Corporate Navy)", dk: "#0E2344", dk2: "#071328", lt: "#F6F8FB", acc: "#E2B448", accSoft: "#F6D888", titleLt: "#0E2344", pat: 0 },
+    { id: "st_25", cat: "econ", label: "២៥. ហូលនាវាចរ-សំរិទ្ធ (Maritime Teal)", dk: "#114954", dk2: "#092D34", lt: "#F2FAFB", acc: "#CFA042", accSoft: "#ECC87E", titleLt: "#114954", pat: 4 },
+    { id: "st_26", cat: "econ", label: "២៦. ហូលពាណិជ្ជកម្ម-ខៀវស្រាល (Commerce Sky)", dk: "#1E5280", dk2: "#113250", lt: "#F4F9FD", acc: "#E5B84B", accSoft: "#F7D98B", titleLt: "#1E5280", pat: 1 },
+    { id: "st_27", cat: "econ", label: "២៧. ហូលយុទ្ធសាស្ត្រ-ទឹកប្រាក់ (Strategy Slate)", dk: "#203554", dk2: "#122036", lt: "#F5F7FA", acc: "#A8C5E5", accSoft: "#D4E5F7", titleLt: "#203554", pat: 3 },
+    { id: "st_28", cat: "econ", label: "២៨. ហូលសេដ្ឋកិច្ច-បៃតងខៀវ (Macro Aqua)", dk: "#0E4259", dk2: "#072938", lt: "#F3F9FC", acc: "#E0AE3C", accSoft: "#F4D17C", titleLt: "#0E4259", pat: 2 },
+    { id: "st_29", cat: "econ", label: "២៩. ហូលសហគ្រិន-មាស (Enterprise Indigo)", dk: "#232B5E", dk2: "#141A3D", lt: "#F6F7FC", acc: "#D8A73A", accSoft: "#F1CE7C", titleLt: "#232B5E", pat: 7 },
+    { id: "st_30", cat: "econ", label: "៣០. ហូលទីផ្សារ-ខៀវទឹកប៊ិច (Market Ultramarine)", dk: "#163072", dk2: "#0B1B48", lt: "#F4F6FD", acc: "#E2B548", accSoft: "#F6D98A", titleLt: "#163072", pat: 6 },
 
-    { id: "st_13", cat: "emerald", label: "១៣. ហូលបៃតងមរកត-មាស (Emerald Gold)", dk: "#0E402D", dk2: "#08271B", lt: "#F3FAF6", acc: "#D4A738", accSoft: "#EED07A", titleLt: "#0E402D", pat: 0 },
-    { id: "st_14", cat: "emerald", label: "១៤. ហូលបៃតងព្រៃឈើ-សំរិទ្ធ (Forest Jade)", dk: "#1B4D24", dk2: "#103016", lt: "#F5FAF4", acc: "#C99A3B", accSoft: "#E8C478", titleLt: "#1B4D24", pat: 5 },
-    { id: "st_15", cat: "emerald", label: "១៥. ហូលបៃតងអូលីវ-មាស (Khmer Olive Gold)", dk: "#2F4216", dk2: "#1D290D", lt: "#F8FAF2", acc: "#D8A838", accSoft: "#F0CE78", titleLt: "#2F4216", pat: 1 },
-    { id: "st_16", cat: "emerald", label: "១៦. ហូលត្បូងបៃតង-ប្រាក់ (Jade Mint)", dk: "#0F4F48", dk2: "#08312D", lt: "#F3FBFA", acc: "#7AD1BD", accSoft: "#B6EBE0", titleLt: "#0F4F48", pat: 4 },
-    { id: "st_17", cat: "emerald", label: "១៧. ហូលស្លឹកត្នោត-មាស (Palm Leaf Gold)", dk: "#1F4A32", dk2: "#122E1F", lt: "#F6FAF7", acc: "#E5B84B", accSoft: "#F6D98A", titleLt: "#1F4A32", pat: 6 },
-    { id: "st_18", cat: "emerald", label: "១៨. ហូលបៃតងប្រាសាទ-សំរិទ្ធ (Moss Bronze)", dk: "#2A3E2B", dk2: "#1A281B", lt: "#F7F8F4", acc: "#C98B45", accSoft: "#E6B880", titleLt: "#2A3E2B", pat: 7 },
+    // 31-45: Academic & Research
+    { id: "st_31", cat: "acad", label: "៣១. ហូលបៃតងមរកត-មាស (Emerald Gold)", dk: "#0E402D", dk2: "#08271B", lt: "#F3FAF6", acc: "#D4A738", accSoft: "#EED07A", titleLt: "#0E402D", pat: 0 },
+    { id: "st_32", cat: "acad", label: "៣២. ហូលបៃតងព្រៃឈើ-សំរិទ្ធ (Forest Jade)", dk: "#1B4D24", dk2: "#103016", lt: "#F5FAF4", acc: "#C99A3B", accSoft: "#E8C478", titleLt: "#1B4D24", pat: 5 },
+    { id: "st_33", cat: "acad", label: "៣៣. ហូលបៃតងអូលីវ-មាស (Khmer Olive Gold)", dk: "#2F4216", dk2: "#1D290D", lt: "#F8FAF2", acc: "#D8A838", accSoft: "#F0CE78", titleLt: "#2F4216", pat: 1 },
+    { id: "st_34", cat: "acad", label: "៣៤. ហូលត្បូងបៃតង-ប្រាក់ (Jade Mint)", dk: "#0F4F48", dk2: "#08312D", lt: "#F3FBFA", acc: "#7AD1BD", accSoft: "#B6EBE0", titleLt: "#0F4F48", pat: 4 },
+    { id: "st_35", cat: "acad", label: "៣៥. ហូលស្លឹកត្នោត-មាស (Palm Leaf Gold)", dk: "#1F4A32", dk2: "#122E1F", lt: "#F6FAF7", acc: "#E5B84B", accSoft: "#F6D98A", titleLt: "#1F4A32", pat: 6 },
+    { id: "st_36", cat: "acad", label: "៣៦. ហូលបៃតងប្រាសាទ-សំរិទ្ធ (Moss Bronze)", dk: "#2A3E2B", dk2: "#1A281B", lt: "#F7F8F4", acc: "#C98B45", accSoft: "#E6B880", titleLt: "#2A3E2B", pat: 7 },
+    { id: "st_37", cat: "acad", label: "៣៧. ហូលស្រាវជ្រាវ-បៃតងស្រស់ (Scholar Viridian)", dk: "#12543B", dk2: "#093424", lt: "#F3FBF8", acc: "#DCA93E", accSoft: "#F3D07E", titleLt: "#12543B", pat: 3 },
+    { id: "st_38", cat: "acad", label: "៣៨. ហូលវិទ្យាសាស្ត្រ-ខៀវបៃតង (Science Verdigris)", dk: "#14504A", dk2: "#0A312D", lt: "#F2FAFA", acc: "#E0B446", accSoft: "#F5D886", titleLt: "#14504A", pat: 2 },
+    { id: "st_39", cat: "acad", label: "៣៩. ហូលបណ្ឌិត្យសភា-មាស (Academy Pine)", dk: "#153B28", dk2: "#0A2417", lt: "#F4F9F6", acc: "#D4A23A", accSoft: "#EECA7A", titleLt: "#153B28", pat: 0 },
+    { id: "st_40", cat: "acad", label: "៤០. ហូលធម្មជាតិ-មាសភ្លឺ (Botanical Sage Gold)", dk: "#2D4B34", dk2: "#1A2E1F", lt: "#F6FAF6", acc: "#DFB148", accSoft: "#F4D486", titleLt: "#2D4B34", pat: 5 },
+    { id: "st_41", cat: "acad", label: "៤១. ហូលគរុកោសល្យ-សំរិទ្ធ (Pedagogy Cypress)", dk: "#1C422B", dk2: "#10291A", lt: "#F5F9F6", acc: "#CA9442", accSoft: "#E8BE7E", titleLt: "#1C422B", pat: 1 },
+    { id: "st_42", cat: "acad", label: "៤២. ហូលបរិស្ថាន-ទឹកមាស (Eco Rainforest)", dk: "#0D4735", dk2: "#072B20", lt: "#F2FAF7", acc: "#E4B84A", accSoft: "#F6D98A", titleLt: "#0D4735", pat: 4 },
+    { id: "st_43", cat: "acad", label: "៤៣. ហូលទស្សនវិជ្ជា-មាស (Philosophy Hunter)", dk: "#244028", dk2: "#142617", lt: "#F6F9F5", acc: "#D8A73C", accSoft: "#F1CF7C", titleLt: "#244028", pat: 6 },
+    { id: "st_44", cat: "acad", label: "៤៤. ហូលមហាវិទ្យាល័យ-ប្រាក់ (Campus Laurel)", dk: "#1E5242", dk2: "#113328", lt: "#F4FAF8", acc: "#A8DDD0", accSoft: "#D2EFE8", titleLt: "#1E5242", pat: 7 },
+    { id: "st_45", cat: "acad", label: "៤៥. ហូលវិជ្ជាជីវៈ-មាស (Thesis Moss Gold)", dk: "#294A22", dk2: "#172D13", lt: "#F7FAF4", acc: "#DFB040", accSoft: "#F3D280", titleLt: "#294A22", pat: 3 },
 
-    { id: "st_19", cat: "gold", label: "១៩. ហូលមាសបុរាណ-សូកូឡា (Temple Gold)", dk: "#4B310B", dk2: "#2E1D06", lt: "#FDF9EE", acc: "#E0AF3E", accSoft: "#F5D27B", titleLt: "#4B310B", pat: 3 },
-    { id: "st_20", cat: "gold", label: "២០. ហូលទឹកក្រូចសូត្រ-មាស (Saffron Silk)", dk: "#6E340A", dk2: "#461F05", lt: "#FEF8F1", acc: "#E8A838", accSoft: "#F8CC78", titleLt: "#6E340A", pat: 2 },
-    { id: "st_21", cat: "gold", label: "២១. ហូលសំរិទ្ធអង្គរ-ភ្លុក (Angkor Bronze)", dk: "#422B18", dk2: "#291A0E", lt: "#FAF6EF", acc: "#C79348", accSoft: "#E6BD80", titleLt: "#422B18", pat: 0 },
-    { id: "st_22", cat: "gold", label: "២២. ហូលមាសរស្មី-ត្នោត (Golden Amber)", dk: "#5E3E08", dk2: "#3B2604", lt: "#FCF8EE", acc: "#E8BA46", accSoft: "#F8DA85", titleLt: "#5E3E08", pat: 1 },
-    { id: "st_23", cat: "gold", label: "២៣. ហូលស្ពាន់បុរាណ-មាស (Copper Heritage)", dk: "#592616", dk2: "#38160C", lt: "#FCF6F2", acc: "#DDA14B", accSoft: "#F2C685", titleLt: "#592616", pat: 5 },
-    { id: "st_24", cat: "gold", label: "២៤. ហូលភ្លុកមាសស្រាល (Ivory Champagne)", dk: "#5A4520", dk2: "#382A12", lt: "#FBF9F3", acc: "#C99D3E", accSoft: "#E8C87C", titleLt: "#5A4520", pat: 6 },
+    // 46-60: Tech & Modern
+    { id: "st_46", cat: "tech", label: "៤៦. ហូលស្វាយព្រះរាជ-មាស (Imperial Plum Gold)", dk: "#3B164A", dk2: "#240C2E", lt: "#F9F5FC", acc: "#D9A73B", accSoft: "#F2CD78", titleLt: "#3B164A", pat: 0 },
+    { id: "st_47", cat: "tech", label: "៤៧. ហូលស្វាយផ្កាត្របែក-ប្រាក់ (Orchid Violet)", dk: "#4A1D5E", dk2: "#2E103B", lt: "#FAF6FC", acc: "#D6B4E8", accSoft: "#ECD8F6", titleLt: "#4A1D5E", pat: 2 },
+    { id: "st_48", cat: "tech", label: "៤៨. ហូលខ្មៅប្រណីត-មាស (Charcoal Gold)", dk: "#1E222A", dk2: "#111419", lt: "#F6F7F9", acc: "#D8A83C", accSoft: "#F0CE7C", titleLt: "#1E222A", pat: 3 },
+    { id: "st_49", cat: "tech", label: "៤៩. ហូលថ្មបាយ័ន-មាស (Bayon Slate Gold)", dk: "#2B3540", dk2: "#192027", lt: "#F5F7FA", acc: "#D4A438", accSoft: "#EECF78", titleLt: "#2B3540", pat: 7 },
+    { id: "st_50", cat: "tech", label: "៥០. ហូលផ្កាឈូកសូត្រ-មាស (Silk Lotus Pink)", dk: "#6E2242", dk2: "#451328", lt: "#FDF6F9", acc: "#E2B555", accSoft: "#F5D892", titleLt: "#6E2242", pat: 4 },
+    { id: "st_51", cat: "tech", label: "៥១. ហូលខៀវស្វាយទំនើប-មាស (Twilight Royal)", dk: "#262052", dk2: "#161233", lt: "#F6F6FB", acc: "#E0B245", accSoft: "#F4D484", titleLt: "#262052", pat: 1 },
+    { id: "st_52", cat: "tech", label: "៥២. ហូលឌីជីថល-ខៀវអគ្គិសនី (Cyber Indigo)", dk: "#191B3A", dk2: "#0E0F24", lt: "#F4F5FB", acc: "#4BB8E8", accSoft: "#9AD9F5", titleLt: "#191B3A", pat: 6 },
+    { id: "st_53", cat: "tech", label: "៥៣. ហូលនវានុវត្តន៍-មាស (Tech Graphite)", dk: "#222933", dk2: "#13181E", lt: "#F6F7F9", acc: "#E0A83A", accSoft: "#F4CE7A", titleLt: "#222933", pat: 5 },
+    { id: "st_54", cat: "tech", label: "៥៤. ហូលបញ្ញាសិប្បនិម្មិត-ប្រាក់ (AI Obsidian Violet)", dk: "#2C1E4A", dk2: "#19102C", lt: "#F7F5FC", acc: "#9C8AE8", accSoft: "#CAC0F6", titleLt: "#2C1E4A", pat: 0 },
+    { id: "st_55", cat: "tech", label: "៥៥. ហូលទិន្នន័យ-ខៀវទឹកកក (Data Steel Blue)", dk: "#24344D", dk2: "#151F2E", lt: "#F4F7FB", acc: "#6CB4E8", accSoft: "#B2D8F5", titleLt: "#24344D", pat: 4 },
+    { id: "st_56", cat: "tech", label: "៥៦. ហូលវិស្វកម្ម-សំរិទ្ធ (Engineering Gunmetal)", dk: "#2E323B", dk2: "#1B1E24", lt: "#F6F7F8", acc: "#D69640", accSoft: "#EEC07E", titleLt: "#2E323B", pat: 3 },
+    { id: "st_57", cat: "tech", label: "៥៧. ហូលស្វាយអាមេធីស-មាស (Amethyst Gold)", dk: "#451A57", dk2: "#290D36", lt: "#FAF6FC", acc: "#E2B248", accSoft: "#F6D68A", titleLt: "#451A57", pat: 2 },
+    { id: "st_58", cat: "tech", label: "៥៨. ហូលឌីហ្សាញ-ប្រផេះកក់ក្ដៅ (Warm Taupe Gold)", dk: "#3A332E", dk2: "#221D1A", lt: "#FAF8F6", acc: "#DCA942", accSoft: "#F2CE82", titleLt: "#3A332E", pat: 7 },
+    { id: "st_59", cat: "tech", label: "៥៩. ហូលស្ថាបត្យកម្ម-ខៀវប្រផេះ (Slate Teal Modern)", dk: "#1F3640", dk2: "#112026", lt: "#F4F8FA", acc: "#D8A83E", accSoft: "#F0CE7E", titleLt: "#1F3640", pat: 1 },
+    { id: "st_60", cat: "tech", label: "៦០. ហូលអនាគត-មាសប្រណីត (Executive Onyx)", dk: "#161922", dk2: "#0B0D12", lt: "#F6F7F9", acc: "#E5B84B", accSoft: "#F7DA8E", titleLt: "#161922", pat: 6 },
 
-    { id: "st_25", cat: "modern", label: "២៥. ហូលស្វាយព្រះរាជ-មាស (Imperial Plum Gold)", dk: "#3B164A", dk2: "#240C2E", lt: "#F9F5FC", acc: "#D9A73B", accSoft: "#F2CD78", titleLt: "#3B164A", pat: 0 },
-    { id: "st_26", cat: "modern", label: "២៦. ហូលស្វាយផ្កាត្របែក-ប្រាក់ (Orchid Violet)", dk: "#4A1D5E", dk2: "#2E103B", lt: "#FAF6FC", acc: "#D6B4E8", accSoft: "#ECD8F6", titleLt: "#4A1D5E", pat: 2 },
-    { id: "st_27", cat: "modern", label: "២៧. ហូលខ្មៅប្រណីត-មាស (Charcoal Gold)", dk: "#1E222A", dk2: "#111419", lt: "#F6F7F9", acc: "#D8A83C", accSoft: "#F0CE7C", titleLt: "#1E222A", pat: 3 },
-    { id: "st_28", cat: "modern", label: "២៨. ហូលថ្មបាយ័ន-មាស (Bayon Slate Gold)", dk: "#2B3540", dk2: "#192027", lt: "#F5F7FA", acc: "#D4A438", accSoft: "#EECF78", titleLt: "#2B3540", pat: 7 },
-    { id: "st_29", cat: "modern", label: "២៩. ហូលផ្កាឈូកសូត្រ-មាស (Silk Lotus Pink)", dk: "#6E2242", dk2: "#451328", lt: "#FDF6F9", acc: "#E2B555", accSoft: "#F5D892", titleLt: "#6E2242", pat: 4 },
-    { id: "st_30", cat: "modern", label: "៣០. ហូលខៀវស្វាយទំនើប-មាស (Twilight Royal)", dk: "#262052", dk2: "#141030", lt: "#F6F6FB", acc: "#E0B245", accSoft: "#F4D484", titleLt: "#262052", pat: 1 }
+    // 61-75: Royal Heritage & Special
+    { id: "st_61", cat: "royal", label: "៦១. ហូលមាសបុរាណ-សូកូឡា (Temple Gold)", dk: "#4B310B", dk2: "#2E1D06", lt: "#FDF9EE", acc: "#E0AF3E", accSoft: "#F5D27B", titleLt: "#4B310B", pat: 3 },
+    { id: "st_62", cat: "royal", label: "៦២. ហូលទឹកក្រូចសូត្រ-មាស (Saffron Silk)", dk: "#6E340A", dk2: "#461F05", lt: "#FEF8F1", acc: "#E8A838", accSoft: "#F8CC78", titleLt: "#6E340A", pat: 2 },
+    { id: "st_63", cat: "royal", label: "៦៣. ហូលសំរិទ្ធអង្គរ-ភ្លុក (Angkor Bronze)", dk: "#422B18", dk2: "#291A0E", lt: "#FAF6EF", acc: "#C79348", accSoft: "#E6BD80", titleLt: "#422B18", pat: 0 },
+    { id: "st_64", cat: "royal", label: "៦៤. ហូលមាសរស្មី-ត្នោត (Golden Amber)", dk: "#5E3E08", dk2: "#3B2604", lt: "#FCF8EE", acc: "#E8BA46", accSoft: "#F8DA85", titleLt: "#5E3E08", pat: 1 },
+    { id: "st_65", cat: "royal", label: "៦៥. ហូលស្ពាន់បុរាណ-មាស (Copper Heritage)", dk: "#592616", dk2: "#38160C", lt: "#FCF6F2", acc: "#DDA14B", accSoft: "#F2C685", titleLt: "#592616", pat: 5 },
+    { id: "st_66", cat: "royal", label: "៦៦. ហូលភ្លុកមាសស្រាល (Ivory Champagne)", dk: "#5A4520", dk2: "#382A12", lt: "#FBF9F3", acc: "#C99D3E", accSoft: "#E8C87C", titleLt: "#5A4520", pat: 6 },
+    { id: "st_67", cat: "royal", label: "៦៧. ហូលផ្កាឈូកព្រះរាជ-មាស (Royal Magenta)", dk: "#641942", dk2: "#3D0D27", lt: "#FDF5FA", acc: "#E4B64C", accSoft: "#F6D88C", titleLt: "#641942", pat: 0 },
+    { id: "st_68", cat: "royal", label: "៦៨. ហូលសំរិទ្ធបាយ័ន-មាស (Bayon Ochre)", dk: "#543814", dk2: "#34210A", lt: "#FCF8EF", acc: "#E0AE3E", accSoft: "#F4D17E", titleLt: "#543814", pat: 7 },
+    { id: "st_69", cat: "royal", label: "៦៩. ហូលសូត្រមាសចតុមុខ (Chaktomuk Gold)", dk: "#64430B", dk2: "#3E2905", lt: "#FEF9EE", acc: "#ECBE48", accSoft: "#FAE08E", titleLt: "#64430B", pat: 2 },
+    { id: "st_70", cat: "royal", label: "៧០. ហូលខ្សែសូត្រត្នោត-មាស (Silk Cocoa Gold)", dk: "#3D261C", dk2: "#24150F", lt: "#FAF6F2", acc: "#D8A440", accSoft: "#F0CA80", titleLt: "#3D261C", pat: 4 },
+    { id: "st_71", cat: "royal", label: "៧១. ហូលប្រាសាទបន្ទាយស្រី (Banteay Srei Pink)", dk: "#723232", dk2: "#481D1D", lt: "#FDF6F5", acc: "#E2B24C", accSoft: "#F6D58C", titleLt: "#723232", pat: 5 },
+    { id: "st_72", cat: "royal", label: "៧២. ហូលប្រាសាទព្រះវិហារ (Preah Vihear Gold)", dk: "#4C3812", dk2: "#2E2109", lt: "#FCF9F0", acc: "#DFB140", accSoft: "#F3D280", titleLt: "#4C3812", pat: 3 },
+    { id: "st_73", cat: "royal", label: "៧៣. ហូលនគរវត្ត-ក្រហមទុំ (Nokor Wat Velvet)", dk: "#5C1B28", dk2: "#380E16", lt: "#FCF6F7", acc: "#E0B348", accSoft: "#F5D688", titleLt: "#5C1B28", pat: 6 },
+    { id: "st_74", cat: "royal", label: "៧៤. ហូលល្ខោនខោល-មាស (Kbach Theater Gold)", dk: "#3E233A", dk2: "#251322", lt: "#FAF6F9", acc: "#E6B846", accSoft: "#F7D988", titleLt: "#3E233A", pat: 1 },
+    { id: "st_75", cat: "royal", label: "៧៥. ហូលមហានគរ-មាសរាជ្យ (Maha Nokor Sovereign)", dk: "#33180B", dk2: "#1E0D05", lt: "#FCF8EF", acc: "#E8BA3E", accSoft: "#F9DC82", titleLt: "#33180B", pat: 7 }
   ];
 
   // Layout styles: 0=ClassicDarkCrest, 1=IvoryKbachOfficial, 2=HolSilkBorderCard, 3=LeftHolRibbon, 4=AngkorArchFrame, 5=DualToneHeader
@@ -78,8 +128,26 @@
   ];
 
   const SLIDE_BY_ID = Object.create(null);
-  const COMP_PALETTE = ["#1E6B52", "#1D5B8C", "#8F4818", "#6A2E7A", "#246E78"];
-  SLIDE_THEMES.forEach((s, idx) => { s.acc2 = COMP_PALETTE[idx % COMP_PALETTE.length]; SLIDE_BY_ID[s.id] = s; });
+  const COMP_PALETTE = ["#1E6B52", "#1D5B8C", "#8F4818", "#6A2E7A", "#246E78", "#2B7A3B", "#B82B2B", "#7A4B14", "#145E7A"];
+  const HEADER_FONTS = ["Khmer OS Muol Light", "Khmer OS Muol", "Khmer OS Kangrey", "Khmer OS Bokor", "Khmer OS Metal Chrieng", "Khmer OS Moulpali"];
+  const BODY_FONTS = ["Khmer OS Siemreap", "Khmer OS Battambang", "Khmer OS Content", "Khmer OS", "Khmer OS System"];
+  SLIDE_THEMES.forEach((s, idx) => {
+    s.idx = idx;
+    s.acc2 = COMP_PALETTE[(idx + 1) % COMP_PALETTE.length];
+    s.hs = idx % 8;
+    s.ss = (idx * 5 + 1) % 6;
+    s.ip = (idx * 3) % 7;
+    s.hFont = HEADER_FONTS[idx % HEADER_FONTS.length];
+    s.bFont = BODY_FONTS[(idx * 2 + 1) % BODY_FONTS.length];
+    s.pal5 = [
+      s.dk2.replace("#", ""),
+      s.dk.replace("#", ""),
+      s.acc.replace("#", ""),
+      s.acc2.replace("#", ""),
+      COMP_PALETTE[(idx * 3 + 2) % COMP_PALETTE.length].replace("#", "")
+    ];
+    SLIDE_BY_ID[s.id] = s;
+  });
   const COVER_BY_ID = Object.create(null);
   COVER_BOOKS.forEach(c => { COVER_BY_ID[c.id] = c; });
 
@@ -268,39 +336,104 @@
     return out;
   }
 
-  function pHeaderShapes(nextId, sw, sh, dk, dk2, acc, accSoft, titleLt, headFont) {
+  const MAC_ICON_PACKS = [
+    ["?", "\u25A4", "\u2696", "\u2726", "\u25CE", "\u2756", "\u2699", "\u2605", "\u2713", "\u279C"],
+    ["\u25C6", "\u25CF", "\u25B2", "\u25A0", "\u2B22", "\u25C8", "\u25C9", "\u25B6", "\u25C7", "\u2726"],
+    ["\u2460", "\u2461", "\u2462", "\u2463", "\u2464", "\u2465", "\u2466", "\u2467", "\u2468", "\u2469"],
+    ["\u17E1", "\u17E2", "\u17E3", "\u17E4", "\u17E5", "\u17E6", "\u17E7", "\u17E8", "\u17E9", "\u17E0"],
+    ["\u2654", "\u2655", "\u269C", "\u2727", "\u273F", "\u2740", "\u272A", "\u2742", "\u273A", "\u2723"],
+    ["\u26A1", "\u2699", "\u229E", "\u2B21", "\u25A3", "\u25B3", "\u25BD", "\u25E9", "\u25E7", "\u25B6"],
+    ["\u2794", "\u27A4", "\u27A5", "\u27F3", "\u2713", "\u2714", "\u2726", "\u2756", "\u2605", "\u2666"]
+  ];
+  const CARD_PRSTS = ["roundRect", "rect", "snip1Rect", "snip2SameRect", "plaque", "round2DiagRect"];
+  const NODE_PRSTS = ["ellipse", "octagon", "hexagon", "diamond", "plaque", "round2DiagRect"];
+
+  function pHeaderShapes(nextId, spec, sw, sh, dk, dk2, acc, accSoft, acc2, titleLt, headFont) {
     let out = "";
-    out += pSp(nextId(), "CornerArc1", "ellipse", sw * 0.83, -sh * 0.16, sw * 0.24, sw * 0.24, acc, 12, null, 0, null);
-    out += pSp(nextId(), "CornerArc2", "ellipse", -sw * 0.08, sh * 0.75, sw * 0.21, sw * 0.21, acc, 10, null, 0, null);
-    out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw, 52, dk2, 0, null, 0, null);
-    out += pSp(nextId(), "GoldTrim", "rect", 0, 52, sw, 3.5, acc, 0, null, 0, null);
-    out += pSp(nextId(), "EmblemRingL", "ellipse", 16, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
-    out += pSp(nextId(), "EmblemRingR", "ellipse", sw - 60, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
-    out += pSp(nextId(), "FooterLine", "rect", 0, sh - 4, sw, 4, acc, 0, null, 0, null);
-    out += pKbachCorners(nextId, sw, sh, 62, sh - 10, 12, 22, acc, acc);
-    out += pSp(nextId(), "TitleAccentBar", "rect", 32, 68, 5, 38, acc, 0, null, 0, null);
-    out += pSp(nextId(), "HdrBox", "rect", 70, 8, sw - 140, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 13.5, color: accSoft, align: "l" });
-    out += pSp(nextId(), "TitleBox", "rect", 46, 63, sw - 92, 46, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 21, color: titleLt, align: "l" });
+    const hs = (spec.hs || 0) % 8;
+    if (hs === 0) {
+      out += pSp(nextId(), "CornerArc1", "ellipse", sw * 0.83, -sh * 0.16, sw * 0.24, sw * 0.24, acc, 12, null, 0, null);
+      out += pSp(nextId(), "CornerArc2", "ellipse", -sw * 0.08, sh * 0.75, sw * 0.21, sw * 0.21, acc, 10, null, 0, null);
+      out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw, 52, dk2, 0, null, 0, null);
+      out += pSp(nextId(), "GoldTrim", "rect", 0, 52, sw, 3.5, acc, 0, null, 0, null);
+      out += pSp(nextId(), "EmblemRingL", "ellipse", 16, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
+      out += pSp(nextId(), "EmblemRingR", "ellipse", sw - 60, 4, 44, 44, "FFFFFF", 92, acc, 1.4, null);
+      out += pSp(nextId(), "FooterLine", "rect", 0, sh - 4, sw, 4, acc, 0, null, 0, null);
+      out += pKbachCorners(nextId, sw, sh, 62, sh - 10, 12, 22, acc, acc);
+      out += pSp(nextId(), "TitleAccentBar", "rect", 32, 68, 5, 38, acc, 0, null, 0, null);
+    } else if (hs === 1) {
+      out += pSp(nextId(), "HeaderBar", "roundRect", 28, 12, sw - 56, 44, dk2, 0, acc, 1.5, null);
+      out += pSp(nextId(), "HdiaL", "diamond", 40, 22, 22, 22, acc, 0, "FFFFFF", 1, null);
+      out += pSp(nextId(), "HdiaR", "diamond", sw - 62, 22, 22, 22, acc, 0, "FFFFFF", 1, null);
+      out += pLine(nextId(), "FooterLine", 40, sh - 10, sw - 40, sh - 10, acc, 2.2);
+      out += pSp(nextId(), "Fdia", "diamond", sw * 0.5 - 7, sh - 17, 14, 14, acc, 0, dk2, 1, null);
+      out += pSp(nextId(), "TitleAccentBar", "rect", 34, 68, 6, 38, acc2, 0, null, 0, null);
+    } else if (hs === 2) {
+      out += pSp(nextId(), "SideBar", "rect", 0, 0, 26, sh, dk2, 0, null, 0, null);
+      out += pSp(nextId(), "SideTrim", "rect", 26, 0, 4, sh, acc, 0, null, 0, null);
+      out += pSp(nextId(), "HeaderBar", "rect", 30, 0, sw - 30, 48, dk, 90, null, 0, null);
+      out += pLine(nextId(), "GoldTrim", 30, 48, sw, 48, acc, 2.5);
+      out += pKbachCorners(nextId, sw, sh, 58, sh - 12, 38, 20, acc, acc2);
+      out += pSp(nextId(), "HexH", "hexagon", sw - 54, 6, 36, 36, acc, 0, "FFFFFF", 1.2, null);
+      out += pSp(nextId(), "TitleAccentBar", "rect", 42, 66, 5, 40, acc, 0, null, 0, null);
+    } else if (hs === 3) {
+      out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw * 0.68, 50, dk2, 0, null, 0, null);
+      out += pSp(nextId(), "HeaderBar2", "rect", sw * 0.68, 0, sw * 0.32, 50, acc2, 0, null, 0, null);
+      out += pSp(nextId(), "GoldTrim", "rect", 0, 50, sw, 4, acc, 0, null, 0, null);
+      out += pLine(nextId(), "Ftr1", 18, sh - 12, sw - 18, sh - 12, acc, 1.8);
+      out += pLine(nextId(), "Ftr2", 18, sh - 8, sw - 18, sh - 8, dk2, 1.2);
+      out += pSp(nextId(), "TitleCap", "roundRect", 32, 64, sw - 64, 46, "FFFFFF", 75, acc, 1.1, null);
+    } else if (hs === 4) {
+      out += pLine(nextId(), "Bt", 14, 12, sw - 14, 12, acc, 2.2);
+      out += pLine(nextId(), "Bb", 14, sh - 12, sw - 14, sh - 12, acc, 2.2);
+      out += pLine(nextId(), "Bl", 14, 12, 14, sh - 12, acc, 2.2);
+      out += pLine(nextId(), "Br", sw - 14, 12, sw - 14, sh - 12, acc, 2.2);
+      out += pSp(nextId(), "HeaderBar", "snip2SameRect", sw * 0.16, 12, sw * 0.68, 38, dk2, 0, acc, 1.2, null);
+      out += pKbachCorners(nextId, sw, sh, 20, sh - 20, 22, 24, acc, acc2);
+      out += pSp(nextId(), "TitleAccentBar", "rect", 36, 66, 6, 38, dk2, 0, null, 0, null);
+    } else if (hs === 5) {
+      out += pSp(nextId(), "Trim1", "rect", 0, 0, sw, 8, dk2, 0, null, 0, null);
+      out += pSp(nextId(), "Trim2", "rect", 0, 8, sw, 3, acc, 0, null, 0, null);
+      out += pSp(nextId(), "HeaderBar", "chevron", 32, 18, 180, 36, dk2, 0, acc, 1.2, null);
+      out += pLine(nextId(), "Udiv", 32, 112, sw - 32, 112, acc, 1.5);
+      out += pSp(nextId(), "FooterLine", "rect", 0, sh - 6, sw, 6, dk2, 0, null, 0, null);
+    } else if (hs === 6) {
+      out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw, 48, dk2, 0, null, 0, null);
+      out += pSp(nextId(), "ChevH1", "chevron", sw - 160, 6, 68, 36, acc, 0, null, 0, null);
+      out += pSp(nextId(), "ChevH2", "chevron", sw - 102, 6, 68, 36, acc2, 0, null, 0, null);
+      out += pKbachCorners(nextId, sw, sh, 56, sh - 12, 14, 24, acc, acc2);
+      out += pSp(nextId(), "TitleAccentBar", "rect", 32, 66, 5, 38, acc, 0, null, 0, null);
+      out += pSp(nextId(), "FooterLine", "rect", 0, sh - 5, sw, 5, acc, 0, null, 0, null);
+    } else {
+      out += pSp(nextId(), "HeaderBar", "rect", 0, 0, sw, 46, dk, 0, null, 0, null);
+      out += pLine(nextId(), "GoldTrim", 0, 46, sw, 46, acc, 3);
+      out += pSp(nextId(), "Med", "hexagon", sw - 68, 54, 46, 46, dk2, 0, acc, 1.6, null);
+      out += pLine(nextId(), "Udiv", 36, 111, sw - 84, 111, acc2, 1.4);
+      out += pSp(nextId(), "FooterLine", "rect", 0, sh - 5, sw, 5, dk2, 0, null, 0, null);
+      out += pKbachCorners(nextId, sw, sh, 54, sh - 12, 14, 20, acc, acc2);
+    }
+    out += pSp(nextId(), "HdrBox", "rect", 70, 10, sw - 190, 32, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 12.5, color: accSoft, align: "l" });
+    out += pSp(nextId(), "TitleBox", "rect", 46, 63, sw - 120, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 20.5, color: titleLt, align: "l" });
     return out;
   }
 
-  function pTable5x4(nextId, x, y, w, h, dk2, headFont, bodyFont) {
-    const colW = ptE(w / 4);
-    const rowH = ptE(h / 5);
-    const gridCols = Array(4).fill(`<a:gridCol w="${colW}"/>`).join("");
+  function pStyledTable(nextId, rows, cols, x, y, w, h, dk2, acc2, headFont, bodyFont) {
+    const colW = ptE(w / cols);
+    const rowH = ptE(h / rows);
+    const gridCols = Array(cols).fill(`<a:gridCol w="${colW}"/>`).join("");
     let rowsXml = "";
-    for (let r = 0; r < 5; r++) {
-      const bg = r === 0 ? dk2 : (r % 2 === 1 ? "FFFFFF" : "F5F7FA");
+    for (let r = 0; r < rows; r++) {
       const fc = r === 0 ? "FFFFFF" : "222222";
       const fn = r === 0 ? headFont : bodyFont;
-      const sz = r === 0 ? 1350 : 1250;
+      const sz = r === 0 ? 1350 : 1200;
       let cellsXml = "";
-      for (let c = 0; c < 4; c++) {
+      for (let c = 0; c < cols; c++) {
+        const bg = r === 0 ? (c === 0 ? acc2 : dk2) : (r % 2 === 1 ? "FFFFFF" : "F5F7FA");
         cellsXml += `<a:tc><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:r><a:rPr lang="km-KH" sz="${sz}"><a:solidFill><a:srgbClr val="${fc}"/></a:solidFill><a:latin typeface="${escXml(fn)}"/><a:cs typeface="${escXml(fn)}"/></a:rPr><a:t></a:t></a:r></a:p></a:txBody><a:tcPr><a:lnL w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnL><a:lnR w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnR><a:lnT w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnT><a:lnB w="12700"><a:solidFill><a:srgbClr val="CBD5E1"/></a:solidFill></a:lnB><a:solidFill><a:srgbClr val="${bg}"/></a:solidFill></a:tcPr></a:tc>`;
       }
       rowsXml += `<a:tr h="${rowH}">${cellsXml}</a:tr>`;
     }
-    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${nextId()}" name="Tbl30"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid>${rowsXml}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${nextId()}" name="Tbl${rows}x${cols}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid>${rowsXml}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
   }
 
   function buildKhmerSlideTemplatePptxBase64(spec) {
@@ -315,12 +448,20 @@
     const acc2 = (spec.acc2 || spec.acc).replace("#", "");
     const titleLt = spec.titleLt.replace("#", "");
     const lt = spec.lt.replace("#", "");
-    const headFont = "Khmer OS Muol Light";
-    const bodyFont = "Khmer OS Siemreap";
+    const headFont = spec.hFont || "Khmer OS Muol Light";
+    const bodyFont = spec.bFont || "Khmer OS Siemreap";
     const altFont = "Khmer OS Battambang";
-    const greenHex = "2B7A3B", crimsonHex = "B82B2B", tealHex = "14707A", slateHex = "555555";
+    const tIdx = spec.idx || 0;
+    const cardPrst = CARD_PRSTS[(spec.ss || 0) % CARD_PRSTS.length];
+    const nodePrst = NODE_PRSTS[(spec.ss || 0) % NODE_PRSTS.length];
+    const pal = spec.pal5 || [dk2, dk, acc, acc2, "2B7A3B"];
+    const pCol = (k) => pal[((k % pal.length) + pal.length) % pal.length];
+    const glyph = (i) => {
+      const pk = MAC_ICON_PACKS[(spec.ip || 0) % MAC_ICON_PACKS.length];
+      return pk[((i % pk.length) + pk.length) % pk.length];
+    };
 
-    const totalPages = 34;
+    const totalPages = 46;
     let slideOverrides = "";
     let slideIdLst = "";
     let slideRelsXml = "";
@@ -377,18 +518,21 @@ ${slideRelsXml}</Relationships>`;
 </Relationships>`
     });
 
-    const pIcon = (nextId, name, cx, cy, d, fillHex, lineHex, glyph, glyphHex) =>
-      pSp(nextId(), name, "ellipse", cx - d * 0.5, cy - d * 0.5, d, d, fillHex, 0, lineHex, lineHex ? 1.4 : 0, {
-        text: glyph, font: "Segoe UI Symbol", sz: d * 0.44, color: glyphHex, align: "ctr", bold: true
+    const pIcon = (nextId, name, cx, cy, d, fillHex, lineHex, gl, glyphHex) =>
+      pSp(nextId(), name, nodePrst, cx - d * 0.5, cy - d * 0.5, d, d, fillHex, 0, lineHex, lineHex ? 1.4 : 0, {
+        text: gl, font: "Segoe UI Symbol", sz: d * 0.42, color: glyphHex, align: "ctr", bold: true
       });
 
+    const stride = 1 + ((tIdx * 3) % 41);
+    const offset = (tIdx * 5) % 43;
     const slides = [];
+
     for (let page = 1; page <= totalPages; page++) {
       let _id = 2;
       const nextId = () => _id++;
       let shXml = "";
 
-      if (page === 1 || page === 2 || page === 34) {
+      if (page === 1 || page === 2 || page === 46) {
         shXml += pSp(nextId(), "CoverArc1", "ellipse", sw * 0.66, -sh * 0.24, sw * 0.48, sw * 0.48, dk2, 65, null, 0, null);
         shXml += pSp(nextId(), "CoverArc2", "ellipse", -sw * 0.12, sh * 0.60, sw * 0.32, sw * 0.32, dk2, 65, null, 0, null);
         shXml += pLine(nextId(), "BorderTop", 18, 18, sw - 18, 18, acc, 2.5);
@@ -397,138 +541,178 @@ ${slideRelsXml}</Relationships>`;
         shXml += pLine(nextId(), "BorderRight", sw - 18, 18, sw - 18, sh - 18, acc, 2.5);
         shXml += pKbachCorners(nextId, sw, sh, 28, sh - 28, 28, 44, acc, accSoft);
         if (page === 1) {
-          shXml += pSp(nextId(), "EmblemFrameL", "ellipse", 44, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
-          shXml += pSp(nextId(), "EmblemFrameR", "ellipse", sw - 162, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
-          shXml += pLine(nextId(), "DividerL", sw * 0.28, sh * 0.44, sw * 0.48, sh * 0.44, acc, 2.2);
-          shXml += pLine(nextId(), "DividerR", sw * 0.52, sh * 0.44, sw * 0.72, sh * 0.44, acc, 2.2);
-          shXml += pSp(nextId(), "DividerDia", "diamond", sw * 0.50 - 8, sh * 0.44 - 8, 16, 16, acc, 0, accSoft, 1, null);
-          shXml += pSp(nextId(), "MetaCard", "roundRect", sw * 0.06, sh * 0.715, sw * 0.88, sh * 0.205, dk2, 65, acc, 1.25, null);
-          shXml += pSp(nextId(), "InstBox", "rect", sw * 0.19, 38, sw * 0.62, 110, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: "FFFFFF", align: "ctr" });
-          shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.09, sh * 0.47, sw * 0.82, 112, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 28, color: accSoft, align: "ctr" });
+          const covVar = tIdx % 4;
+          if (covVar === 0) {
+            shXml += pSp(nextId(), "EmblemFrameL", "ellipse", 44, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
+            shXml += pSp(nextId(), "EmblemFrameR", "ellipse", sw - 162, 34, 118, 118, "FFFFFF", 92, acc, 2.2, null);
+            shXml += pLine(nextId(), "DividerL", sw * 0.28, sh * 0.44, sw * 0.48, sh * 0.44, acc, 2.2);
+            shXml += pLine(nextId(), "DividerR", sw * 0.52, sh * 0.44, sw * 0.72, sh * 0.44, acc, 2.2);
+            shXml += pSp(nextId(), "DividerDia", "diamond", sw * 0.50 - 8, sh * 0.44 - 8, 16, 16, acc, 0, accSoft, 1, null);
+            shXml += pSp(nextId(), "MetaCard", cardPrst, sw * 0.06, sh * 0.715, sw * 0.88, sh * 0.205, dk2, 65, acc, 1.25, null);
+            shXml += pSp(nextId(), "InstBox", "rect", sw * 0.19, 38, sw * 0.62, 110, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: "FFFFFF", align: "ctr" });
+            shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.09, sh * 0.47, sw * 0.82, 112, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 28, color: accSoft, align: "ctr" });
+          } else if (covVar === 1) {
+            shXml += pSp(nextId(), "EmblemC", nodePrst, sw * 0.5 - 54, 34, 108, 108, "FFFFFF", 92, acc, 2.4, null);
+            shXml += pSp(nextId(), "Plaque", "roundRect", sw * 0.12, sh * 0.36, sw * 0.76, 156, dk2, 60, acc, 1.6, null);
+            shXml += pSp(nextId(), "MetaCard", cardPrst, sw * 0.10, sh * 0.715, sw * 0.80, sh * 0.205, acc2, 75, acc, 1.25, null);
+            shXml += pSp(nextId(), "InstBox", "rect", sw * 0.15, 152, sw * 0.70, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 18, color: accSoft, align: "ctr" });
+            shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.14, sh * 0.39, sw * 0.72, 130, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 28, color: "FFFFFF", align: "ctr" });
+          } else if (covVar === 2) {
+            shXml += pSp(nextId(), "Lside", "rect", 36, 36, sw * 0.30, sh - 72, dk2, 75, acc, 1.5, null);
+            shXml += pSp(nextId(), "EmblemL", nodePrst, 36 + sw * 0.15 - 56, 80, 112, 112, "FFFFFF", 92, acc, 2.2, null);
+            shXml += pSp(nextId(), "MetaCard", cardPrst, sw * 0.37, sh * 0.68, sw * 0.57, sh * 0.22, dk2, 65, acc, 1.25, null);
+            shXml += pSp(nextId(), "InstBox", "rect", 52, 220, sw * 0.26, 180, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 19, color: accSoft, align: "ctr" });
+            shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.37, 110, sw * 0.57, 180, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 29, color: "FFFFFF", align: "l" });
+          } else {
+            shXml += pSp(nextId(), "EmblemFrameL", "hexagon", 48, 42, 104, 104, "FFFFFF", 92, acc, 2, null);
+            shXml += pSp(nextId(), "EmblemFrameR", "hexagon", sw - 152, 42, 104, 104, "FFFFFF", 92, acc, 2, null);
+            shXml += pSp(nextId(), "Hero", cardPrst, sw * 0.08, sh * 0.34, sw * 0.84, 162, dk2, 62, acc, 1.8, null);
+            shXml += pLine(nextId(), "DividerL", sw * 0.20, sh * 0.68, sw * 0.80, sh * 0.68, acc, 2);
+            shXml += pSp(nextId(), "MetaCard", cardPrst, sw * 0.08, sh * 0.72, sw * 0.84, sh * 0.19, dk2, 70, acc2, 1.2, null);
+            shXml += pSp(nextId(), "InstBox", "rect", sw * 0.19, 46, sw * 0.62, 100, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: accSoft, align: "ctr" });
+            shXml += pSp(nextId(), "TitleBox", "rect", sw * 0.11, sh * 0.37, sw * 0.78, 134, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 28, color: "FFFFFF", align: "ctr" });
+          }
           shXml += pSp(nextId(), "MetaBoxL", "rect", sw * 0.08, sh * 0.735, sw * 0.40, sh * 0.165, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
           shXml += pSp(nextId(), "MetaBoxR", "rect", sw * 0.52, sh * 0.735, sw * 0.40, sh * 0.165, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: accSoft, align: "l" });
           slides.push(wrapSlide(shXml, true, 1));
         } else if (page === 2) {
-          shXml += pSp(nextId(), "SecRibbon", "rect", 68, sh * 0.24, 10, sh * 0.52, acc, 0, null, 0, null);
-          shXml += pIcon(nextId, "SecIcon", 148, sh * 0.33, 54, acc, "FFFFFF", "\u2756", dk2);
-          shXml += pSp(nextId(), "SecTitle", "rect", 190, sh * 0.26, sw - 260, 92, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "l" });
-          shXml += pSp(nextId(), "SecSub", "rect", 190, sh * 0.46, sw - 260, 110, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 17, color: accSoft, align: "l" });
+          const sv = tIdx % 3;
+          if (sv === 0) {
+            shXml += pSp(nextId(), "SecRibbon", "rect", 68, sh * 0.24, 10, sh * 0.52, acc, 0, null, 0, null);
+            shXml += pIcon(nextId, "SecIcon", 148, sh * 0.33, 54, acc, "FFFFFF", glyph(0), dk2);
+            shXml += pSp(nextId(), "SecTitle", "rect", 190, sh * 0.26, sw - 260, 92, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "l" });
+            shXml += pSp(nextId(), "SecSub", "rect", 190, sh * 0.46, sw - 260, 110, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 17, color: accSoft, align: "l" });
+          } else if (sv === 1) {
+            shXml += pSp(nextId(), "SecCard", cardPrst, 96, sh * 0.22, sw - 192, sh * 0.56, dk2, 68, acc, 1.8, null);
+            shXml += pIcon(nextId, "SecIcon", sw * 0.5, sh * 0.22, 62, acc, "FFFFFF", glyph(3), dk2);
+            shXml += pSp(nextId(), "SecTitle", "rect", 130, sh * 0.33, sw - 260, 92, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "ctr" });
+            shXml += pSp(nextId(), "SecSub", "rect", 130, sh * 0.52, sw - 260, 100, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 17, color: accSoft, align: "ctr" });
+          } else {
+            shXml += pSp(nextId(), "SecChev", "chevron", 60, sh * 0.28, sw - 120, sh * 0.44, dk2, 72, acc, 1.6, null);
+            shXml += pIcon(nextId, "SecIcon", 150, sh * 0.50, 60, acc, "FFFFFF", glyph(5), dk2);
+            shXml += pSp(nextId(), "SecTitle", "rect", 210, sh * 0.34, sw - 330, 84, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 29, color: "FFFFFF", align: "l" });
+            shXml += pSp(nextId(), "SecSub", "rect", 210, sh * 0.52, sw - 330, 90, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 16, color: accSoft, align: "l" });
+          }
           slides.push(wrapSlide(shXml, true, 3));
         } else {
-          shXml += pIcon(nextId, "EndIcon", sw * 0.5, sh * 0.28, 88, acc, "FFFFFF", "\u2726", dk2);
-          shXml += pLine(nextId(), "EndDiv", sw * 0.26, sh * 0.54, sw * 0.74, sh * 0.54, acc, 2.0);
+          shXml += pIcon(nextId, "EndIcon", sw * 0.5, sh * 0.27, 88, acc, "FFFFFF", glyph(7), dk2);
+          shXml += pLine(nextId(), "EndDiv", sw * 0.24, sh * 0.54, sw * 0.76, sh * 0.54, acc, 2.2);
+          shXml += pSp(nextId(), "EndCard", cardPrst, sw * 0.16, sh * 0.58, sw * 0.68, 96, dk2, 70, acc, 1.2, null);
           shXml += pSp(nextId(), "EndTitle", "rect", sw * 0.14, sh * 0.39, sw * 0.72, 70, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 30, color: "FFFFFF", align: "ctr" });
-          shXml += pSp(nextId(), "EndSub", "rect", sw * 0.14, sh * 0.57, sw * 0.72, 90, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 16, color: accSoft, align: "ctr" });
+          shXml += pSp(nextId(), "EndSub", "rect", sw * 0.18, sh * 0.60, sw * 0.64, 84, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 16, color: accSoft, align: "ctr" });
           slides.push(wrapSlide(shXml, true, 3));
         }
         continue;
       }
 
-      shXml += pHeaderShapes(nextId, sw, sh, dk, dk2, acc, accSoft, titleLt, headFont);
+      shXml += pHeaderShapes(nextId, spec, sw, sh, dk, dk2, acc, accSoft, acc2, titleLt, headFont);
 
-      if (page === 3) {
+      const designId = 3 + (((page - 3) * stride + offset) % 43);
+      const flip = ((tIdx + page) % 2) === 1;
+
+      if (designId === 3) {
         for (let k = 0; k < 5; k++) {
-          const y = 128 + k * 74, c = k % 2 === 0 ? dk : acc2;
-          shXml += pSp(nextId(), `AgCard_${k}`, "roundRect", 88, y, sw - 140, 58, "FFFFFF", 85, acc, 1.1, null);
-          shXml += pIcon(nextId, `AgNum_${k}`, 64, y + 29, 44, c, acc, String(k + 1), "FFFFFF");
+          const y = 128 + k * 74, c = pCol(k);
+          shXml += pSp(nextId(), `AgCard_${k}`, cardPrst, 88, y, sw - 140, 58, "FFFFFF", 85, acc, 1.1, null);
+          shXml += pIcon(nextId, `AgNum_${k}`, 64, y + 29, 44, c, acc, glyph(k), "FFFFFF");
           shXml += pSp(nextId(), `AgTxt_${k}`, "rect", 102, y + 6, sw - 170, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 15, color: "222222", align: "l" });
         }
-      } else if (page === 4) {
-        const gl = ["?", "\u25A4", "\u2696", "\u2726", "\u25CE"], cols = [dk2, dk, acc2, dk, dk2], cw = (sw - 104) / 5;
+      } else if (designId === 4) {
+        const cw = (sw - 104) / 5;
         for (let k = 0; k < 5; k++) {
-          const cx = 42 + k * (cw + 5);
-          shXml += pSp(nextId(), `Chev_${k}`, "chevron", cx, 130, cw, 88, cols[k], 0, acc, 1.2, null);
-          shXml += pIcon(nextId, `ChevIc_${k}`, cx + cw * 0.5, 254, 46, acc, dk2, gl[k], dk2);
-          shXml += pSp(nextId(), `ChevCard_${k}`, "roundRect", cx + 4, 290, cw - 8, 114, "FFFFFF", 78, acc, 1, null);
+          const cx = 42 + k * (cw + 5), c = pCol(k);
+          shXml += pSp(nextId(), `Chev_${k}`, "chevron", cx, 130, cw, 88, c, 0, acc, 1.2, null);
+          shXml += pIcon(nextId, `ChevIc_${k}`, cx + cw * 0.5, 254, 46, acc, dk2, glyph(k), dk2);
+          shXml += pSp(nextId(), `ChevCard_${k}`, cardPrst, cx + 4, 290, cw - 8, 114, "FFFFFF", 78, acc, 1, null);
           shXml += pSp(nextId(), `ChevTxt_${k}`, "rect", cx + 8, 296, cw - 16, 102, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
         }
-        shXml += pSp(nextId(), "Cb4", "roundRect", 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Cb4", cardPrst, 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
         shXml += pSp(nextId(), "Cp4", "roundRect", 52, sh - 83, 110, 34, acc, 0, null, 0, null);
         shXml += pSp(nextId(), "Ct4", "rect", 172, sh - 88, sw - 224, 44, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "l" });
-      } else if (page === 5) {
-        shXml += pSp(nextId(), "Df0", "ellipse", 48, 210, 130, 64, dk2, 0, acc, 1.4, null);
+      } else if (designId === 5) {
+        shXml += pSp(nextId(), "Df0", "ellipse", 48, 210, 130, 64, pCol(0), 0, acc, 1.4, null);
         shXml += pSp(nextId(), "Da1", "rightArrow", 186, 230, 32, 24, acc, 0, null, 0, null);
-        shXml += pSp(nextId(), "Df1", "roundRect", 226, 198, 175, 88, dk, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Df1", cardPrst, 226, 198, 175, 88, pCol(1), 0, acc, 1.4, null);
         shXml += pSp(nextId(), "Da2", "rightArrow", 409, 230, 32, 24, acc, 0, null, 0, null);
         shXml += pSp(nextId(), "Df2", "diamond", 448, 172, 164, 140, acc, 0, dk2, 1.5, null);
-        shXml += pSp(nextId(), "Da3", "rightArrow", 620, 230, 34, 24, greenHex, 0, null, 0, null);
-        shXml += pSp(nextId(), "Df3", "roundRect", 662, 194, 250, 96, greenHex, 0, acc, 1.4, null);
-        shXml += pSp(nextId(), "Da4", "downArrow", 518, 322, 24, 32, crimsonHex, 0, null, 0, null);
-        shXml += pSp(nextId(), "Df4", "roundRect", 416, 364, 228, 76, crimsonHex, 0, acc, 1.4, null);
-      } else if (page === 6) {
-        const cw = (sw - 126) * 0.5, rl = 42 + cw + 42;
-        shXml += pSp(nextId(), "C6L", "roundRect", 42, 128, cw, sh - 236, dk, 0, acc, 1.5, null);
-        shXml += pIcon(nextId, "Ic6L", 88, 170, 46, acc, null, "?", dk2);
-        shXml += pLine(nextId(), "D6L", 60, 206, 42 + cw - 18, 206, acc, 1.2);
-        shXml += pSp(nextId(), "T6L", "rect", 122, 148, cw - 96, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: accSoft, align: "l" });
-        shXml += pSp(nextId(), "B6L", "rect", 58, 216, cw - 32, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
-        shXml += pIcon(nextId, "Ic6M", sw * 0.5, 128 + (sh - 236) * 0.5, 40, acc, "FFFFFF", "\u279C", dk2);
-        shXml += pSp(nextId(), "C6R", "roundRect", rl, 128, cw, sh - 236, "FFFFFF", 86, acc, 1.2, null);
-        shXml += pSp(nextId(), "S6R", "rect", rl, 146, 7, sh - 272, acc, 0, null, 0, null);
-        shXml += pIcon(nextId, "Ic6R", rl + 48, 170, 46, dk2, acc, "\u25CE", acc);
+        shXml += pSp(nextId(), "Da3", "rightArrow", 620, 230, 34, 24, pCol(3), 0, null, 0, null);
+        shXml += pSp(nextId(), "Df3", cardPrst, 662, 194, 250, 96, pCol(3), 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Da4", "downArrow", 518, 322, 24, 32, pCol(4), 0, null, 0, null);
+        shXml += pSp(nextId(), "Df4", cardPrst, 416, 364, 228, 76, pCol(4), 0, acc, 1.4, null);
+      } else if (designId === 6) {
+        const cw = (sw - 126) * 0.5, lx = flip ? (42 + cw + 42) : 42, rl = flip ? 42 : (42 + cw + 42);
+        shXml += pSp(nextId(), "C6L", cardPrst, lx, 128, cw, sh - 236, dk, 0, acc, 1.5, null);
+        shXml += pIcon(nextId, "Ic6L", lx + 46, 170, 46, acc, null, glyph(0), dk2);
+        shXml += pLine(nextId(), "D6L", lx + 18, 206, lx + cw - 18, 206, acc, 1.2);
+        shXml += pSp(nextId(), "T6L", "rect", lx + 80, 148, cw - 96, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: accSoft, align: "l" });
+        shXml += pSp(nextId(), "B6L", "rect", lx + 16, 216, cw - 32, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+        shXml += pIcon(nextId, "Ic6M", sw * 0.5, 128 + (sh - 236) * 0.5, 40, acc, "FFFFFF", glyph(9), dk2);
+        shXml += pSp(nextId(), "C6R", cardPrst, rl, 128, cw, sh - 236, "FFFFFF", 86, acc, 1.2, null);
+        shXml += pSp(nextId(), "S6R", "rect", rl, 146, 7, sh - 272, acc2, 0, null, 0, null);
+        shXml += pIcon(nextId, "Ic6R", rl + 48, 170, 46, dk2, acc, glyph(4), acc);
         shXml += pLine(nextId(), "D6R", rl + 20, 206, rl + cw - 18, 206, acc, 1.2);
         shXml += pSp(nextId(), "T6R", "rect", rl + 82, 148, cw - 96, 44, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: titleLt, align: "l" });
         shXml += pSp(nextId(), "B6R", "rect", rl + 20, 216, cw - 36, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "222222", align: "l" });
-        shXml += pSp(nextId(), "Cb6", "roundRect", 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Cb6", cardPrst, 42, sh - 92, sw - 84, 52, dk2, 0, acc, 1.2, null);
         shXml += pSp(nextId(), "Cp6", "roundRect", 52, sh - 83, 110, 34, acc, 0, null, 0, null);
         shXml += pSp(nextId(), "Ct6", "rect", 172, sh - 88, sw - 224, 44, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "l" });
-      } else if (page === 7) {
-        const cols = [dk, acc2, tealHex], gl = ["\u2605", "\u2726", "\u2713"], cw = (sw - 124) / 3;
+      } else if (designId === 7) {
+        const cw = (sw - 124) / 3;
         for (let k = 0; k < 3; k++) {
-          const cx = 42 + k * (cw + 20);
-          shXml += pSp(nextId(), `P7_${k}`, "roundRect", cx, 134, cw, sh - 180, "FFFFFF", 88, cols[k], 1.3, null);
-          shXml += pSp(nextId(), `C7_${k}`, "rect", cx, 134, cw, 56, cols[k], 0, null, 0, null);
-          shXml += pIcon(nextId, `Ic7_${k}`, cx + cw * 0.5, 190, 48, acc, "FFFFFF", gl[k], dk2);
+          const cx = 42 + k * (cw + 20), c = pCol(k);
+          shXml += pSp(nextId(), `P7_${k}`, cardPrst, cx, 134, cw, sh - 180, "FFFFFF", 88, c, 1.3, null);
+          shXml += pSp(nextId(), `C7_${k}`, "rect", cx, 134, cw, 56, c, 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic7_${k}`, cx + cw * 0.5, 190, 48, acc, "FFFFFF", glyph(k + 2), dk2);
           shXml += pSp(nextId(), `H7_${k}`, "rect", cx + 10, 140, cw - 20, 34, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: "FFFFFF", align: "ctr" });
           shXml += pSp(nextId(), `B7_${k}`, "rect", cx + 14, 224, cw - 28, sh - 282, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 13.5, color: "222222", align: "l" });
         }
-      } else if (page === 8) {
+      } else if (designId === 8) {
         shXml += pSp(nextId(), "Sp8", "rect", 82, 170, sw - 164, 6, acc, 0, null, 0, null);
-        const gl = ["\u2756", "\u2699", "\u2605", "\u2713"], cols = [dk2, acc, acc2, dk], cw = (sw - 126) / 4;
+        const cw = (sw - 126) / 4;
         for (let k = 0; k < 4; k++) {
-          const cx = 42 + k * (cw + 14), mx = cx + cw * 0.5;
+          const cx = 42 + k * (cw + 14), mx = cx + cw * 0.5, c = pCol(k);
           shXml += pLine(nextId(), `Vl8_${k}`, mx, 174, mx, 224, acc, 1.8);
-          shXml += pIcon(nextId, `Ic8_${k}`, mx, 173, 46, cols[k], "FFFFFF", gl[k], "FFFFFF");
-          shXml += pSp(nextId(), `Pc8_${k}`, "roundRect", cx, 224, cw, sh - 274, "FFFFFF", 88, cols[k], 1.25, null);
-          shXml += pSp(nextId(), `Cap8_${k}`, "rect", cx, 224, cw, 34, cols[k], 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic8_${k}`, mx, 173, 46, c, "FFFFFF", glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `Pc8_${k}`, cardPrst, cx, 224, cw, sh - 274, "FFFFFF", 88, c, 1.25, null);
+          shXml += pSp(nextId(), `Cap8_${k}`, "rect", cx, 224, cw, 34, c, 0, null, 0, null);
           shXml += pSp(nextId(), `Ph8_${k}`, "rect", cx + 6, 226, cw - 12, 30, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 13, color: "FFFFFF", align: "ctr" });
           shXml += pSp(nextId(), `Pb8_${k}`, "rect", cx + 8, 266, cw - 16, sh - 324, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
         }
-      } else if (page === 9) {
-        const cols = [greenHex, crimsonHex, acc2, dk], gl = ["S", "W", "O", "T"], cw = (sw - 116) * 0.5, ch = (sh - 196) * 0.5;
+      } else if (designId === 9) {
+        const gl = ["S", "W", "O", "T"], cw = (sw - 116) * 0.5, ch = (sh - 196) * 0.5;
         for (let k = 0; k < 4; k++) {
-          const cx = k % 2 === 0 ? 46 : 46 + cw + 24, cy = k < 2 ? 128 : 128 + ch + 18;
-          shXml += pSp(nextId(), `Sw9_${k}`, "roundRect", cx, cy, cw, ch, "FFFFFF", 85, cols[k], 1.5, null);
-          shXml += pSp(nextId(), `Sws9_${k}`, "rect", cx, cy, 10, ch, cols[k], 0, null, 0, null);
-          shXml += pIcon(nextId, `Ic9_${k}`, cx + 38, cy + 32, 36, cols[k], null, gl[k], "FFFFFF");
-          shXml += pSp(nextId(), `Swt9_${k}`, "rect", cx + 64, cy + 12, cw - 76, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: cols[k], align: "l" });
+          const cx = k % 2 === 0 ? 46 : 46 + cw + 24, cy = k < 2 ? 128 : 128 + ch + 18, c = pCol(k);
+          shXml += pSp(nextId(), `Sw9_${k}`, cardPrst, cx, cy, cw, ch, "FFFFFF", 85, c, 1.5, null);
+          shXml += pSp(nextId(), `Sws9_${k}`, "rect", cx, cy, 10, ch, c, 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic9_${k}`, cx + 38, cy + 32, 36, c, null, flip ? glyph(k) : gl[k], "FFFFFF");
+          shXml += pSp(nextId(), `Swt9_${k}`, "rect", cx + 64, cy + 12, cw - 76, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: c, align: "l" });
           shXml += pSp(nextId(), `Swb9_${k}`, "rect", cx + 20, cy + 54, cw - 30, ch - 62, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
         }
         shXml += pSp(nextId(), "Swc9", "diamond", sw * 0.5 - 22, 128 + ch + 9 - 22, 44, 44, acc, 0, "FFFFFF", 2, null);
-      } else if (page === 10) {
-        const cols = [dk, acc2, greenHex], gl = ["\u2B07", "\u2699", "\u2713"], cw = (sw - 172) / 3;
+      } else if (designId === 10) {
+        const cw = (sw - 172) / 3;
         for (let k = 0; k < 3; k++) {
-          const cx = 42 + k * (cw + 44);
-          shXml += pSp(nextId(), `Ip10_${k}`, "roundRect", cx, 148, cw, 240, "FFFFFF", 88, cols[k], 1.5, null);
-          shXml += pSp(nextId(), `Iph10_${k}`, "rect", cx, 148, cw, 44, cols[k], 0, null, 0, null);
-          shXml += pIcon(nextId, `Ic10_${k}`, cx + cw * 0.5, 192, 44, acc, "FFFFFF", gl[k], dk2);
+          const cx = 42 + k * (cw + 44), c = pCol(k + 1);
+          shXml += pSp(nextId(), `Ip10_${k}`, cardPrst, cx, 148, cw, 240, "FFFFFF", 88, c, 1.5, null);
+          shXml += pSp(nextId(), `Iph10_${k}`, "rect", cx, 148, cw, 44, c, 0, null, 0, null);
+          shXml += pIcon(nextId, `Ic10_${k}`, cx + cw * 0.5, 192, 44, acc, "FFFFFF", glyph(k + 5), dk2);
           shXml += pSp(nextId(), `Ipb10_${k}`, "rect", cx + 12, 224, cw - 24, 152, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
           if (k < 2) shXml += pSp(nextId(), `Ipa10_${k}`, "rightArrow", cx + cw + 7, 250, 30, 28, acc, 0, null, 0, null);
         }
-        shXml += pSp(nextId(), "Ipf10", "roundRect", 42, sh - 102, sw - 84, 54, dk2, 0, acc, 1.2, null);
+        shXml += pSp(nextId(), "Ipf10", cardPrst, 42, sh - 102, sw - 84, 54, dk2, 0, acc, 1.2, null);
         shXml += pSp(nextId(), "Ipt10", "rect", 58, sh - 96, sw - 116, 42, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
-      } else if (page === 11) {
-        const cols = [dk, acc2, tealHex, greenHex], gl = ["P", "D", "C", "A"], cw = 340, ch = 152;
-        const pos = [[90, 132], [sw - 90 - cw, 132], [sw - 90 - cw, 316], [90, 316]];
+      } else if (designId === 11) {
+        const cw = 340, ch = 152, pos = [[90, 132], [sw - 90 - cw, 132], [sw - 90 - cw, 316], [90, 316]];
         for (let k = 0; k < 4; k++) {
-          shXml += pSp(nextId(), `Pd11_${k}`, "roundRect", pos[k][0], pos[k][1], cw, ch, "FFFFFF", 88, cols[k], 1.5, null);
-          shXml += pIcon(nextId, `Ic11_${k}`, pos[k][0] + 34, pos[k][1] + 34, 40, cols[k], null, gl[k], "FFFFFF");
+          const c = pCol(k);
+          shXml += pSp(nextId(), `Pd11_${k}`, cardPrst, pos[k][0], pos[k][1], cw, ch, "FFFFFF", 88, c, 1.5, null);
+          shXml += pIcon(nextId, `Ic11_${k}`, pos[k][0] + 34, pos[k][1] + 34, 40, c, null, glyph(k), "FFFFFF");
           shXml += pSp(nextId(), `Pdb11_${k}`, "rect", pos[k][0] + 62, pos[k][1] + 16, cw - 74, ch - 28, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
         shXml += pIcon(nextId, "Ic11C", sw * 0.5, 300, 84, acc, dk2, "\u21BB", dk2);
-      } else if (page === 12) {
+      } else if (designId === 12) {
         const topW = 240, midW = 220, bw = 176;
-        shXml += pSp(nextId(), "Org0", "roundRect", sw * 0.5 - topW * 0.5, 128, topW, 56, dk2, 0, acc, 1.5, null);
+        shXml += pSp(nextId(), "Org0", cardPrst, sw * 0.5 - topW * 0.5, 128, topW, 56, dk2, 0, acc, 1.5, null);
         shXml += pSp(nextId(), "Ot0", "rect", sw * 0.5 - topW * 0.5 + 8, 132, topW - 16, 48, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
         shXml += pLine(nextId(), "Olv0", sw * 0.5, 184, sw * 0.5, 212, acc, 2);
         shXml += pLine(nextId(), "Olh1", sw * 0.27, 212, sw * 0.73, 212, acc, 2);
@@ -536,7 +720,7 @@ ${slideRelsXml}</Relationships>`;
         for (let k = 0; k < 2; k++) {
           const cx = mx[k] + midW * 0.5;
           shXml += pLine(nextId(), `Olv1_${k}`, cx, 212, cx, 232, acc, 2);
-          shXml += pSp(nextId(), `Org1_${k}`, "roundRect", mx[k], 232, midW, 54, dk, 0, acc, 1.3, null);
+          shXml += pSp(nextId(), `Org1_${k}`, cardPrst, mx[k], 232, midW, 54, dk, 0, acc, 1.3, null);
           shXml += pSp(nextId(), `Ot1_${k}`, "rect", mx[k] + 8, 236, midW - 16, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
           shXml += pLine(nextId(), `Olv2_${k}`, cx, 286, cx, 326, acc, 1.6);
         }
@@ -545,197 +729,314 @@ ${slideRelsXml}</Relationships>`;
         const bx = [sw * 0.15, sw * 0.39, sw * 0.61, sw * 0.85];
         for (let k = 0; k < 4; k++) {
           shXml += pLine(nextId(), `Olv3_${k}`, bx[k], 326, bx[k], 350, acc, 1.6);
-          shXml += pSp(nextId(), `Org2_${k}`, "roundRect", bx[k] - bw * 0.5, 350, bw, 118, "FFFFFF", 88, acc2, 1.25, null);
+          shXml += pSp(nextId(), `Org2_${k}`, cardPrst, bx[k] - bw * 0.5, 350, bw, 118, "FFFFFF", 88, pCol(k + 2), 1.25, null);
           shXml += pSp(nextId(), `Ot2_${k}`, "rect", bx[k] - bw * 0.5 + 6, 356, bw - 12, 106, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 12.5, color: "222222", align: "ctr" });
         }
-      } else if (page === 13 || page === 14) {
-        const levels = page === 13 ? 5 : 4, inv = page === 13, cols = [dk2, dk, acc2, tealHex, greenHex];
-        const rh = (sh - 190) / levels - 10;
+      } else if (designId === 13 || designId === 14) {
+        const levels = designId === 13 ? 5 : 4, inv = designId === 13, rh = (sh - 190) / levels - 10;
         for (let k = 0; k < levels; k++) {
-          const frac = inv ? (1 - k * 0.14) : (0.36 + k * 0.18), bw = 620 * frac;
-          const x = page === 14 ? (60 + (620 - bw) * 0.5) : (sw * 0.5 - bw * 0.5), y = 132 + k * (rh + 10);
-          shXml += pSp(nextId(), `Fp_${k}`, "roundRect", x, y, bw, rh, cols[k], 0, acc, 1.2, null);
+          const frac = inv ? (1 - k * 0.14) : (0.36 + k * 0.18), bw = 620 * frac, c = pCol(k);
+          const x = designId === 14 ? (flip ? (sw - 680 + (620 - bw) * 0.5) : (60 + (620 - bw) * 0.5)) : (sw * 0.5 - bw * 0.5), y = 132 + k * (rh + 10);
+          shXml += pSp(nextId(), `Fp_${k}`, "roundRect", x, y, bw, rh, c, 0, acc, 1.2, null);
           shXml += pSp(nextId(), `Fpt_${k}`, "rect", x + 12, y + 4, bw - 24, rh - 8, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
-          if (page === 14) {
-            shXml += pSp(nextId(), `Fpr_${k}`, "roundRect", 700, y, sw - 742, rh, "FFFFFF", 85, cols[k], 1, null);
-            shXml += pSp(nextId(), `Fprb_${k}`, "rect", 708, y + 4, sw - 758, rh - 8, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+          if (designId === 14) {
+            const rx = flip ? 42 : 700;
+            shXml += pSp(nextId(), `Fpr_${k}`, cardPrst, rx, y, sw - 742, rh, "FFFFFF", 85, c, 1, null);
+            shXml += pSp(nextId(), `Fprb_${k}`, "rect", rx + 8, y + 4, sw - 758, rh - 8, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
           }
         }
-      } else if (page === 15) {
-        shXml += pSp(nextId(), "V2L", "ellipse", sw * 0.5 - 260, 140, 310, 310, dk, 75, acc, 2, null);
-        shXml += pSp(nextId(), "V2R", "ellipse", sw * 0.5 - 50, 140, 310, 310, acc2, 75, acc, 2, null);
-        shXml += pIcon(nextId, "V2C", sw * 0.5, 295, 54, acc, "FFFFFF", "\u2605", dk2);
+      } else if (designId === 15) {
+        shXml += pSp(nextId(), "V2L", "ellipse", sw * 0.5 - 260, 140, 310, 310, pCol(0), 75, acc, 2, null);
+        shXml += pSp(nextId(), "V2R", "ellipse", sw * 0.5 - 50, 140, 310, 310, pCol(3), 75, acc, 2, null);
+        shXml += pIcon(nextId, "V2C", sw * 0.5, 295, 54, acc, "FFFFFF", glyph(7), dk2);
         shXml += pSp(nextId(), "V2TL", "rect", sw * 0.5 - 235, 225, 170, 140, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "ctr" });
         shXml += pSp(nextId(), "V2TR", "rect", sw * 0.5 + 65, 225, 170, 140, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "ctr" });
-      } else if (page === 16) {
-        shXml += pSp(nextId(), "V3A", "ellipse", sw * 0.5 - 130, 126, 260, 260, dk, 72, acc, 1.8, null);
-        shXml += pSp(nextId(), "V3B", "ellipse", sw * 0.5 - 220, 232, 260, 260, acc2, 72, acc, 1.8, null);
-        shXml += pSp(nextId(), "V3C", "ellipse", sw * 0.5 - 40, 232, 260, 260, tealHex, 72, acc, 1.8, null);
-        shXml += pIcon(nextId, "V3Ic", sw * 0.5, 305, 44, acc, "FFFFFF", "\u2726", dk2);
-      } else if (page === 17) {
-        const cx = sw * 0.5, cy = 310, cols = [dk, acc2, tealHex, greenHex, dk2, slateHex];
-        const pts = [[150, 170], [150, 310], [150, 450], [sw - 150, 170], [sw - 150, 310], [sw - 150, 450]];
+      } else if (designId === 16) {
+        shXml += pSp(nextId(), "V3A", "ellipse", sw * 0.5 - 130, 126, 260, 260, pCol(1), 72, acc, 1.8, null);
+        shXml += pSp(nextId(), "V3B", "ellipse", sw * 0.5 - 220, 232, 260, 260, pCol(3), 72, acc, 1.8, null);
+        shXml += pSp(nextId(), "V3C", "ellipse", sw * 0.5 - 40, 232, 260, 260, pCol(4), 72, acc, 1.8, null);
+        shXml += pIcon(nextId, "V3Ic", sw * 0.5, 305, 44, acc, "FFFFFF", glyph(3), dk2);
+      } else if (designId === 17) {
+        const cx = sw * 0.5, cy = 310, pts = [[150, 170], [150, 310], [150, 450], [sw - 150, 170], [sw - 150, 310], [sw - 150, 450]];
         for (let k = 0; k < 6; k++) {
+          const c = pCol(k);
           shXml += pLine(nextId(), `Ml_${k}`, cx, cy, pts[k][0], pts[k][1], acc, 1.8);
-          shXml += pSp(nextId(), `Mb_${k}`, "roundRect", pts[k][0] - 110, pts[k][1] - 34, 220, 68, "FFFFFF", 88, cols[k], 1.5, null);
-          shXml += pSp(nextId(), `Ms_${k}`, "rect", pts[k][0] - 110, pts[k][1] - 34, 10, 68, cols[k], 0, null, 0, null);
+          shXml += pSp(nextId(), `Mb_${k}`, cardPrst, pts[k][0] - 110, pts[k][1] - 34, 220, 68, "FFFFFF", 88, c, 1.5, null);
+          shXml += pSp(nextId(), `Ms_${k}`, "rect", pts[k][0] - 110, pts[k][1] - 34, 10, 68, c, 0, null, 0, null);
           shXml += pSp(nextId(), `Mt_${k}`, "rect", pts[k][0] - 94, pts[k][1] - 28, 198, 56, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
-        shXml += pSp(nextId(), "Mhub", "ellipse", cx - 95, cy - 60, 190, 120, dk2, 0, acc, 2.2, null);
+        shXml += pSp(nextId(), "Mhub", nodePrst, cx - 95, cy - 60, 190, 120, dk2, 0, acc, 2.2, null);
         shXml += pSp(nextId(), "Mht", "rect", cx - 80, cy - 42, 160, 84, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 16, color: "FFFFFF", align: "ctr" });
-      } else if (page === 18) {
-        const cols = [dk2, dk, acc2, greenHex], starts = [260, 370, 500, 640], widths = [220, 260, 250, 240];
+      } else if (designId === 18) {
+        const starts = [260, 370, 500, 640], widths = [220, 260, 250, 240];
         for (let k = 0; k < 4; k++) {
-          const y = 148 + k * 84;
-          shXml += pSp(nextId(), `Gl_${k}`, "roundRect", 42, y, 196, 58, "FFFFFF", 85, cols[k], 1.2, null);
+          const y = 148 + k * 84, c = pCol(k);
+          shXml += pSp(nextId(), `Gl_${k}`, cardPrst, 42, y, 196, 58, "FFFFFF", 85, c, 1.2, null);
           shXml += pSp(nextId(), `Glt_${k}`, "rect", 50, y + 6, 180, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
           shXml += pSp(nextId(), `Gtr_${k}`, "rect", 254, y + 26, sw - 296, 6, "E2E8F0", 0, null, 0, null);
-          shXml += pSp(nextId(), `Gb_${k}`, "roundRect", starts[k], y + 10, widths[k], 38, cols[k], 0, acc, 1.2, null);
+          shXml += pSp(nextId(), `Gb_${k}`, "roundRect", starts[k], y + 10, widths[k], 38, c, 0, acc, 1.2, null);
           shXml += pSp(nextId(), `Gd_${k}`, "diamond", starts[k] + widths[k] - 12, y + 17, 24, 24, acc, 0, "FFFFFF", 1.2, null);
         }
-      } else if (page === 19) {
+      } else if (designId === 19) {
         shXml += pSp(nextId(), "Ax19", "rect", 56, 306, sw - 112, 6, acc, 0, null, 0, null);
-        const cols = [dk2, acc2, dk, greenHex];
         for (let k = 0; k < 4; k++) {
-          const mx = 140 + k * 225, up = k % 2 === 0, cy = up ? 132 : 376;
-          shXml += pLine(nextId(), `L19_${k}`, mx, 309, mx, up ? 242 : 376, cols[k], 2);
-          shXml += pIcon(nextId, `Ic19_${k}`, mx, 309, 36, cols[k], "FFFFFF", String(k + 1), "FFFFFF");
-          shXml += pSp(nextId(), `C19_${k}`, "roundRect", mx - 98, cy, 196, 110, "FFFFFF", 88, cols[k], 1.4, null);
+          const mx = 140 + k * 225, up = ((k + (flip ? 1 : 0)) % 2) === 0, cy = up ? 132 : 376, c = pCol(k);
+          shXml += pLine(nextId(), `L19_${k}`, mx, 309, mx, up ? 242 : 376, c, 2);
+          shXml += pIcon(nextId, `Ic19_${k}`, mx, 309, 36, c, "FFFFFF", glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `C19_${k}`, cardPrst, mx - 98, cy, 196, 110, "FFFFFF", 88, c, 1.4, null);
           shXml += pSp(nextId(), `T19_${k}`, "rect", mx - 90, cy + 8, 180, 94, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
         }
-      } else if (page === 20) {
-        const cols = [slateHex, acc2, dk, dk2];
+      } else if (designId === 20) {
         for (let k = 0; k < 4; k++) {
           const x = 52 + k * 214, h = 110 + k * 66, y = sh - 46 - h;
-          shXml += pSp(nextId(), `St20_${k}`, "roundRect", x, y, 200, h, cols[k], 0, acc, 1.3, null);
+          shXml += pSp(nextId(), `St20_${k}`, cardPrst, x, y, 200, h, pCol(k), 0, acc, 1.3, null);
           shXml += pSp(nextId(), `Stb20_${k}`, "rect", x + 10, y + 12, 180, h - 24, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "ctr" });
         }
-        shXml += pIcon(nextId, "Ic20", sw - 125, 146, 54, acc, "FFFFFF", "\u265B", dk2);
-      } else if (page === 21) {
+        shXml += pIcon(nextId, "Ic20", sw - 125, 146, 54, acc, "FFFFFF", glyph(8), dk2);
+      } else if (designId === 21) {
         shXml += pLine(nextId(), "Fbsp", 60, 305, 700, 305, dk2, 4);
-        shXml += pSp(nextId(), "Fbhd", "roundRect", 700, 250, 210, 110, dk2, 0, acc, 1.8, null);
+        shXml += pSp(nextId(), "Fbhd", cardPrst, 700, 250, 210, 110, dk2, 0, acc, 1.8, null);
         shXml += pSp(nextId(), "Fbht", "rect", 712, 260, 186, 90, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: "FFFFFF", align: "ctr" });
-        const cols = [dk, acc2, tealHex, greenHex], xs = [160, 430, 160, 430];
+        const xs = [160, 430, 160, 430];
         for (let k = 0; k < 4; k++) {
-          const top = k < 2, bx = xs[k], cy = top ? 142 : 386;
+          const top = k < 2, bx = xs[k], cy = top ? 142 : 386, c = pCol(k + 1);
           shXml += pLine(nextId(), `Fbr_${k}`, bx + 95, top ? 228 : 386, bx + 150, 305, acc, 2);
-          shXml += pSp(nextId(), `Fbc_${k}`, "roundRect", bx, cy, 220, 86, "FFFFFF", 88, cols[k], 1.4, null);
+          shXml += pSp(nextId(), `Fbc_${k}`, cardPrst, bx, cy, 220, 86, "FFFFFF", 88, c, 1.4, null);
           shXml += pSp(nextId(), `Fbt_${k}`, "rect", bx + 10, cy + 8, 200, 70, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
-      } else if (page === 22) {
-        shXml += pSp(nextId(), "Gbl", "roundRect", 46, 168, 220, 310, slateHex, 0, acc, 1.4, null);
-        shXml += pSp(nextId(), "Gbr", "roundRect", sw - 266, 168, 220, 310, greenHex, 0, acc, 1.4, null);
+      } else if (designId === 22) {
+        shXml += pSp(nextId(), "Gbl", cardPrst, 46, 168, 220, 310, pCol(0), 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Gbr", cardPrst, sw - 266, 168, 220, 310, pCol(3), 0, acc, 1.4, null);
         shXml += pSp(nextId(), "Gbm", "chevron", 282, 238, sw - 564, 110, acc, 0, dk2, 1.4, null);
         shXml += pSp(nextId(), "Gblt", "rect", 58, 184, 196, 278, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "FFFFFF", align: "ctr" });
         shXml += pSp(nextId(), "Gbrt", "rect", sw - 254, 184, 196, 278, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "FFFFFF", align: "ctr" });
         shXml += pSp(nextId(), "Gbmt", "rect", 298, 252, sw - 596, 82, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 15, color: dk2, align: "ctr" });
-      } else if (page === 23) {
-        const cols = [accSoft, acc, acc2, dk2], szs = [340, 260, 180, 100], cx = 250, cy = 310;
+      } else if (designId === 23) {
+        const szs = [340, 260, 180, 100], cx = flip ? (sw - 250) : 250, cy = 310, rx = flip ? 46 : 468;
         for (let k = 0; k < 4; k++) {
-          const ry = 148 + k * 84;
-          shXml += pSp(nextId(), `On_${k}`, "ellipse", cx - szs[k] * 0.5, cy - szs[k] * 0.5, szs[k], szs[k], cols[k], 0, "FFFFFF", 1.5, null);
-          shXml += pSp(nextId(), `Onc_${k}`, "roundRect", 468, ry, sw - 512, 68, "FFFFFF", 88, cols[k], 1.4, null);
-          shXml += pSp(nextId(), `Ons_${k}`, "rect", 468, ry, 10, 68, cols[k], 0, null, 0, null);
-          shXml += pSp(nextId(), `Ont_${k}`, "rect", 488, ry + 8, sw - 542, 52, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+          const ry = 148 + k * 84, c = pCol(k);
+          shXml += pSp(nextId(), `On_${k}`, "ellipse", cx - szs[k] * 0.5, cy - szs[k] * 0.5, szs[k], szs[k], c, 0, "FFFFFF", 1.5, null);
+          shXml += pSp(nextId(), `Onc_${k}`, cardPrst, rx, ry, sw - 512, 68, "FFFFFF", 88, c, 1.4, null);
+          shXml += pSp(nextId(), `Ons_${k}`, "rect", rx, ry, 10, 68, c, 0, null, 0, null);
+          shXml += pSp(nextId(), `Ont_${k}`, "rect", rx + 20, ry + 8, sw - 542, 52, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
-      } else if (page === 24) {
-        const lCols = [dk2, acc2];
+      } else if (designId === 24) {
         for (let r = 0; r < 2; r++) {
-          const ly = 136 + r * 184;
-          shXml += pSp(nextId(), `Swl_${r}`, "roundRect", 42, ly, sw - 84, 166, "FFFFFF", 75, lCols[r], 1.25, null);
-          shXml += pSp(nextId(), `Swh_${r}`, "rect", 42, ly, 148, 166, lCols[r], 0, null, 0, null);
+          const ly = 136 + r * 184, c = pCol(r * 2);
+          shXml += pSp(nextId(), `Swl_${r}`, cardPrst, 42, ly, sw - 84, 166, "FFFFFF", 75, c, 1.25, null);
+          shXml += pSp(nextId(), `Swh_${r}`, "rect", 42, ly, 148, 166, c, 0, null, 0, null);
           shXml += pSp(nextId(), `Swht_${r}`, "rect", 50, ly + 18, 132, 130, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
-          for (let c = 0; c < 3; c++) {
-            const sx = 212 + c * 238;
-            shXml += pSp(nextId(), `Swb_${r}_${c}`, "roundRect", sx, ly + 26, 206, 114, "FFFFFF", 0, lCols[r], 1.3, null);
-            shXml += pSp(nextId(), `Swbt_${r}_${c}`, "rect", sx + 10, ly + 34, 186, 98, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
-            if (c < 2) shXml += pSp(nextId(), `Swa_${r}_${c}`, "rightArrow", sx + 211, ly + 71, 22, 22, acc, 0, null, 0, null);
+          for (let col = 0; col < 3; col++) {
+            const sx = 212 + col * 238;
+            shXml += pSp(nextId(), `Swb_${r}_${col}`, cardPrst, sx, ly + 26, 206, 114, "FFFFFF", 0, c, 1.3, null);
+            shXml += pSp(nextId(), `Swbt_${r}_${col}`, "rect", sx + 10, ly + 34, 186, 98, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
+            if (col < 2) shXml += pSp(nextId(), `Swa_${r}_${col}`, "rightArrow", sx + 211, ly + 71, 22, 22, acc, 0, null, 0, null);
           }
         }
-      } else if (page === 25) {
-        const cols = [dk2, greenHex, acc2], pcts = [0.85, 0.72, 0.92], cw = (sw - 124) / 3;
+      } else if (designId === 25) {
+        const pcts = [0.85, 0.72, 0.92], cw = (sw - 124) / 3;
         for (let k = 0; k < 3; k++) {
-          const cx = 42 + k * (cw + 20);
-          shXml += pSp(nextId(), `Kp_${k}`, "roundRect", cx, 136, cw, 226, "FFFFFF", 88, cols[k], 1.5, null);
-          shXml += pSp(nextId(), `Kpv_${k}`, "rect", cx + 14, 154, cw - 28, 76, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 32, color: cols[k], align: "ctr", bold: true });
+          const cx = 42 + k * (cw + 20), c = pCol(k);
+          shXml += pSp(nextId(), `Kp_${k}`, cardPrst, cx, 136, cw, 226, "FFFFFF", 88, c, 1.5, null);
+          shXml += pSp(nextId(), `Kpv_${k}`, "rect", cx + 14, 154, cw - 28, 76, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 32, color: c, align: "ctr", bold: true });
           shXml += pSp(nextId(), `Kpl_${k}`, "rect", cx + 14, 232, cw - 28, 64, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "ctr" });
           shXml += pSp(nextId(), `Kpb_${k}`, "roundRect", cx + 24, 320, cw - 48, 14, "E2E8F0", 0, null, 0, null);
-          shXml += pSp(nextId(), `Kpf_${k}`, "roundRect", cx + 24, 320, (cw - 48) * pcts[k], 14, cols[k], 0, null, 0, null);
+          shXml += pSp(nextId(), `Kpf_${k}`, "roundRect", cx + 24, 320, (cw - 48) * pcts[k], 14, c, 0, null, 0, null);
         }
-        shXml += pSp(nextId(), "Kpsum", "roundRect", 42, 384, sw - 84, 110, dk, 0, acc, 1.25, null);
+        shXml += pSp(nextId(), "Kpsum", cardPrst, 42, 384, sw - 84, 110, dk, 0, acc, 1.25, null);
         shXml += pSp(nextId(), "Kpst", "rect", 60, 396, sw - 120, 86, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
-      } else if (page === 26) {
-        shXml += pSp(nextId(), "Qbg", "roundRect", 70, 144, sw - 140, 320, dk2, 0, acc, 2, null);
+      } else if (designId === 26) {
+        shXml += pSp(nextId(), "Qbg", cardPrst, 70, 144, sw - 140, 320, dk2, 0, acc, 2, null);
         shXml += pSp(nextId(), "Qbar", "rect", 70, 144, 14, 320, acc, 0, null, 0, null);
         shXml += pIcon(nextId, "IcQ", 140, 206, 60, acc, "FFFFFF", "\u275D", dk2);
         shXml += pLine(nextId(), "Qdiv", 190, 390, sw - 130, 390, acc, 1.4);
         shXml += pSp(nextId(), "Qt", "rect", 186, 174, sw - 296, 198, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 22, color: "FFFFFF", align: "l" });
         shXml += pSp(nextId(), "Qa", "rect", 186, 400, sw - 296, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: accSoft, align: "l" });
-      } else if (page === 27) {
-        const cw = (sw - 108) * 0.5, rx = 42 + cw + 24;
-        shXml += pSp(nextId(), "Pr1", "roundRect", 42, 128, cw, 232, "FFFFFF", 88, greenHex, 1.5, null);
-        shXml += pSp(nextId(), "Prh1", "rect", 42, 128, cw, 42, greenHex, 0, null, 0, null);
-        shXml += pIcon(nextId, "IcPr1", 72, 149, 32, "FFFFFF", null, "\u2713", greenHex);
+      } else if (designId === 27) {
+        const cw = (sw - 108) * 0.5, rx = 42 + cw + 24, cL = pCol(3), cR = pCol(4);
+        shXml += pSp(nextId(), "Pr1", cardPrst, 42, 128, cw, 232, "FFFFFF", 88, cL, 1.5, null);
+        shXml += pSp(nextId(), "Prh1", "rect", 42, 128, cw, 42, cL, 0, null, 0, null);
+        shXml += pIcon(nextId, "IcPr1", 72, 149, 32, "FFFFFF", null, glyph(8), cL);
         shXml += pSp(nextId(), "Prt1", "rect", 56, 180, cw - 28, 168, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
-        shXml += pSp(nextId(), "Pr2", "roundRect", rx, 128, cw, 232, "FFFFFF", 88, crimsonHex, 1.5, null);
-        shXml += pSp(nextId(), "Prh2", "rect", rx, 128, cw, 42, crimsonHex, 0, null, 0, null);
-        shXml += pIcon(nextId, "IcPr2", rx + 30, 149, 32, "FFFFFF", null, "!", crimsonHex);
+        shXml += pSp(nextId(), "Pr2", cardPrst, rx, 128, cw, 232, "FFFFFF", 88, cR, 1.5, null);
+        shXml += pSp(nextId(), "Prh2", "rect", rx, 128, cw, 42, cR, 0, null, 0, null);
+        shXml += pIcon(nextId, "IcPr2", rx + 30, 149, 32, "FFFFFF", null, glyph(6), cR);
         shXml += pSp(nextId(), "Prt2", "rect", rx + 14, 180, cw - 28, 168, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
-        shXml += pSp(nextId(), "Pr3", "roundRect", 42, 378, sw - 84, 118, dk2, 0, acc, 1.5, null);
+        shXml += pSp(nextId(), "Pr3", cardPrst, 42, 378, sw - 84, 118, dk2, 0, acc, 1.5, null);
         shXml += pSp(nextId(), "Prt3", "rect", 60, 390, sw - 120, 94, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
-      } else if (page === 28) {
-        const cols = [dk2, acc2, tealHex, dk, greenHex, acc];
+      } else if (designId === 28) {
         for (let k = 0; k < 6; k++) {
-          const r = Math.floor(k / 3), c = k % 3;
-          const x = 52 + c * 170 + (r === 1 ? 85 : 0), y = 148 + r * 144;
-          shXml += pSp(nextId(), `Hex_${k}`, "hexagon", x, y, 152, 132, cols[k], 0, accSoft, 1.4, null);
+          const r = Math.floor(k / 3), col = k % 3;
+          const x = (flip ? 380 : 52) + col * 170 + (r === 1 ? 85 : 0), y = 148 + r * 144;
+          shXml += pSp(nextId(), `Hex_${k}`, "hexagon", x, y, 152, 132, pCol(k), 0, accSoft, 1.4, null);
           shXml += pSp(nextId(), `Hext_${k}`, "rect", x + 16, y + 24, 120, 84, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "ctr" });
         }
-        shXml += pSp(nextId(), "Hexs", "roundRect", 640, 136, sw - 682, sh - 186, "FFFFFF", 86, acc, 1.4, null);
-        shXml += pSp(nextId(), "Hexst", "rect", 654, 150, sw - 710, sh - 214, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
-      } else if (page === 29) {
-        shXml += pSp(nextId(), "VisL", "roundRect", 42, 132, 380, sh - 182, "FFFFFF", 80, acc, 1.6, null);
-        shXml += pIcon(nextId, "IcV29", 232, 132 + (sh - 182) * 0.5, 64, dk2, acc, "\u25A3", acc);
-        const cols = [dk2, acc2, tealHex, greenHex];
+        const sx = flip ? 42 : 640;
+        shXml += pSp(nextId(), "Hexs", cardPrst, sx, 136, sw - 682, sh - 186, "FFFFFF", 86, acc, 1.4, null);
+        shXml += pSp(nextId(), "Hexst", "rect", sx + 14, 150, sw - 710, sh - 214, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+      } else if (designId === 29) {
+        const vx = flip ? (sw - 422) : 42, rx = flip ? 42 : 464;
+        shXml += pSp(nextId(), "VisL", cardPrst, vx, 132, 380, sh - 182, "FFFFFF", 80, acc, 1.6, null);
+        shXml += pIcon(nextId, "IcV29", vx + 190, 132 + (sh - 182) * 0.5, 64, dk2, acc, glyph(1), acc);
         for (let k = 0; k < 4; k++) {
-          const y = 132 + k * 90;
-          shXml += pSp(nextId(), `Vr_${k}`, "roundRect", 464, y, sw - 506, 76, "FFFFFF", 88, cols[k], 1.25, null);
-          shXml += pIcon(nextId, `IcVr_${k}`, 496, y + 38, 40, cols[k], null, String(k + 1), "FFFFFF");
-          shXml += pSp(nextId(), `Vrt_${k}`, "rect", 526, y + 8, sw - 580, 60, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+          const y = 132 + k * 90, c = pCol(k);
+          shXml += pSp(nextId(), `Vr_${k}`, cardPrst, rx, y, sw - 506, 76, "FFFFFF", 88, c, 1.25, null);
+          shXml += pIcon(nextId, `IcVr_${k}`, rx + 32, y + 38, 40, c, null, glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `Vrt_${k}`, "rect", rx + 62, y + 8, sw - 580, 60, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
-      } else if (page === 30) {
-        shXml += pTable5x4(nextId, 42, 134, sw - 84, sh - 190, dk2, headFont, bodyFont);
-      } else if (page === 31) {
+      } else if (designId === 30) {
+        shXml += pStyledTable(nextId, 5, 4, 42, 134, sw - 84, sh - 190, dk2, acc2, headFont, bodyFont);
+      } else if (designId === 31) {
         shXml += pLine(nextId(), "Sp31", sw * 0.5, 134, sw * 0.5, sh - 56, acc, 2.5);
-        const cols = [dk2, acc2, greenHex];
         for (let k = 0; k < 3; k++) {
-          const y = 138 + k * 116, left = k % 2 === 0, cx = left ? 56 : sw * 0.5 + 44, cw = sw * 0.5 - 100;
-          shXml += pSp(nextId(), `Ac31_${k}`, "roundRect", cx, y, cw, 96, "FFFFFF", 88, cols[k], 1.4, null);
-          shXml += pIcon(nextId, `Ic31_${k}`, sw * 0.5, y + 48, 44, cols[k], "FFFFFF", String(k + 1), "FFFFFF");
+          const y = 138 + k * 116, left = ((k + (flip ? 1 : 0)) % 2) === 0, cx = left ? 56 : sw * 0.5 + 44, cw = sw * 0.5 - 100, c = pCol(k);
+          shXml += pSp(nextId(), `Ac31_${k}`, cardPrst, cx, y, cw, 96, "FFFFFF", 88, c, 1.4, null);
+          shXml += pIcon(nextId, `Ic31_${k}`, sw * 0.5, y + 48, 44, c, "FFFFFF", glyph(k), "FFFFFF");
           shXml += pSp(nextId(), `Act31_${k}`, "rect", cx + 14, y + 10, cw - 28, 76, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
         }
-      } else if (page === 32) {
-        const sw2 = (sw - 108) * 0.5, bCols = [dk2, dk, acc, acc2, greenHex], bH = [90, 145, 120, 178, 155];
-        shXml += pSp(nextId(), "St32A", "roundRect", 42, 130, sw2, 92, dk2, 0, acc, 1.4, null);
-        shXml += pSp(nextId(), "St32B", "roundRect", 42 + sw2 + 24, 130, sw2, 92, acc2, 0, acc, 1.4, null);
+      } else if (designId === 32) {
+        const sw2 = (sw - 108) * 0.5, bH = [90, 145, 120, 178, 155];
+        shXml += pSp(nextId(), "St32A", cardPrst, 42, 130, sw2, 92, pCol(0), 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "St32B", cardPrst, 42 + sw2 + 24, 130, sw2, 92, pCol(3), 0, acc, 1.4, null);
         shXml += pSp(nextId(), "St32AT", "rect", 56, 140, sw2 - 28, 72, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 18, color: "FFFFFF", align: "ctr" });
         shXml += pSp(nextId(), "St32BT", "rect", 56 + sw2 + 24, 140, sw2 - 28, 72, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 18, color: "FFFFFF", align: "ctr" });
-        shXml += pSp(nextId(), "Bcard32", "roundRect", 42, 238, sw - 84, sh - 286, "FFFFFF", 88, acc, 1.25, null);
+        shXml += pSp(nextId(), "Bcard32", cardPrst, 42, 238, sw - 84, sh - 286, "FFFFFF", 88, acc, 1.25, null);
         for (let b = 0; b < 5; b++) {
-          shXml += pSp(nextId(), `Bar32_${b}`, "rect", 110 + b * 155, sh - 76 - bH[b], 82, bH[b], bCols[b], 0, null, 0, null);
+          const bh = bH[(b + tIdx) % 5];
+          shXml += pSp(nextId(), `Bar32_${b}`, "rect", 110 + b * 155, sh - 76 - bh, 82, bh, pCol(b), 0, null, 0, null);
         }
-      } else if (page === 33) {
-        const cx = sw * 0.5, cy = 312, R = 148, cols = [dk2, acc2, tealHex, greenHex, dk], gl = ["\u2605", "\u2699", "\u2726", "\u2696", "\u2713"];
+      } else if (designId === 33) {
+        const cx = sw * 0.5, cy = 312, R = 148;
         shXml += pSp(nextId(), "Ring33", "ellipse", cx - R, cy - R, R * 2, R * 2, null, 0, acc, 3, null);
         for (let k = 0; k < 5; k++) {
-          const ang = -Math.PI / 2 + k * (Math.PI * 2 / 5);
-          const nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R;
-          shXml += pIcon(nextId, `Ic33_${k}`, nx, ny, 56, cols[k], "FFFFFF", gl[k], "FFFFFF");
-          const bx = nx < cx - 30 ? nx - 190 : (nx > cx + 30 ? nx + 40 : nx - 90);
-          const by = ny < cy - 50 ? ny - 54 : (ny > cy + 50 ? ny + 34 : ny - 26);
-          shXml += pSp(nextId(), `C33_${k}`, "roundRect", bx, by, 156, 54, "FFFFFF", 86, cols[k], 1.2, null);
+          const ang = -Math.PI / 2 + k * (Math.PI * 2 / 5), nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R, c = pCol(k);
+          shXml += pIcon(nextId, `Ic33_${k}`, nx, ny, 56, c, "FFFFFF", glyph(k), "FFFFFF");
+          const bx = nx < cx - 30 ? nx - 190 : (nx > cx + 30 ? nx + 40 : nx - 90), by = ny < cy - 50 ? ny - 54 : (ny > cy + 50 ? ny + 34 : ny - 26);
+          shXml += pSp(nextId(), `C33_${k}`, cardPrst, bx, by, 156, 54, "FFFFFF", 86, c, 1.2, null);
           shXml += pSp(nextId(), `T33_${k}`, "rect", bx + 6, by + 4, 144, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12, color: "222222", align: "ctr" });
         }
+      } else if (designId === 34) {
+        for (let k = 0; k < 3; k++) {
+          const y = 130 + k * 96, c = pCol(k);
+          shXml += pSp(nextId(), `Kt34_${k}`, cardPrst, 46, y, sw - 92, 80, "FFFFFF", 88, c, 1.4, null);
+          shXml += pSp(nextId(), `Kts34_${k}`, "rect", 46, y, 86, 80, c, 0, null, 0, null);
+          shXml += pIcon(nextId, `Ikt34_${k}`, 89, y + 40, 44, acc, "FFFFFF", glyph(k), dk2);
+          shXml += pSp(nextId(), `Ktb34_${k}`, "rect", 148, y + 10, sw - 210, 60, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "222222", align: "l" });
+        }
+        shXml += pSp(nextId(), "Ktf34", cardPrst, 46, sh - 102, sw - 92, 56, dk2, 0, acc, 1.3, null);
+        shXml += pSp(nextId(), "Ktft34", "rect", 66, sh - 94, sw - 132, 40, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: accSoft, align: "ctr" });
+      } else if (designId === 35) {
+        shXml += pSp(nextId(), "M35ln", "rect", 68, 178, sw - 136, 8, dk2, 0, acc, 1, null);
+        const cw = (sw - 126) / 4;
+        for (let k = 0; k < 4; k++) {
+          const cx = 42 + k * (cw + 14), mx = cx + cw * 0.5, c = pCol(k);
+          shXml += pSp(nextId(), `M35d_${k}`, "diamond", mx - 24, 158, 48, 48, c, 0, acc, 1.5, null);
+          shXml += pSp(nextId(), `M35c_${k}`, cardPrst, cx, 224, cw, sh - 274, "FFFFFF", 88, c, 1.3, null);
+          shXml += pSp(nextId(), `M35h_${k}`, "rect", cx + 10, 232, cw - 20, 40, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: c, align: "ctr" });
+          shXml += pSp(nextId(), `M35b_${k}`, "rect", cx + 10, 278, cw - 20, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+        }
+      } else if (designId === 36) {
+        const cw = (sw - 170) / 3;
+        for (let k = 0; k < 3; k++) {
+          const cx = 42 + k * (cw + 43), c = pCol(k + 1);
+          shXml += pSp(nextId(), `Bta36_${k}`, cardPrst, cx, 132, cw, 244, "FFFFFF", 86, c, 1.5, null);
+          shXml += pSp(nextId(), `Btah36_${k}`, "rect", cx, 132, cw, 46, c, 0, null, 0, null);
+          shXml += pSp(nextId(), `Btatt_${k}`, "rect", cx + 10, 138, cw - 20, 34, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
+          shXml += pSp(nextId(), `Btab_${k}`, "rect", cx + 12, 188, cw - 24, 176, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+          if (k < 2) shXml += pIcon(nextId, `Btaa_${k}`, cx + cw + 21.5, 250, 34, acc, "FFFFFF", glyph(9), dk2);
+        }
+        shXml += pSp(nextId(), "Btaf36", cardPrst, 42, 396, sw - 84, 94, dk2, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Btaft36", "rect", 62, 408, sw - 124, 70, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 14, color: "FFFFFF", align: "l" });
+      } else if (designId === 37) {
+        shXml += pSp(nextId(), "Ax37h", "rightArrow", 90, 304, sw - 130, 16, acc, 0, null, 0, null);
+        shXml += pSp(nextId(), "Ax37v", "downArrow", 482, 126, 16, sh - 170, acc, 0, null, 0, null);
+        const cw = (sw - 168) * 0.5, ch = (sh - 210) * 0.5;
+        for (let k = 0; k < 4; k++) {
+          const cx = k % 2 === 0 ? 70 : 522, cy = k < 2 ? 132 : 332, c = pCol(k);
+          shXml += pSp(nextId(), `Ei37_${k}`, cardPrst, cx, cy, cw, ch, "FFFFFF", 88, c, 1.5, null);
+          shXml += pIcon(nextId, `Iei37_${k}`, cx + 28, cy + 28, 32, c, null, glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `Tei37_${k}`, "rect", cx + 52, cy + 12, cw - 66, 34, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: c, align: "l" });
+          shXml += pSp(nextId(), `Bei37_${k}`, "rect", cx + 16, cy + 50, cw - 28, ch - 58, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+        }
+      } else if (designId === 38) {
+        shXml += pSp(nextId(), "Arc38", "ellipse", 120, 150, sw - 240, 300, null, 0, acc, 2.5, null);
+        const cw = (sw - 126) / 4;
+        for (let k = 0; k < 4; k++) {
+          const cx = 42 + k * (cw + 14), c = pCol(k);
+          shXml += pSp(nextId(), `Rc38_${k}`, cardPrst, cx, 210, cw, sh - 260, "FFFFFF", 88, c, 1.4, null);
+          shXml += pIcon(nextId, `Ri38_${k}`, cx + cw * 0.5, 198, 52, c, "FFFFFF", glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `Rh38_${k}`, "rect", cx + 10, 232, cw - 20, 38, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: c, align: "ctr" });
+          shXml += pSp(nextId(), `Rb38_${k}`, "rect", cx + 10, 276, cw - 20, sh - 340, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "l" });
+        }
+      } else if (designId === 39) {
+        for (let k = 0; k < 5; k++) {
+          const y = 128 + k * 74, x = ((k + (flip ? 1 : 0)) % 2 === 0) ? 70 : 380, c = pCol(k);
+          if (k < 4) shXml += pLine(nextId(), `Zl39_${k}`, x + 230, y + 32, (x < 200 ? 380 : 70) + 230, y + 106, acc, 2);
+          shXml += pSp(nextId(), `Zc39_${k}`, cardPrst, x, y, 480, 62, "FFFFFF", 88, c, 1.4, null);
+          shXml += pIcon(nextId, `Zi39_${k}`, x + 32, y + 31, 38, c, "FFFFFF", glyph(k), "FFFFFF");
+          shXml += pSp(nextId(), `Zt39_${k}`, "rect", x + 62, y + 8, 404, 46, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+        }
+      } else if (designId === 40) {
+        const cx = sw * 0.5, cy = 314, R = 148;
+        for (let k = 0; k < 6; k++) {
+          const ang = -Math.PI / 2 + k * (Math.PI / 3), nx = cx + Math.cos(ang) * R, ny = cy + Math.sin(ang) * R, c = pCol(k);
+          shXml += pLine(nextId(), `Hl40_${k}`, cx, cy, nx, ny, acc, 2);
+          shXml += pSp(nextId(), `Hx40_${k}`, "hexagon", nx - 64, ny - 54, 128, 108, c, 0, accSoft, 1.4, null);
+          shXml += pSp(nextId(), `Ht40_${k}`, "rect", nx - 48, ny - 34, 96, 68, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 11.5, color: "FFFFFF", align: "ctr" });
+        }
+        shXml += pSp(nextId(), "Hxc40", "hexagon", cx - 72, cy - 62, 144, 124, dk2, 0, acc, 2.2, null);
+        shXml += pSp(nextId(), "Htc40", "rect", cx - 54, cy - 38, 108, 76, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 14, color: "FFFFFF", align: "ctr" });
+      } else if (designId === 41) {
+        shXml += pStyledTable(nextId, 6, 4, 42, 134, sw - 84, sh - 190, dk2, acc2, headFont, bodyFont);
+      } else if (designId === 42) {
+        shXml += pSp(nextId(), "Hb42", cardPrst, 42, 132, 520, sh - 182, "FFFFFF", 86, acc, 1.3, null);
+        const bw = [340, 260, 410, 290, 380, 210];
+        for (let k = 0; k < 6; k++) {
+          const y = 154 + k * 54;
+          shXml += pSp(nextId(), `Br42t_${k}`, "rect", 64, y + 10, 476, 18, "E2E8F0", 0, null, 0, null);
+          shXml += pSp(nextId(), `Br42_${k}`, "roundRect", 64, y + 8, bw[(k + tIdx) % 6], 22, pCol(k), 0, null, 0, null);
+        }
+        shXml += pSp(nextId(), "In42a", cardPrst, 584, 132, sw - 626, 170, dk2, 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Int42a", "rect", 600, 144, sw - 658, 146, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "FFFFFF", align: "l" });
+        shXml += pSp(nextId(), "In42b", cardPrst, 584, 320, sw - 626, 170, "FFFFFF", 88, acc2, 1.4, null);
+        shXml += pSp(nextId(), "Int42b", "rect", 600, 332, sw - 658, 146, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13.5, color: "222222", align: "l" });
+      } else if (designId === 43) {
+        for (let k = 0; k < 3; k++) {
+          const y = 148 + k * 114;
+          shXml += pSp(nextId(), `Bwl43_${k}`, cardPrst, 42, y, 270, 92, pCol(k), 0, acc, 1.3, null);
+          shXml += pSp(nextId(), `Bwlt43_${k}`, "rect", 54, y + 10, 246, 72, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "FFFFFF", align: "ctr" });
+          shXml += pLine(nextId(), `Bwll_${k}`, 312, y + 46, sw * 0.5 - 66, 310, acc, 2);
+          shXml += pSp(nextId(), `Bwr43_${k}`, cardPrst, sw - 312, y, 270, 92, "FFFFFF", 88, pCol(k + 2), 1.4, null);
+          shXml += pSp(nextId(), `Bwrt43_${k}`, "rect", sw - 300, y + 10, 246, 72, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 12.5, color: "222222", align: "ctr" });
+          shXml += pLine(nextId(), `Bwlr_${k}`, sw * 0.5 + 66, 310, sw - 312, y + 46, acc, 2);
+        }
+        shXml += pIcon(nextId, "Bwc43", sw * 0.5, 310, 132, dk2, acc, glyph(2), acc);
+      } else if (designId === 44) {
+        const cw = (sw - 126) / 4;
+        for (let k = 0; k < 4; k++) {
+          const cx = 42 + k * (cw + 14), c = pCol(k);
+          shXml += pSp(nextId(), `Vp44_${k}`, cardPrst, cx, 134, cw, sh - 182, "FFFFFF", 88, c, 1.3, null);
+          shXml += pSp(nextId(), `Vch44_${k}`, "chevron", cx + 8, 144, cw - 16, 44, c, 0, acc, 1, null);
+          shXml += pSp(nextId(), `Vht44_${k}`, "rect", cx + 14, 148, cw - 28, 36, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 13, color: "FFFFFF", align: "ctr" });
+          for (let b = 0; b < 3; b++) {
+            const by = 204 + b * 88;
+            shXml += pSp(nextId(), `Vb44_${k}_${b}`, "roundRect", cx + 12, by, cw - 24, 74, "F8FAFC", 0, c, 0.9, null);
+            shXml += pSp(nextId(), `Vbt44_${k}_${b}`, "rect", cx + 18, by + 6, cw - 36, 62, null, 0, null, 0, { isBox: true, text: "", font: altFont, sz: 11.5, color: "222222", align: "l" });
+          }
+        }
+      } else {
+        shXml += pSp(nextId(), "Bn45_0", cardPrst, 42, 130, 380, 186, dk2, 0, acc, 1.5, null);
+        shXml += pSp(nextId(), "Bnt45_0", "rect", 58, 142, 348, 162, null, 0, null, 0, { isBox: true, text: "", font: headFont, sz: 17, color: "FFFFFF", align: "l" });
+        shXml += pSp(nextId(), "Bn45_1", cardPrst, 438, 130, 230, 186, "FFFFFF", 88, pCol(2), 1.4, null);
+        shXml += pSp(nextId(), "Bnt45_1", "rect", 450, 142, 206, 162, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        shXml += pSp(nextId(), "Bn45_2", cardPrst, 684, 130, sw - 726, 186, pCol(3), 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Bnt45_2", "rect", 698, 142, sw - 754, 162, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "l" });
+        shXml += pSp(nextId(), "Bn45_3", cardPrst, 42, 332, 280, 158, "FFFFFF", 88, pCol(1), 1.4, null);
+        shXml += pSp(nextId(), "Bnt45_3", "rect", 54, 344, 256, 134, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
+        shXml += pSp(nextId(), "Bn45_4", cardPrst, 338, 332, 280, 158, pCol(4), 0, acc, 1.4, null);
+        shXml += pSp(nextId(), "Bnt45_4", "rect", 350, 344, 256, 134, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "FFFFFF", align: "l" });
+        shXml += pSp(nextId(), "Bn45_5", cardPrst, 634, 332, sw - 676, 158, "FFFFFF", 88, acc, 1.4, null);
+        shXml += pSp(nextId(), "Bnt45_5", "rect", 648, 344, sw - 704, 134, null, 0, null, 0, { isBox: true, text: "", font: bodyFont, sz: 13, color: "222222", align: "l" });
       }
 
       slides.push(wrapSlide(shXml, false, 2));

@@ -11,9 +11,9 @@
 
   const DICT = {
     // Header & Quick Essentials
-    subtitle: { kh: "MacBook & Word/PowerPoint Edition (v16)", en: "MacBook & Word/PowerPoint Edition (v16)" },
+    subtitle: { kh: "MacBook & Word/PowerPoint Edition (v17)", en: "MacBook & Word/PowerPoint Edition (v17)" },
     btnMacReload: { kh: "↻ Update", en: "↻ Update" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v16)", en: "Ready to use (v16)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v17)", en: "Ready to use (v17)" },
 
     secEssentials: { kh: "⚡ មុខងារសំខាន់បំផុត (ចុចផ្ទាល់ 1-Click)", en: "⚡ Quick Essentials (1-Click)" },
     qJustify: { kh: "តម្រឹមសងខាងស្អាត", en: "Smart Justify" },
@@ -37,7 +37,7 @@
     subTbl: { kh: "តារាងវែងឆ្លងទំព័រ", en: "Multi-page Tables" },
     secKhmer: { kh: "៩. ខ្មែរ & ឯកសារធំ (Font & Speed)", en: "9. Khmer Font & Large Doc Speed" },
     secVisual: { kh: "១០. រចនា & ក្រាហ្វិក (Visual Pro — 212 ម៉ូដ)", en: "10. Visual Design & Charts (212)" },
-    secKhmerTpl: { kh: "១១. គំរូ Slide ហូលខ្មែរ (30) & Coverbook សាលា (30)", en: "11. Khmer Hol Slides (30) & Coverbooks (30)" },
+    secKhmerTpl: { kh: "១១. គំរូ Slide ហូលខ្មែរ (75) & Coverbook សាលា (30)", en: "11. Khmer Hol Slides (75) & Coverbooks (30)" },
 
     // Buttons
     "char-0.1": { kh: "បង្រួម -0.1 pt", en: "Tighten -0.1 pt" },
@@ -200,4 +200,5 @@
     applyDomTranslations
   };
 })(window);
+
 
