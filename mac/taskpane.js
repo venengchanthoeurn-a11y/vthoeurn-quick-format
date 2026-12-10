@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 20;
+  const CURRENT_MAC_VERSION = 21;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -305,6 +305,14 @@
         if (e.target === thesisModal) hideThesisModal();
       });
     }
+    document.querySelectorAll(".th-pg-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const mode = pill.getAttribute("data-pgmode") || "khmer";
+        const hiddenInp = document.getElementById("thPageMode");
+        if (hiddenInp) hiddenInp.value = mode;
+        document.querySelectorAll(".th-pg-pill").forEach(p => p.classList.toggle("active", p === pill));
+      });
+    });
     if (applyThesisBtn) {
       applyThesisBtn.addEventListener("click", async () => {
         const opts = {
@@ -317,11 +325,17 @@
           applyTypography: !!document.getElementById("thChkTypo").checked,
           applyStructureAndToc: !!document.getElementById("thChkStruct").checked
         };
-        hideThesisModal();
+        const prog = document.getElementById("thesisProgress");
+        if (prog) prog.classList.remove("hidden");
+        applyThesisBtn.disabled = true;
         try {
           await runFormatThesis(opts);
+          hideThesisModal();
         } catch (err) {
           setStatus("កំហុស Format Thesis៖ " + (err && err.message ? err.message : String(err)), "error");
+        } finally {
+          applyThesisBtn.disabled = false;
+          if (prog) prog.classList.add("hidden");
         }
       });
     }
@@ -747,52 +761,32 @@
 
   async function runFormatThesis(opts) {
     if (isPowerPoint()) return;
-    setStatus(t("កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...", "Formatting Thesis automatically..."));
+    setStatus(t("កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...", "Formatting Thesis automatically..."), "busy");
     await Word.run(async (context) => {
       const body = context.document.body;
       const bodyRange = body.getRange();
       const oxRes = bodyRange.getOoxml();
       await context.sync();
 
+      // Single fast pass: A4 + Margins + Typography + Footnotes + 3 Unlinked Sections + Headers/Footers + Auto TOC
       const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
       bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
       await context.sync();
 
-      // Configure unlinked Headers, Footers & Automatic Page Numbers across all Sections
-      if (opts.applyStructureAndToc) {
-        const sections = context.document.sections;
-        sections.load("items");
-        await context.sync();
-
-        const secCount = sections.items.length;
-        for (let i = 1; i < secCount; i++) {
-          tryUnlinkFooter(sections.items[i].getHeader(Word.HeaderFooterType.primary));
-          tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
+      // Attempt native field refresh on WordApi 1.5+ (macOS Word 365) so PAGEREF & PAGE update instantly
+      try {
+        if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
+          const flds = context.document.body.fields;
+          flds.load("items");
+          await context.sync();
+          for (let i = 0; i < flds.items.length; i++) {
+            if (typeof flds.items[i].updateResult === "function") {
+              flds.items[i].updateResult();
+            }
+          }
+          await context.sync();
         }
-
-        const mainStartIdx = secCount >= 3 ? 2 : (secCount === 2 ? 1 : 0);
-        if (secCount >= 3) {
-          // Section 1: Cover (clean — no header, no footer, no page number)
-          sections.items[0].getHeader(Word.HeaderFooterType.primary).clear();
-          sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
-
-          // Section 2: Front Matter (no header, centered lowercase Roman i, ii, iii... 9pt)
-          sections.items[1].getHeader(Word.HeaderFooterType.primary).clear();
-          sections.items[1].getFooter(Word.HeaderFooterType.primary).insertOoxml(
-            VthoeurnOoxml.buildSimplePageNumFooterOoxml("roman"),
-            Word.InsertLocation.replace
-          );
-        }
-
-        // Section 3+: Main Body Header + Footer + Auto Page Numbers (Khmer / Arabic / Roman 9pt)
-        const hdrXml = VthoeurnOoxml.buildThesisHeaderOoxml(opts.topLeft, opts.topRight);
-        const ftrXml = VthoeurnOoxml.buildThesisFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode);
-        for (let s = mainStartIdx; s < secCount; s++) {
-          sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
-          sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
-        }
-        await context.sync();
-      }
+      } catch (e) { /* older WordApi auto-updates via w:updateFields on print/F9 */ }
 
       const st = res.stats || {};
       const pgLbl = opts.pageNumMode === "roman" ? "i, ii, iii" : (opts.pageNumMode === "arabic" ? "1, 2, 3" : "១, ២, ៣");
@@ -1428,6 +1422,7 @@
     }
   }
 })();
+
 
 
 

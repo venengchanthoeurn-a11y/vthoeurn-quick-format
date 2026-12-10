@@ -11,9 +11,9 @@
 
   const DICT = {
     // Header & Tabs
-    subtitle: { kh: "Quick Format • MacBook (v20)", en: "Quick Format • MacBook (v20)" },
+    subtitle: { kh: "Quick Format • MacBook (v21)", en: "Quick Format • MacBook (v21)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v20)", en: "Ready to use (v20)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v21)", en: "Ready to use (v21)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -220,6 +220,7 @@
     applyDomTranslations
   };
 })(window);
+
 
 
 

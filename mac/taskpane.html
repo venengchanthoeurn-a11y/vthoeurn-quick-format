@@ -24,9 +24,9 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1>V-thoeurn</h1>
-          <span id="hostBadge" class="host-badge">Mac (v20)</span>
+          <span id="hostBadge" class="host-badge">Mac (v21)</span>
         </div>
-        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v20)</p>
+        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v21)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
     </div>
@@ -350,42 +350,62 @@
   </main>
 
   <!-- ==================== FORMAT THESIS MODAL (WORD ONLY) ==================== -->
-  <div id="thesisModal" class="chart-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="thesisModalHeading">
+  <div id="thesisModal" class="chart-modal hidden" role="dialog" aria-modal="true" aria-labelledby="thesisModalHeading">
     <div class="chart-modal-card thesis-modal-card">
       <div class="chart-modal-hdr thesis-modal-hdr">
-        <span id="thesisModalHeading" data-i18n="thesisModalTitle">🎓 Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ</span>
+        <div class="thesis-hdr-txt">
+          <div id="thesisModalHeading" class="thesis-hdr-title" data-i18n="thesisModalTitle">🎓 Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ</div>
+          <div class="thesis-hdr-sub">A4 (2.5/2.5/3/2cm) • 14/13/12/11/11/9/10/9 pt • Auto TOC</div>
+        </div>
         <button type="button" id="closeThesisModal" class="xl-close-btn" aria-label="Close">✕</button>
       </div>
       <div class="chart-modal-body thesis-modal-body">
-        <div class="thesis-summary-pill">A4 • Margin 2.5/2.5/3/2cm • 14/13/12/11/11/9/10/9 pt • i..vii &amp; ១, ២, ៣</div>
-        <div class="form-field">
-          <label for="thTopLeft" data-i18n="thesisTopLeftLbl">Header លើឆ្វេង (Top Left):</label>
-          <input id="thTopLeft" class="xl-title-inp" type="text" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
+        <div class="thesis-group-card">
+          <div class="thesis-group-title">🏛 ក្បាល &amp; ជើងទំព័រ (Header &amp; Footer — 9pt)</div>
+          <div class="form-field">
+            <label for="thTopLeft" data-i18n="thesisTopLeftLbl">Header លើឆ្វេង (Top Left):</label>
+            <input id="thTopLeft" class="xl-title-inp" type="text" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
+          </div>
+          <div class="form-field">
+            <label for="thTopRight" data-i18n="thesisTopRightLbl">Header លើស្តាំ (Top Right):</label>
+            <input id="thTopRight" class="xl-title-inp" type="text" value="(ប្រធានបទ)" />
+          </div>
+          <div class="form-field">
+            <label for="thBotLeft" data-i18n="thesisBotLeftLbl">Footer ក្រោមឆ្វេង:</label>
+            <input id="thBotLeft" class="xl-title-inp" type="text" value="ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....." />
+          </div>
+          <div class="form-field">
+            <label for="thBotRight" data-i18n="thesisBotRightLbl">Footer ក្រោមស្តាំ:</label>
+            <input id="thBotRight" class="xl-title-inp" type="text" value="ឯកទេស.........." />
+          </div>
         </div>
-        <div class="form-field">
-          <label for="thTopRight" data-i18n="thesisTopRightLbl">Header លើស្តាំ (Top Right):</label>
-          <input id="thTopRight" class="xl-title-inp" type="text" value="(ប្រធានបទ)" />
+
+        <div class="thesis-group-card">
+          <div class="thesis-group-title" data-i18n="thesisPageNumLbl">🔢 លេខទំព័រខ្លឹមសារ (Khmer OS Siemreap 9pt)</div>
+          <input type="hidden" id="thPageMode" value="khmer" />
+          <div class="thesis-pg-pills" role="radiogroup" aria-label="Page Number Style">
+            <button type="button" class="th-pg-pill active" data-pgmode="khmer">
+              <span class="th-pg-sample">១, ២, ៣</span>
+              <span class="th-pg-lbl">លេខខ្មែរ</span>
+            </button>
+            <button type="button" class="th-pg-pill" data-pgmode="arabic">
+              <span class="th-pg-sample">1, 2, 3</span>
+              <span class="th-pg-lbl">លេខអារ៉ាប</span>
+            </button>
+            <button type="button" class="th-pg-pill" data-pgmode="roman">
+              <span class="th-pg-sample">i, ii, iii</span>
+              <span class="th-pg-lbl">លេខរ៉ូមាំង</span>
+            </button>
+          </div>
         </div>
-        <div class="form-field">
-          <label for="thBotLeft" data-i18n="thesisBotLeftLbl">Footer ក្រោមឆ្វេង:</label>
-          <input id="thBotLeft" class="xl-title-inp" type="text" value="ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....." />
-        </div>
-        <div class="form-field">
-          <label for="thBotRight" data-i18n="thesisBotRightLbl">Footer ក្រោមស្តាំ:</label>
-          <input id="thBotRight" class="xl-title-inp" type="text" value="ឯកទេស.........." />
-        </div>
-        <div class="form-field">
-          <label for="thPageMode" data-i18n="thesisPageNumLbl">លេខទំព័រខ្លឹមសារ (Khmer OS Siemreap 9pt):</label>
-          <select id="thPageMode" class="xl-title-inp">
-            <option value="khmer" selected>លេខខ្មែរ (១, ២, ៣, ៤...)</option>
-            <option value="arabic">លេខអារ៉ាប (1, 2, 3, 4...)</option>
-            <option value="roman">លេខរ៉ូមាំង (i, ii, iii, iv...)</option>
-          </select>
-        </div>
+
         <div class="thesis-checks">
           <label class="th-chk"><input type="checkbox" id="thChkPaper" checked /> <span>ក្រដាស A4 &amp; Margin (លើ 2.5 / ក្រោម 2.5 / ឆ្វេង 3 / ស្តាំ 2 cm)</span></label>
-          <label class="th-chk"><input type="checkbox" id="thChkTypo" checked /> <span>ទំហំអក្សរ 14/13/12/11/11/9/10 pt (ជំពូក, ខ្លឹមសារ, Footnote, ឯកសារយោង)</span></label>
-          <label class="th-chk"><input type="checkbox" id="thChkStruct" checked /> <span>៣ ផ្នែក (គម្រប | i..vii | ខ្លឹមសារ), Header/Footer &amp; មាតិកា (ចំណងជើង—ទំព័រ)</span></label>
+          <label class="th-chk"><input type="checkbox" id="thChkTypo" checked /> <span>ទំហំអក្សរស្វ័យប្រវត្តិ (14 / 13 / 12 / 11 / អត្ថបទ 11 / Footnote 9 / យោង 10)</span></label>
+          <label class="th-chk"><input type="checkbox" id="thChkStruct" checked /> <span>៣ ផ្នែក (គម្រប | i..vii | ខ្លឹមសារ), Header/Footer &amp; មាតិកា (ចំណងជើង — ទំព័រ)</span></label>
+        </div>
+        <div id="thesisProgress" class="thesis-progress hidden">
+          <div class="thesis-progress-bar"></div>
         </div>
       </div>
       <div class="chart-modal-ftr">
@@ -397,12 +417,13 @@
 
   <footer class="status-dock" role="status" aria-live="polite">
     <span id="statusDot" class="status-dot"></span>
-    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v20)</div>
+    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v21)</div>
   </footer>
 
   <script src="taskpane.js"></script>
 </body>
 </html>
+
 
 
 

@@ -4,7 +4,7 @@
   const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
   const M_NS = "http://schemas.openxmlformats.org/officeDocument/2006/math";
   const XML_NS = "http://www.w3.org/XML/1998/namespace";
-  const PKG_NS = "http://schemas.openxmlformats.org/office/2006/xmlPackage";
+  const PKG_NS = "http://schemas.microsoft.com/office/2006/xmlPackage";
 
   const COMMON_KHMER_WORDS = [
     "សាកលវិទ្យាល័យ", "គណៈកម្មាធិការ", "អធិបតេយ្យភាព", "រដ្ឋធម្មនុញ្ញ", "ប្រជាពលរដ្ឋ",
@@ -1850,74 +1850,208 @@
       `<w:body>${bodyInner}</w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
   }
 
-  function buildThesisHeaderOoxml(topLeft, topRight) {
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "1E293B", false);
-    const tbl = `<w:tbl>` +
-      `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
+  function buildThesisHeaderInnerXml(topLeft, topRight) {
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
+    return `<w:tbl>` +
+      `<w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="autofit"/>` +
       `<w:tblBorders>` +
       `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-      `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="475569"/>` +
+      `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="64748B"/>` +
       `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `</w:tblBorders>` +
-      `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="45" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
+      `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
       `</w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="4535"/><w:gridCol w:w="4536"/></w:tblGrid>` +
+      `<w:tblGrid><w:gridCol w:w="4354"/><w:gridCol w:w="4717"/></w:tblGrid>` +
       `<w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4535" w:type="dxa"/></w:tcPr>` +
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>` +
-      `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច")}</w:t></w:r></w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4536" w:type="dxa"/></w:tcPr>` +
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="right"/></w:pPr>` +
-      `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topRight || "(ប្រធានបទ)")}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="2400" w:type="pct"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច")}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="2600" w:type="pct"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topRight || "(ប្រធានបទ)")}</w:t></w:r></w:p></w:tc>` +
       `</w:tr></w:tbl>`;
-    return wrapFlatOpcThesis(tbl);
   }
 
-  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode) {
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "1E293B", false);
+  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode) {
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const mode = String(pageNumMode || "khmer").toLowerCase();
     let pageRuns;
     if (mode === "roman") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
     else if (mode === "arabic") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
     else pageRuns = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
 
-    const tbl = `<w:tbl>` +
-      `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
+    const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pPrC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
+    const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
+
+    return `<w:tbl>` +
+      `<w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="autofit"/>` +
       `<w:tblBorders>` +
-      `<w:top w:val="single" w:sz="4" w:space="0" w:color="475569"/>` +
+      `<w:top w:val="single" w:sz="4" w:space="0" w:color="64748B"/>` +
       `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `</w:tblBorders>` +
-      `<w:tblCellMar><w:top w:w="45" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
+      `<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
       `</w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="4150"/><w:gridCol w:w="1171"/><w:gridCol w:w="3750"/></w:tblGrid>` +
+      `<w:tblGrid><w:gridCol w:w="3900"/><w:gridCol w:w="1271"/><w:gridCol w:w="3900"/></w:tblGrid>` +
       `<w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4150" w:type="dxa"/></w:tcPr>` +
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="left"/></w:pPr>` +
-      `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....")}</w:t></w:r></w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="1171" w:type="dxa"/></w:tcPr>` +
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${pageRuns}</w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="3750" w:type="dxa"/></w:tcPr>` +
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="right"/></w:pPr>` +
-      `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomRight || "ឯកទេស..........")}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="2150" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....")}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="700" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:p>${pPrC}${pageRuns}</w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="2150" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomRight || "ឯកទេស..........")}</w:t></w:r></w:p></w:tc>` +
       `</w:tr></w:tbl>`;
-    return wrapFlatOpcThesis(tbl);
   }
 
-  function buildSimplePageNumFooterOoxml(pageNumMode) {
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "1E293B", false);
+  function buildSimplePageNumInnerXml(pageNumMode) {
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const mode = String(pageNumMode || "khmer").toLowerCase();
     let runs;
     if (mode === "roman" || mode === "lowerroman") runs = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
     else if (mode === "arabic" || mode === "decimal") runs = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
     else runs = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
-    return wrapFlatOpcThesis(`<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`);
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
+  }
+
+  function buildThesisHeaderOoxml(topLeft, topRight) {
+    return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight));
+  }
+
+  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode) {
+    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode));
+  }
+
+  function buildSimplePageNumFooterOoxml(pageNumMode) {
+    return wrapFlatOpcThesis(buildSimplePageNumInnerXml(pageNumMode));
+  }
+
+  function embedThesisHeadersFootersInPackage(doc, allSectPrs, opts) {
+    const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
+    const HDR_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.header+xml";
+    const FTR_CT = "application/vnd.openxmlformats-officedocument.wordprocessingml.footer+xml";
+    const HDR_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/header";
+    const FTR_REL = "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footer";
+    const pkgRoot = doc.documentElement;
+
+    // Ensure w:document declares xmlns:r
+    const docEls = doc.getElementsByTagNameNS(W_NS, "document");
+    if (docEls.length > 0 && !docEls[0].getAttribute("xmlns:r")) {
+      docEls[0].setAttribute("xmlns:r", R_NS);
+    }
+
+    // Remove any previously injected vth_ header/footer parts
+    const existingParts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    let docRelsPart = null;
+    let settingsPart = null;
+    for (const pt of existingParts) {
+      const nm = pt.getAttribute("pkg:name") || pt.getAttribute("name") || "";
+      if (nm.indexOf("/word/vth_") === 0 && pt.parentNode) {
+        pt.parentNode.removeChild(pt);
+      } else if (nm === "/word/_rels/document.xml.rels") {
+        docRelsPart = pt;
+      } else if (nm === "/word/settings.xml") {
+        settingsPart = pt;
+      }
+    }
+
+    // Ensure /word/_rels/document.xml.rels exists
+    if (!docRelsPart) {
+      const relPartDoc = new DOMParser().parseFromString(
+        `<pkg:part xmlns:pkg="${PKG_NS}" pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">` +
+        `<pkg:xmlData><Relationships xmlns="${REL_NS}"/></pkg:xmlData></pkg:part>`,
+        "application/xml"
+      );
+      docRelsPart = doc.importNode(relPartDoc.documentElement, true);
+      pkgRoot.appendChild(docRelsPart);
+    }
+
+    const relsNodes = docRelsPart.getElementsByTagNameNS(REL_NS, "Relationships");
+    const relsRoot = relsNodes.length > 0 ? relsNodes[0] : docRelsPart.getElementsByTagName("Relationships")[0];
+    if (relsRoot) {
+      // Remove any prior rIdVth* relationships
+      const oldRels = Array.from(relsRoot.childNodes);
+      for (const r of oldRels) {
+        if (r.nodeType === 1 && (r.getAttribute("Id") || "").indexOf("rIdVth") === 0) {
+          relsRoot.removeChild(r);
+        }
+      }
+    }
+
+    const emptyP = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="24" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/></w:pPr></w:p>`;
+    const partDefs = [
+      { id: "rIdVthHdrEmpty", target: "vth_hdr_empty.xml", relType: HDR_REL, ct: HDR_CT, xml: `<w:hdr xmlns:w="${W_NS}">${emptyP}</w:hdr>` },
+      { id: "rIdVthFtrEmpty", target: "vth_ftr_empty.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${emptyP}</w:ftr>` },
+      { id: "rIdVthFtrRoman", target: "vth_ftr_roman.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${buildSimplePageNumInnerXml("roman")}</w:ftr>` },
+      { id: "rIdVthHdrMain", target: "vth_hdr_main.xml", relType: HDR_REL, ct: HDR_CT, xml: `<w:hdr xmlns:w="${W_NS}">${buildThesisHeaderInnerXml(opts.topLeft, opts.topRight)}${emptyP}</w:hdr>` },
+      { id: "rIdVthFtrMain", target: "vth_ftr_main.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${buildThesisFooterInnerXml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode)}${emptyP}</w:ftr>` }
+    ];
+
+    for (const pd of partDefs) {
+      const partXml = `<pkg:part xmlns:pkg="${PKG_NS}" pkg:name="/word/${pd.target}" pkg:contentType="${pd.ct}"><pkg:xmlData>${pd.xml}</pkg:xmlData></pkg:part>`;
+      const parsed = new DOMParser().parseFromString(partXml, "application/xml");
+      pkgRoot.appendChild(doc.importNode(parsed.documentElement, true));
+      if (relsRoot) {
+        const relEl = doc.createElementNS(REL_NS, "Relationship");
+        relEl.setAttribute("Id", pd.id);
+        relEl.setAttribute("Type", pd.relType);
+        relEl.setAttribute("Target", pd.target);
+        relsRoot.appendChild(relEl);
+      }
+    }
+
+    // Set <w:updateFields w:val="true"/> in settings.xml if present so Word refreshes PAGEREF/PAGE automatically
+    if (settingsPart) {
+      const settingsEls = settingsPart.getElementsByTagNameNS(W_NS, "settings");
+      if (settingsEls.length > 0) {
+        const stEl = settingsEls[0];
+        removeDirectChild(stEl, W_NS, "updateFields");
+        const uf = doc.createElementNS(W_NS, "w:updateFields");
+        uf.setAttributeNS(W_NS, "w:val", "true");
+        stEl.appendChild(uf);
+      }
+    }
+
+    // Bind explicit independent headerReference & footerReference to EVERY section (forces Link to Previous = OFF!)
+    const total = allSectPrs.length;
+    for (let s = 0; s < total; s++) {
+      const sp = allSectPrs[s];
+      removeDirectChild(sp, W_NS, "headerReference");
+      removeDirectChild(sp, W_NS, "footerReference");
+      removeDirectChild(sp, W_NS, "titlePg");
+
+      let hdrId = "rIdVthHdrMain";
+      let ftrId = "rIdVthFtrMain";
+      if (total >= 3) {
+        if (s === 0) { hdrId = "rIdVthHdrEmpty"; ftrId = "rIdVthFtrEmpty"; }
+        else if (s === 1) { hdrId = "rIdVthHdrEmpty"; ftrId = "rIdVthFtrRoman"; }
+      } else if (total === 2 && s === 0) {
+        hdrId = "rIdVthHdrEmpty"; ftrId = "rIdVthFtrEmpty";
+      }
+
+      const hRef = doc.createElementNS(W_NS, "w:headerReference");
+      hRef.setAttributeNS(W_NS, "w:type", "default");
+      hRef.setAttributeNS(R_NS, "r:id", hdrId);
+
+      const fRef = doc.createElementNS(W_NS, "w:footerReference");
+      fRef.setAttributeNS(W_NS, "w:type", "default");
+      fRef.setAttributeNS(R_NS, "r:id", ftrId);
+
+      if (sp.firstChild) {
+        sp.insertBefore(fRef, sp.firstChild);
+        sp.insertBefore(hRef, fRef);
+      } else {
+        sp.appendChild(hRef);
+        sp.appendChild(fRef);
+      }
+    }
   }
 
   function applyA4MarginsToSectPr(doc, sectPr, pgFmt, startAtOne) {
@@ -2141,9 +2275,10 @@
     const itemRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, "0F172A", false);
     const chRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, "0F172A", true);
 
-    let rows = `<w:p><w:pPr><w:pBdr><w:bottom w:val="single" w:sz="6" w:space="4" w:color="334155"/></w:pBdr>` +
+    let rows = `<w:p><w:pPr>` +
       `<w:tabs><w:tab w:val="right" w:pos="9071"/></w:tabs>` +
       `<w:spacing w:before="40" w:after="100" w:line="276" w:lineRule="auto"/>` +
+      `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
       `<w:outlineLvl w:val="9"/></w:pPr>` +
       `<w:r>${hdrRPr}<w:t>ចំណងជើង</w:t></w:r>` +
       `<w:r>${hdrRPr}<w:tab/></w:r>` +
@@ -2181,7 +2316,7 @@
 
       rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs>` +
         `<w:spacing w:before="${spBefore}" w:after="30" w:line="276" w:lineRule="auto"/>` +
-        (indent > 0 ? `<w:ind w:left="${indent}"/>` : "") +
+        `<w:ind w:left="${indent}" w:right="0" w:firstLine="0"/>` +
         `<w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
         `<w:r>${itemRPr}<w:tab/></w:r>${pgField}</w:p>`;
@@ -2366,12 +2501,13 @@
       }
     }
 
-    // 2. Apply Paper Size A4 & Margins (2.5 / 2.5 / 3.0 / 2.0 cm) + Page Number Formats to ALL <w:sectPr>
+    // 2. Apply Paper Size A4 & Margins (2.5 / 2.5 / 3.0 / 2.0 cm) + Page Number Formats + Independent Unlinked Headers/Footers
     const allSectPrs = Array.from(body.getElementsByTagNameNS(W_NS, "sectPr"));
     stats.sections = Math.max(1, allSectPrs.length);
     if (o.applyPaperAndMargins) {
       const bodyFmt = o.pageNumMode === "roman" ? "lowerRoman" : "decimal";
       for (let s = 0; s < allSectPrs.length; s++) {
+        if (s === 0) removeDirectChild(allSectPrs[s], W_NS, "type");
         let fmt = null;
         let restart = false;
         if (allSectPrs.length >= 3) {
@@ -2385,6 +2521,9 @@
         }
         applyA4MarginsToSectPr(doc, allSectPrs[s], fmt, restart);
       }
+    }
+    if (o.applyStructureAndToc) {
+      embedThesisHeadersFootersInPackage(doc, allSectPrs, o);
     }
 
     // 3. Format Footnotes part & Styles part if present in package (Khmer OS Siemreap 9pt)
@@ -2403,7 +2542,59 @@
               stats.footnotes++;
             }
           }
+        } else if (pName === "/word/styles.xml") {
+          const styles = Array.from(part.getElementsByTagNameNS(W_NS, "style"));
+          for (const st of styles) {
+            const stId = st.getAttributeNS(W_NS, "styleId") || st.getAttribute("w:styleId") || "";
+            if (stId === "Normal" || stId === "Header" || stId === "Footer") {
+              const spPr = ensureChild(doc, st, W_NS, "pPr", false);
+              removeDirectChild(spPr, W_NS, "ind");
+              const zInd = doc.createElementNS(W_NS, "w:ind");
+              zInd.setAttributeNS(W_NS, "w:left", "0");
+              zInd.setAttributeNS(W_NS, "w:right", "0");
+              zInd.setAttributeNS(W_NS, "w:firstLine", "0");
+              spPr.appendChild(zInd);
+            } else if (stId === "FootnoteText") {
+              const srPr = ensureChild(doc, st, W_NS, "rPr", false);
+              removeDirectChild(srPr, W_NS, "rFonts");
+              removeDirectChild(srPr, W_NS, "sz");
+              removeDirectChild(srPr, W_NS, "szCs");
+              const rf = doc.createElementNS(W_NS, "w:rFonts");
+              rf.setAttributeNS(W_NS, "w:ascii", THESIS_KHMER_BODY);
+              rf.setAttributeNS(W_NS, "w:hAnsi", THESIS_KHMER_BODY);
+              rf.setAttributeNS(W_NS, "w:cs", THESIS_KHMER_BODY);
+              rf.setAttributeNS(W_NS, "w:eastAsia", THESIS_KHMER_BODY);
+              srPr.insertBefore(rf, srPr.firstChild);
+              const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", "18");
+              const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", "18");
+              srPr.appendChild(sz); srPr.appendChild(szCs);
+            }
+          }
         }
+      }
+    }
+
+    // 3b. Remove stray empty manual page-break-only paragraphs in Section 2/3 so pageBreakBefore never creates blank pages
+    if (o.applyStructureAndToc) {
+      const scanPs = directParas();
+      let sc = 1;
+      for (const p of scanPs) {
+        const ends = paraHasSectPr(p);
+        if (sc >= 2 && !ends && !getParaText(p)) {
+          const brs = Array.from(p.getElementsByTagNameNS(W_NS, "br"));
+          let hadPageBr = false;
+          for (const br of brs) {
+            const bt = br.getAttributeNS(W_NS, "type") || br.getAttribute("w:type") || "";
+            if (bt === "page" && br.parentNode) {
+              br.parentNode.removeChild(br);
+              hadPageBr = true;
+            }
+          }
+          if (hadPageBr && !p.getElementsByTagNameNS(W_NS, "drawing").length && p.parentNode) {
+            p.parentNode.removeChild(p);
+          }
+        }
+        if (ends) sc++;
       }
     }
 
@@ -2418,7 +2609,9 @@
     const tocEntries = [];
     let bmCounter = 7001;
     let estBodyPage = 1;
-    let fmPageCounter = 1;
+    let bodyCharsOnPage = 0;
+    let fmPageCounter = 0;
+    let fmCharsOnPage = 0;
 
     for (let i = 0; i < finalParas.length; i++) {
       const p = finalParas[i];
@@ -2464,7 +2657,7 @@
             pageBreakBefore: seenFirstCh, outlineLvl: 0
           });
         }
-        if (seenFirstCh) estBodyPage++;
+        if (seenFirstCh) { estBodyPage++; bodyCharsOnPage = 0; }
         seenFirstCh = true;
         expectChTitle = !rest;
         stats.chapters++;
@@ -2504,6 +2697,7 @@
           } else if (maj.isRef || maj.isApp) {
             pb = true;
             estBodyPage++;
+            bodyCharsOnPage = 0;
           }
           applyThesisPPr(doc, p, {
             jc: "center", before: 80, after: 160, keepNext: true,
@@ -2514,9 +2708,11 @@
 
         if (stats.sections >= 3 && thisSec === 2 && maj.isMajor) {
           if (maj.isToc) tocHeadingEl = p;
+          fmPageCounter++;
+          fmCharsOnPage = 0;
           const bmName = "_VthFm_" + bmCounter;
           addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-          tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter++) });
+          tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
         } else if (isMainSec && !wasFollow) {
           const prevEntry = tocEntries.length > 0 ? tocEntries[tocEntries.length - 1] : null;
           if (!(prevEntry && prevEntry.skipNextTitle)) {
@@ -2594,6 +2790,13 @@
         }
       }
       stats.bodyParas++;
+      if (stats.sections >= 3 && thisSec === 2) {
+        fmCharsOnPage += txt.length + 120;
+        if (fmCharsOnPage > 2300) { fmPageCounter++; fmCharsOnPage = 0; }
+      } else if (isMainSec) {
+        bodyCharsOnPage += txt.length + 120;
+        if (bodyCharsOnPage > 2300) { estBodyPage++; bodyCharsOnPage = 0; }
+      }
       if (endsSection) curSec++;
     }
 
