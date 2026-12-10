@@ -2,28 +2,83 @@
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
-  <title>V-thoeurn (Quick Format) — Auto-Update Server</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>V-thoeurn (Quick Format) — ដំឡើងងាយស្រួល MacBook &amp; Windows</title>
   <style>
-    body { font-family: "Khmer OS Siemreap", -apple-system, sans-serif; max-width: 680px; margin: 40px auto; padding: 20px; background: #f4f6f9; color: #1e293b; }
-    .card { background: #fff; border-radius: 10px; padding: 20px; border: 1px solid #dde3ec; }
-    h1 { color: #1b4a8b; margin-top: 0; }
-    a { color: #1e6cd4; }
-    code { background: #eef2f7; padding: 2px 6px; border-radius: 4px; }
+    * { box-sizing: border-box; }
+    body { font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 780px; margin: 28px auto; padding: 16px; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    .hero { background: linear-gradient(135deg, #13315e, #1b4a8b); color: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(19, 49, 94, 0.2); }
+    .hero h1 { margin: 0 0 6px; font-size: 22px; }
+    .hero p { margin: 0; opacity: 0.92; font-size: 13.5px; }
+    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 6px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #dce3ee; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
+    .card h2 { margin: 0 0 10px; font-size: 16px; color: #1b4a8b; }
+    .cmd-box { background: #0f172a; color: #e2e8f0; padding: 11px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; margin: 10px 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; width: 100%; margin-top: 6px; }
+    .btn-primary { background: #1b4a8b; color: #fff; }
+    .btn-primary:hover { background: #14396b; }
+    .btn-accent { background: #0e7c66; color: #fff; }
+    .btn-accent:hover { background: #0a5e4d; }
+    .btn-outline { background: #eff4fb; color: #1b4a8b; border: 1px solid #c4d6ef; }
+    .steps { padding-left: 20px; margin: 10px 0; font-size: 13px; }
+    .steps li { margin-bottom: 5px; }
+    .meta { margin-top: 16px; font-size: 12px; color: #64748b; text-align: center; }
+    .meta a { color: #1b4a8b; }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1>V-thoeurn (Quick Format) — v18</h1>
-    <p>ម៉ាស៊ីនមេ Cloud Auto-Update សម្រាប់ Windows (Word &amp; PowerPoint) និង MacBook (Word &amp; PowerPoint)។</p>
-    <ul>
-      <li>Current Version: <code>v18</code></li>
-      <li>Word DLL: <a href="./win/QuickFormatWordAddin_v18.dll">QuickFormatWordAddin_v18.dll</a></li>
-      <li>PowerPoint DLL: <a href="./win/VthoeurnPptAddin_v18.dll">VthoeurnPptAddin_v18.dll</a></li>
-      <li>MacBook Manifest: <a href="./mac/manifest.xml">manifest.xml</a></li>
-      <li>MacBook Package (ZIP): <a href="./VthoeurnQuickFormatMac.zip">VthoeurnQuickFormatMac.zip</a></li>
-      <li>Windows Package (ZIP): <a href="./VthoeurnQuickFormatWindows.zip">VthoeurnQuickFormatWindows.zip</a></li>
-      <li>Metadata: <a href="./version.json">version.json</a></li>
-    </ul>
+  <div class="hero">
+    <h1>V-thoeurn (Quick Format) <span class="badge">v19</span></h1>
+    <p>គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ <strong>១០០ ម៉ូដ</strong> • គម្រប Coverbook <strong>៧០ ម៉ូដ</strong> • Visual Pro <strong>២១២ ម៉ូដ</strong> • Smart Justify • Clean AI • Math AI</p>
   </div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>🍎 ដំឡើងលើ MacBook (ងាយស្រួល ១០ វិនាទី)</h2>
+      <p style="font-size:12.5px;margin:0 0 8px;"><strong>វិធីទី ១ (ណែនាំ — មិនបាច់ទាញយក ZIP ទេ!)៖</strong></p>
+      <div class="cmd-box" id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh | bash</div>
+      <button class="btn btn-primary" id="copyBtn" onclick="copyMacCmd()">📋 Copy កូដដំឡើង MacBook</button>
+      <ol class="steps">
+        <li>ចុច <strong>⌘ + Space</strong> វាយ <strong>Terminal</strong> រួចចុច <strong>Enter</strong></li>
+        <li>ចុច <strong>⌘ + V</strong> (Paste) រួចចុច <strong>Enter</strong> — រង់ចាំ ៥ វិនាទី</li>
+        <li>បិទ-បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → Home Tab → <strong>Quick Format</strong></li>
+      </ol>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
+      <p style="font-size:12.5px;margin:0 0 6px;"><strong>វិធីទី ២ (ទាញយក ZIP ដូច Windows)៖</strong></p>
+      <a class="btn btn-outline" href="./VthoeurnQuickFormatMac.zip">⬇️ ទាញយក VthoeurnQuickFormatMac.zip</a>
+      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដង (ឬ Right-Click → Open) លើ <code>Install-Mac.command</code></p>
+    </div>
+
+    <div class="card">
+      <h2>🪟 ដំឡើងលើ Windows (Word &amp; PowerPoint)</h2>
+      <p style="font-size:12.5px;margin:0 0 10px;">ដំឡើងម្តងបានទាំង Microsoft Word និង PowerPoint ព្រមទាំង Auto-Update ស្វ័យប្រវត្តិ៖</p>
+      <a class="btn btn-accent" href="./VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
+      <ol class="steps">
+        <li>ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong></li>
+        <li>ចុចពីរដងលើ <strong>Install-Vthoeurn-Windows.bat</strong></li>
+        <li>បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → ចុច Tab <strong>V-thoeurn (Quick Format)</strong></li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="meta">
+    Version <code>v19</code> •
+    <a href="./version.json">version.json</a> •
+    <a href="./mac/manifest.xml">Mac manifest.xml</a> •
+    <a href="./win/QuickFormatWordAddin_v19.dll">Word DLL</a> •
+    <a href="./win/VthoeurnPptAddin_v19.dll">PowerPoint DLL</a>
+  </div>
+
+  <script>
+    function copyMacCmd() {
+      var txt = document.getElementById("macCmd").textContent;
+      navigator.clipboard.writeText(txt).then(function () {
+        var b = document.getElementById("copyBtn");
+        b.textContent = "✓ បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal";
+        setTimeout(function () { b.textContent = "📋 Copy កូដដំឡើង MacBook"; }, 3000);
+      });
+    }
+  </script>
 </body>
 </html>

@@ -11,9 +11,9 @@
 
   const DICT = {
     // Header & Tabs
-    subtitle: { kh: "Quick Format • MacBook (v18)", en: "Quick Format • MacBook (v18)" },
+    subtitle: { kh: "Quick Format • MacBook (v19)", en: "Quick Format • MacBook (v19)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v18)", en: "Ready to use (v18)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v19)", en: "Ready to use (v19)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -27,8 +27,8 @@
     qCleanAI: { kh: "លុប Format AI", en: "Clean AI Format" },
     qSmartPaste: { kh: "Paste ស្អាត (Web/PDF)", en: "Smart Paste" },
     qTocAuto: { kh: "មាតិកាស្វ័យប្រវត្តិ", en: "Auto TOC / Agenda" },
-    qCoverbook: { kh: "គម្រប Coverbook សាលា (30 ម៉ូដ)", en: "School Coverbooks (30 Templates)" },
-    qSlideThemes: { kh: "គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", en: "Khmer Hol Slide Themes (75)" },
+    qCoverbook: { kh: "គម្រប Coverbook សាលា (70 ម៉ូដ)", en: "School Coverbooks (70 Templates)" },
+    qSlideThemes: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
     qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
     qFontSync: { kh: "ផ្គូផ្គង Font ខ្មែរ + EN", en: "Sync Khmer + EN Font" },
     qMathAI: { kh: "គណិត AI", en: "Math AI" },
@@ -46,8 +46,8 @@
     subTbl: { kh: "តារាង", en: "Tables" },
     secKhmer: { kh: "Font ខ្មែរ + EN & ល្បឿនឯកសារ", en: "Khmer + EN Font & Performance" },
     secVisual: { kh: "រចនា & ក្រាហ្វិក (Visual Pro — 212)", en: "Visual Design Pro (212)" },
-    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (30 ម៉ូដ)", en: "School Coverbooks (30 Templates)" },
-    secSlideThemesOnly: { kh: "គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", en: "Khmer Hol Slide Themes (75)" },
+    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (70 ម៉ូដ)", en: "School Coverbooks (70 Templates)" },
+    secSlideThemesOnly: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
 
     // Buttons
     "char-0.1": { kh: "បង្រួម -0.1 pt", en: "Tighten -0.1 pt" },
@@ -208,4 +208,5 @@
     applyDomTranslations
   };
 })(window);
+
 

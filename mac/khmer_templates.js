@@ -86,7 +86,34 @@
     { id: "st_72", cat: "royal", label: "៧២. ហូលប្រាសាទព្រះវិហារ (Preah Vihear Gold)", dk: "#4C3812", dk2: "#2E2109", lt: "#FCF9F0", acc: "#DFB140", accSoft: "#F3D280", titleLt: "#4C3812", pat: 3 },
     { id: "st_73", cat: "royal", label: "៧៣. ហូលនគរវត្ត-ក្រហមទុំ (Nokor Wat Velvet)", dk: "#5C1B28", dk2: "#380E16", lt: "#FCF6F7", acc: "#E0B348", accSoft: "#F5D688", titleLt: "#5C1B28", pat: 6 },
     { id: "st_74", cat: "royal", label: "៧៤. ហូលល្ខោនខោល-មាស (Kbach Theater Gold)", dk: "#3E233A", dk2: "#251322", lt: "#FAF6F9", acc: "#E6B846", accSoft: "#F7D988", titleLt: "#3E233A", pat: 1 },
-    { id: "st_75", cat: "royal", label: "៧៥. ហូលមហានគរ-មាសរាជ្យ (Maha Nokor Sovereign)", dk: "#33180B", dk2: "#1E0D05", lt: "#FCF8EF", acc: "#E8BA3E", accSoft: "#F9DC82", titleLt: "#33180B", pat: 7 }
+    { id: "st_75", cat: "royal", label: "៧៥. ហូលមហានគរ-មាសរាជ្យ (Maha Nokor Sovereign)", dk: "#33180B", dk2: "#1E0D05", lt: "#FCF8EF", acc: "#E8BA3E", accSoft: "#F9DC82", titleLt: "#33180B", pat: 7 },
+
+    // 76-100: Authentic Khmer Kbach Heritage Collection (25 Templates using real Kbach 1..8 textures)
+    { id: "st_76", cat: "kbach", label: "៧៦. ក្បាច់ភ្ញីពេជ្រមាស-ភ្លុក (Kbach Diamond Ivory)", dk: "#5C3D18", dk2: "#38230B", lt: "#FFFDF8", acc: "#C99A2E", accSoft: "#ECD07E", titleLt: "#5C3D18", pat: 0, tex: 1 },
+    { id: "st_77", cat: "kbach", label: "៧៧. ក្បាច់ភ្ញីពេជ្រមាស-ឈាមជ្រូក (Kbach Diamond Maroon)", dk: "#4E141E", dk2: "#2F0910", lt: "#FDF9F3", acc: "#D4A438", accSoft: "#F0D27C", titleLt: "#4E141E", pat: 1, tex: 1 },
+    { id: "st_78", cat: "kbach", label: "៧៨. ក្បាច់ភ្ញីពេជ្រមាស-ខៀវរាជវង្ស (Kbach Diamond Navy)", dk: "#122D5A", dk2: "#091A38", lt: "#F8FAFD", acc: "#D8A73A", accSoft: "#F2D17E", titleLt: "#122D5A", pat: 3, tex: 1 },
+    { id: "st_79", cat: "kbach", label: "៧៩. ក្បាច់ផ្កាចន្ទន៍សូត្រ-សំរិទ្ធ (Phka Chan Bronze)", dk: "#5A3516", dk2: "#361E0A", lt: "#FFFDF7", acc: "#C98D32", accSoft: "#E8BE78", titleLt: "#5A3516", pat: 2, tex: 2 },
+    { id: "st_80", cat: "kbach", label: "៨០. ក្បាច់ផ្កាចន្ទន៍សូត្រ-ត្នោតមាស (Phka Chan Espresso)", dk: "#3F2212", dk2: "#241108", lt: "#FCF8F1", acc: "#D6A238", accSoft: "#F0CA7A", titleLt: "#3F2212", pat: 0, tex: 2 },
+    { id: "st_81", cat: "kbach", label: "៨១. ក្បាច់ផ្កាចន្ទន៍សូត្រ-បៃតងមរកត (Phka Chan Emerald)", dk: "#104430", dk2: "#08281B", lt: "#F6FBF8", acc: "#D4A43A", accSoft: "#EED07C", titleLt: "#104430", pat: 5, tex: 2 },
+    { id: "st_82", cat: "kbach", label: "៨២. ក្បាច់ផ្កាឈូកភ្លុក-មាសស្រាល (Ivory Lotus Champagne)", dk: "#584422", dk2: "#362811", lt: "#FFFDF6", acc: "#C89C3C", accSoft: "#E8C87A", titleLt: "#584422", pat: 6, tex: 3 },
+    { id: "st_83", cat: "kbach", label: "៨៣. ក្បាច់ផ្កាឈូកភ្លុក-ខៀវកណ្តៀង (Lotus Sapphire)", dk: "#163D72", dk2: "#0B2244", lt: "#F8FAFF", acc: "#D8A83A", accSoft: "#F2D07E", titleLt: "#163D72", pat: 4, tex: 3 },
+    { id: "st_84", cat: "kbach", label: "៨៤. ក្បាច់ផ្កាឈូកភ្លុក-ក្រហមទុំ (Lotus Royal Velvet)", dk: "#5E1928", dk2: "#380D16", lt: "#FDF8F9", acc: "#DEB044", accSoft: "#F4D584", titleLt: "#5E1928", pat: 7, tex: 3 },
+    { id: "st_85", cat: "kbach", label: "៨៥. ក្បាច់អង្គរមាសសុទ្ធ (Angkor Gold Classic)", dk: "#6B430C", dk2: "#422806", lt: "#FFFCF2", acc: "#E5AA28", accSoft: "#F7D174", titleLt: "#6B430C", pat: 3, tex: 4 },
+    { id: "st_86", cat: "kbach", label: "៨៦. ក្បាច់អង្គរមាស-ឈាមជ្រូក (Angkor Crimson Gold)", dk: "#56161C", dk2: "#330B0F", lt: "#FDF8EE", acc: "#E0A930", accSoft: "#F5D07A", titleLt: "#56161C", pat: 0, tex: 4 },
+    { id: "st_87", cat: "kbach", label: "៨៧. ក្បាច់អង្គរមាស-បៃតងប្រាសាទ (Angkor Temple Jade)", dk: "#164732", dk2: "#0B2B1D", lt: "#F7FBF6", acc: "#DFA832", accSoft: "#F4CE7C", titleLt: "#164732", pat: 1, tex: 4 },
+    { id: "st_88", cat: "kbach", label: "៨៨. ក្បាច់សសរវត្តខ្មែរ-ឈាមជ្រូកមាស (Temple Pillar Maroon)", dk: "#4A1014", dk2: "#2C070A", lt: "#FCF7F0", acc: "#D9A238", accSoft: "#F2CC7C", titleLt: "#4A1014", pat: 6, tex: 5 },
+    { id: "st_89", cat: "kbach", label: "៨៩. ក្បាច់សសរវត្តខ្មែរ-ក្រហមរាជវង្ស (Temple Pillar Crimson)", dk: "#61131B", dk2: "#3B090F", lt: "#FDF7F2", acc: "#E2AF40", accSoft: "#F6D582", titleLt: "#61131B", pat: 3, tex: 5 },
+    { id: "st_90", cat: "kbach", label: "៩០. ក្បាច់សសរវត្តខ្មែរ-ខៀវរាជ្យ (Temple Pillar Indigo)", dk: "#1A2552", dk2: "#0E1533", lt: "#F6F8FC", acc: "#DCA93E", accSoft: "#F3D080", titleLt: "#1A2552", pat: 7, tex: 5 },
+    { id: "st_91", cat: "kbach", label: "៩១. ក្បាច់សសរវត្តខ្មែរ-ខ្មៅមាស (Temple Pillar Obsidian)", dk: "#241818", dk2: "#120B0B", lt: "#FAF7F4", acc: "#E4B242", accSoft: "#F6D686", titleLt: "#241818", pat: 5, tex: 5 },
+    { id: "st_92", cat: "kbach", label: "៩២. ក្បាច់ផ្កាចន្ទន៍ក្រហមមាស (Vermilion Phka Chan Gold)", dk: "#7A2410", dk2: "#4C1307", lt: "#FEF8F2", acc: "#E8B43C", accSoft: "#F9D782", titleLt: "#7A2410", pat: 2, tex: 6 },
+    { id: "st_93", cat: "kbach", label: "៩៣. ក្បាច់ផ្កាចន្ទន៍ក្រហមទទឹម (Ruby Phka Chan Emboss)", dk: "#6B181A", dk2: "#420B0D", lt: "#FDF6F2", acc: "#E5B242", accSoft: "#F7D686", titleLt: "#6B181A", pat: 0, tex: 6 },
+    { id: "st_94", cat: "kbach", label: "៩៤. ក្បាច់ផ្កាចន្ទន៍ទឹកក្រូចមាស (Saffron Phka Chan Silk)", dk: "#6E350E", dk2: "#441E06", lt: "#FEF9F1", acc: "#ECBA44", accSoft: "#FAD988", titleLt: "#6E350E", pat: 1, tex: 6 },
+    { id: "st_95", cat: "kbach", label: "៩៥. ក្បាច់ភ្ញីអង្គរស្វាយមាស (Royal Plum Emboss Gold)", dk: "#3A163E", dk2: "#210A24", lt: "#FAF6FC", acc: "#DFAC42", accSoft: "#F5D284", titleLt: "#3A163E", pat: 6, tex: 7 },
+    { id: "st_96", cat: "kbach", label: "៩៦. ក្បាច់ភ្ញីអង្គរអាមេធីស (Midnight Amethyst Kbach)", dk: "#2B1548", dk2: "#170A2B", lt: "#F8F5FC", acc: "#E4B348", accSoft: "#F7D78A", titleLt: "#2B1548", pat: 3, tex: 7 },
+    { id: "st_97", cat: "kbach", label: "៩៧. ក្បាច់ភ្ញីអង្គរស្វាយសំរិទ្ធ (Sovereign Plum Bronze)", dk: "#441E38", dk2: "#280E20", lt: "#FCF7FA", acc: "#D8A346", accSoft: "#F0C982", titleLt: "#441E38", pat: 5, tex: 7 },
+    { id: "st_98", cat: "kbach", label: "៩៨. ក្បាច់ស៊ុមមាសព្រះបរមរាជវាំង (Palace Trellis Plum)", dk: "#381436", dk2: "#20091E", lt: "#FAF6FB", acc: "#E2B040", accSoft: "#F6D584", titleLt: "#381436", pat: 7, tex: 8 },
+    { id: "st_99", cat: "kbach", label: "៩៩. ក្បាច់ស៊ុមមាសអង្គរប្រណីត (Grand Palace Velvet)", dk: "#4B182E", dk2: "#2B0C1A", lt: "#FCF6F8", acc: "#E5B446", accSoft: "#F8D88A", titleLt: "#4B182E", pat: 6, tex: 8 },
+    { id: "st_100", cat: "kbach", label: "១០០. ក្បាច់ស៊ុមមាសមហានគរ (Maha Nokor Palace Gold)", dk: "#341A12", dk2: "#1E0D08", lt: "#FCF8F0", acc: "#E8BA42", accSoft: "#FAD986", titleLt: "#341A12", pat: 0, tex: 8 }
   ];
 
   // Layout styles: 0=ClassicDarkCrest, 1=IvoryKbachOfficial, 2=HolSilkBorderCard, 3=LeftHolRibbon, 4=AngkorArchFrame, 5=DualToneHeader
@@ -124,7 +151,53 @@
     { id: "cb_27", cat: "modern", label: "២៧. គម្របក្រដាសស-ក្បាច់ថ្មបាយ័ន", ly: 1, pat: 7, prim: "#2B3540", dk: "#181E25", acc: "#C99A2E", paper: "#FFFFFF", txt: "#1E2630", sub: "#3E4C5C", motto: true },
     { id: "cb_28", cat: "modern", label: "២៨. គម្របស៊ុមហូលស្វាយផ្កាត្របែក", ly: 2, pat: 2, prim: "#4A1D5E", dk: "#2C0E39", acc: "#D4A43C", paper: "#FCF8FE", txt: "#3B164A", sub: "#622B7A", motto: false },
     { id: "cb_29", cat: "modern", label: "២៩. គម្របខ្លោងទ្វារផ្កាឈូកសូត្រ-មាស", ly: 4, pat: 4, prim: "#6E2242", dk: "#421226", acc: "#E2B555", paper: "#FDF6F9", txt: "#FFFFFF", sub: "#F7DFA8", motto: false },
-    { id: "cb_30", cat: "modern", label: "៣០. គម្របពីរពណ៌ខៀវស្វាយទំនើប-មាស", ly: 5, pat: 1, prim: "#262052", dk: "#141030", acc: "#E0B245", paper: "#FAF9FD", txt: "#201A45", sub: "#41397A", motto: true }
+    { id: "cb_30", cat: "modern", label: "៣០. គម្របពីរពណ៌ខៀវស្វាយទំនើប-មាស", ly: 5, pat: 1, prim: "#262052", dk: "#141030", acc: "#E0B245", paper: "#FAF9FD", txt: "#201A45", sub: "#41397A", motto: true },
+
+    // 31-44: Authentic Kbach Ivory & Golden Angkor (Textures 1, 2, 3, 4)
+    { id: "cb_31", cat: "kbach_ivory", label: "៣១. គម្របក្បាច់ភ្ញីពេជ្រមាស-សភ្លឺ (Diamond Ivory)", ly: 1, pat: 0, prim: "#6B4A1A", dk: "#422B0C", acc: "#C99A2E", paper: "#FFFFFF", txt: "#42280B", sub: "#7A541B", motto: true, tex: 1 },
+    { id: "cb_32", cat: "kbach_ivory", label: "៣២. គម្របក្បាច់ភ្ញីពេជ្រមាស-ស៊ុមឈាមជ្រូក", ly: 2, pat: 0, prim: "#521520", dk: "#330B12", acc: "#D4A438", paper: "#FFFDFA", txt: "#4A141D", sub: "#782432", motto: false, tex: 1 },
+    { id: "cb_33", cat: "kbach_ivory", label: "៣៣. គម្របក្បាច់ភ្ញីពេជ្រមាស-បដាខៀវរាជវង្ស", ly: 3, pat: 1, prim: "#123060", dk: "#091A38", acc: "#D8A73A", paper: "#FFFFFF", txt: "#102A54", sub: "#244C82", motto: false, tex: 1 },
+    { id: "cb_34", cat: "kbach_ivory", label: "៣៤. គម្របក្បាច់ផ្កាចន្ទន៍សូត្រ-ភ្លុកសំរិទ្ធ (Phka Chan)", ly: 1, pat: 2, prim: "#5E3818", dk: "#3A200B", acc: "#C88E32", paper: "#FFFDF8", txt: "#45240C", sub: "#73441E", motto: true, tex: 2 },
+    { id: "cb_35", cat: "kbach_ivory", label: "៣៥. គម្របក្បាច់ផ្កាចន្ទន៍-ពីរពណ៌ត្នោតមាស", ly: 5, pat: 2, prim: "#472614", dk: "#2B150A", acc: "#D6A238", paper: "#FFFDF7", txt: "#3F2010", sub: "#6E3E22", motto: true, tex: 2 },
+    { id: "cb_36", cat: "kbach_ivory", label: "៣៦. គម្របក្បាច់ផ្កាចន្ទន៍-ស៊ុមបៃតងមរកត", ly: 2, pat: 5, prim: "#104430", dk: "#08281B", acc: "#D4A43A", paper: "#FCFDFB", txt: "#0E3B29", sub: "#1F6146", motto: false, tex: 2 },
+    { id: "cb_37", cat: "kbach_ivory", label: "៣៧. គម្របក្បាច់ផ្កាឈូកភ្លុក-រាជសារ (Ivory Lotus)", ly: 1, pat: 6, prim: "#6A4E1E", dk: "#422F0E", acc: "#C99C3C", paper: "#FFFCF5", txt: "#48320D", sub: "#7A5920", motto: true, tex: 3 },
+    { id: "cb_38", cat: "kbach_ivory", label: "៣៨. គម្របក្បាច់ផ្កាឈូកភ្លុក-ស៊ុមខៀវកណ្តៀង", ly: 2, pat: 4, prim: "#143A6E", dk: "#0A2040", acc: "#D8A83A", paper: "#FFFDF9", txt: "#102A54", sub: "#26528C", motto: false, tex: 3 },
+    { id: "cb_39", cat: "kbach_ivory", label: "៣៩. គម្របក្បាច់ផ្កាឈូកភ្លុក-ពីរពណ៌ឈាមជ្រូក", ly: 5, pat: 7, prim: "#581724", dk: "#350B14", acc: "#DFB042", paper: "#FFFCF7", txt: "#4A141E", sub: "#7A2738", motto: true, tex: 3 },
+    { id: "cb_40", cat: "kbach_ivory", label: "៤០. គម្របក្បាច់អង្គរមាសសុទ្ធ (Angkor Gold)", ly: 1, pat: 3, prim: "#7A4C0E", dk: "#4C2D06", acc: "#E2A626", paper: "#FFFCF2", txt: "#523107", sub: "#855312", motto: true, tex: 4 },
+    { id: "cb_41", cat: "kbach_ivory", label: "៤១. គម្របក្បាច់អង្គរមាស-ខ្លោងទ្វារប្រាសាទ", ly: 4, pat: 3, prim: "#56350A", dk: "#331E04", acc: "#E8B432", paper: "#FFFBF0", txt: "#FFFFFF", sub: "#FAE096", motto: false, tex: 4 },
+    { id: "cb_42", cat: "kbach_ivory", label: "៤២. គម្របក្បាច់អង្គរមាស-ស៊ុមឈាមជ្រូក", ly: 2, pat: 0, prim: "#5A161E", dk: "#360A10", acc: "#E0A830", paper: "#FFFDF6", txt: "#4E1218", sub: "#7D2630", motto: false, tex: 4 },
+    { id: "cb_43", cat: "kbach_ivory", label: "៤៣. គម្របក្បាច់អង្គរមាស-បដាឆ្វេងសំរិទ្ធ", ly: 3, pat: 1, prim: "#5C380E", dk: "#382006", acc: "#E2AA2E", paper: "#FFFCF4", txt: "#4A2B08", sub: "#7A4B16", motto: false, tex: 4 },
+    { id: "cb_44", cat: "kbach_ivory", label: "៤៤. គម្របក្បាច់អង្គរមាស-ពីរពណ៌បៃតងប្រាសាទ", ly: 5, pat: 5, prim: "#164732", dk: "#0B2B1D", acc: "#DFA832", paper: "#FCFDF8", txt: "#123B29", sub: "#256348", motto: true, tex: 4 },
+
+    // 45-58: Authentic Temple Pillar & Vermilion Phka Chan Brocade (Textures 5, 6)
+    { id: "cb_45", cat: "kbach_royal", label: "៤៥. គម្របក្បាច់សសរវត្តខ្មែរ-ឈាមជ្រូកមាស (Pillar Maroon)", ly: 0, pat: 6, prim: "#4A1014", dk: "#2B0709", acc: "#DDA63A", paper: "#FCF7F0", txt: "#FFFFFF", sub: "#F5D996", motto: false, tex: 5 },
+    { id: "cb_46", cat: "kbach_royal", label: "៤៦. គម្របក្បាច់សសរវត្តខ្មែរ-ខ្លោងទ្វារមាស", ly: 4, pat: 3, prim: "#541218", dk: "#32080C", acc: "#E2AE40", paper: "#FDF8F2", txt: "#FFFFFF", sub: "#F7DF9E", motto: false, tex: 5 },
+    { id: "cb_47", cat: "kbach_royal", label: "៤៧. គម្របក្បាច់សសរវត្តខ្មែរ-ភ្លុករាជសារ", ly: 1, pat: 6, prim: "#5A161C", dk: "#360A0E", acc: "#D4A036", paper: "#FFFDF8", txt: "#4A1217", sub: "#7A242D", motto: true, tex: 5 },
+    { id: "cb_48", cat: "kbach_royal", label: "៤៨. គម្របក្បាច់សសរវត្តខ្មែរ-ស៊ុមហូលភ្លុក", ly: 2, pat: 1, prim: "#4D1116", dk: "#2E080B", acc: "#DDA83C", paper: "#FFFDF9", txt: "#471015", sub: "#76222B", motto: false, tex: 5 },
+    { id: "cb_49", cat: "kbach_royal", label: "៤៩. គម្របក្បាច់សសរវត្តខ្មែរ-បដាឆ្វេងមាស", ly: 3, pat: 7, prim: "#4A1014", dk: "#2B0709", acc: "#DFA93E", paper: "#FDF9F4", txt: "#451014", sub: "#75222A", motto: false, tex: 5 },
+    { id: "cb_50", cat: "kbach_royal", label: "៥០. គម្របក្បាច់សសរវត្តខ្មែរ-ពីរពណ៌មាស", ly: 5, pat: 0, prim: "#521218", dk: "#30080C", acc: "#E0AA3E", paper: "#FFFBF6", txt: "#481016", sub: "#78232C", motto: true, tex: 5 },
+    { id: "cb_51", cat: "kbach_royal", label: "៥១. គម្របក្បាច់សសរវត្ត-ខៀវរាជ្យប្រណីត", ly: 0, pat: 3, prim: "#162452", dk: "#0B1330", acc: "#E0AE42", paper: "#F7F9FD", txt: "#FFFFFF", sub: "#F5DD9C", motto: false, tex: 5 },
+    { id: "cb_52", cat: "kbach_royal", label: "៥២. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហមមាស (Vermilion Gold)", ly: 0, pat: 2, prim: "#7A2410", dk: "#4A1307", acc: "#EAB63E", paper: "#FEF8F2", txt: "#FFFFFF", sub: "#FAE29E", motto: false, tex: 6 },
+    { id: "cb_53", cat: "kbach_royal", label: "៥៣. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហម-ខ្លោងទ្វារអង្គរ", ly: 4, pat: 0, prim: "#6E1B12", dk: "#420D08", acc: "#ECB944", paper: "#FEF8F1", txt: "#FFFFFF", sub: "#FBE4A2", motto: false, tex: 6 },
+    { id: "cb_54", cat: "kbach_royal", label: "៥៤. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហម-ក្រដាសភ្លុក", ly: 1, pat: 2, prim: "#7A2612", dk: "#4D1508", acc: "#DC9E2E", paper: "#FFFDF7", txt: "#5E1C0C", sub: "#8F351E", motto: true, tex: 6 },
+    { id: "cb_55", cat: "kbach_royal", label: "៥៥. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហម-ស៊ុមមាសភ្លុក", ly: 2, pat: 1, prim: "#732010", dk: "#461106", acc: "#E6B03A", paper: "#FFFDF8", txt: "#59180B", sub: "#88301C", motto: false, tex: 6 },
+    { id: "cb_56", cat: "kbach_royal", label: "៥៦. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហម-បដាសូត្រឆ្វេង", ly: 3, pat: 5, prim: "#702210", dk: "#441206", acc: "#E5B03C", paper: "#FEF9F4", txt: "#571A0C", sub: "#85311E", motto: false, tex: 6 },
+    { id: "cb_57", cat: "kbach_royal", label: "៥៧. គម្របក្បាច់ផ្កាចន្ទន៍ក្រហម-ពីរពណ៌មាស", ly: 5, pat: 6, prim: "#752112", dk: "#481208", acc: "#E8B440", paper: "#FFFBF5", txt: "#5A190C", sub: "#8A3220", motto: true, tex: 6 },
+    { id: "cb_58", cat: "kbach_royal", label: "៥៨. គម្របក្បាច់ផ្កាចន្ទន៍ទឹកក្រូចសូត្រ-មាស", ly: 0, pat: 3, prim: "#6B330C", dk: "#401C05", acc: "#EDBC46", paper: "#FEF9F0", txt: "#FFFFFF", sub: "#FCE5A4", motto: false, tex: 6 },
+
+    // 59-70: Authentic Royal Palace Plum & Gold Trellis Brocade (Textures 7, 8)
+    { id: "cb_59", cat: "kbach_palace", label: "៥៩. គម្របក្បាច់ភ្ញីអង្គរស្វាយមាស (Royal Plum Gold)", ly: 0, pat: 6, prim: "#3A163E", dk: "#200A23", acc: "#E2AE42", paper: "#FAF6FC", txt: "#FFFFFF", sub: "#F7DFA0", motto: false, tex: 7 },
+    { id: "cb_60", cat: "kbach_palace", label: "៦០. គម្របក្បាច់ភ្ញីអង្គរស្វាយ-ខ្លោងទ្វារមាស", ly: 4, pat: 3, prim: "#331242", dk: "#1C0826", acc: "#E6B448", paper: "#FAF6FD", txt: "#FFFFFF", sub: "#F8E2A6", motto: false, tex: 7 },
+    { id: "cb_61", cat: "kbach_palace", label: "៦១. គម្របក្បាច់ភ្ញីអង្គរស្វាយ-ភ្លុករាជសារ", ly: 1, pat: 6, prim: "#461A4C", dk: "#290D2E", acc: "#D4A238", paper: "#FDFBFE", txt: "#38143D", sub: "#632A6B", motto: true, tex: 7 },
+    { id: "cb_62", cat: "kbach_palace", label: "៦២. គម្របក្បាច់ភ្ញីអង្គរស្វាយ-ស៊ុមហូលមាស", ly: 2, pat: 5, prim: "#3D1742", dk: "#230B26", acc: "#DFAC42", paper: "#FEFCFF", txt: "#38143D", sub: "#612869", motto: false, tex: 7 },
+    { id: "cb_63", cat: "kbach_palace", label: "៦៣. គម្របក្បាច់ភ្ញីអង្គរស្វាយ-បដាឆ្វេង", ly: 3, pat: 1, prim: "#3A163E", dk: "#210A24", acc: "#E0AE44", paper: "#FBF8FD", txt: "#36133A", sub: "#5E2766", motto: false, tex: 7 },
+    { id: "cb_64", cat: "kbach_palace", label: "៦៤. គម្របក្បាច់ភ្ញីអង្គរស្វាយ-ពីរពណ៌មាស", ly: 5, pat: 7, prim: "#3E1846", dk: "#230B29", acc: "#E4B246", paper: "#FCF9FE", txt: "#38143D", sub: "#632B6C", motto: true, tex: 7 },
+    { id: "cb_65", cat: "kbach_palace", label: "៦៥. គម្របក្បាច់ស៊ុមមាសព្រះបរមរាជវាំង (Palace Trellis)", ly: 0, pat: 7, prim: "#381436", dk: "#1F091E", acc: "#E5B242", paper: "#FAF6FB", txt: "#FFFFFF", sub: "#F9E2A2", motto: false, tex: 8 },
+    { id: "cb_66", cat: "kbach_palace", label: "៦៦. គម្របក្បាច់ស៊ុមមាសរាជវាំង-ខ្លោងទ្វារអង្គរ", ly: 4, pat: 6, prim: "#441634", dk: "#260A1D", acc: "#E8B648", paper: "#FCF7FA", txt: "#FFFFFF", sub: "#FAE5A8", motto: false, tex: 8 },
+    { id: "cb_67", cat: "kbach_palace", label: "៦៧. គម្របក្បាច់ស៊ុមមាសរាជវាំង-ភ្លុកប្រណីត", ly: 1, pat: 3, prim: "#481B3E", dk: "#290E23", acc: "#D8A438", paper: "#FFFDFE", txt: "#3A1432", sub: "#692A5B", motto: true, tex: 8 },
+    { id: "cb_68", cat: "kbach_palace", label: "៦៨. គម្របក្បាច់ស៊ុមមាសរាជវាំង-ស៊ុមភ្លុកមាស", ly: 2, pat: 0, prim: "#3C1538", dk: "#220A20", acc: "#E2B042", paper: "#FFFDFE", txt: "#381334", sub: "#66275F", motto: false, tex: 8 },
+    { id: "cb_69", cat: "kbach_palace", label: "៦៩. គម្របក្បាច់ស៊ុមមាសរាជវាំង-បដាឆ្វេងរាជ្យ", ly: 3, pat: 2, prim: "#3A1436", dk: "#20091E", acc: "#E4B244", paper: "#FBF7FC", txt: "#361232", sub: "#62265B", motto: false, tex: 8 },
+    { id: "cb_70", cat: "kbach_palace", label: "៧០. គម្របក្បាច់ស៊ុមមាសមហានគរ-ពីរពណ៌", ly: 5, pat: 6, prim: "#361A12", dk: "#1E0D08", acc: "#E8BA44", paper: "#FCF8F1", txt: "#361A12", sub: "#6B3B28", motto: true, tex: 8 }
   ];
 
   const SLIDE_BY_ID = Object.create(null);
@@ -231,6 +304,53 @@
     }
   }
 
+  function paintKbachTextureBackground(ctx, w, h, bg1, bg2, texId, isDark, isCoverPage) {
+    const img = global.VthoeurnKbachTextures && global.VthoeurnKbachTextures.getTextureImage(texId);
+    if (!img) {
+      paintHolBackground(ctx, w, h, bg1, bg2, mixHex(bg1, "#D4A02E", 0.4), 0, isDark);
+      return;
+    }
+
+    const grad = ctx.createLinearGradient(0, 0, w, h);
+    grad.addColorStop(0, bg1);
+    grad.addColorStop(1, bg2);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, w, h);
+
+    const isLightTile = (texId >= 1 && texId <= 4);
+    const tileSz = isCoverPage ? 330 : 280;
+    let alpha;
+    if (isDark) {
+      alpha = isLightTile ? (isCoverPage ? 0.22 : 0.18) : (isCoverPage ? 0.84 : 0.78);
+    } else {
+      alpha = isLightTile ? (isCoverPage ? 0.72 : 0.24) : (isCoverPage ? 0.16 : 0.11);
+    }
+
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    for (let y = 0; y < h; y += tileSz) {
+      for (let x = 0; x < w; x += tileSz) {
+        ctx.drawImage(img, x, y, tileSz, tileSz);
+      }
+    }
+    ctx.restore();
+
+    if (isDark && !isLightTile) {
+      const veilA = isCoverPage ? 0.37 : 0.42;
+      const vg = ctx.createLinearGradient(0, 0, w, h);
+      vg.addColorStop(0, rgba(bg1, veilA));
+      vg.addColorStop(1, rgba(bg2, veilA + 0.11));
+      ctx.fillStyle = vg;
+      ctx.fillRect(0, 0, w, h);
+    } else if (!isDark && isCoverPage && isLightTile) {
+      const rg = ctx.createRadialGradient(w * 0.5, h * 0.5, 40, w * 0.5, h * 0.5, Math.max(w, h) * 0.52);
+      rg.addColorStop(0, rgba(bg1, 0.56));
+      rg.addColorStop(1, rgba(bg1, 0.08));
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, w, h);
+    }
+  }
+
   function paintHolBackground(ctx, w, h, bg1, bg2, motifHex, pat, isDark) {
     const grad = ctx.createLinearGradient(0, 0, w, h);
     grad.addColorStop(0, bg1);
@@ -288,9 +408,11 @@
     const ctx = canvas.getContext("2d");
 
     if (isCover) {
-      paintHolBackground(ctx, w, h, spec.dk, spec.dk2, mixHex(spec.dk, spec.acc, 0.50), spec.pat, true);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, w, h, spec.dk, spec.dk2, spec.tex, true, true);
+      else paintHolBackground(ctx, w, h, spec.dk, spec.dk2, mixHex(spec.dk, spec.acc, 0.50), spec.pat, true);
     } else {
-      paintHolBackground(ctx, w, h, spec.lt, mixHex(spec.lt, spec.acc, 0.06), mixHex(spec.dk, spec.acc, 0.38), spec.pat, false);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, w, h, spec.lt, mixHex(spec.lt, spec.acc, 0.06), spec.tex, false, false);
+      else paintHolBackground(ctx, w, h, spec.lt, mixHex(spec.lt, spec.acc, 0.06), mixHex(spec.dk, spec.acc, 0.38), spec.pat, false);
     }
 
     return dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.88));
@@ -1270,7 +1392,8 @@ ${slideRelsXml}</Relationships>`;
 
     const isDarkCover = (spec.ly === 0 || spec.ly === 4);
     if (isDarkCover) {
-      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, mixHex(spec.prim, spec.acc, 0.45), spec.pat, true);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, cw, ch, spec.prim, spec.dk, spec.tex, true, true);
+      else paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, mixHex(spec.prim, spec.acc, 0.45), spec.pat, true);
       ctx.fillStyle = spec.acc;
       ctx.fillRect(0, 0, 18, ch);
       ctx.fillRect(cw - 18, 0, 18, ch);
@@ -1285,7 +1408,8 @@ ${slideRelsXml}</Relationships>`;
         drawKbachCorner(ctx, 36, ch - 36, 95, 3, spec.acc, spec.dk);
       }
     } else if (spec.ly === 1) {
-      paintHolBackground(ctx, cw, ch, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.prim, spec.pat, false);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, cw, ch, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.tex, false, true);
+      else paintHolBackground(ctx, cw, ch, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.prim, spec.pat, false);
       ctx.strokeStyle = spec.prim; ctx.lineWidth = 6; ctx.strokeRect(44, 44, cw - 88, ch - 88);
       ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(58, 58, cw - 116, ch - 116);
       drawKbachCorner(ctx, 58, 58, 105, 0, spec.acc, spec.prim);
@@ -1293,7 +1417,8 @@ ${slideRelsXml}</Relationships>`;
       drawKbachCorner(ctx, cw - 58, ch - 58, 105, 2, spec.acc, spec.prim);
       drawKbachCorner(ctx, 58, ch - 58, 105, 3, spec.acc, spec.prim);
     } else if (spec.ly === 2) {
-      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, cw, ch, spec.prim, spec.dk, spec.tex, true, true);
+      else paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
       ctx.fillStyle = spec.paper; ctx.fillRect(72, 72, cw - 144, ch - 144);
       ctx.strokeStyle = spec.acc; ctx.lineWidth = 5; ctx.strokeRect(72, 72, cw - 144, ch - 144);
       ctx.strokeStyle = spec.prim; ctx.lineWidth = 2; ctx.strokeRect(86, 86, cw - 172, ch - 172);
@@ -1304,7 +1429,8 @@ ${slideRelsXml}</Relationships>`;
     } else if (spec.ly === 3) {
       ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, cw, ch);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 170, ch); ctx.clip();
-      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, cw, ch, spec.prim, spec.dk, spec.tex, true, true);
+      else paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
       ctx.restore();
       ctx.fillStyle = spec.acc; ctx.fillRect(170, 0, 12, ch);
       ctx.strokeStyle = rgba(spec.acc, 0.55); ctx.lineWidth = 2; ctx.strokeRect(210, 44, cw - 254, ch - 88);
@@ -1312,7 +1438,8 @@ ${slideRelsXml}</Relationships>`;
       ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, cw, ch);
       const hdrH = Math.round(ch * 0.32);
       ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, hdrH); ctx.clip();
-      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      if (spec.tex > 0) paintKbachTextureBackground(ctx, cw, ch, spec.prim, spec.dk, spec.tex, true, true);
+      else paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
       ctx.restore();
       ctx.fillStyle = spec.acc;
       ctx.fillRect(0, hdrH, cw, 10);
@@ -1497,6 +1624,9 @@ ${slideRelsXml}</Relationships>`;
     }
     const spec = SLIDE_BY_ID[id];
     if (!spec) throw new Error("រកមិនឃើញគំរូ Slide " + id);
+    if (spec.tex > 0 && global.VthoeurnKbachTextures && global.VthoeurnKbachTextures.ensureTextureLoaded) {
+      await global.VthoeurnKbachTextures.ensureTextureLoaded(spec.tex);
+    }
 
     // Attempt 1: Insert full 46-slide template deck in one fast package
     try {
@@ -1519,6 +1649,9 @@ ${slideRelsXml}</Relationships>`;
     }
     const spec = COVER_BY_ID[id];
     if (!spec) throw new Error("រកមិនឃើញគម្រប " + id);
+    if (spec.tex > 0 && global.VthoeurnKbachTextures && global.VthoeurnKbachTextures.ensureTextureLoaded) {
+      await global.VthoeurnKbachTextures.ensureTextureLoaded(spec.tex);
+    }
 
     const ooxmlSdt = buildCoverBookWordOoxml(spec, true);
 

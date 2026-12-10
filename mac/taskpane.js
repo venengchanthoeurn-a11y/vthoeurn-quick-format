@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 18;
+  const CURRENT_MAC_VERSION = 19;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -94,7 +94,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secSlideThemesOnly");
-        tplHeading.textContent = t("គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", "Khmer Hol Slide Themes (75)");
+        tplHeading.textContent = t("គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", "Khmer Hol & Kbach Slides (100)");
       }
     } else if (host === "word") {
       if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION;
@@ -105,7 +105,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
-        tplHeading.textContent = t("គម្រប Coverbook សាលា (30 ម៉ូដ)", "School Coverbooks (30 Templates)");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (70 ម៉ូដ)", "School Coverbooks (70 Templates)");
       }
     } else {
       if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
@@ -935,11 +935,12 @@
     }
 
     // STRICT SEPARATION (matching Windows):
-    // - PowerPoint: ONLY Slide Themes (75) — NEVER Coverbooks!
-    // - Word: ONLY Coverbooks (30) — NEVER Slide Themes!
+    // - PowerPoint: ONLY Slide Themes (100) — NEVER Coverbooks!
+    // - Word: ONLY Coverbooks (70) — NEVER Slide Themes!
     if (host === "powerpoint") {
       const slideCats = [
-        ["all", t("ទាំងអស់ (75)", "All (75)")],
+        ["all", t("ទាំងអស់ (100)", "All (100)")],
+        ["kbach", t("ក្បាច់ខ្មែរ (25)", "Kbach (25)")],
         ["admin", t("រដ្ឋបាល (15)", "Admin (15)")],
         ["econ", t("សេដ្ឋកិច្ច (15)", "Econ (15)")],
         ["acad", t("សិក្សា (15)", "Academic (15)")],
@@ -956,23 +957,28 @@
       });
 
       const cardsHtml = filtered.length > 0
-        ? filtered.map(s => `
+        ? filtered.map(s => {
+            const thumbBg = s.tex > 0
+              ? `background:url('assets/kbach_${s.tex}.jpg') center/cover no-repeat;border-color:${s.acc}`
+              : `background:linear-gradient(135deg,${s.lt},${s.accSoft}44);border-color:${s.acc}`;
+            return `
           <button type="button" class="tpl-card" data-slide-tpl="${s.id}">
-            <span class="thumb-slide" style="background:linear-gradient(135deg,${s.lt},${s.accSoft}44);border-color:${s.acc}">
+            <span class="thumb-slide" style="${thumbBg}">
               <span class="thumb-slide-bar" style="background:${s.dk2}"></span>
               <span class="thumb-slide-accent" style="background:${s.acc}"></span>
-              <span class="thumb-slide-body" style="background:${s.dk}"></span>
+              ${s.tex > 0 ? "" : `<span class="thumb-slide-body" style="background:${s.dk}"></span>`}
             </span>
             <span class="tpl-meta">
               <span class="tpl-title">${fmt(s.label)}</span>
-              <span class="tpl-sub">${t("46 ទំព័រ • កែអក្សរ & លុប Shapes បាន", "46 slides • fully editable")}</span>
+              <span class="tpl-sub">${s.tex > 0 ? t("ក្បាច់ខ្មែរពិត • 46 ទំព័រ", "Authentic Kbach • 46 slides") : t("46 ទំព័រ • កែអក្សរ & លុប Shapes បាន", "46 slides • fully editable")}</span>
             </span>
             <span class="tpl-apply-tag">${t("ប្រើ", "Apply")}</span>
-          </button>`).join("")
+          </button>`;
+          }).join("")
         : `<div class="tpl-empty">${t("រកមិនឃើញគំរូ Slide ដែលត្រូវគ្នាទេ", "No matching slide themes")}</div>`;
 
       mount.innerHTML = `
-        <p class="tpl-summary">${t("ជ្រើសរើសគំរូ Slide ហូលខ្មែរណាមួយដើម្បីបញ្ចូលឈុត 46 ទំព័រចូល PowerPoint ដោយស្វ័យប្រវត្តិ។", "Pick any Khmer Hol theme to insert a 46-slide editable deck into PowerPoint.")}</p>
+        <p class="tpl-summary">${t("ជ្រើសរើសគំរូ Slide ហូល & ក្បាច់ខ្មែរណាមួយ (100 ម៉ូដ) ដើម្បីបញ្ចូលឈុត 46 ទំព័រចូល PowerPoint ដោយស្វ័យប្រវត្តិ។", "Pick any of 100 Khmer Hol & Kbach themes to insert a 46-slide editable deck into PowerPoint.")}</p>
         <div class="search-stack">
           <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគំរូ Slide (ឈាមជ្រូក, ខៀវ, មាស, ទំនើប)...", "🔍 Search slide themes (Navy, Gold, Royal)...")}" />
         </div>
@@ -1020,9 +1026,12 @@
       return;
     }
 
-    // WORD HOST: Coverbooks ONLY (30 school coverbooks in 5 color groups)
+    // WORD HOST: Coverbooks ONLY (70 school coverbooks in 8 color & Kbach groups)
     const coverCats = [
-      ["all", t("ទាំងអស់ (30)", "All (30)")],
+      ["all", t("ទាំងអស់ (70)", "All (70)")],
+      ["kbach_ivory", t("ក្បាច់ភ្លុក & អង្គរ (14)", "Ivory Kbach (14)")],
+      ["kbach_royal", t("ក្បាច់វត្ត & ផ្កាចន្ទន៍ (14)", "Temple Kbach (14)")],
+      ["kbach_palace", t("ក្បាច់រាជវាំង (12)", "Palace Kbach (12)")],
       ["classic", t("ឈាមជ្រូក (6)", "Maroon (6)")],
       ["royal", t("ខៀវរាជវង្ស (6)", "Navy (6)")],
       ["emerald", t("បៃតង (6)", "Emerald (6)")],
@@ -1040,7 +1049,9 @@
 
     const cardsHtml = filtered.length > 0
       ? filtered.map(c => {
-          const bg = (c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper;
+          const bg = c.tex > 0
+            ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
+            : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper);
           const borderCol = c.acc;
           const innerBorder = (c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`;
           return `
@@ -1056,7 +1067,7 @@
             </span>
             <span class="tpl-meta">
               <span class="tpl-title">${fmt(c.label)}</span>
-              <span class="tpl-sub">${t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")}</span>
+              <span class="tpl-sub">${c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")}</span>
             </span>
             <span class="tpl-apply-tag">${t("ដាក់", "Insert")}</span>
           </button>`;
@@ -1064,7 +1075,7 @@
       : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
 
     mount.innerHTML = `
-      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ (ចុចគំរូថ្មីនឹងប្តូរជំនួសគំរូចាស់)។", "Pick any School Coverbook to insert on Page 1 of Word (picking another replaces the previous cover).")}</p>
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយ (70 ម៉ូដ) ដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ (ចុចគំរូថ្មីនឹងប្តូរជំនួសគំរូចាស់)។", "Pick any of 70 School Coverbooks to insert on Page 1 of Word (picking another replaces the previous cover).")}</p>
       <div class="search-stack">
         <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
       </div>
@@ -1306,6 +1317,7 @@
     }
   }
 })();
+
 
 
 
