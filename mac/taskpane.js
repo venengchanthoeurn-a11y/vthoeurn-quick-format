@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 22;
+  const CURRENT_MAC_VERSION = 23;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -105,7 +105,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
-        tplHeading.textContent = t("គម្រប Coverbook សាលា (70 ម៉ូដ)", "School Coverbooks (70 Templates)");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (72 ម៉ូដ)", "School Coverbooks (72 Templates)");
       }
     } else {
       if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
@@ -750,17 +750,85 @@
     });
   }
 
+  let activeThesisDialog = null;
+
   function openThesisModal() {
     if (isPowerPoint()) {
       setStatus(t("មុខងារ Format Thesis មានសម្រាប់តែ Microsoft Word ប៉ុណ្ណោះ", "Format Thesis is only available in Microsoft Word"), "error");
       return;
     }
-    const modal = document.getElementById("thesisModal");
-    if (modal) modal.classList.remove("hidden");
+
+    const openInlineFallback = () => {
+      const modal = document.getElementById("thesisModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+
+    // Launch real centered macOS floating dialog window (identical UX to Windows!) via Office Dialog API
+    if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
+      try {
+        if (activeThesisDialog) {
+          try { activeThesisDialog.close(); } catch (e) { /* ignore */ }
+          activeThesisDialog = null;
+        }
+        const dlgUrl = new URL("thesis_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 76, width: 46, displayInIframe: false }, (asyncResult) => {
+          if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
+            openInlineFallback();
+            return;
+          }
+          const dlg = asyncResult.value;
+          activeThesisDialog = dlg;
+          dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
+            try { dlg.close(); } catch (e) { /* ignore */ }
+            activeThesisDialog = null;
+            try {
+              const payload = JSON.parse(arg.message || "{}");
+              if (payload.action === "apply" && payload.opts) {
+                await runFormatThesis(payload.opts);
+              }
+            } catch (err) {
+              setStatus("កំហុស Format Thesis៖ " + (err && err.message ? err.message : String(err)), "error");
+            }
+          });
+          dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
+            activeThesisDialog = null;
+          });
+        });
+        return;
+      } catch (e) {
+        openInlineFallback();
+        return;
+      }
+    }
+
+    openInlineFallback();
+  }
+
+  function parseRomanToInt(str) {
+    const s = String(str || "").trim().toLowerCase();
+    if (!/^[ivxlcdm]+$/.test(s)) return 0;
+    const map = { i: 1, v: 5, x: 10, l: 50, c: 100, d: 500, m: 1000 };
+    let total = 0;
+    for (let i = 0; i < s.length; i++) {
+      const cur = map[s[i]] || 0;
+      const nxt = map[s[i + 1]] || 0;
+      total += cur < nxt ? -cur : cur;
+    }
+    return total;
+  }
+
+  function parsePageResultInt(raw) {
+    const s = String(raw || "").trim();
+    if (!s) return 0;
+    const norm = s.replace(/[\u17E0-\u17E9]/g, ch => String(ch.charCodeAt(0) - 0x17E0));
+    const m = norm.match(/\d+/);
+    if (m) return parseInt(m[0], 10) || 0;
+    return parseRomanToInt(s);
   }
 
   async function runFormatThesis(opts) {
     if (isPowerPoint()) return;
+    const t0 = Date.now();
     setStatus(t("កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...", "Formatting Thesis automatically..."), "busy");
     await Word.run(async (context) => {
       const body = context.document.body;
@@ -768,7 +836,7 @@
       const oxRes = bodyRange.getOoxml();
       await context.sync();
 
-      // 1. Clean macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + A4/Margins sectPr + Bookmarks + Auto TOC
+      // 1. Fast macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + A4/Margins sectPr + Bookmarks + 1-Field-Per-Row Auto TOC
       const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
       bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
       await context.sync();
@@ -817,15 +885,13 @@
         } catch (e) { /* older WordApi uses styles.xml FootnoteText */ }
       }
 
-      // 4. Apply SECTION-Conditional Unclipped Headers & Footers (Cover=Blank | Front=Roman i..vii | Main=Header + Footer + Khmer/Arabic/Roman 9pt!)
-      // Works 100% even when Office.js links sections (LinkToPrevious = True)!
+      // 4. Apply SECTION-Conditional 2-Col Header Table & 3-Col Footer Table (Cover=Blank | Front=Dead-Center Roman i..vii | Main=Flush Header + Line + Flush Footer + Dead-Center Khmer/Arabic/Roman 9pt!)
       if (opts.applyStructureAndToc && secCount > 0) {
         const hasFrontSec = secCount >= 3;
         const mainMinSec = secCount >= 3 ? 3 : (secCount === 2 ? 2 : 1);
         const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec);
         const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, hasFrontSec, mainMinSec);
 
-        // Insert into primary header & footer of every section (so whether linked OR unlinked, every section evaluates its exact SECTION branch!)
         for (let s = 0; s < secCount; s++) {
           sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
           sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
@@ -833,30 +899,75 @@
         await context.sync();
       }
 
-      // 5. Instant Native Field Refresh (WordApi 1.5+ on Mac Word 365) so TOC PAGEREF & Header/Footer SECTION/PAGE update immediately!
-      try {
-        if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
-          const flds = context.document.body.fields;
-          flds.load("items");
-          await context.sync();
-          for (let i = 0; i < flds.items.length; i++) {
-            if (typeof flds.items[i].updateResult === "function") {
-              flds.items[i].updateResult();
+      // 5. Ultra-Fast Exact TOC Page Number Sync (1 lightweight PAGEREF per row -> read real layout page numbers -> write crisp Khmer/Roman/Arabic directly into TOC!)
+      if (opts.applyStructureAndToc && res.tocEntries && res.tocEntries.length > 0) {
+        try {
+          if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
+            const flds = context.document.body.fields;
+            flds.load("items/code");
+            await context.sync();
+
+            const pageRefFields = [];
+            for (let i = 0; i < flds.items.length; i++) {
+              const code = String(flds.items[i].code || "");
+              if (code.indexOf("PAGEREF") !== -1 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
+                if (typeof flds.items[i].updateResult === "function") {
+                  flds.items[i].updateResult();
+                }
+                pageRefFields.push(flds.items[i]);
+              }
+            }
+            if (pageRefFields.length > 0) {
+              await context.sync();
+              for (let i = 0; i < pageRefFields.length; i++) {
+                pageRefFields[i].load("code,result");
+              }
+              await context.sync();
+
+              const resolvedMap = Object.create(null);
+              let resolvedCount = 0;
+              for (let i = 0; i < pageRefFields.length; i++) {
+                const code = String(pageRefFields[i].code || "");
+                const rawRes = String(pageRefFields[i].result || "").trim();
+                const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
+                if (!mBm) continue;
+                const bm = mBm[1];
+                const pgInt = parsePageResultInt(rawRes);
+                if (pgInt <= 0) continue;
+                if (bm.indexOf("_VthFm_") === 0) {
+                  resolvedMap[bm] = VthoeurnOoxml.toLowerRoman(pgInt);
+                } else {
+                  resolvedMap[bm] = VthoeurnOoxml.formatThesisPageLabel(pgInt, opts.pageNumMode);
+                }
+                resolvedCount++;
+              }
+
+              // Rewrite TOC SDT once with exact real rendered page numbers (zero slow nested IF fields!)
+              if (resolvedCount > 0) {
+                const ccs = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
+                ccs.load("items");
+                await context.sync();
+                if (ccs.items.length > 0) {
+                  const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(res.tocEntries, opts.pageNumMode, resolvedMap);
+                  ccs.items[0].getRange().insertOoxml(tocFlatOpc, Word.InsertLocation.replace);
+                  await context.sync();
+                }
+              }
             }
           }
-          await context.sync();
-        }
-      } catch (e) { /* older WordApi auto-updates via w:updateFields */ }
+        } catch (e) { /* older WordApi auto-updates via w:updateFields */ }
+      }
 
+      const secElapsed = ((Date.now() - t0) / 1000).toFixed(1);
       const st = res.stats || {};
       const pgLbl = opts.pageNumMode === "roman" ? "i, ii, iii" : (opts.pageNumMode === "arabic" ? "1, 2, 3" : "១, ២, ៣");
       setStatus(
         t(
-          "✓ Format Thesis ជោគជ័យ! A4 (2.5/2.5/3/2cm) • " + secCount + " Sections • ជំពូក " + (st.chapters || 0) +
+          "✓ Format Thesis ជោគជ័យ (" + secElapsed + "s)! A4 (2.5/2.5/3/2cm) • " + secCount + " Sections • ជំពូក " + (st.chapters || 0) +
           " • ក្បាល់ " + (st.headings || 0) + " • ខ្លឹមសារ " + (st.bodyParas || 0) +
           (nativeFnCount > 0 ? " • Footnote " + nativeFnCount : "") +
           " • លេខទំព័រ (" + pgLbl + ") • មាតិកា " + (st.tocEntries || 0),
-          "✓ Format Thesis done! A4 (2.5/2.5/3/2cm) • " + secCount + " sections • " + (st.chapters || 0) +
+          "✓ Format Thesis done (" + secElapsed + "s)! A4 (2.5/2.5/3/2cm) • " + secCount + " sections • " + (st.chapters || 0) +
           " chapters • " + (st.tocEntries || 0) + " TOC entries (" + pgLbl + ")"
         ),
         "ok"
@@ -1191,9 +1302,10 @@
       return;
     }
 
-    // WORD HOST: Coverbooks ONLY (70 school coverbooks in 8 color & Kbach groups)
+    // WORD HOST: Coverbooks ONLY (72 school coverbooks including 2 official editable UME covers!)
     const coverCats = [
-      ["all", t("ទាំងអស់ (70)", "All (70)")],
+      ["all", t("ទាំងអស់ (72)", "All (72)")],
+      ["ume_thesis", t("★ សារណា UME (2)", "★ UME Thesis (2)")],
       ["kbach_ivory", t("ក្បាច់ភ្លុក & អង្គរ (14)", "Ivory Kbach (14)")],
       ["kbach_royal", t("ក្បាច់វត្ត & ផ្កាចន្ទន៍ (14)", "Temple Kbach (14)")],
       ["kbach_palace", t("ក្បាច់រាជវាំង (12)", "Palace Kbach (12)")],
@@ -1214,16 +1326,29 @@
 
     const cardsHtml = filtered.length > 0
       ? filtered.map(c => {
-          const bg = c.tex > 0
-            ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
-            : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper);
-          const borderCol = c.acc;
-          const innerBorder = (c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`;
+          const isUmeCurve = c.ly === 6;
+          const isUmeWhite = c.ly === 7;
+          const bg = isUmeCurve
+            ? `linear-gradient(90deg,#2B328C 0%,#2B328C 64%,#00B8F4 64%,#00B8F4 88%,#F7C69E 88%,#F7C69E 100%)`
+            : (isUmeWhite
+              ? `#FFFFFF`
+              : (c.tex > 0
+                ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
+                : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper)));
+          const borderCol = isUmeWhite ? "#E01B24" : c.acc;
+          const innerBorder = isUmeCurve
+            ? "none"
+            : (isUmeWhite ? "1px solid #CBD5E1" : ((c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`));
+          const subText = (isUmeCurve || isUmeWhite)
+            ? t("100% Editable • ទាញ/កែ Shape, Logo & អក្សរបានគ្រប់ផ្នែក", "100% Editable • drag/edit every Shape, Logo & Text")
+            : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo"));
           return `
           <button type="button" class="tpl-card" data-cover-tpl="${c.id}">
             <span class="thumb-cover" style="background:${bg};border-color:${borderCol}">
               ${c.ly === 3 ? `<span style="position:absolute;top:0;bottom:0;left:0;width:8px;background:${c.prim};border-right:1.5px solid ${c.acc}"></span>` : ""}
               ${c.ly === 5 ? `<span style="position:absolute;top:0;left:0;right:0;height:14px;background:${c.prim};border-bottom:1.5px solid ${c.acc}"></span>` : ""}
+              ${isUmeCurve ? `<span style="position:absolute;top:16px;left:0;width:64%;height:2px;background:#F5E614"></span>` : ""}
+              ${isUmeWhite ? `<span style="position:absolute;bottom:10px;right:4px;width:13px;height:6px;background:#B30000;border-radius:1px"></span>` : ""}
               <span class="thumb-cover-inner" style="border:${innerBorder}">
                 <span class="thumb-cover-crest" style="background:${c.acc}"></span>
                 <span class="thumb-cover-line" style="background:${c.txt}"></span>
@@ -1232,7 +1357,7 @@
             </span>
             <span class="tpl-meta">
               <span class="tpl-title">${fmt(c.label)}</span>
-              <span class="tpl-sub">${c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")}</span>
+              <span class="tpl-sub">${subText}</span>
             </span>
             <span class="tpl-apply-tag">${t("ដាក់", "Insert")}</span>
           </button>`;
@@ -1240,7 +1365,7 @@
       : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
 
     mount.innerHTML = `
-      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយ (70 ម៉ូដ) ដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ (ចុចគំរូថ្មីនឹងប្តូរជំនួសគំរូចាស់)។", "Pick any of 70 School Coverbooks to insert on Page 1 of Word (picking another replaces the previous cover).")}</p>
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយ (72 ម៉ូដ — រួមទាំងគម្របសារណា UME 100% Editable ២ ម៉ូដថ្មី) ដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ។", "Pick any of 72 School Coverbooks (including 2 new 100% editable UME Thesis covers) to insert on Page 1 of Word.")}</p>
       <div class="search-stack">
         <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
       </div>
@@ -1484,6 +1609,7 @@
     }
   }
 })();
+
 
 
 

@@ -197,7 +197,11 @@
     { id: "cb_67", cat: "kbach_palace", label: "៦៧. គម្របក្បាច់ស៊ុមមាសរាជវាំង-ភ្លុកប្រណីត", ly: 1, pat: 3, prim: "#481B3E", dk: "#290E23", acc: "#D8A438", paper: "#FFFDFE", txt: "#3A1432", sub: "#692A5B", motto: true, tex: 8 },
     { id: "cb_68", cat: "kbach_palace", label: "៦៨. គម្របក្បាច់ស៊ុមមាសរាជវាំង-ស៊ុមភ្លុកមាស", ly: 2, pat: 0, prim: "#3C1538", dk: "#220A20", acc: "#E2B042", paper: "#FFFDFE", txt: "#381334", sub: "#66275F", motto: false, tex: 8 },
     { id: "cb_69", cat: "kbach_palace", label: "៦៩. គម្របក្បាច់ស៊ុមមាសរាជវាំង-បដាឆ្វេងរាជ្យ", ly: 3, pat: 2, prim: "#3A1436", dk: "#20091E", acc: "#E4B244", paper: "#FBF7FC", txt: "#361232", sub: "#62265B", motto: false, tex: 8 },
-    { id: "cb_70", cat: "kbach_palace", label: "៧០. គម្របក្បាច់ស៊ុមមាសមហានគរ-ពីរពណ៌", ly: 5, pat: 6, prim: "#361A12", dk: "#1E0D08", acc: "#E8BA44", paper: "#FCF8F1", txt: "#361A12", sub: "#6B3B28", motto: true, tex: 8 }
+    { id: "cb_70", cat: "kbach_palace", label: "៧០. គម្របក្បាច់ស៊ុមមាសមហានគរ-ពីរពណ៌", ly: 5, pat: 6, prim: "#361A12", dk: "#1E0D08", acc: "#E8BA44", paper: "#FCF8F1", txt: "#361A12", sub: "#6B3B28", motto: true, tex: 8 },
+
+    // 71-72: Official UME Fully Editable Vector Shapes + Real UME & MoEYS Logos
+    { id: "cb_71", cat: "ume_thesis", label: "៧១. គម្របសារណា UME ខៀវរាជវង្ស-ផ្ទៃមេឃកោង (Editable 100%)", ly: 6, pat: 0, prim: "#2B328C", dk: "#00B8F4", acc: "#F5E614", paper: "#F7C69E", txt: "#FFFFFF", sub: "#1A237E", motto: true },
+    { id: "cb_72", cat: "ume_thesis", label: "៧២. គម្របសារណា UME ផ្ទៃស-ប្រអប់ក្រហមផ្លូវការ (Editable 100%)", ly: 7, pat: 0, prim: "#2B328C", dk: "#B30000", acc: "#E01B24", paper: "#FFFFFF", txt: "#2B328C", sub: "#1E293B", motto: true }
   ];
 
   const SLIDE_BY_ID = Object.create(null);
@@ -1492,16 +1496,184 @@ ${slideRelsXml}</Relationships>`;
     return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659000 + idNum}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${docPrId}" name="VTHOEURN_COVER_TXT_${idNum}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx><wps:bodyPr rot="0" vert="horz" wrap="square" lIns="25400" tIns="12700" rIns="25400" bIns="12700" anchor="t"/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
   }
 
-  function makeWPara(runsXml, spaceAfterTwips) {
-    return `<w:p><w:pPr><w:spacing w:before="0" w:after="${spaceAfterTwips || 40}"/><w:jc w:val="center"/></w:pPr>${runsXml}</w:p>`;
+  function makeWPara(runsXml, spaceAfterTwips, jcVal) {
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="${spaceAfterTwips != null ? spaceAfterTwips : 40}" w:line="260" w:lineRule="auto"/><w:jc w:val="${jcVal || "center"}"/></w:pPr>${runsXml}</w:p>`;
   }
 
   function makeWRun(text, fontName, szHalfPt, hexColor, bold) {
     const col = hexColor.replace("#", "");
-    return `<w:r><w:rPr><w:rFonts w:ascii="${escXml(fontName)}" w:hAnsi="${escXml(fontName)}" w:cs="${escXml(fontName)}"/><w:color w:val="${col}"/>${bold ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${szHalfPt}"/><w:szCs w:val="${szHalfPt}"/><w:noProof/></w:rPr><w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
+    return `<w:r><w:rPr><w:rFonts w:ascii="${escXml(fontName)}" w:hAnsi="${escXml(fontName)}" w:cs="${escXml(fontName)}" w:eastAsia="${escXml(fontName)}"/><w:color w:val="${col}"/>${bold ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${szHalfPt}"/><w:szCs w:val="${szHalfPt}"/><w:noProof/></w:rPr><w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
+  }
+
+  function makeWordShapeAnchor(idNum, name, xPt, yPt, wPt, hPt, fillHex, lineHex, linePt, custGeomXml, parasXml, zOrderOffset, vAnchor) {
+    const docPrId = 9400 + idNum;
+    const xEmu = Math.round(xPt * 12700);
+    const yEmu = Math.round(yPt * 12700);
+    const cxEmu = Math.max(12700, Math.round(wPt * 12700));
+    const cyEmu = Math.max(6350, Math.round(hPt * 12700));
+    const fillXml = fillHex ? `<a:solidFill><a:srgbClr val="${fillHex.replace("#", "")}"/></a:solidFill>` : `<a:noFill/>`;
+    const lnXml = lineHex ? `<a:ln w="${Math.round((linePt || 0.75) * 12700)}"><a:solidFill><a:srgbClr val="${lineHex.replace("#", "")}"/></a:solidFill></a:ln>` : `<a:ln><a:noFill/></a:ln>`;
+    const geomXml = custGeomXml || `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>`;
+    const txbxXml = parasXml ? `<wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx>` : "";
+    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + (zOrderOffset || idNum)}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${xEmu}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${yEmu}</wp:posOffset></wp:positionV><wp:extent cx="${cxEmu}" cy="${cyEmu}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${docPrId}" name="${escXml(name)}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr${parasXml && !fillHex ? ' txBox="1"' : ""}/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cxEmu}" cy="${cyEmu}"/></a:xfrm>${geomXml}${fillXml}${lnXml}</wps:spPr>${txbxXml}<wps:bodyPr rot="0" vert="horz" wrap="square" lIns="38100" tIns="19050" rIns="38100" bIns="19050" anchor="${vAnchor || "t"}"/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+  }
+
+  function buildUmeEditableCoverOoxml(spec, wrapInSdt) {
+    const logos = global.VthoeurnUmeLogos || {};
+    const umeB64 = logos.umePngB64 || renderCoverLogoPngB64(spec);
+    const moeysB64 = logos.moeysPngB64 || renderCoverCrestPngB64(spec);
+    const pt = (v) => Math.round(v * 12700);
+    let items = "";
+
+    if (spec.ly === 6) {
+      // Coverbook 71: UME Royal Blue + Sky-Cyan Curved Vector Ribbon + Peach Right Edge (100% Editable Individual Shapes!)
+      // 1. Right Peach Panel (draggable & recolorable)
+      items += makeWordShapeAnchor(1, "VTHOEURN_COVER_PEACH_BG", 386, 0, 209.3, 841.9, "#F7C69E", null, 0, null, null, 10);
+      // 2. Sweeping Sky-Blue Curved Vector Ribbon (<a:custGeom> Bezier path, 100% draggable/editable points!)
+      const curveGeom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="1000" b="1000"/><a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="135" y="0"/></a:lnTo><a:cubicBezTo><a:pt x="620" y="180"/><a:pt x="980" y="420"/><a:pt x="960" y="640"/></a:cubicBezTo><a:cubicBezTo><a:pt x="945" y="810"/><a:pt x="760" y="940"/><a:pt x="515" y="1000"/></a:cubicBezTo><a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`;
+      items += makeWordShapeAnchor(2, "VTHOEURN_COVER_CURVE_CYAN", 386, 0, 174, 841.9, "#00B8F4", null, 0, curveGeom, null, 20);
+      // 3. Left Royal Blue Panel (draggable & recolorable)
+      items += makeWordShapeAnchor(3, "VTHOEURN_COVER_NAVY_PANEL", 0, 0, 392, 841.9, "#2B328C", null, 0, null, null, 30);
+      // 4. White top underline bar under Royal Motto
+      items += makeWordShapeAnchor(4, "VTHOEURN_COVER_LINE_TOP", 214, 62, 94, 2.6, "#FFFFFF", null, 0, null, null, 40);
+      // 5. Yellow horizontal divider bar across blue panel
+      items += makeWordShapeAnchor(5, "VTHOEURN_COVER_LINE_YELLOW", 0, 326, 392, 6.5, "#F5E614", null, 0, null, null, 50);
+
+      // 6-7. Official Transparent UME & MoEYS Logos (individually draggable/resizable/replaceable — high z-order above panels!)
+      items += makeWordPicAnchor(80, "VTHOEURN_COVER_LOGO_UME", "rIdUme", pt(132), pt(154), pt(116), pt(116), false);
+      items += makeWordPicAnchor(81, "VTHOEURN_COVER_LOGO_MOEYS", "rIdMoeys", pt(456), pt(64), pt(78), pt(104), false);
+
+      // 8. Royal Motto (top of blue panel)
+      items += makeWordShapeAnchor(12, "VTHOEURN_COVER_TXT_MOTTO", 132, 12, 256, 44, null, null, 0, null,
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 24, "#FFFFFF", false), 20, "center") +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 24, "#FFFFFF", false), 0, "center"), 100);
+      // 9. University & Faculty (below UME logo)
+      items += makeWordShapeAnchor(13, "VTHOEURN_COVER_TXT_UNI", 12, 274, 368, 50, null, null, 0, null,
+        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 26, "#FFFFFF", false), 30, "center") +
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 21, "#FFFFFF", false), 0, "center"), 110);
+      // 10. Main Thesis Title
+      items += makeWordShapeAnchor(14, "VTHOEURN_COVER_TXT_TITLE", 8, 434, 378, 138, null, null, 0, null,
+        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 32, "#FFFFFF", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 24, "#FFFFFF", false), 80, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ បើសិនមាន)", "Khmer OS Siemreap", 23, "#FFFFFF", false), 80, "center") +
+        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 32, "#FFFFFF", false), 0, "center"), 120);
+      // 11. Student / Author (lower-left)
+      items += makeWordShapeAnchor(15, "VTHOEURN_COVER_TXT_STUDENT", 18, 672, 358, 66, null, null, 0, null,
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 24, "#FFFFFF", false), 60, "left") +
+        makeWPara(makeWRun("និស្សិត...........................................", "Khmer OS Siemreap", 24, "#FFFFFF", false), 0, "left"), 130);
+
+      // 12-16. Right Sky-Blue Column Texts
+      items += makeWordShapeAnchor(16, "VTHOEURN_COVER_TXT_MOEYS", 392, 168, 198, 36, null, null, 0, null,
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 22, "#1A237E", false), 0, "center"), 140);
+      items += makeWordShapeAnchor(17, "VTHOEURN_COVER_TXT_REPORT", 394, 350, 182, 78, null, null, 0, null,
+        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់ការ", "Khmer OS Muol Light", 20, "#FFFFFF", false), 20, "center") +
+        makeWPara(makeWRun("សិក្សាថ្នាក់បរិញ្ញាបត្រជាន់ខ្ពស់", "Khmer OS Muol Light", 20, "#FFFFFF", false), 20, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រងពាណិជ្ជកម្ម", "Khmer OS Muol Light", 20, "#FFFFFF", false), 0, "center"), 150);
+      items += makeWordShapeAnchor(18, "VTHOEURN_COVER_TXT_MAJOR", 398, 490, 158, 56, null, null, 0, null,
+        makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 22, "#FFFFFF", false), 30, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 160);
+      items += makeWordShapeAnchor(19, "VTHOEURN_COVER_TXT_ADVISOR", 394, 600, 166, 62, null, null, 0, null,
+        makeWPara(makeWRun("សាស្ត្រាចារ្យណែនាំ", "Khmer OS Muol Light", 22, "#1A237E", false), 60, "center") +
+        makeWPara(makeWRun("...................................", "Khmer OS Siemreap", 20, "#1A237E", false), 0, "center"), 170);
+      items += makeWordShapeAnchor(20, "VTHOEURN_COVER_TXT_YEAR", 404, 766, 160, 52, null, null, 0, null,
+        makeWPara(makeWRun("ឆ្នាំសិក្សា", "Khmer OS Muol Light", 22, "#FFFFFF", false), 20, "center") +
+        makeWPara(makeWRun("២០.....-២០.....", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 180);
+    } else {
+      // Coverbook 72: UME Clean White Formal Academic Cover with Red Lines & Crimson Major Box (100% Editable Individual Shapes!)
+      // 1. Clean White Page Border Frame
+      items += makeWordShapeAnchor(1, "VTHOEURN_COVER_WHITE_FRAME", 10, 10, 575.3, 821.9, "#FFFFFF", "#CBD5E1", 0.75, null, null, 10);
+      // 2. Thin Navy Motto Divider Line
+      items += makeWordShapeAnchor(2, "VTHOEURN_COVER_LINE_MOTTO", 246, 79, 104, 1.2, "#2B328C", null, 0, null, null, 20);
+      // 3. Red Horizontal Divider Line (Left — under Faculty)
+      items += makeWordShapeAnchor(3, "VTHOEURN_COVER_LINE_RED_L", 28, 329, 318, 2.8, "#E01B24", null, 0, null, null, 30);
+      // 4. Red Horizontal Accent Line (Right — under Ministry)
+      items += makeWordShapeAnchor(4, "VTHOEURN_COVER_LINE_RED_R", 414, 236, 88, 2.2, "#E01B24", null, 0, null, null, 40);
+      // 5. Deep Crimson Major Box with Editable White Text
+      items += makeWordShapeAnchor(5, "VTHOEURN_COVER_BOX_MAJOR", 376, 550, 176, 54, "#B30000", null, 0, null,
+        makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 22, "#FFFFFF", false), 20, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 50, "ctr");
+
+      // 6-7. Official Transparent UME & MoEYS Logos (high z-order above white frame!)
+      items += makeWordPicAnchor(80, "VTHOEURN_COVER_LOGO_UME", "rIdUme", pt(118), pt(160), pt(116), pt(116), false);
+      items += makeWordPicAnchor(81, "VTHOEURN_COVER_LOGO_MOEYS", "rIdMoeys", pt(410), pt(102), pt(82), pt(108), false);
+
+      // 8. Top Royal Motto
+      items += makeWordShapeAnchor(12, "VTHOEURN_COVER_TXT_MOTTO", 148, 22, 300, 52, null, null, 0, null,
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 24, "#2B328C", false), 20, "center") +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 24, "#2B328C", false), 0, "center"), 100);
+      // 9. University & Faculty (Upper Left)
+      items += makeWordShapeAnchor(13, "VTHOEURN_COVER_TXT_UNI", 22, 282, 330, 46, null, null, 0, null,
+        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 26, "#2B328C", false), 20, "center") +
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 21, "#2B328C", false), 0, "center"), 110);
+      // 10. Ministry (Upper Right)
+      items += makeWordShapeAnchor(14, "VTHOEURN_COVER_TXT_MOEYS", 352, 208, 210, 28, null, null, 0, null,
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 23, "#1A237E", false), 0, "center"), 120);
+      // 11. Report Type (Right Mid-Upper)
+      items += makeWordShapeAnchor(15, "VTHOEURN_COVER_TXT_REPORT", 352, 366, 214, 54, null, null, 0, null,
+        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់ការ", "Khmer OS Muol Light", 21, "#2B328C", false), 20, "center") +
+        makeWPara(makeWRun("សិក្សាថ្នាក់បរិញ្ញាបត្រជាន់ខ្ពស់", "Khmer OS Muol Light", 21, "#2B328C", false), 0, "center"), 130);
+      // 12. Main Thesis Title (Center)
+      items += makeWordShapeAnchor(16, "VTHOEURN_COVER_TXT_TITLE", 24, 438, 547, 104, null, null, 0, null,
+        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 32, "#2B328C", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 24, "#2B328C", false), 70, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ)", "Khmer OS Siemreap", 24, "#2B328C", false), 70, "center") +
+        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 32, "#2B328C", false), 0, "center"), 140);
+      // 13. Student (Lower Left)
+      items += makeWordShapeAnchor(17, "VTHOEURN_COVER_TXT_STUDENT", 20, 634, 330, 68, null, null, 0, null,
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 24, "#1E293B", false), 60, "left") +
+        makeWPara(makeWRun("និស្សិត........................ (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 24, "#1E293B", false), 0, "left"), 150);
+      // 14. Advisor (Lower Right)
+      items += makeWordShapeAnchor(18, "VTHOEURN_COVER_TXT_ADVISOR", 364, 654, 204, 96, null, null, 0, null,
+        makeWPara(makeWRun("សាស្ត្រាចារ្យដឹកនាំ", "Khmer OS Siemreap", 24, "#1E293B", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 20, "#334155", false), 45, "center") +
+        makeWPara(makeWRun("ឈ្មោះសាស្ត្រាចារ្យ", "Khmer OS Muol Light", 22, "#1E293B", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Muol Light = 11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 160);
+      // 15. Academic Year (Bottom Center)
+      items += makeWordShapeAnchor(19, "VTHOEURN_COVER_TXT_YEAR", 148, 766, 300, 50, null, null, 0, null,
+        makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២៣-២០២៦", "Khmer OS Muol Light", 22, "#1E293B", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Muol Light = 11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 170);
+    }
+
+    const innerPara = `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${items}</w:p>`;
+    const bodyContent = wrapInSdt !== false
+      ? `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook"/><w:tag w:val="VTHOEURN_COVERBOOK"/></w:sdtPr><w:sdtContent>${innerPara}</w:sdtContent></w:sdt>`
+      : innerPara;
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+        <w:body>${bodyContent}</w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rIdUme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/ume_logo.png"/>
+        <Relationship Id="rIdMoeys" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/moeys_logo.png"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/ume_logo.png" pkg:contentType="image/png">
+    <pkg:binaryData>${umeB64}</pkg:binaryData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/moeys_logo.png" pkg:contentType="image/png">
+    <pkg:binaryData>${moeysB64}</pkg:binaryData>
+  </pkg:part>
+</pkg:package>`;
   }
 
   function buildCoverBookWordOoxml(spec, wrapInSdt) {
+    if (spec && (spec.ly === 6 || spec.ly === 7)) {
+      return buildUmeEditableCoverOoxml(spec, wrapInSdt);
+    }
     const bgB64 = renderCoverBookJpegB64(spec);
     const logoB64 = renderCoverLogoPngB64(spec);
     const crestB64 = renderCoverCrestPngB64(spec);
