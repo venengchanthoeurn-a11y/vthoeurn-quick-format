@@ -1715,9 +1715,9 @@
   ];
 
   const RX_THESIS_CH = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+)(?:[\s:\u17D6\-\u2013]+(.*))?$/i;
-  const RX_THESIS_SUBSUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?:[.\-\u2013][\u17E0-\u17E90-9]{1,2})?[.\-\u2013:\u17D6]?\s+\S/;
-  const RX_THESIS_SUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[.\-\u2013]?[\u17E0-\u17E90-9])[.\-\u2013:\u17D6]?\s+\S/;
-  const RX_THESIS_ROMAN_SUB = /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.\-)]\s+\S/;
+  const RX_THESIS_SUBSUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?:[.\-\u2013][\u17E0-\u17E90-9]{1,2})?(?:[.\-\u2013:\u17D6]\s*|\s+)[^\s0-9\u17E0-\u17E9]/;
+  const RX_THESIS_SUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[.\-\u2013][\u17E0-\u17E90-9])(?:[.\-\u2013:\u17D6]\s*|\s+)[^\s0-9\u17E0-\u17E9]/;
+  const RX_THESIS_ROMAN_SUB = /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.\-)]\s*\S/;
   const RX_THESIS_LIST = /^([\u2022\u25CF\u25CB\u25AA\-*+]|[\u17E0-\u17E90-9]+[.)]|[ក-អ][.)]|[a-zA-Z][.)])\s+/;
 
   function escXmlThesis(s) {
@@ -1805,37 +1805,49 @@
       `<w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`;
   }
 
-  function buildKhmerDigitFieldRuns(rPr, innerInstr, cachedKhmer) {
+  function buildKhmerDigitGroupRuns(rPr, innerInstr, kind, cachedKhmer) {
     const kh = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
     const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
     const s = `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r>`;
     const e = `<w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`;
     const pageF = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> ${escXmlThesis(innerInstr)} </w:instrText></w:r>${s}<w:r>${rPr}<w:t>1</w:t></w:r>${e}`;
-
     let out = "";
-    for (let d = 1; d <= 9; d++) {
-      out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>` +
-        `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =INT(</w:instrText></w:r>${pageF}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve">/100) </w:instrText></w:r>${s}${e}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
-    }
-    out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${pageF}` +
-      `<w:r>${rPr}<w:instrText xml:space="preserve"> &gt;= 10 "</w:instrText></w:r>`;
-    for (let d = 0; d <= 9; d++) {
-      out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>` +
-        `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =MOD(INT(</w:instrText></w:r>${pageF}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve">/10),10) </w:instrText></w:r>${s}${e}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
-    }
-    out += `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
-    for (let d = 0; d <= 9; d++) {
-      const cache = (d === 1 && cachedKhmer) ? `<w:r>${rPr}<w:t>${escXmlThesis(cachedKhmer)}</w:t></w:r>` : "";
-      out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>` +
-        `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =MOD(</w:instrText></w:r>${pageF}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve">,10) </w:instrText></w:r>${s}${e}` +
-        `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${cache}${e}`;
+
+    if (kind === "hundreds") {
+      const val = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =INT(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">/100) </w:instrText></w:r>${s}${e}`;
+      for (let d = 1; d <= 9; d++) {
+        out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${val}` +
+          `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
+      }
+    } else if (kind === "tens") {
+      const val = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =MOD(INT(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">/10),10) </w:instrText></w:r>${s}${e}`;
+      for (let d = 1; d <= 9; d++) {
+        out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${val}` +
+          `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
+      }
+    } else if (kind === "tensZero") {
+      // Exact 100..109, 200..209, ..., 900..909 -> ZERO nested quotes!
+      const tenBlock = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =INT(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">/10) </w:instrText></w:r>${s}${e}`;
+      for (let h = 1; h <= 9; h++) {
+        out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${tenBlock}` +
+          `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${h * 10} "${kh[0]}" "" </w:instrText></w:r>${s}${e}`;
+      }
+    } else {
+      const val = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =MOD(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">,10) </w:instrText></w:r>${s}${e}`;
+      for (let d = 0; d <= 9; d++) {
+        const cache = (d === 1 && cachedKhmer) ? `<w:r>${rPr}<w:t>${escXmlThesis(cachedKhmer)}</w:t></w:r>` : "";
+        out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${val}` +
+          `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${cache}${e}`;
+      }
     }
     return out;
+  }
+
+  function buildKhmerDigitFieldRuns(rPr, innerInstr, cachedKhmer) {
+    return buildKhmerDigitGroupRuns(rPr, innerInstr, "hundreds") +
+      buildKhmerDigitGroupRuns(rPr, innerInstr, "tens") +
+      buildKhmerDigitGroupRuns(rPr, innerInstr, "tensZero") +
+      buildKhmerDigitGroupRuns(rPr, innerInstr, "ones", cachedKhmer);
   }
 
   function wrapFlatOpcThesis(bodyInner) {
@@ -1930,6 +1942,83 @@
 
   function buildSimplePageNumFooterOoxml(pageNumMode) {
     return wrapFlatOpcThesis(buildSimplePageNumInnerXml(pageNumMode));
+  }
+
+  // SECTION-conditional Header & Footer OOXML for MacBook Word (works 100% even when Office.js links sections!)
+  function buildThesisSectionAwareHeaderOoxml(topLeft, topRight, mainMinSec) {
+    const minSec = Math.max(1, Number(mainMinSec) || 3);
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const tl = escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច");
+    const tr = escXmlThesis(topRight || "(ប្រធានបទ)");
+    const pPr = `<w:pPr><w:tabs><w:tab w:val="right" w:pos="9071"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+
+    if (minSec <= 1) {
+      return wrapFlatOpcThesis(`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${tl}</w:t></w:r><w:r>${rPr}<w:tab/></w:r><w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r></w:p>`);
+    }
+
+    const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
+    const s = `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r>`;
+    const e = `<w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`;
+    const secFld = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> SECTION </w:instrText></w:r>${s}<w:r>${rPr}<w:t>1</w:t></w:r>${e}`;
+
+    const p = `<w:p>${pPr}` +
+      `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${secFld}` +
+      `<w:r>${rPr}<w:instrText xml:space="preserve"> &gt;= ${minSec} "</w:instrText></w:r>` +
+      `<w:r>${rPr}<w:t xml:space="preserve">${tl}</w:t></w:r><w:r>${rPr}<w:tab/></w:r><w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r>` +
+      `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}</w:p>`;
+    return wrapFlatOpcThesis(p);
+  }
+
+  function buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, hasFrontMatterSec, mainMinSec) {
+    const minSec = Math.max(1, Number(mainMinSec) || 3);
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const bl = escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
+    const br = escXmlThesis(bottomRight || "ឯកទេស..........");
+    const mode = String(pageNumMode || "khmer").toLowerCase();
+
+    const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
+    const s = `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r>`;
+    const e = `<w:r>${rPr}<w:fldChar w:fldCharType="end"/></w:r>`;
+    const secFld = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> SECTION </w:instrText></w:r>${s}<w:r>${rPr}<w:t>1</w:t></w:r>${e}`;
+    const romFld = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
+
+    let bodyPageRuns;
+    if (mode === "roman") bodyPageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
+    else if (mode === "arabic") bodyPageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
+    else bodyPageRuns = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
+
+    const pPr = `<w:pPr><w:tabs><w:tab w:val="center" w:pos="4535"/><w:tab w:val="right" w:pos="9071"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+
+    if (minSec <= 1) {
+      return wrapFlatOpcThesis(`<w:p>${pPr}<w:r>${rPr}<w:t xml:space="preserve">${bl}</w:t></w:r><w:r>${rPr}<w:tab/></w:r>${bodyPageRuns}<w:r>${rPr}<w:tab/></w:r><w:r>${rPr}<w:t xml:space="preserve">${br}</w:t></w:r></w:p>`);
+    }
+
+    const wrapIfSec = (contentXml) =>
+      `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${secFld}` +
+      `<w:r>${rPr}<w:instrText xml:space="preserve"> &gt;= ${minSec} "</w:instrText></w:r>${contentXml}` +
+      `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
+
+    let inner = "";
+    if (hasFrontMatterSec) {
+      // Section 2 (Front Matter): ONLY centered Roman numerals (i, ii, iii, iv, v, vi, vii...)
+      inner += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${secFld}` +
+        `<w:r>${rPr}<w:instrText xml:space="preserve"> = 2 "</w:instrText></w:r>` +
+        `<w:r>${rPr}<w:tab/></w:r>${romFld}` +
+        `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
+    }
+    // Section 3+ (Main Body): Split into compact IF blocks (<=10 nested fields each -> instant PDF & print evaluation!)
+    inner += wrapIfSec(`<w:r>${rPr}<w:t xml:space="preserve">${bl}</w:t></w:r><w:r>${rPr}<w:tab/></w:r>`);
+    if (mode === "khmer") {
+      inner += wrapIfSec(buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "hundreds"));
+      inner += wrapIfSec(buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "tens"));
+      inner += wrapIfSec(buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "tensZero"));
+      inner += wrapIfSec(buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "ones", "១"));
+    } else {
+      inner += wrapIfSec(bodyPageRuns);
+    }
+    inner += wrapIfSec(`<w:r>${rPr}<w:tab/></w:r><w:r>${rPr}<w:t xml:space="preserve">${br}</w:t></w:r>`);
+
+    return wrapFlatOpcThesis(`<w:p>${pPr}${inner}</w:p>`);
   }
 
   function embedThesisHeadersFootersInPackage(doc, allSectPrs, opts) {
@@ -2181,6 +2270,7 @@
       removeDirectChild(rPr, W_NS, "sz");
       removeDirectChild(rPr, W_NS, "szCs");
       removeDirectChild(rPr, W_NS, "spacing");
+      removeDirectChild(rPr, W_NS, "color");
       if (clearBold) {
         removeDirectChild(rPr, W_NS, "b");
         removeDirectChild(rPr, W_NS, "bCs");
@@ -2192,6 +2282,16 @@
       rFonts.setAttributeNS(W_NS, "w:eastAsia", fontName);
       rPr.insertBefore(rFonts, rPr.firstChild);
 
+      if (clearBold) {
+        const b0 = doc.createElementNS(W_NS, "w:b"); b0.setAttributeNS(W_NS, "w:val", "0");
+        const bCs0 = doc.createElementNS(W_NS, "w:bCs"); bCs0.setAttributeNS(W_NS, "w:val", "0");
+        rPr.appendChild(b0);
+        rPr.appendChild(bCs0);
+      }
+      const clr = doc.createElementNS(W_NS, "w:color");
+      clr.setAttributeNS(W_NS, "w:val", "000000");
+      rPr.appendChild(clr);
+
       const sz = doc.createElementNS(W_NS, "w:sz");
       sz.setAttributeNS(W_NS, "w:val", String(halfPts));
       const szCs = doc.createElementNS(W_NS, "w:szCs");
@@ -2200,6 +2300,21 @@
       rPr.appendChild(szCs);
       ensureChild(doc, rPr, W_NS, "noProof", false);
     }
+  }
+
+  function getParaStyleVal(p) {
+    for (let i = 0; i < p.childNodes.length; i++) {
+      const c = p.childNodes[i];
+      if (c.nodeType === 1 && c.localName === "pPr") {
+        for (let j = 0; j < c.childNodes.length; j++) {
+          const s = c.childNodes[j];
+          if (s.nodeType === 1 && s.localName === "pStyle") {
+            return (s.getAttributeNS(W_NS, "val") || s.getAttribute("w:val") || "").toLowerCase();
+          }
+        }
+      }
+    }
+    return "";
   }
 
   function applyThesisPPr(doc, p, cfg) {
@@ -2214,6 +2329,7 @@
         break;
       }
     }
+    removeDirectChild(pPr, W_NS, "pStyle");
     removeDirectChild(pPr, W_NS, "keepNext");
     removeDirectChild(pPr, W_NS, "pageBreakBefore");
     removeDirectChild(pPr, W_NS, "spacing");
@@ -2522,8 +2638,22 @@
         applyA4MarginsToSectPr(doc, allSectPrs[s], fmt, restart);
       }
     }
+    // Keep body.insertOoxml 100% macOS-Office.js safe: DO NOT inject custom /word/vth_hdr_*.xml parts into body OOXML
+    // (macOS Word strips/rejects headerReference parts in body.insertOoxml; taskpane.js applies SECTION-aware Headers/Footers cleanly!)
     if (o.applyStructureAndToc) {
-      embedThesisHeadersFootersInPackage(doc, allSectPrs, o);
+      const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+      for (const part of parts) {
+        const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
+        if (pName === "/word/settings.xml") {
+          const settingsEls = part.getElementsByTagNameNS(W_NS, "settings");
+          if (settingsEls.length > 0) {
+            removeDirectChild(settingsEls[0], W_NS, "updateFields");
+            const uf = doc.createElementNS(W_NS, "w:updateFields");
+            uf.setAttributeNS(W_NS, "w:val", "true");
+            settingsEls[0].appendChild(uf);
+          }
+        }
+      }
     }
 
     // 3. Format Footnotes part & Styles part if present in package (Khmer OS Siemreap 9pt)
@@ -2680,9 +2810,11 @@
       }
 
       // 4b. Major Title or Chapter Title right after ជំពូកទីX (13pt Muol Light)
+      const pStyle = getParaStyleVal(p);
       const maj = classifyThesisMajor(txt);
       const isFollowTitle = expectChTitle && txt.length <= 120 && !txt.endsWith("។") && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt);
-      if (maj.isMajor || isFollowTitle) {
+      const isHeading1Style = (pStyle === "heading1" || pStyle === "heading 1") && txt.length <= 120;
+      if (maj.isMajor || isFollowTitle || isHeading1Style) {
         const wasFollow = isFollowTitle && !maj.isRef && !maj.isApp && maj.fmIdx < 0;
         expectChTitle = false;
         if (maj.isRef) inReferences = true;
@@ -2731,8 +2863,9 @@
 
       expectChTitle = false;
 
-      // 4c. Sub-sub-heading: ១.១.១ ... (11pt Muol Light)
-      if (txt.length <= 130 && RX_THESIS_SUBSUB.test(txt)) {
+      // 4c. Sub-sub-heading: ១.១.១ ... or Heading3/Heading4 style (11pt Muol Light)
+      const isH3Style = (pStyle === "heading3" || pStyle === "heading 3" || pStyle === "heading4" || pStyle === "heading 4");
+      if (txt.length <= 130 && (RX_THESIS_SUBSUB.test(txt) || isH3Style)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true); // 11pt Muol Light
@@ -2748,8 +2881,9 @@
         continue;
       }
 
-      // 4d. Sub-heading: ១.១ ... (12pt Muol Light)
-      if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!txt.endsWith("។") && RX_THESIS_ROMAN_SUB.test(txt)))) {
+      // 4d. Sub-heading: ១.១ ... or Heading2 style (12pt Muol Light)
+      const isH2Style = (pStyle === "heading2" || pStyle === "heading 2");
+      if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!txt.endsWith("។") && RX_THESIS_ROMAN_SUB.test(txt)) || isH2Style)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 24, true); // 12pt Muol Light
@@ -2838,6 +2972,8 @@
     buildPageNumberFooterOoxml,
     buildThesisHeaderOoxml,
     buildThesisFooterOoxml,
+    buildThesisSectionAwareHeaderOoxml,
+    buildThesisSectionAwareFooterOoxml,
     buildSimplePageNumFooterOoxml,
     formatThesisInOoxml,
     wrapContentAsLandscapeOoxml,

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 21;
+  const CURRENT_MAC_VERSION = 22;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -768,12 +768,72 @@
       const oxRes = bodyRange.getOoxml();
       await context.sync();
 
-      // Single fast pass: A4 + Margins + Typography + Footnotes + 3 Unlinked Sections + Headers/Footers + Auto TOC
+      // 1. Clean macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + A4/Margins sectPr + Bookmarks + Auto TOC
       const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
       bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
       await context.sync();
 
-      // Attempt native field refresh on WordApi 1.5+ (macOS Word 365) so PAGEREF & PAGE update instantly
+      const sections = context.document.sections;
+      sections.load("items");
+      await context.sync();
+      const secCount = sections.items.length;
+
+      // 2. Apply Native Paper Size A4 & Margins (Top=2.5cm, Bottom=2.5cm, Left=3cm, Right=2cm) on EVERY section!
+      if (opts.applyPaperAndMargins) {
+        const CM = 28.3464567;
+        for (let s = 0; s < secCount; s++) {
+          try {
+            const ps = sections.items[s].pageSetup;
+            if (ps) {
+              try { ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4"; } catch (e) { /* ignore */ }
+              try { ps.topMargin = 2.5 * CM; } catch (e) { /* ignore */ }
+              try { ps.bottomMargin = 2.5 * CM; } catch (e) { /* ignore */ }
+              try { ps.leftMargin = 3.0 * CM; } catch (e) { /* ignore */ }
+              try { ps.rightMargin = 2.0 * CM; } catch (e) { /* ignore */ }
+              try { ps.headerDistance = 1.25 * CM; } catch (e) { /* ignore */ }
+              try { ps.footerDistance = 1.25 * CM; } catch (e) { /* ignore */ }
+            }
+          } catch (e) { /* fallback handled by OOXML sectPr */ }
+        }
+        try { await context.sync(); } catch (e) { /* ignore if older WordApi */ }
+      }
+
+      // 3. Apply Native Footnote Font (Khmer OS Siemreap, Size 9) on ALL footnotes!
+      let nativeFnCount = 0;
+      if (opts.applyTypography) {
+        try {
+          if (context.document.body.footnotes && typeof context.document.body.footnotes.load === "function") {
+            const fns = context.document.body.footnotes;
+            fns.load("items");
+            await context.sync();
+            for (let i = 0; i < fns.items.length; i++) {
+              const fnBody = fns.items[i].body;
+              fnBody.font.name = "Khmer OS Siemreap";
+              fnBody.font.size = 9;
+              nativeFnCount++;
+            }
+            if (nativeFnCount > 0) await context.sync();
+          }
+        } catch (e) { /* older WordApi uses styles.xml FootnoteText */ }
+      }
+
+      // 4. Apply SECTION-Conditional Unclipped Headers & Footers (Cover=Blank | Front=Roman i..vii | Main=Header + Footer + Khmer/Arabic/Roman 9pt!)
+      // Works 100% even when Office.js links sections (LinkToPrevious = True)!
+      if (opts.applyStructureAndToc && secCount > 0) {
+        const hasFrontSec = secCount >= 3;
+        const mainMinSec = secCount >= 3 ? 3 : (secCount === 2 ? 2 : 1);
+        const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec);
+        const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, hasFrontSec, mainMinSec);
+
+        // Insert into primary header & footer of every section (so whether linked OR unlinked, every section evaluates its exact SECTION branch!)
+        for (let s = 0; s < secCount; s++) {
+          sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
+          sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
+        }
+        await context.sync();
+      }
+
+      // 5. Instant Native Field Refresh (WordApi 1.5+ on Mac Word 365) so TOC PAGEREF & Header/Footer SECTION/PAGE update immediately!
       try {
         if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
           const flds = context.document.body.fields;
@@ -786,15 +846,17 @@
           }
           await context.sync();
         }
-      } catch (e) { /* older WordApi auto-updates via w:updateFields on print/F9 */ }
+      } catch (e) { /* older WordApi auto-updates via w:updateFields */ }
 
       const st = res.stats || {};
       const pgLbl = opts.pageNumMode === "roman" ? "i, ii, iii" : (opts.pageNumMode === "arabic" ? "1, 2, 3" : "១, ២, ៣");
       setStatus(
         t(
-          "✓ Format Thesis ជោគជ័យ! A4 (2.5/2.5/3/2cm) • " + (st.sections || 1) + " Sections • ជំពូក " + (st.chapters || 0) +
-          " • ក្បាល់ " + (st.headings || 0) + " • ខ្លឹមសារ " + (st.bodyParas || 0) + " • លេខទំព័រ (" + pgLbl + ") • មាតិកា " + (st.tocEntries || 0),
-          "✓ Format Thesis done! A4 (2.5/2.5/3/2cm) • " + (st.sections || 1) + " sections • " + (st.chapters || 0) +
+          "✓ Format Thesis ជោគជ័យ! A4 (2.5/2.5/3/2cm) • " + secCount + " Sections • ជំពូក " + (st.chapters || 0) +
+          " • ក្បាល់ " + (st.headings || 0) + " • ខ្លឹមសារ " + (st.bodyParas || 0) +
+          (nativeFnCount > 0 ? " • Footnote " + nativeFnCount : "") +
+          " • លេខទំព័រ (" + pgLbl + ") • មាតិកា " + (st.tocEntries || 0),
+          "✓ Format Thesis done! A4 (2.5/2.5/3/2cm) • " + secCount + " sections • " + (st.chapters || 0) +
           " chapters • " + (st.tocEntries || 0) + " TOC entries (" + pgLbl + ")"
         ),
         "ok"
@@ -1422,6 +1484,7 @@
     }
   }
 })();
+
 
 
 
