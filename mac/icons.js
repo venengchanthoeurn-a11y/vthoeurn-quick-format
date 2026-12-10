@@ -106,7 +106,9 @@
     listRestart1: pill(C.gold, "↻1", "#fff", 8.2),
 
     // Page Numbers & Sections
+    formatThesis: pill("#7c1d2e", "សារណា", "#fde047", 6.2),
     pageSetup3Parts: pageBadge(C.blue, C.navy, "i|1"),
+    pageNumKhmer: pageBadge(C.teal, C.teal, "១២៣"),
     pageNumRoman: pageBadge(C.purple, C.purple, "i,ii"),
     pageNumArabic: pageBadge(C.blue, C.blue, "1,2"),
     pageNumRemove: pageBadge(C.crimson, C.crimson, "×#"),

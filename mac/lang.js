@@ -11,9 +11,9 @@
 
   const DICT = {
     // Header & Tabs
-    subtitle: { kh: "Quick Format • MacBook (v19)", en: "Quick Format • MacBook (v19)" },
+    subtitle: { kh: "Quick Format • MacBook (v20)", en: "Quick Format • MacBook (v20)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v19)", en: "Ready to use (v19)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v20)", en: "Ready to use (v20)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -27,6 +27,7 @@
     qCleanAI: { kh: "លុប Format AI", en: "Clean AI Format" },
     qSmartPaste: { kh: "Paste ស្អាត (Web/PDF)", en: "Smart Paste" },
     qTocAuto: { kh: "មាតិកាស្វ័យប្រវត្តិ", en: "Auto TOC / Agenda" },
+    qFormatThesis: { kh: "Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)", en: "Format Thesis (Auto Academic)" },
     qCoverbook: { kh: "គម្រប Coverbook សាលា (70 ម៉ូដ)", en: "School Coverbooks (70 Templates)" },
     qSlideThemes: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
     qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
@@ -92,6 +93,7 @@
     listRestart1: { kh: "ចាប់ផ្តើមលេខពី 1 វិញ", en: "Restart List at 1" },
 
     pageSetup3Parts: { kh: "ទម្រង់ ៣ ផ្នែក (គម្រប | i, ii | 1, 2)", en: "3-Part Setup (Cover | i, ii | 1, 2)" },
+    pageNumKhmer: { kh: "លេខខ្មែរ (១, ២, ៣)", en: "Khmer (១, ២, ៣)" },
     pageNumRoman: { kh: "លេខរ៉ូម៉ាំង (i, ii, iii)", en: "Roman (i, ii, iii)" },
     pageNumArabic: { kh: "លេខធម្មតា (1, 2, 3)", en: "Arabic (1, 2, 3)" },
     pageNumRemove: { kh: "លុបលេខទំព័រ (គម្រប)", en: "Remove Number (Cover)" },
@@ -127,7 +129,17 @@
     chartInsertSlideBtn: { kh: "បញ្ចូល Slide ក្រាហ្វិក Excel ដើម", en: "Insert Native Chart Slide" },
     chartInsertCurSlideBtn: { kh: "បញ្ចូលលើ Slide បច្ចុប្បន្ន", en: "Insert on Current Slide" },
     chartDownloadXlsx: { kh: "ទាញយក .xlsx", en: "Download .xlsx" },
-    chartCancelBtn: { kh: "បិទ", en: "Close" }
+    chartCancelBtn: { kh: "បិទ", en: "Close" },
+
+    // Format Thesis Modal
+    thesisModalTitle: { kh: "🎓 Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ", en: "🎓 Format Thesis — Auto Formatter" },
+    thesisTopLeftLbl: { kh: "Header លើឆ្វេង (Top Left):", en: "Header Top Left:" },
+    thesisTopRightLbl: { kh: "Header លើស្តាំ (Top Right):", en: "Header Top Right:" },
+    thesisBotLeftLbl: { kh: "Footer ក្រោមឆ្វេង:", en: "Footer Bottom Left:" },
+    thesisBotRightLbl: { kh: "Footer ក្រោមស្តាំ:", en: "Footer Bottom Right:" },
+    thesisPageNumLbl: { kh: "លេខទំព័រខ្លឹមសារ (Khmer OS Siemreap 9pt):", en: "Body Page Number Style (9pt):" },
+    thesisApplyBtn: { kh: "⚡ Format Thesis ស្វ័យប្រវត្តិ (Apply All)", en: "⚡ Format Thesis (Apply All)" },
+    thesisCancelBtn: { kh: "បិទ", en: "Close" }
   };
 
   function getLang() {
@@ -208,5 +220,6 @@
     applyDomTranslations
   };
 })(window);
+
 
 

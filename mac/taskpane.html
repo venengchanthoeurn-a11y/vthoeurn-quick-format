@@ -24,9 +24,9 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1>V-thoeurn</h1>
-          <span id="hostBadge" class="host-badge">Mac (v19)</span>
+          <span id="hostBadge" class="host-badge">Mac (v20)</span>
         </div>
-        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v19)</p>
+        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v20)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
     </div>
@@ -68,6 +68,10 @@
         </div>
         <div class="card-body">
           <div class="btn-grid-2">
+            <button class="btn btn-thesis word-only full-span" data-action="formatThesis" id="qThesisShortcut">
+              <span class="shortcut-badge">🎓</span>
+              <span data-i18n="qFormatThesis">Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)</span>
+            </button>
             <button class="btn btn-primary" data-action="justify" data-icon="justify" data-i18n="qJustify">តម្រឹមសងខាងស្អាត</button>
             <button class="btn btn-accent" data-action="cleanAISel" data-icon="cleanAISel" data-i18n="qCleanAI">លុប Format AI</button>
             <button class="btn" data-action="smartPaste" data-icon="smartPaste" data-i18n="qSmartPaste">Paste ស្អាត (Web/PDF)</button>
@@ -219,7 +223,9 @@
         </button>
         <div class="card-body">
           <div class="btn-grid-2">
+            <button class="btn btn-thesis full-span word-only" data-action="formatThesis" data-icon="formatThesis" data-i18n="qFormatThesis">Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)</button>
             <button class="btn btn-primary full-span word-only" data-action="pageSetup3Parts" data-icon="pageSetup3Parts" data-i18n="pageSetup3Parts">ទម្រង់ ៣ ផ្នែក (គម្រប | i, ii | 1, 2)</button>
+            <button class="btn word-only" data-action="pageNumKhmer" data-icon="pageNumKhmer" data-i18n="pageNumKhmer">លេខខ្មែរ (១, ២, ៣)</button>
             <button class="btn" data-action="pageNumArabic" data-icon="pageNumArabic" data-i18n="pageNumArabic">លេខធម្មតា (1, 2, 3)</button>
             <button class="btn" data-action="pageNumRoman" data-icon="pageNumRoman" data-i18n="pageNumRoman">លេខរ៉ូម៉ាំង (i, ii, iii)</button>
             <button class="btn" data-action="pageNumRemove" data-icon="pageNumRemove" data-i18n="pageNumRemove">លុបលេខទំព័រ (គម្រប)</button>
@@ -343,13 +349,60 @@
     </div>
   </main>
 
+  <!-- ==================== FORMAT THESIS MODAL (WORD ONLY) ==================== -->
+  <div id="thesisModal" class="chart-modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="thesisModalHeading">
+    <div class="chart-modal-card thesis-modal-card">
+      <div class="chart-modal-hdr thesis-modal-hdr">
+        <span id="thesisModalHeading" data-i18n="thesisModalTitle">🎓 Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ</span>
+        <button type="button" id="closeThesisModal" class="xl-close-btn" aria-label="Close">✕</button>
+      </div>
+      <div class="chart-modal-body thesis-modal-body">
+        <div class="thesis-summary-pill">A4 • Margin 2.5/2.5/3/2cm • 14/13/12/11/11/9/10/9 pt • i..vii &amp; ១, ២, ៣</div>
+        <div class="form-field">
+          <label for="thTopLeft" data-i18n="thesisTopLeftLbl">Header លើឆ្វេង (Top Left):</label>
+          <input id="thTopLeft" class="xl-title-inp" type="text" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
+        </div>
+        <div class="form-field">
+          <label for="thTopRight" data-i18n="thesisTopRightLbl">Header លើស្តាំ (Top Right):</label>
+          <input id="thTopRight" class="xl-title-inp" type="text" value="(ប្រធានបទ)" />
+        </div>
+        <div class="form-field">
+          <label for="thBotLeft" data-i18n="thesisBotLeftLbl">Footer ក្រោមឆ្វេង:</label>
+          <input id="thBotLeft" class="xl-title-inp" type="text" value="ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....." />
+        </div>
+        <div class="form-field">
+          <label for="thBotRight" data-i18n="thesisBotRightLbl">Footer ក្រោមស្តាំ:</label>
+          <input id="thBotRight" class="xl-title-inp" type="text" value="ឯកទេស.........." />
+        </div>
+        <div class="form-field">
+          <label for="thPageMode" data-i18n="thesisPageNumLbl">លេខទំព័រខ្លឹមសារ (Khmer OS Siemreap 9pt):</label>
+          <select id="thPageMode" class="xl-title-inp">
+            <option value="khmer" selected>លេខខ្មែរ (១, ២, ៣, ៤...)</option>
+            <option value="arabic">លេខអារ៉ាប (1, 2, 3, 4...)</option>
+            <option value="roman">លេខរ៉ូមាំង (i, ii, iii, iv...)</option>
+          </select>
+        </div>
+        <div class="thesis-checks">
+          <label class="th-chk"><input type="checkbox" id="thChkPaper" checked /> <span>ក្រដាស A4 &amp; Margin (លើ 2.5 / ក្រោម 2.5 / ឆ្វេង 3 / ស្តាំ 2 cm)</span></label>
+          <label class="th-chk"><input type="checkbox" id="thChkTypo" checked /> <span>ទំហំអក្សរ 14/13/12/11/11/9/10 pt (ជំពូក, ខ្លឹមសារ, Footnote, ឯកសារយោង)</span></label>
+          <label class="th-chk"><input type="checkbox" id="thChkStruct" checked /> <span>៣ ផ្នែក (គម្រប | i..vii | ខ្លឹមសារ), Header/Footer &amp; មាតិកា (ចំណងជើង—ទំព័រ)</span></label>
+        </div>
+      </div>
+      <div class="chart-modal-ftr">
+        <button type="button" id="applyThesisBtn" class="btn btn-accent" data-i18n="thesisApplyBtn">⚡ Format Thesis ស្វ័យប្រវត្តិ (Apply All)</button>
+        <button type="button" id="cancelThesisBtn" class="btn btn-secondary" data-i18n="thesisCancelBtn">បិទ</button>
+      </div>
+    </div>
+  </div>
+
   <footer class="status-dock" role="status" aria-live="polite">
     <span id="statusDot" class="status-dot"></span>
-    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v19)</div>
+    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v20)</div>
   </footer>
 
   <script src="taskpane.js"></script>
 </body>
 </html>
+
 
 

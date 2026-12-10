@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 19;
+  const CURRENT_MAC_VERSION = 20;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -290,6 +290,39 @@
     if (cancelPasteBtn) {
       cancelPasteBtn.addEventListener("click", () => {
         document.getElementById("pasteFallbackBox").classList.add("hidden");
+      });
+    }
+
+    const closeThesisBtn = document.getElementById("closeThesisModal");
+    const cancelThesisBtn = document.getElementById("cancelThesisBtn");
+    const applyThesisBtn = document.getElementById("applyThesisBtn");
+    const thesisModal = document.getElementById("thesisModal");
+    const hideThesisModal = () => { if (thesisModal) thesisModal.classList.add("hidden"); };
+    if (closeThesisBtn) closeThesisBtn.addEventListener("click", hideThesisModal);
+    if (cancelThesisBtn) cancelThesisBtn.addEventListener("click", hideThesisModal);
+    if (thesisModal) {
+      thesisModal.addEventListener("click", (e) => {
+        if (e.target === thesisModal) hideThesisModal();
+      });
+    }
+    if (applyThesisBtn) {
+      applyThesisBtn.addEventListener("click", async () => {
+        const opts = {
+          topLeft: (document.getElementById("thTopLeft").value || "").trim() || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច",
+          topRight: (document.getElementById("thTopRight").value || "").trim() || "(ប្រធានបទ)",
+          bottomLeft: (document.getElementById("thBotLeft").value || "").trim() || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
+          bottomRight: (document.getElementById("thBotRight").value || "").trim() || "ឯកទេស..........",
+          pageNumMode: (document.getElementById("thPageMode").value || "khmer"),
+          applyPaperAndMargins: !!document.getElementById("thChkPaper").checked,
+          applyTypography: !!document.getElementById("thChkTypo").checked,
+          applyStructureAndToc: !!document.getElementById("thChkStruct").checked
+        };
+        hideThesisModal();
+        try {
+          await runFormatThesis(opts);
+        } catch (err) {
+          setStatus("កំហុស Format Thesis៖ " + (err && err.message ? err.message : String(err)), "error");
+        }
       });
     }
 
@@ -691,11 +724,87 @@
         footer.clear();
         await context.sync();
         setStatus("បានលុបលេខទំព័រក្នុង Section ទី " + (idx + 1) + " រួចរាល់", "ok");
+      } else if (fmt === "khmer") {
+        footer.insertOoxml(VthoeurnOoxml.buildSimplePageNumFooterOoxml("khmer"), Word.InsertLocation.replace);
+        await context.sync();
+        setStatus("បានកំណត់លេខទំព័រលេខខ្មែរ (១, ២, ៣...) ក្នុង Section ទី " + (idx + 1), "ok");
       } else {
         footer.insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml(fmt), Word.InsertLocation.replace);
         await context.sync();
         setStatus("បានកំណត់លេខទំព័រ (" + (fmt === "lowerRoman" ? "i, ii, iii" : "1, 2, 3") + ") ក្នុង Section ទី " + (idx + 1), "ok");
       }
+    });
+  }
+
+  function openThesisModal() {
+    if (isPowerPoint()) {
+      setStatus(t("មុខងារ Format Thesis មានសម្រាប់តែ Microsoft Word ប៉ុណ្ណោះ", "Format Thesis is only available in Microsoft Word"), "error");
+      return;
+    }
+    const modal = document.getElementById("thesisModal");
+    if (modal) modal.classList.remove("hidden");
+  }
+
+  async function runFormatThesis(opts) {
+    if (isPowerPoint()) return;
+    setStatus(t("កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...", "Formatting Thesis automatically..."));
+    await Word.run(async (context) => {
+      const body = context.document.body;
+      const bodyRange = body.getRange();
+      const oxRes = bodyRange.getOoxml();
+      await context.sync();
+
+      const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
+      bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+
+      // Configure unlinked Headers, Footers & Automatic Page Numbers across all Sections
+      if (opts.applyStructureAndToc) {
+        const sections = context.document.sections;
+        sections.load("items");
+        await context.sync();
+
+        const secCount = sections.items.length;
+        for (let i = 1; i < secCount; i++) {
+          tryUnlinkFooter(sections.items[i].getHeader(Word.HeaderFooterType.primary));
+          tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
+        }
+
+        const mainStartIdx = secCount >= 3 ? 2 : (secCount === 2 ? 1 : 0);
+        if (secCount >= 3) {
+          // Section 1: Cover (clean — no header, no footer, no page number)
+          sections.items[0].getHeader(Word.HeaderFooterType.primary).clear();
+          sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
+
+          // Section 2: Front Matter (no header, centered lowercase Roman i, ii, iii... 9pt)
+          sections.items[1].getHeader(Word.HeaderFooterType.primary).clear();
+          sections.items[1].getFooter(Word.HeaderFooterType.primary).insertOoxml(
+            VthoeurnOoxml.buildSimplePageNumFooterOoxml("roman"),
+            Word.InsertLocation.replace
+          );
+        }
+
+        // Section 3+: Main Body Header + Footer + Auto Page Numbers (Khmer / Arabic / Roman 9pt)
+        const hdrXml = VthoeurnOoxml.buildThesisHeaderOoxml(opts.topLeft, opts.topRight);
+        const ftrXml = VthoeurnOoxml.buildThesisFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode);
+        for (let s = mainStartIdx; s < secCount; s++) {
+          sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
+          sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
+        }
+        await context.sync();
+      }
+
+      const st = res.stats || {};
+      const pgLbl = opts.pageNumMode === "roman" ? "i, ii, iii" : (opts.pageNumMode === "arabic" ? "1, 2, 3" : "១, ២, ៣");
+      setStatus(
+        t(
+          "✓ Format Thesis ជោគជ័យ! A4 (2.5/2.5/3/2cm) • " + (st.sections || 1) + " Sections • ជំពូក " + (st.chapters || 0) +
+          " • ក្បាល់ " + (st.headings || 0) + " • ខ្លឹមសារ " + (st.bodyParas || 0) + " • លេខទំព័រ (" + pgLbl + ") • មាតិកា " + (st.tocEntries || 0),
+          "✓ Format Thesis done! A4 (2.5/2.5/3/2cm) • " + (st.sections || 1) + " sections • " + (st.chapters || 0) +
+          " chapters • " + (st.tocEntries || 0) + " TOC entries (" + pgLbl + ")"
+        ),
+        "ok"
+      );
     });
   }
 
@@ -1275,6 +1384,7 @@
         case "mathSel": await runMathConvert(false); break;
         case "mathDoc": await runMathConvert(true); break;
 
+        case "formatThesis": openThesisModal(); break;
         case "tocAuto": await runAutoToc(); break;
         case "tocL1": await runSetHeadingLevel(1); break;
         case "tocL2": await runSetHeadingLevel(2); break;
@@ -1287,6 +1397,7 @@
         case "listRestart1": await runListRestart1(); break;
 
         case "pageSetup3Parts": await runSetupThreePartPageNumbers(); break;
+        case "pageNumKhmer": await runSetSectionPageNumbers("khmer"); break;
         case "pageNumRoman": await runSetSectionPageNumbers("lowerRoman"); break;
         case "pageNumArabic": await runSetSectionPageNumbers("decimal"); break;
         case "pageNumRemove": await runSetSectionPageNumbers("none"); break;
@@ -1317,6 +1428,7 @@
     }
   }
 })();
+
 
 
 

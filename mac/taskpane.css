@@ -1002,6 +1002,57 @@ body[data-host="powerpoint"] .host-badge {
   text-align: center;
 }
 
+/* ==================== FORMAT THESIS BUTTON & MODAL ==================== */
+.btn-thesis {
+  background: linear-gradient(135deg, #13315e 0%, #7c1d2e 100%) !important;
+  color: #fde047 !important;
+  border: 1px solid #d4a72c !important;
+  font-weight: 700 !important;
+  box-shadow: 0 2px 6px rgba(19, 49, 94, 0.22);
+}
+.btn-thesis:hover {
+  filter: brightness(1.08);
+}
+.thesis-modal-hdr {
+  background: linear-gradient(135deg, #13315e, #7c1d2e);
+}
+.thesis-modal-body {
+  gap: 6px;
+}
+.thesis-summary-pill {
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1e3a8a;
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 10.2px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.35;
+}
+.thesis-checks {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 6px 8px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 6px;
+}
+.th-chk {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  font-size: 10.6px;
+  color: #1e293b;
+  line-height: 1.32;
+  cursor: pointer;
+}
+.th-chk input {
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
 /* ==================== RESPONSIVE FOR ULTRA-NARROW MAC SIDEBAR ==================== */
 @media (max-width: 265px) {
   .btn-grid-2 {
