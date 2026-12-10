@@ -281,7 +281,7 @@
     ctx.restore();
   }
 
-  function renderSlidePngBytes(spec, isCover) {
+  function renderSlideBgJpegBytes(spec, isCover) {
     const w = 1280, h = 720;
     const canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
@@ -293,27 +293,28 @@
       paintHolBackground(ctx, w, h, spec.lt, mixHex(spec.lt, spec.acc, 0.06), mixHex(spec.dk, spec.acc, 0.38), spec.pat, false);
     }
 
-    return dataUrlToBytes(canvas.toDataURL("image/png"));
+    return dataUrlToBytes(canvas.toDataURL("image/jpeg", 0.88));
   }
 
   // Helper to emit individual clickable/editable/deletable DrawingML shapes (EMU: 1pt = 12700)
   function ptE(pt) { return Math.round(pt * 12700); }
+  function ptPosE(pt) { return Math.max(1, Math.round(pt * 12700)); }
   function pSp(id, name, prst, x, y, w, h, fillHex, alphaPct, lineHex, linePt, textOpt) {
     const fillXml = fillHex
-      ? `<a:solidFill><a:srgbClr val="${fillHex.replace("#", "")}">${alphaPct ? `<a:alpha val="${Math.round(alphaPct * 1000)}"/>` : ""}</a:srgbClr></a:solidFill>`
+      ? `<a:solidFill><a:srgbClr val="${fillHex.replace("#", "")}">${(alphaPct && alphaPct > 0 && alphaPct < 100) ? `<a:alpha val="${Math.round(alphaPct * 1000)}"/>` : ""}</a:srgbClr></a:solidFill>`
       : `<a:noFill/>`;
     const lnXml = lineHex
-      ? `<a:ln w="${ptE(linePt || 1.2)}"><a:solidFill><a:srgbClr val="${lineHex.replace("#", "")}"/></a:solidFill></a:ln>`
+      ? `<a:ln w="${ptPosE(linePt || 1.2)}"><a:solidFill><a:srgbClr val="${lineHex.replace("#", "")}"/></a:solidFill></a:ln>`
       : `<a:ln><a:noFill/></a:ln>`;
     const txt = textOpt ? textOpt.text || "" : "";
     const fName = (textOpt && textOpt.font) || "Khmer OS Siemreap";
-    const fSz = Math.round(((textOpt && textOpt.sz) || 14) * 100);
+    const fSz = Math.max(600, Math.round(((textOpt && textOpt.sz) || 14) * 100));
     const fCol = ((textOpt && textOpt.color) || "222222").replace("#", "");
     const algn = (textOpt && textOpt.align) || "l";
     const txBody = textOpt
       ? `<p:txBody><a:bodyPr wrap="square" anchor="ctr" lIns="63500" tIns="38100" rIns="63500" bIns="38100"/><a:lstStyle/><a:p><a:pPr algn="${algn}"/><a:r><a:rPr lang="km-KH" sz="${fSz}"${textOpt.bold ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="${fCol}"/></a:solidFill><a:latin typeface="${escXml(fName)}"/><a:cs typeface="${escXml(fName)}"/></a:rPr><a:t>${escXml(txt)}</a:t></a:r></a:p></p:txBody>`
       : `<p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody>`;
-    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr${textOpt && textOpt.isBox ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr>${txBody}</p:sp>`;
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr${textOpt && textOpt.isBox ? ' txBox="1"' : ""}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></a:xfrm><a:prstGeom prst="${prst}"><a:avLst/></a:prstGeom>${fillXml}${lnXml}</p:spPr>${txBody}</p:sp>`;
   }
 
   function pLine(id, name, x1, y1, x2, y2, lineHex, linePt) {
@@ -433,12 +434,12 @@
       }
       rowsXml += `<a:tr h="${rowH}">${cellsXml}</a:tr>`;
     }
-    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${nextId()}" name="Tbl${rows}x${cols}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptE(w)}" cy="${ptE(h)}"/></a:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid>${rowsXml}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
+    return `<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${nextId()}" name="Tbl${rows}x${cols}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1" bandRow="1"/><a:tblGrid>${gridCols}</a:tblGrid>${rowsXml}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`;
   }
 
-  function buildKhmerSlideTemplatePptxBase64(spec) {
-    const covPng = renderSlidePngBytes(spec, true);
-    const cntPng = renderSlidePngBytes(spec, false);
+  function buildKhmerSlideTemplatePptxBase64(spec, startPage, endPage) {
+    const covJpg = renderSlideBgJpegBytes(spec, true);
+    const cntJpg = renderSlideBgJpegBytes(spec, false);
     const sw = 960, sh = 540;
 
     const dk = spec.dk.replace("#", "");
@@ -462,20 +463,24 @@
     };
 
     const totalPages = 46;
+    const fromP = Math.max(1, startPage || 1);
+    const toP = Math.min(totalPages, endPage || totalPages);
+    const pageCount = toP - fromP + 1;
+
     let slideOverrides = "";
     let slideIdLst = "";
     let slideRelsXml = "";
-    for (let p = 1; p <= totalPages; p++) {
-      slideOverrides += `  <Override PartName="/ppt/slides/slide${p}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n`;
-      slideIdLst += `<p:sldId id="${255 + p}" r:id="rId${1 + p}"/>`;
-      slideRelsXml += `  <Relationship Id="rId${1 + p}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${p}.xml"/>\n`;
+    for (let sIdx = 1; sIdx <= pageCount; sIdx++) {
+      slideOverrides += `  <Override PartName="/ppt/slides/slide${sIdx}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>\n`;
+      slideIdLst += `<p:sldId id="${255 + sIdx}" r:id="rId${1 + sIdx}"/>`;
+      slideRelsXml += `  <Relationship Id="rId${1 + sIdx}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide${sIdx}.xml"/>\n`;
     }
 
     const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
-  <Default Extension="rels" ContentType="application/vnd.openxmlformats-officedocument.relationships+xml"/>
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
-  <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="jpg" ContentType="image/jpeg"/>
   <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
 ${slideOverrides}  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
   <Override PartName="/ppt/slideLayouts/slideLayout2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
@@ -494,8 +499,9 @@ ${slideOverrides}  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" Conte
 <p:presentation xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>
   <p:sldIdLst>${slideIdLst}</p:sldIdLst>
-  <p:sldSz cx="12192000" cy="6858000"/>
+  <p:sldSz cx="12192000" cy="6858000" type="screen16x9"/>
   <p:notesSz cx="6858000" cy="9144000"/>
+  <p:defaultTextStyle><a:defPPr/></p:defaultTextStyle>
 </p:presentation>`;
 
     const presRels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -503,18 +509,21 @@ ${slideOverrides}  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" Conte
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>
 ${slideRelsXml}</Relationships>`;
 
+    const grpSpPrXml = `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>`;
+
     const wrapSlide = (shapesXml, isCovBg, layoutIdx) => ({
       xml: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sld xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" showMasterSp="0">
   <p:cSld>
     <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
-    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>${shapesXml}</p:spTree>
+    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}${shapesXml}</p:spTree>
   </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sld>`,
       rels: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout${layoutIdx}.xml"/>
-  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${isCovBg ? "cover_hol.png" : "content_hol.png"}"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${isCovBg ? "cover_hol.jpg" : "content_hol.jpg"}"/>
 </Relationships>`
     });
 
@@ -527,7 +536,7 @@ ${slideRelsXml}</Relationships>`;
     const offset = (tIdx * 5) % 43;
     const slides = [];
 
-    for (let page = 1; page <= totalPages; page++) {
+    for (let page = fromP; page <= toP; page++) {
       let _id = 2;
       const nextId = () => _id++;
       let shXml = "";
@@ -1049,14 +1058,14 @@ ${slideRelsXml}</Relationships>`;
   <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout3.xml"/>
   <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout4.xml"/>
   <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>
-  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/content_hol.png"/>
+  <Relationship Id="rId6" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/content_hol.jpg"/>
 </Relationships>`;
 
     const masterXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldMaster xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main">
   <p:cSld>
     <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId6"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
-    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree>
+    <p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}</p:spTree>
   </p:cSld>
   <p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>
   <p:sldLayoutIdLst>
@@ -1065,12 +1074,17 @@ ${slideRelsXml}</Relationships>`;
     <p:sldLayoutId id="2147483651" r:id="rId3"/>
     <p:sldLayoutId id="2147483652" r:id="rId4"/>
   </p:sldLayoutIdLst>
+  <p:txStyles>
+    <p:titleStyle><a:lvl1pPr algn="l"><a:defRPr sz="3200"/></a:lvl1pPr></p:titleStyle>
+    <p:bodyStyle><a:lvl1pPr algn="l"><a:defRPr sz="1800"/></a:lvl1pPr></p:bodyStyle>
+    <p:otherStyle><a:defPPr/></p:otherStyle>
+  </p:txStyles>
 </p:sldMaster>`;
 
     const layoutBaseRels = (withCoverImg) => `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
   <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>
-  ${withCoverImg ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/cover_hol.png"/>' : ""}
+  ${withCoverImg ? '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/cover_hol.jpg"/>' : ""}
 </Relationships>`;
 
     const layout1Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1078,24 +1092,26 @@ ${slideRelsXml}</Relationships>`;
   <p:cSld name="Title Slide">
     <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
     <p:spTree>
-      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
-      <p:sp><p:nvSpPr><p:cNvPr id="2" name="GoldDivider"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="3657600" y="3120000"/><a:ext cx="4876800" cy="31750"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="GoldDivider"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="3657600" y="3120000"/><a:ext cx="4876800" cy="31750"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="975360" y="1097280"/><a:ext cx="10241280" cy="1851660"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="3200"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="4" name="Subtitle 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="subTitle" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="1219200" y="3320000"/><a:ext cx="9753600" cy="1371600"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="ctr"><a:defRPr sz="2000"><a:solidFill><a:srgbClr val="${accSoft}"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
     </p:spTree>
   </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sldLayout>`;
 
     const layout2Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="obj" showMasterSp="1">
   <p:cSld name="Title and Content">
     <p:spTree>
-      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
-      <p:sp><p:nvSpPr><p:cNvPr id="2" name="TitleAccentBar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="406400" y="965200"/><a:ext cx="57150" cy="508000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="TitleAccentBar"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="406400" y="965200"/><a:ext cx="57150" cy="508000"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="584200" y="914400"/><a:ext cx="11023600" cy="609600"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="ctr"/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="2200"><a:solidFill><a:srgbClr val="${titleLt}"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="4" name="Content Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="558800" y="1625600"/><a:ext cx="11074400" cy="4775200"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="1600"><a:solidFill><a:srgbClr val="222222"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
     </p:spTree>
   </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sldLayout>`;
 
     const layout3Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1103,17 +1119,19 @@ ${slideRelsXml}</Relationships>`;
   <p:cSld name="Section Header">
     <p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>
     <p:spTree>
-      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/>
-      <p:sp><p:nvSpPr><p:cNvPr id="2" name="SecRibbon"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="660400" y="1920240"/><a:ext cx="101600" cy="3017520"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr></p:sp>
+      <p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}
+      <p:sp><p:nvSpPr><p:cNvPr id="2" name="SecRibbon"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="660400" y="1920240"/><a:ext cx="101600" cy="3017520"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${acc}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="3" name="Title 1"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="990600" y="1920240"/><a:ext cx="10541000" cy="1508760"/></a:xfrm></p:spPr><p:txBody><a:bodyPr anchor="b"/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="2800"><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:cs typeface="Khmer OS Muol Light"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
       <p:sp><p:nvSpPr><p:cNvPr id="4" name="Text Placeholder 2"/><p:cNvSpPr><a:spLocks noGrp="1"/></p:cNvSpPr><p:nvPr><p:ph type="body" idx="1"/></p:nvPr></p:nvSpPr><p:spPr><a:xfrm><a:off x="990600" y="3566160"/><a:ext cx="10541000" cy="1234440"/></a:xfrm></p:spPr><p:txBody><a:bodyPr/><a:lstStyle><a:lvl1pPr algn="l"><a:defRPr sz="1600"><a:solidFill><a:srgbClr val="${accSoft}"/></a:solidFill><a:cs typeface="Khmer OS Siemreap"/></a:defRPr></a:lvl1pPr></a:lstStyle><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>
     </p:spTree>
   </p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sldLayout>`;
 
     const layout4Xml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <p:sldLayout xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" type="blank" showMasterSp="1">
-  <p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr/></p:spTree></p:cSld>
+  <p:cSld name="Blank"><p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>${grpSpPrXml}</p:spTree></p:cSld>
+  <p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr>
 </p:sldLayout>`;
 
     const themeXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -1147,9 +1165,9 @@ ${slideRelsXml}</Relationships>`;
       { name: "ppt/presentation.xml", data: presXml },
       { name: "ppt/_rels/presentation.xml.rels", data: presRels }
     ];
-    for (let p = 1; p <= totalPages; p++) {
-      entries.push({ name: `ppt/slides/slide${p}.xml`, data: slides[p - 1].xml });
-      entries.push({ name: `ppt/slides/_rels/slide${p}.xml.rels`, data: slides[p - 1].rels });
+    for (let sIdx = 1; sIdx <= pageCount; sIdx++) {
+      entries.push({ name: `ppt/slides/slide${sIdx}.xml`, data: slides[sIdx - 1].xml });
+      entries.push({ name: `ppt/slides/_rels/slide${sIdx}.xml.rels`, data: slides[sIdx - 1].rels });
     }
     entries.push(
       { name: "ppt/slideLayouts/slideLayout1.xml", data: layout1Xml },
@@ -1163,8 +1181,8 @@ ${slideRelsXml}</Relationships>`;
       { name: "ppt/slideMasters/slideMaster1.xml", data: masterXml },
       { name: "ppt/slideMasters/_rels/slideMaster1.xml.rels", data: masterRel },
       { name: "ppt/theme/theme1.xml", data: themeXml },
-      { name: "ppt/media/cover_hol.png", data: covPng },
-      { name: "ppt/media/content_hol.png", data: cntPng }
+      { name: "ppt/media/cover_hol.jpg", data: covJpg },
+      { name: "ppt/media/content_hol.jpg", data: cntJpg }
     );
     const zipBytes = VthoeurnChartEditor.buildZipBytes(entries);
     return VthoeurnChartEditor.bytesToBase64(zipBytes);
@@ -1240,65 +1258,69 @@ ${slideRelsXml}</Relationships>`;
     ctx.strokeRect(cx - size * 0.22, cy - size * 0.04, size * 0.44, size * 0.09);
   }
 
-  function renderCoverBookPngB64(spec) {
-    const w = 1240, h = 1754;
+  function renderCoverBookJpegB64(spec) {
+    const w = 992, h = 1403;
     const canvas = document.createElement("canvas");
     canvas.width = w; canvas.height = h;
     const ctx = canvas.getContext("2d");
+    const sc = w / 1240;
+    ctx.save();
+    ctx.scale(sc, sc);
+    const cw = 1240, ch = 1754;
 
     const isDarkCover = (spec.ly === 0 || spec.ly === 4);
     if (isDarkCover) {
-      paintHolBackground(ctx, w, h, spec.prim, spec.dk, mixHex(spec.prim, spec.acc, 0.45), spec.pat, true);
+      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, mixHex(spec.prim, spec.acc, 0.45), spec.pat, true);
       ctx.fillStyle = spec.acc;
-      ctx.fillRect(0, 0, 18, h);
-      ctx.fillRect(w - 18, 0, 18, h);
+      ctx.fillRect(0, 0, 18, ch);
+      ctx.fillRect(cw - 18, 0, 18, ch);
       ctx.strokeStyle = rgba(spec.acc, 0.65); ctx.lineWidth = 2.5;
-      ctx.strokeRect(36, 36, w - 72, h - 72);
+      ctx.strokeRect(36, 36, cw - 72, ch - 72);
       if (spec.ly === 4) {
         ctx.strokeStyle = spec.acc; ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(60, 180); ctx.bezierCurveTo(w * 0.25, 40, w * 0.75, 40, w - 60, 180); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(60, 180); ctx.bezierCurveTo(cw * 0.25, 40, cw * 0.75, 40, cw - 60, 180); ctx.stroke();
         drawKbachCorner(ctx, 36, 36, 95, 0, spec.acc, spec.dk);
-        drawKbachCorner(ctx, w - 36, 36, 95, 1, spec.acc, spec.dk);
-        drawKbachCorner(ctx, w - 36, h - 36, 95, 2, spec.acc, spec.dk);
-        drawKbachCorner(ctx, 36, h - 36, 95, 3, spec.acc, spec.dk);
+        drawKbachCorner(ctx, cw - 36, 36, 95, 1, spec.acc, spec.dk);
+        drawKbachCorner(ctx, cw - 36, ch - 36, 95, 2, spec.acc, spec.dk);
+        drawKbachCorner(ctx, 36, ch - 36, 95, 3, spec.acc, spec.dk);
       }
     } else if (spec.ly === 1) {
-      paintHolBackground(ctx, w, h, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.prim, spec.pat, false);
-      ctx.strokeStyle = spec.prim; ctx.lineWidth = 6; ctx.strokeRect(44, 44, w - 88, h - 88);
-      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(58, 58, w - 116, h - 116);
+      paintHolBackground(ctx, cw, ch, spec.paper, mixHex(spec.paper, spec.acc, 0.05), spec.prim, spec.pat, false);
+      ctx.strokeStyle = spec.prim; ctx.lineWidth = 6; ctx.strokeRect(44, 44, cw - 88, ch - 88);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(58, 58, cw - 116, ch - 116);
       drawKbachCorner(ctx, 58, 58, 105, 0, spec.acc, spec.prim);
-      drawKbachCorner(ctx, w - 58, 58, 105, 1, spec.acc, spec.prim);
-      drawKbachCorner(ctx, w - 58, h - 58, 105, 2, spec.acc, spec.prim);
-      drawKbachCorner(ctx, 58, h - 58, 105, 3, spec.acc, spec.prim);
+      drawKbachCorner(ctx, cw - 58, 58, 105, 1, spec.acc, spec.prim);
+      drawKbachCorner(ctx, cw - 58, ch - 58, 105, 2, spec.acc, spec.prim);
+      drawKbachCorner(ctx, 58, ch - 58, 105, 3, spec.acc, spec.prim);
     } else if (spec.ly === 2) {
-      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
-      ctx.fillStyle = spec.paper; ctx.fillRect(72, 72, w - 144, h - 144);
-      ctx.strokeStyle = spec.acc; ctx.lineWidth = 5; ctx.strokeRect(72, 72, w - 144, h - 144);
-      ctx.strokeStyle = spec.prim; ctx.lineWidth = 2; ctx.strokeRect(86, 86, w - 172, h - 172);
+      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.fillStyle = spec.paper; ctx.fillRect(72, 72, cw - 144, ch - 144);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 5; ctx.strokeRect(72, 72, cw - 144, ch - 144);
+      ctx.strokeStyle = spec.prim; ctx.lineWidth = 2; ctx.strokeRect(86, 86, cw - 172, ch - 172);
       drawKbachCorner(ctx, 86, 86, 84, 0, spec.acc, spec.prim);
-      drawKbachCorner(ctx, w - 86, 86, 84, 1, spec.acc, spec.prim);
-      drawKbachCorner(ctx, w - 86, h - 86, 84, 2, spec.acc, spec.prim);
-      drawKbachCorner(ctx, 86, h - 86, 84, 3, spec.acc, spec.prim);
+      drawKbachCorner(ctx, cw - 86, 86, 84, 1, spec.acc, spec.prim);
+      drawKbachCorner(ctx, cw - 86, ch - 86, 84, 2, spec.acc, spec.prim);
+      drawKbachCorner(ctx, 86, ch - 86, 84, 3, spec.acc, spec.prim);
     } else if (spec.ly === 3) {
-      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, w, h);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 170, h); ctx.clip();
-      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, cw, ch);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, 170, ch); ctx.clip();
+      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
       ctx.restore();
-      ctx.fillStyle = spec.acc; ctx.fillRect(170, 0, 12, h);
-      ctx.strokeStyle = rgba(spec.acc, 0.55); ctx.lineWidth = 2; ctx.strokeRect(210, 44, w - 254, h - 88);
+      ctx.fillStyle = spec.acc; ctx.fillRect(170, 0, 12, ch);
+      ctx.strokeStyle = rgba(spec.acc, 0.55); ctx.lineWidth = 2; ctx.strokeRect(210, 44, cw - 254, ch - 88);
     } else {
-      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, w, h);
-      const hdrH = Math.round(h * 0.32);
-      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, hdrH); ctx.clip();
-      paintHolBackground(ctx, w, h, spec.prim, spec.dk, spec.acc, spec.pat, true);
+      ctx.fillStyle = spec.paper; ctx.fillRect(0, 0, cw, ch);
+      const hdrH = Math.round(ch * 0.32);
+      ctx.save(); ctx.beginPath(); ctx.rect(0, 0, cw, hdrH); ctx.clip();
+      paintHolBackground(ctx, cw, ch, spec.prim, spec.dk, spec.acc, spec.pat, true);
       ctx.restore();
       ctx.fillStyle = spec.acc;
-      ctx.fillRect(0, hdrH, w, 10);
-      ctx.fillRect(0, h - 18, w, 18);
-      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(40, 40, w - 80, h - 80);
+      ctx.fillRect(0, hdrH, cw, 10);
+      ctx.fillRect(0, ch - 18, cw, 18);
+      ctx.strokeStyle = spec.acc; ctx.lineWidth = 2.5; ctx.strokeRect(40, 40, cw - 80, ch - 80);
     }
 
-    const sealX = spec.ly === 3 ? (w + 170) * 0.5 : w * 0.5;
+    const sealX = spec.ly === 3 ? (cw + 170) * 0.5 : cw * 0.5;
     const sealY = spec.motto ? 285 : 230;
     const divY = sealY + 325;
     ctx.strokeStyle = spec.acc; ctx.lineWidth = 3;
@@ -1309,12 +1331,13 @@ ${slideRelsXml}</Relationships>`;
     ctx.moveTo(sealX, divY - 12); ctx.lineTo(sealX + 12, divY);
     ctx.lineTo(sealX, divY + 12); ctx.lineTo(sealX - 12, divY);
     ctx.closePath(); ctx.fill();
+    ctx.restore();
 
-    return canvas.toDataURL("image/png").split(",")[1];
+    return canvas.toDataURL("image/jpeg", 0.88).split(",")[1];
   }
 
   function renderCoverLogoPngB64(spec) {
-    const sz = 280;
+    const sz = 220;
     const canvas = document.createElement("canvas");
     canvas.width = sz; canvas.height = sz;
     const ctx = canvas.getContext("2d");
@@ -1323,7 +1346,7 @@ ${slideRelsXml}</Relationships>`;
   }
 
   function renderCoverCrestPngB64(spec) {
-    const sz = 320;
+    const sz = 240;
     const canvas = document.createElement("canvas");
     canvas.width = sz; canvas.height = sz;
     const ctx = canvas.getContext("2d");
@@ -1332,11 +1355,14 @@ ${slideRelsXml}</Relationships>`;
   }
 
   function makeWordPicAnchor(idNum, name, relId, xEmu, yEmu, cxEmu, cyEmu, behindDoc) {
-    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + idNum}" behindDoc="${behindDoc ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000 + idNum}" name="${escXml(name)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:nvPicPr><pic:cNvPr id="${9000 + idNum}" name="${escXml(name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
+    const docPrId = 9100 + idNum;
+    const picPrId = 9200 + idNum;
+    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251658240 + idNum}" behindDoc="${behindDoc ? 1 : 0}" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${docPrId}" name="${escXml(name)}"/><wp:cNvGraphicFramePr><a:graphicFrameLocks noChangeAspect="1"/></wp:cNvGraphicFramePr><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:pic><pic:nvPicPr><pic:cNvPr id="${picPrId}" name="${escXml(name)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="${relId}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
   }
 
   function makeWordTextBoxDrawing(idNum, xEmu, yEmu, cxEmu, cyEmu, parasXml) {
-    return `<w:r><w:rPr><w:noProof/></w:rPr><mc:AlternateContent><mc:Choice Requires="wps"><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659000 + idNum}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${9000 + idNum}" name="VTHOEURN_COVER_TXT_${idNum}"/><wp:cNvGraphicFramePr/><a:graphic xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx><wps:bodyPr lIns="25400" tIns="12700" rIns="25400" bIns="12700" anchor="t"/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></mc:Choice></mc:AlternateContent></w:r>`;
+    const docPrId = 9300 + idNum;
+    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing><wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="${251659000 + idNum}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>${Math.round(xEmu)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>${Math.round(yEmu)}</wp:posOffset></wp:positionV><wp:extent cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="${docPrId}" name="VTHOEURN_COVER_TXT_${idNum}"/><wp:cNvGraphicFramePr/><a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"><wps:wsp><wps:cNvSpPr txBox="1"/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${Math.round(cxEmu)}" cy="${Math.round(cyEmu)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></wps:spPr><wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx><wps:bodyPr rot="0" vert="horz" wrap="square" lIns="25400" tIns="12700" rIns="25400" bIns="12700" anchor="t"/></wps:wsp></a:graphicData></a:graphic></wp:anchor></w:drawing></w:r>`;
   }
 
   function makeWPara(runsXml, spaceAfterTwips) {
@@ -1348,8 +1374,8 @@ ${slideRelsXml}</Relationships>`;
     return `<w:r><w:rPr><w:rFonts w:ascii="${escXml(fontName)}" w:hAnsi="${escXml(fontName)}" w:cs="${escXml(fontName)}"/><w:color w:val="${col}"/>${bold ? "<w:b/><w:bCs/>" : ""}<w:sz w:val="${szHalfPt}"/><w:szCs w:val="${szHalfPt}"/><w:noProof/></w:rPr><w:t xml:space="preserve">${escXml(text)}</w:t></w:r>`;
   }
 
-  function buildCoverBookWordOoxml(spec) {
-    const bgB64 = renderCoverBookPngB64(spec);
+  function buildCoverBookWordOoxml(spec, wrapInSdt) {
+    const bgB64 = renderCoverBookJpegB64(spec);
     const logoB64 = renderCoverLogoPngB64(spec);
     const crestB64 = renderCoverCrestPngB64(spec);
     const pageW = 7560310; // A4 width in EMU (210mm)
@@ -1361,11 +1387,11 @@ ${slideRelsXml}</Relationships>`;
     const boxX = pageW * centerFrac - boxW * 0.5;
     const sealY = spec.motto ? 285 : 230;
 
-    const bgAnchor = makeWordPicAnchor(0, "VTHOEURN_COVER_BG", "rIdImg1", 0, 0, pageW, pageH, true);
+    const bgAnchor = makeWordPicAnchor(1, "VTHOEURN_COVER_BG", "rIdImg1", 0, 0, pageW, pageH, true);
     const logoSz = pageW * (246 / 1240);
-    const logoAnchor = makeWordPicAnchor(20, "VTHOEURN_COVER_LOGO", "rIdLogo", pageW * centerFrac - logoSz * 0.5, pageH * (sealY / 1754) - logoSz * 0.5, logoSz, logoSz, false);
+    const logoAnchor = makeWordPicAnchor(2, "VTHOEURN_COVER_LOGO", "rIdLogo", pageW * centerFrac - logoSz * 0.5, pageH * (sealY / 1754) - logoSz * 0.5, logoSz, logoSz, false);
     const crestSz = pageW * (250 / 1240);
-    const crestAnchor = makeWordPicAnchor(21, "VTHOEURN_COVER_CREST", "rIdCrest", pageW * centerFrac - crestSz * 0.5, pageH * (1140 / 1754) - crestSz * 0.5, crestSz, crestSz, false);
+    const crestAnchor = makeWordPicAnchor(3, "VTHOEURN_COVER_CREST", "rIdCrest", pageW * centerFrac - crestSz * 0.5, pageH * (1140 / 1754) - crestSz * 0.5, crestSz, crestSz, false);
 
     let boxes = bgAnchor + logoAnchor + crestAnchor;
     if (spec.motto) {
@@ -1398,6 +1424,11 @@ ${slideRelsXml}</Relationships>`;
       makeWPara(makeWRun("បរិញ្ញាបត្រជាន់ខ្ពស់ • ជំនាញរដ្ឋបាលសាធារណៈ", "Khmer OS Siemreap", 22, botBase, false), 100) +
       makeWPara(makeWRun("បង្រៀនដោយ៖ លោកគ្រូ ", "Khmer OS Siemreap", 24, botBase, false) + makeWRun("បណ្ឌិត ហុង ឡុង", "Khmer OS Siemreap", 24, botHi, true), 40));
 
+    const innerPara = `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${boxes}</w:p>`;
+    const bodyContent = wrapInSdt !== false
+      ? `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook"/><w:tag w:val="VTHOEURN_COVERBOOK"/></w:sdtPr><w:sdtContent>${innerPara}</w:sdtContent></w:sdt>`
+      : innerPara;
+
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
   <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
@@ -1409,21 +1440,21 @@ ${slideRelsXml}</Relationships>`;
   </pkg:part>
   <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
     <pkg:xmlData>
-      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" mc:Ignorable="w14 wp14">
-        <w:body><w:p>${boxes}</w:p></w:body>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+        <w:body>${bodyContent}</w:body>
       </w:document>
     </pkg:xmlData>
   </pkg:part>
-  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-officedocument.relationships+xml">
+  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
     <pkg:xmlData>
       <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
-        <Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_bg.png"/>
+        <Relationship Id="rIdImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_bg.jpg"/>
         <Relationship Id="rIdLogo" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_logo.png"/>
         <Relationship Id="rIdCrest" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/cover_crest.png"/>
       </Relationships>
     </pkg:xmlData>
   </pkg:part>
-  <pkg:part pkg:name="/word/media/cover_bg.png" pkg:contentType="image/png">
+  <pkg:part pkg:name="/word/media/cover_bg.jpg" pkg:contentType="image/jpeg">
     <pkg:binaryData>${bgB64}</pkg:binaryData>
   </pkg:part>
   <pkg:part pkg:name="/word/media/cover_logo.png" pkg:contentType="image/png">
@@ -1435,48 +1466,130 @@ ${slideRelsXml}</Relationships>`;
 </pkg:package>`;
   }
 
-  async function insertSlideThemeMac(id) {
-    const spec = SLIDE_BY_ID[id];
-    if (!spec) throw new Error("រកមិនឃើញគំរូ Slide " + id);
-    const b64 = buildKhmerSlideTemplatePptxBase64(spec);
-    await PowerPoint.run(async (context) => {
+  async function insertPptxBase64Safe(b64) {
+    const canKeepSource = typeof PowerPoint !== "undefined" &&
+      PowerPoint.InsertSlideFormatting &&
+      PowerPoint.InsertSlideFormatting.keepSourceFormatting;
+
+    if (canKeepSource) {
       try {
-        context.presentation.insertSlidesFromBase64(b64, {
-          formatting: PowerPoint.InsertSlideFormatting.keepSourceFormatting
+        await PowerPoint.run(async (context) => {
+          context.presentation.insertSlidesFromBase64(b64, {
+            formatting: PowerPoint.InsertSlideFormatting.keepSourceFormatting
+          });
+          await context.sync();
         });
+        return;
       } catch (e) {
-        context.presentation.insertSlidesFromBase64(b64);
+        // Fall through to compatibility call without formatting option
       }
+    }
+
+    await PowerPoint.run(async (context) => {
+      context.presentation.insertSlidesFromBase64(b64);
       await context.sync();
     });
-    return "បានបន្ថែមគំរូ Slide ហូលខ្មែរ (ចុច New Slide បានរាប់មិនអស់)!";
+  }
+
+  async function insertSlideThemeMac(id) {
+    if (typeof PowerPoint === "undefined" || typeof PowerPoint.run !== "function") {
+      throw new Error("មុខងារគំរូ Slide ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ!");
+    }
+    const spec = SLIDE_BY_ID[id];
+    if (!spec) throw new Error("រកមិនឃើញគំរូ Slide " + id);
+
+    // Attempt 1: Insert full 46-slide template deck in one fast package
+    try {
+      const b64All = buildKhmerSlideTemplatePptxBase64(spec, 1, 46);
+      await insertPptxBase64Safe(b64All);
+      return "បានបន្ថែមគំរូ Slide ហូលខ្មែរ (46 ទំព័រ • កែអក្សរ & លុប Shapes បាន)!";
+    } catch (firstErr) {
+      // Attempt 2: Split into 2 compact batches (23 + 23 slides) for older Mac PowerPoint builds
+      const b64Part1 = buildKhmerSlideTemplatePptxBase64(spec, 1, 23);
+      await insertPptxBase64Safe(b64Part1);
+      const b64Part2 = buildKhmerSlideTemplatePptxBase64(spec, 24, 46);
+      await insertPptxBase64Safe(b64Part2);
+      return "បានបន្ថែមគំរូ Slide ហូលខ្មែរ (46 ទំព័រ) ជោគជ័យ!";
+    }
   }
 
   async function insertCoverBookMac(id) {
+    if (typeof Word === "undefined" || typeof Word.run !== "function") {
+      throw new Error("មុខងារគម្រប Coverbook ប្រើបានតែក្នុង Microsoft Word ប៉ុណ្ណោះ!");
+    }
     const spec = COVER_BY_ID[id];
     if (!spec) throw new Error("រកមិនឃើញគម្រប " + id);
-    const ooxml = buildCoverBookWordOoxml(spec);
-    await Word.run(async (context) => {
-      const body = context.document.body;
-      body.load("text");
-      await context.sync();
-      const hasBody = (body.text || "").trim().length > 0;
-      const startRange = body.getRange(Word.RangeLocation.start);
-      if (hasBody) {
-        startRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
-        const covRange = context.document.body.getRange(Word.RangeLocation.start);
-        covRange.insertOoxml(ooxml, Word.InsertLocation.before);
-      } else {
-        startRange.insertOoxml(ooxml, Word.InsertLocation.replace);
-      }
-      await context.sync();
-    });
-    return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (អាចចុចកែអក្សរបាន)!";
+
+    const ooxmlSdt = buildCoverBookWordOoxml(spec, true);
+
+    try {
+      await Word.run(async (context) => {
+        // 1. Replace existing V-thoeurn Coverbook cleanly if already present
+        let replacedExisting = false;
+        try {
+          const existing = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK");
+          existing.load("items");
+          await context.sync();
+          if (existing.items.length > 0) {
+            existing.items[0].getRange().insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
+            await context.sync();
+            replacedExisting = true;
+          }
+        } catch (ccErr) { /* ContentControl API unavailable; proceed to insert */ }
+
+        if (replacedExisting) return;
+
+        // 2. Fresh cover insertion on Page 1
+        const body = context.document.body;
+        body.load("text");
+        await context.sync();
+        const hasBody = (body.text || "").replace(/[\r\n\s\u0007]/g, "").length > 0;
+
+        if (hasBody) {
+          const topRange = body.getRange(Word.RangeLocation.start);
+          topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+          await context.sync();
+
+          try {
+            const sections = context.document.sections;
+            sections.load("items");
+            await context.sync();
+            if (sections.items.length >= 2) {
+              const f2 = sections.items[1].getFooter(Word.HeaderFooterType.primary);
+              const h2 = sections.items[1].getHeader(Word.HeaderFooterType.primary);
+              if (f2 && "linkToPrevious" in f2) f2.linkToPrevious = false;
+              if (h2 && "linkToPrevious" in h2) h2.linkToPrevious = false;
+              sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
+              await context.sync();
+            }
+          } catch (secErr) { /* continue even if footer unlink unsupported */ }
+
+          const covRange = context.document.body.getRange(Word.RangeLocation.start);
+          covRange.insertOoxml(ooxmlSdt, Word.InsertLocation.before);
+          await context.sync();
+        } else {
+          body.insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
+          await context.sync();
+        }
+      });
+    } catch (sdtErr) {
+      // Fallback without <w:sdt> wrapper for older Mac Word builds
+      const ooxmlPlain = buildCoverBookWordOoxml(spec, false);
+      await Word.run(async (context) => {
+        const startRange = context.document.body.getRange(Word.RangeLocation.start);
+        startRange.insertOoxml(ooxmlPlain, Word.InsertLocation.before);
+        await context.sync();
+      });
+    }
+
+    return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (អាចចុចកែអក្សរ & ប្តូរ Logo បាន)!";
   }
 
   global.VthoeurnKhmerTemplates = {
     SLIDE_THEMES,
     COVER_BOOKS,
+    buildKhmerSlideTemplatePptxBase64,
+    buildCoverBookWordOoxml,
     insertSlideThemeMac,
     insertCoverBookMac
   };

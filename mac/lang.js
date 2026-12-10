@@ -10,34 +10,44 @@
   } catch (e) { /* ignore */ }
 
   const DICT = {
-    // Header & Quick Essentials
-    subtitle: { kh: "MacBook & Word/PowerPoint Edition (v17)", en: "MacBook & Word/PowerPoint Edition (v17)" },
-    btnMacReload: { kh: "↻ Update", en: "↻ Update" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v17)", en: "Ready to use (v17)" },
+    // Header & Tabs
+    subtitle: { kh: "Quick Format • MacBook (v18)", en: "Quick Format • MacBook (v18)" },
+    btnMacReload: { kh: "↻", en: "↻" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v18)", en: "Ready to use (v18)" },
 
-    secEssentials: { kh: "⚡ មុខងារសំខាន់បំផុត (ចុចផ្ទាល់ 1-Click)", en: "⚡ Quick Essentials (1-Click)" },
+    tabHome: { kh: "សំខាន់", en: "Home" },
+    tabTools: { kh: "ទម្រង់", en: "Tools" },
+    tabVisual: { kh: "ក្រាហ្វិក", en: "Visual" },
+    tabCoverbook: { kh: "Coverbook", en: "Coverbook" },
+    tabSlides: { kh: "គំរូ Slide", en: "Slides" },
+
+    // Quick Essentials
+    secEssentials: { kh: "⚡ មុខងារសំខាន់ 1-Click", en: "⚡ Quick Essentials (1-Click)" },
     qJustify: { kh: "តម្រឹមសងខាងស្អាត", en: "Smart Justify" },
     qCleanAI: { kh: "លុប Format AI", en: "Clean AI Format" },
     qSmartPaste: { kh: "Paste ស្អាត (Web/PDF)", en: "Smart Paste" },
     qTocAuto: { kh: "មាតិកាស្វ័យប្រវត្តិ", en: "Auto TOC / Agenda" },
-    qCharts: { kh: "Chart ស្អាតៗ (+Excel)", en: "Charts (+Excel Data)" },
-    qFontSync: { kh: "Font ខ្មែរ + EN", en: "Khmer + EN Font" },
-    qMathAI: { kh: "គណិត AI (Math)", en: "Math AI" },
+    qCoverbook: { kh: "គម្រប Coverbook សាលា (30 ម៉ូដ)", en: "School Coverbooks (30 Templates)" },
+    qSlideThemes: { kh: "គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", en: "Khmer Hol Slide Themes (75)" },
+    qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
+    qFontSync: { kh: "ផ្គូផ្គង Font ខ្មែរ + EN", en: "Sync Khmer + EN Font" },
+    qMathAI: { kh: "គណិត AI", en: "Math AI" },
 
     // Sections
-    secChar: { kh: "១. គម្លាតតួអក្សរ (Char Spacing)", en: "1. Character Spacing" },
-    secPara: { kh: "២. គម្លាតកថាខណ្ឌ & តម្រឹមសងខាង", en: "2. Paragraph & Smart Justify" },
-    secLine: { kh: "៣. គម្លាតបន្ទាត់ (Line Spacing)", en: "3. Line Spacing" },
-    secClean: { kh: "៤. សម្អាត Format AI & Paste ស្អាត", en: "4. Clean AI Format & Smart Paste" },
-    secMath: { kh: "៥. គណិតវិទ្យា & វិទ្យាសាស្ត្រ (Math AI)", en: "5. Math & Science Equations" },
-    secToc: { kh: "៦. មាតិកា & លេខរៀង (TOC & List)", en: "6. Auto TOC & Multilevel Lists" },
-    secPage: { kh: "៧. ទំព័រ & Section Breaks", en: "7. Page Numbers & Sections" },
-    secImgTbl: { kh: "៨. រូបភាព & តារាង (Images & Tables)", en: "8. Images & Tables" },
-    subImg: { kh: "រូបភាព (ការពារកុំឱ្យលោត)", en: "Images (Prevent Jumping)" },
-    subTbl: { kh: "តារាងវែងឆ្លងទំព័រ", en: "Multi-page Tables" },
-    secKhmer: { kh: "៩. ខ្មែរ & ឯកសារធំ (Font & Speed)", en: "9. Khmer Font & Large Doc Speed" },
-    secVisual: { kh: "១០. រចនា & ក្រាហ្វិក (Visual Pro — 212 ម៉ូដ)", en: "10. Visual Design & Charts (212)" },
-    secKhmerTpl: { kh: "១១. គំរូ Slide ហូលខ្មែរ (75) & Coverbook សាលា (30)", en: "11. Khmer Hol Slides (75) & Coverbooks (30)" },
+    secChar: { kh: "គម្លាតតួអក្សរ (Char Spacing)", en: "Character Spacing" },
+    secPara: { kh: "កថាខណ្ឌ & តម្រឹមសងខាង", en: "Paragraph & Smart Justify" },
+    secLine: { kh: "គម្លាតបន្ទាត់ (Line Spacing)", en: "Line Spacing" },
+    secClean: { kh: "សម្អាត AI & Paste ស្អាត", en: "Clean AI & Smart Paste" },
+    secMath: { kh: "គណិតវិទ្យា & វិទ្យាសាស្ត្រ (Math AI)", en: "Math & Science Equations" },
+    secToc: { kh: "មាតិកា & លេខរៀង (TOC / List)", en: "TOC / Agenda & Lists" },
+    secPage: { kh: "ទំព័រ & Section Breaks", en: "Page / Slide Numbers & Sections" },
+    secImgTbl: { kh: "រូបភាព & តារាង (Images & Tables)", en: "Images & Tables" },
+    subImg: { kh: "រូបភាព", en: "Images" },
+    subTbl: { kh: "តារាង", en: "Tables" },
+    secKhmer: { kh: "Font ខ្មែរ + EN & ល្បឿនឯកសារ", en: "Khmer + EN Font & Performance" },
+    secVisual: { kh: "រចនា & ក្រាហ្វិក (Visual Pro — 212)", en: "Visual Design Pro (212)" },
+    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (30 ម៉ូដ)", en: "School Coverbooks (30 Templates)" },
+    secSlideThemesOnly: { kh: "គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", en: "Khmer Hol Slide Themes (75)" },
 
     // Buttons
     "char-0.1": { kh: "បង្រួម -0.1 pt", en: "Tighten -0.1 pt" },
@@ -46,7 +56,7 @@
     "char+0.2": { kh: "ពង្រីក +0.2 pt", en: "Expand +0.2 pt" },
     "char-0.5": { kh: "បង្រួម -0.5 pt", en: "Tighten -0.5 pt" },
     "char+0.5": { kh: "ពង្រីក +0.5 pt", en: "Expand +0.5 pt" },
-    char0: { kh: "គម្លាតធម្មតា 0 pt", en: "Reset 0 pt" },
+    char0: { kh: "ធម្មតា 0 pt", en: "Reset 0 pt" },
     charCustom: { kh: "បញ្ចូលលេខ pt", en: "Custom pt..." },
     applyCustomPt: { kh: "យល់ព្រម", en: "Apply" },
 
@@ -54,60 +64,59 @@
     alignLeft: { kh: "តម្រឹមឆ្វេង", en: "Align Left" },
     fixLineBreaks: { kh: "កែ Shift+Enter", en: "Fix Shift+Enter" },
     fixSpaces: { kh: "លុបដកឃ្លាលើស", en: "Fix Extra Spaces" },
-    paraReset: { kh: "លុបគម្លាត 0 pt", en: "Reset Space 0 pt" },
+    paraReset: { kh: "គម្លាត 0 pt", en: "Reset Space 0 pt" },
     "paraBefore+6": { kh: "ខាងលើ +6 pt", en: "Before +6 pt" },
     "paraBefore-6": { kh: "ខាងលើ -6 pt", en: "Before -6 pt" },
     "paraAfter+6": { kh: "ខាងក្រោម +6 pt", en: "After +6 pt" },
     "paraAfter-6": { kh: "ខាងក្រោម -6 pt", en: "After -6 pt" },
 
     cleanAISel: { kh: "លុប Format AI (Select)", en: "Clean AI (Selection)" },
-    cleanAIDoc: { kh: "សម្អាតទាំងឯកសារ", en: "Clean All Document" },
+    cleanAIDoc: { kh: "សម្អាតទាំងឯកសារ", en: "Clean All" },
     smartPaste: { kh: "Paste ស្អាត (Web/PDF)", en: "Smart Paste (Web/PDF)" },
-    mergePdfLines: { kh: "តភ្ជាប់បន្ទាត់ដាច់ (PDF)", en: "Merge Broken Lines (PDF)" },
+    mergePdfLines: { kh: "តភ្ជាប់បន្ទាត់ដាច់ (PDF)", en: "Merge PDF Lines" },
     applyPasteFallback: { kh: "បញ្ចូលស្អាត", en: "Insert Clean" },
     cancelPasteFallback: { kh: "បិទ", en: "Close" },
 
-    mathSel: { kh: "បម្លែងរូបមន្តគណិត (Select)", en: "Convert Math (Selection)" },
-    mathDoc: { kh: "បម្លែងរូបមន្តទាំងឯកសារ", en: "Convert Math (All Doc)" },
+    mathSel: { kh: "បម្លែងរូបមន្ត (Select)", en: "Convert Math (Selection)" },
+    mathDoc: { kh: "បម្លែងទាំងឯកសារ", en: "Convert Math (All)" },
 
-    tocAuto: { kh: "បង្កើតមាតិកាស្វ័យប្រវត្តិ", en: "Auto Generate TOC" },
-    tocL1: { kh: "+ កម្រិត ១ (ជំពូក)", en: "+ Level 1 (Chapter)" },
-    tocL2: { kh: "+ កម្រិត ២ (២-១ / ២.១)", en: "+ Level 2 (1.1)" },
+    tocAuto: { kh: "បង្កើតមាតិកាស្វ័យប្រវត្តិ", en: "Auto Generate TOC / Agenda" },
+    tocL1: { kh: "+ កម្រិត ១ (ជំពូក)", en: "+ Level 1 (Title)" },
+    tocL2: { kh: "+ កម្រិត ២ (២.១)", en: "+ Level 2 (1.1)" },
     tocL3: { kh: "+ កម្រិត ៣ (២.១.១)", en: "+ Level 3 (1.1.1)" },
     tocL4: { kh: "+ កម្រិត ៤ (២.១.១.១)", en: "+ Level 4 (1.1.1.1)" },
-    tocRemove: { kh: "ដកចេញពីមាតិកា", en: "Remove from TOC" },
-    tocUpdate: { kh: "Update មាតិកា", en: "Update TOC" },
-    applyHeadingStyles: { kh: "បម្លែងក្បាល់ៗទៅ Heading Styles", en: "Auto Heading Styles" },
+    tocRemove: { kh: "ដកចេញពីមាតិកា", en: "Remove / Body Text" },
+    tocUpdate: { kh: "Update មាតិកា", en: "Update TOC / Agenda" },
+    applyHeadingStyles: { kh: "បម្លែង Heading Styles", en: "Auto Heading Styles" },
     fixListIndent: { kh: "ជួសជុល Indent លេខរៀង", en: "Fix List Indent" },
-    listRestart1: { kh: "ចាប់ផ្តើមលេខរៀងពី 1 វិញ (Restart)", en: "Restart List at 1" },
+    listRestart1: { kh: "ចាប់ផ្តើមលេខពី 1 វិញ", en: "Restart List at 1" },
 
-    pageSetup3Parts: { kh: "ទម្រង់ ៣ ផ្នែក (គម្រប | i, ii | 1, 2)", en: "3-Part Page Setup (Cover | i, ii | 1, 2)" },
-    pageNumRoman: { kh: "ផ្នែកនេះ៖ លេខរ៉ូម៉ាំង (i, ii)", en: "This Section: Roman (i, ii)" },
-    pageNumArabic: { kh: "ផ្នែកនេះ៖ លេខធម្មតា (1, 2)", en: "This Section: Arabic (1, 2)" },
-    pageNumRemove: { kh: "លុបលេខទំព័រផ្នែកនេះ (គម្រប)", en: "Remove Page Number (Cover)" },
-    insertSectionNext: { kh: "បំបែក Section (ផ្តាច់ Link)", en: "Insert Unlinked Section" },
+    pageSetup3Parts: { kh: "ទម្រង់ ៣ ផ្នែក (គម្រប | i, ii | 1, 2)", en: "3-Part Setup (Cover | i, ii | 1, 2)" },
+    pageNumRoman: { kh: "លេខរ៉ូម៉ាំង (i, ii, iii)", en: "Roman (i, ii, iii)" },
+    pageNumArabic: { kh: "លេខធម្មតា (1, 2, 3)", en: "Arabic (1, 2, 3)" },
+    pageNumRemove: { kh: "លុបលេខទំព័រ (គម្រប)", en: "Remove Number (Cover)" },
+    insertSectionNext: { kh: "បំបែក Section ថ្មី", en: "Insert Section" },
     unlinkSections: { kh: "ផ្តាច់ Link គ្រប់ Section", en: "Unlink All Sections" },
-    makePageLandscape: { kh: "ទំព័រផ្តេកតែ ១ ទំព័រ (Landscape)", en: "Single Landscape Page" },
+    makePageLandscape: { kh: "ទំព័រផ្តេក ១ ទំព័រ", en: "Single Landscape Page" },
 
     imgInLine: { kh: "ជាប់បន្ទាត់ (In Line)", en: "In Line (Lock)" },
-    imgTopBottom: { kh: "អក្សរលើ-ក្រោម (Top/Bot)", en: "Top & Bottom" },
-    imgSquare: { kh: "អក្សររុំជុំវិញ (Square)", en: "Square Wrap" },
-    imgFitPage: { kh: "សមទំព័រ (Fit Page)", en: "Fit to Page" },
-    imgFixAllDoc: { kh: "ជួសជុលរូបភាពទាំងឯកសារ (In Line + Fit)", en: "Fix All Images (In Line + Fit)" },
-    tableFixCurrent: { kh: "ជួសជុលតារាងនេះ (Header)", en: "Fix Current Table (Header)" },
-    tableFixAll: { kh: "ជួសជុលតារាងទាំងឯកសារ", en: "Fix All Tables" },
-    tableHeader2Rows: { kh: "ក្បាលតារាង ២ ជួរ", en: "Repeat 2 Header Rows" },
-    tableFitWindow: { kh: "តម្រឹមសមទំព័រ (100%)", en: "AutoFit Window (100%)" },
+    imgTopBottom: { kh: "អក្សរលើ-ក្រោម", en: "Top & Bottom" },
+    imgSquare: { kh: "រុំជុំវិញ / ឆ្វេង", en: "Square / Left Fit" },
+    imgFitPage: { kh: "សមទំព័រ (Fit)", en: "Fit to Page / Slide" },
+    imgFixAllDoc: { kh: "ជួសជុលរូបភាពទាំងអស់", en: "Fix All Images" },
+    tableFixCurrent: { kh: "ជួសជុលតារាងនេះ", en: "Fix Current Table" },
+    tableFixAll: { kh: "ជួសជុលតារាងទាំងអស់", en: "Fix All Tables" },
+    tableHeader2Rows: { kh: "ក្បាលតារាង ២ ជួរ", en: "2 Header Rows" },
+    tableFitWindow: { kh: "តម្រឹមសមទំព័រ 100%", en: "AutoFit 100%" },
 
-    toggleFontSync: { kh: "ផ្គូផ្គង Font ខ្មែរ + អង់គ្លេស & គម្លាតបន្ទាត់ថេរ", en: "Sync Khmer + EN Font & Fixed Line Spacing" },
-    compressImages: { kh: "បង្រួមទំហំរូបភាព (Compress)", en: "Compress Images" },
-    optimizeDoc: { kh: "បង្កើនល្បឿនឯកសារយឺត", en: "Optimize Large Doc Speed" },
-    macPortabilityGuide: { kh: "របៀប Embed Font & Export PDF លើ MacBook", en: "Embed Fonts & Export PDF Guide" },
-    lblFsKh: { kh: "Font ខ្មែរ:", en: "Khmer Font:" },
-    lblFsEn: { kh: "Font EN:", en: "EN Font:" },
-    lblFsLine: { kh: "បន្ទាត់ថេរ:", en: "Line Space:" },
-    applyFontSyncSel: { kh: "អនុវត្តលើ Selection", en: "Apply to Selection" },
-    applyFontSyncDoc: { kh: "ទូទាំងឯកសារ", en: "Entire Document" },
+    compressImages: { kh: "បង្រួមរូបភាព", en: "Compress Images" },
+    optimizeDoc: { kh: "បង្កើនល្បឿនឯកសារ", en: "Optimize Speed" },
+    macPortabilityGuide: { kh: "របៀប Embed Font & Export PDF", en: "Embed Fonts & Export PDF Guide" },
+    lblFsKh: { kh: "Font ខ្មែរ & ទំហំ (pt)", en: "Khmer Font & Size (pt)" },
+    lblFsEn: { kh: "Font អង់គ្លេស & ទំហំ (pt)", en: "English Font & Size (pt)" },
+    lblFsLine: { kh: "គម្លាតបន្ទាត់ថេរ", en: "Fixed Line Spacing" },
+    applyFontSyncSel: { kh: "អនុវត្តលើ Selection", en: "Apply Selection" },
+    applyFontSyncDoc: { kh: "ទូទាំងឯកសារ", en: "Apply All" },
 
     // Chart Modal
     chartModalTitle: { kh: "តារាងទិន្នន័យ Excel (កែលេខ & ចំណងជើងក្រាហ្វិក)", en: "Chart Data Table (Excel Sheet Editor)" },
@@ -115,9 +124,9 @@
     chartAddRow: { kh: "+ បន្ថែមជួរដេក", en: "+ Add Row" },
     chartAddCol: { kh: "+ បន្ថែមជួរឈរ", en: "+ Add Series" },
     chartInsertBtn: { kh: "បញ្ចូលក្រាហ្វិក (Insert Chart)", en: "Insert Chart" },
-    chartInsertSlideBtn: { kh: "បញ្ចូល Slide ក្រាហ្វិក Excel ដើម", en: "Insert Editable Native Chart Slide" },
+    chartInsertSlideBtn: { kh: "បញ្ចូល Slide ក្រាហ្វិក Excel ដើម", en: "Insert Native Chart Slide" },
     chartInsertCurSlideBtn: { kh: "បញ្ចូលលើ Slide បច្ចុប្បន្ន", en: "Insert on Current Slide" },
-    chartDownloadXlsx: { kh: "ទាញយក Excel (.xlsx)", en: "Download .xlsx" },
+    chartDownloadXlsx: { kh: "ទាញយក .xlsx", en: "Download .xlsx" },
     chartCancelBtn: { kh: "បិទ", en: "Close" }
   };
 
@@ -173,7 +182,6 @@
       if (!val) return;
       const ico = el.querySelector(".btn-ico");
       if (ico) {
-        // Preserve SVG icon at start, replace text node after it
         Array.from(el.childNodes).forEach(n => {
           if (n.nodeType === 3) el.removeChild(n);
         });
@@ -184,9 +192,9 @@
     });
 
     const phSearch = document.getElementById("visualSearchInput");
-    if (phSearch) phSearch.placeholder = t("🔍 ស្វែងរកគំរូក្រាហ្វិក (SWOT, Funnel, Pie)...", "🔍 Search templates (SWOT, Funnel, Pie)...");
+    if (phSearch) phSearch.placeholder = t("🔍 ស្វែងរកក្រាហ្វិក (SWOT, Funnel, Pie)...", "🔍 Search visuals (SWOT, Funnel, Pie)...");
     const phWa = document.getElementById("wordArtCustomText");
-    if (phWa) phWa.placeholder = t("✏️ អក្សរ WordArt (ទុកទទេដើម្បីប្រើលំនាំដើម)...", "✏️ Custom WordArt text (optional)...");
+    if (phWa) phWa.placeholder = t("✏️ អក្សរ WordArt (ទុកទទេប្រើលំនាំដើម)...", "✏️ Custom WordArt text (optional)...");
     const phPaste = document.getElementById("pasteFallbackInput");
     if (phPaste) phPaste.placeholder = t("Paste (Cmd+V) អត្ថបទពី Web ឬ PDF នៅទីនេះ រួចចុច «បញ្ចូលស្អាត»...", "Paste (Cmd+V) Web/PDF text here, then click Insert Clean...");
   }
@@ -200,5 +208,4 @@
     applyDomTranslations
   };
 })(window);
-
 

@@ -2,23 +2,117 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 17;
+  const CURRENT_MAC_VERSION = 18;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
-  let currentHost = null;
+  let currentHost = null; // "word" | "powerpoint" | null
+  let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
+  let activeTemplateCat = "all";
+  let templateSearchQuery = "";
+  let catalogMounted = false;
+  let eventsBound = false;
 
   function t(kh, en) {
     return window.VthoeurnMacI18n ? window.VthoeurnMacI18n.t(kh, en) : kh;
   }
 
+  function detectHostType() {
+    if (currentHost === "powerpoint" || currentHost === "word") return currentHost;
+
+    if (typeof Office !== "undefined") {
+      if (Office.context && Office.context.host) {
+        const h = String(Office.context.host).toLowerCase();
+        if (h.includes("powerpoint") || h.includes("presentation")) return "powerpoint";
+        if (h.includes("word") || h.includes("document")) return "word";
+      }
+      if (Office.context && Office.context.requirements && typeof Office.context.requirements.isSetSupported === "function") {
+        try {
+          if (Office.context.requirements.isSetSupported("PowerPointApi")) return "powerpoint";
+          if (Office.context.requirements.isSetSupported("WordApi")) return "word";
+        } catch (e) { /* ignore */ }
+      }
+    }
+
+    try {
+      const qp = (new URLSearchParams(window.location.search).get("host") || "").toLowerCase();
+      if (qp === "ppt" || qp === "powerpoint" || qp === "presentation") return "powerpoint";
+      if (qp === "word" || qp === "doc" || qp === "document") return "word";
+    } catch (e) { /* ignore */ }
+
+    if (previewHostOverride === "powerpoint" || previewHostOverride === "word") {
+      return previewHostOverride;
+    }
+
+    if (typeof PowerPoint !== "undefined" && typeof Word === "undefined") return "powerpoint";
+    if (typeof Word !== "undefined" && typeof PowerPoint === "undefined") return "word";
+    return "unknown";
+  }
+
   function isPowerPoint() {
-    return currentHost === Office.HostType.PowerPoint || (typeof Office !== "undefined" && Office.context && Office.context.host === Office.HostType.PowerPoint);
+    return detectHostType() === "powerpoint";
+  }
+
+  function isWordHost() {
+    return detectHostType() === "word";
   }
 
   function setStatus(msg, type) {
     const el = document.getElementById("statusBar");
-    if (!el) return;
-    el.textContent = msg;
-    el.className = "status-bar" + (type ? " " + type : "");
+    const dock = el ? el.closest(".status-dock") : null;
+    if (el) el.textContent = msg;
+    if (dock) {
+      dock.className = "status-dock" + (type ? " " + type : "");
+    }
+  }
+
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      const active = btn.getAttribute("data-tab") === tabName;
+      btn.classList.toggle("active", active);
+      btn.setAttribute("aria-selected", active ? "true" : "false");
+    });
+    document.querySelectorAll(".tab-pane").forEach(pane => {
+      pane.classList.toggle("active", pane.getAttribute("data-pane") === tabName);
+    });
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function applyHostChrome() {
+    const host = detectHostType();
+    document.body.setAttribute("data-host", host);
+
+    const badge = document.getElementById("hostBadge");
+    const tabIco = document.getElementById("tabTemplatesIco");
+    const tabLbl = document.getElementById("tabTemplatesLbl");
+    const tplHeading = document.getElementById("khmerTemplatesHeading");
+
+    if (host === "powerpoint") {
+      if (badge) badge.textContent = "PowerPoint v" + CURRENT_MAC_VERSION;
+      if (tabIco) tabIco.textContent = "🎞️";
+      if (tabLbl) {
+        tabLbl.setAttribute("data-i18n", "tabSlides");
+        tabLbl.textContent = t("គំរូ Slide", "Slides");
+      }
+      if (tplHeading) {
+        tplHeading.setAttribute("data-i18n", "secSlideThemesOnly");
+        tplHeading.textContent = t("គំរូ Slide ហូលខ្មែរ (75 ម៉ូដ)", "Khmer Hol Slide Themes (75)");
+      }
+    } else if (host === "word") {
+      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION;
+      if (tabIco) tabIco.textContent = "📘";
+      if (tabLbl) {
+        tabLbl.setAttribute("data-i18n", "tabCoverbook");
+        tabLbl.textContent = t("Coverbook", "Coverbook");
+      }
+      if (tplHeading) {
+        tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (30 ម៉ូដ)", "School Coverbooks (30 Templates)");
+      }
+    } else {
+      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
+      if (tabIco) tabIco.textContent = "📘";
+      if (tabLbl) tabLbl.textContent = t("គំរូ", "Templates");
+      if (tplHeading) tplHeading.textContent = t("កំពុងភ្ជាប់កម្មវិធី Office...", "Connecting to Office...");
+    }
   }
 
   async function checkMacAutoUpdate(manual) {
@@ -31,7 +125,7 @@
         const key = "vthoeurn_reloaded_v" + remoteVer;
         if (manual || !sessionStorage.getItem(key)) {
           sessionStorage.setItem(key, "1");
-          setStatus(t("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "Updating to v" + remoteVer + "..."), "ok");
+          setStatus(t("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "Updating to v" + remoteVer + "..."), "busy");
           const url = new URL(window.location.href);
           url.searchParams.set("v", String(remoteVer));
           url.searchParams.set("t", String(Date.now()));
@@ -51,10 +145,12 @@
   }
 
   function initIconsAndEvents() {
+    applyHostChrome();
     if (window.VthoeurnIcons) {
       window.VthoeurnIcons.decorateAll();
     }
-    if (window.VthoeurnVisualCatalog) {
+    if (!catalogMounted && window.VthoeurnVisualCatalog) {
+      catalogMounted = true;
       window.VthoeurnVisualCatalog.renderVisualCatalogUI((tplKey, customWaText) => {
         insertTemplate(tplKey, customWaText);
       });
@@ -62,10 +158,12 @@
     renderKhmerTemplatesUI();
     if (window.VthoeurnMacI18n) {
       window.VthoeurnMacI18n.setLang(window.VthoeurnMacI18n.getLang());
+      applyHostChrome();
       if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
         window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
       }
     }
+    bindEvents();
   }
 
   if (document.readyState === "loading") {
@@ -74,21 +172,29 @@
     initIconsAndEvents();
   }
 
-  Office.onReady(function (info) {
-    currentHost = info.host;
-    initIconsAndEvents();
-    if (info.host === Office.HostType.Word) {
-      setStatus(t("បានភ្ជាប់ជាមួយ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
-    } else if (info.host === Office.HostType.PowerPoint) {
-      setStatus(t("បានភ្ជាប់ជាមួយ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
-    } else {
-      setStatus(t("រួចរាល់សម្រាប់ Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")", "Ready for Word & PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
-    }
-    bindEvents();
-    checkMacAutoUpdate(false);
-  });
+  if (typeof Office !== "undefined" && typeof Office.onReady === "function") {
+    Office.onReady(function (info) {
+      if (info && info.host) {
+        const h = String(info.host).toLowerCase();
+        if (h.includes("powerpoint") || info.host === Office.HostType.PowerPoint) {
+          currentHost = "powerpoint";
+        } else if (h.includes("word") || info.host === Office.HostType.Word) {
+          currentHost = "word";
+        }
+      }
+      activeTemplateCat = "all";
+      initIconsAndEvents();
+      if (currentHost === "word") {
+        setStatus(t("បានភ្ជាប់ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
+      } else if (currentHost === "powerpoint") {
+        setStatus(t("បានភ្ជាប់ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
+      } else {
+        setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ (v" + CURRENT_MAC_VERSION + ")", "Ready to use (v" + CURRENT_MAC_VERSION + ")"), "ok");
+      }
+      checkMacAutoUpdate(false);
+    });
+  }
 
-  let eventsBound = false;
   function bindEvents() {
     if (eventsBound) return;
     eventsBound = true;
@@ -98,16 +204,43 @@
       reloadBtn.addEventListener("click", () => checkMacAutoUpdate(true));
     }
 
+    const statusBar = document.getElementById("statusBar");
+    if (statusBar) {
+      statusBar.addEventListener("click", () => {
+        const dock = statusBar.closest(".status-dock");
+        if (dock) dock.classList.toggle("expanded");
+      });
+    }
+
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        switchTab(btn.getAttribute("data-tab") || "home");
+      });
+    });
+
+    document.querySelectorAll(".acc-toggle").forEach(hdr => {
+      hdr.addEventListener("click", () => {
+        const card = hdr.closest(".acc-card");
+        if (!card) return;
+        const isCollapsed = card.classList.toggle("collapsed");
+        hdr.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+        const chev = hdr.querySelector(".acc-chev");
+        if (chev) chev.textContent = isCollapsed ? "▸" : "▾";
+      });
+    });
+
     document.querySelectorAll(".lang-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         const lang = btn.getAttribute("data-lang") || "kh";
         if (window.VthoeurnMacI18n) {
           window.VthoeurnMacI18n.setLang(lang);
         }
+        applyHostChrome();
+        renderKhmerTemplatesUI();
         if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
           window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
         }
-        setStatus(t("បានប្តូរភាសា (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
+        setStatus(t("បានប្តូរភាសារួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
       });
     });
 
@@ -285,6 +418,7 @@
         // Clipboard permission blocked in WebView; show clean inline paste box
       }
     }
+    switchTab("home");
     const box = document.getElementById("pasteFallbackBox");
     box.classList.remove("hidden");
     const ta = document.getElementById("pasteFallbackInput");
@@ -780,77 +914,207 @@
     const mount = document.getElementById("khmerTemplatesMount");
     if (!mount || !window.VthoeurnKhmerTemplates) return;
     const kt = window.VthoeurnKhmerTemplates;
-    const isPpt = isPowerPoint();
-    const isWord = currentHost === Office.HostType.Word;
+    const host = detectHostType();
+    const fmt = (lbl) => (window.VthoeurnMacI18n ? window.VthoeurnMacI18n.formatMixedLabel(lbl) : lbl);
 
-    let html = "";
-    if (isPpt || !isWord) {
+    // If opened outside Office in a plain browser with no host param, show a clean preview selector
+    if (host === "unknown") {
+      mount.innerHTML = `
+        <div class="browser-host-switch">
+          <span>${t("ជ្រើសរើសកម្មវិធីដើម្បីមើលគំរូ៖", "Preview templates for:")}</span>
+          <button type="button" class="btn btn-primary" id="btnPrevWord">Word (Coverbook)</button>
+          <button type="button" class="btn btn-accent" id="btnPrevPpt">PowerPoint (Slides)</button>
+        </div>
+        <div class="tpl-empty">${t("នៅលើ MacBook Word នឹងបង្ហាញតែ Coverbook • PowerPoint នឹងបង្ហាញតែ គំរូ Slide។", "In Word: Coverbooks only • In PowerPoint: Slide Themes only.")}</div>
+      `;
+      const bw = document.getElementById("btnPrevWord");
+      const bp = document.getElementById("btnPrevPpt");
+      if (bw) bw.onclick = () => { previewHostOverride = "word"; activeTemplateCat = "all"; applyHostChrome(); renderKhmerTemplatesUI(); };
+      if (bp) bp.onclick = () => { previewHostOverride = "powerpoint"; activeTemplateCat = "all"; applyHostChrome(); renderKhmerTemplatesUI(); };
+      return;
+    }
+
+    // STRICT SEPARATION (matching Windows):
+    // - PowerPoint: ONLY Slide Themes (75) — NEVER Coverbooks!
+    // - Word: ONLY Coverbooks (30) — NEVER Slide Themes!
+    if (host === "powerpoint") {
       const slideCats = [
-        ["admin", t("១. គំរូ Slide រដ្ឋបាល & ច្បាប់ (+15)", "1. Slide Themes: Admin & Law (+15)")],
-        ["econ", t("២. គំរូ Slide សេដ្ឋកិច្ច & អាជីវកម្ម (+15)", "2. Slide Themes: Econ & Business (+15)")],
-        ["acad", t("៣. គំរូ Slide សិក្សា & ស្រាវជ្រាវ (+15)", "3. Slide Themes: Academic & Research (+15)")],
-        ["tech", t("៤. គំរូ Slide បច្ចេកវិទ្យា & ទំនើប (+15)", "4. Slide Themes: Tech & Modern (+15)")],
-        ["royal", t("៥. គំរូ Slide ហូលប្រពៃណី & ពិសេស (+15)", "5. Slide Themes: Royal Heritage (+15)")]
+        ["all", t("ទាំងអស់ (75)", "All (75)")],
+        ["admin", t("រដ្ឋបាល (15)", "Admin (15)")],
+        ["econ", t("សេដ្ឋកិច្ច (15)", "Econ (15)")],
+        ["acad", t("សិក្សា (15)", "Academic (15)")],
+        ["tech", t("បច្ចេកវិទ្យា (15)", "Tech (15)")],
+        ["royal", t("ប្រពៃណី (15)", "Heritage (15)")]
       ];
-      slideCats.forEach(([catKey, catLabel], ci) => {
-        const items = kt.SLIDE_THEMES.filter(s => s.cat === catKey);
-        html += `<div class="sub-group${ci > 0 ? " vis-collapsed" : ""}">
-          <div class="vis-acc-hdr"><span class="vis-grp-title">${catLabel}</span><span class="vis-chev">▾</span></div>
-          <div class="btn-grid-2">`;
-        items.forEach(s => {
-          html += `<button class="btn vis-item" data-slide-tpl="${s.id}"><span class="vis-dot" style="background:linear-gradient(135deg,${s.dk},${s.acc})"></span><span class="vis-lbl">${s.label}</span></button>`;
-        });
-        html += `</div></div>`;
-      });
-    }
-    if (isWord || !isPpt) {
-      html += `<div class="sub-group">
-        <div class="vis-acc-hdr"><span class="vis-grp-title">${t("គម្រប Coverbook សាលា ៣០ ម៉ូដ (មានអក្សរគំរូស្រាប់)", "30 School Coverbooks (Sample Text)")}</span><span class="vis-chev">▾</span></div>
-        <div class="btn-grid-2">`;
-      kt.COVER_BOOKS.forEach(c => {
-        const bg = (c.ly === 1) ? c.paper : c.prim;
-        html += `<button class="btn vis-item" data-cover-tpl="${c.id}"><span class="vis-dot" style="background:${bg};border:2px solid ${c.acc}"></span><span class="vis-lbl">${c.label}</span></button>`;
-      });
-      html += `</div></div>`;
-    }
-    mount.innerHTML = html;
+      if (!slideCats.some(([k]) => k === activeTemplateCat)) activeTemplateCat = "all";
 
-    mount.querySelectorAll("[data-slide-tpl]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const id = btn.getAttribute("data-slide-tpl");
-        try {
-          setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ...", "Applying Khmer Hol Slide Template..."));
-          const msg = await kt.insertSlideThemeMac(id);
-          setStatus(msg, "ok");
-        } catch (err) {
-          setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+      const q = (templateSearchQuery || "").trim().toLowerCase();
+      const filtered = kt.SLIDE_THEMES.filter(s => {
+        const catOk = activeTemplateCat === "all" || s.cat === activeTemplateCat;
+        const qOk = !q || s.label.toLowerCase().includes(q) || s.cat.includes(q);
+        return catOk && qOk;
+      });
+
+      const cardsHtml = filtered.length > 0
+        ? filtered.map(s => `
+          <button type="button" class="tpl-card" data-slide-tpl="${s.id}">
+            <span class="thumb-slide" style="background:linear-gradient(135deg,${s.lt},${s.accSoft}44);border-color:${s.acc}">
+              <span class="thumb-slide-bar" style="background:${s.dk2}"></span>
+              <span class="thumb-slide-accent" style="background:${s.acc}"></span>
+              <span class="thumb-slide-body" style="background:${s.dk}"></span>
+            </span>
+            <span class="tpl-meta">
+              <span class="tpl-title">${fmt(s.label)}</span>
+              <span class="tpl-sub">${t("46 ទំព័រ • កែអក្សរ & លុប Shapes បាន", "46 slides • fully editable")}</span>
+            </span>
+            <span class="tpl-apply-tag">${t("ប្រើ", "Apply")}</span>
+          </button>`).join("")
+        : `<div class="tpl-empty">${t("រកមិនឃើញគំរូ Slide ដែលត្រូវគ្នាទេ", "No matching slide themes")}</div>`;
+
+      mount.innerHTML = `
+        <p class="tpl-summary">${t("ជ្រើសរើសគំរូ Slide ហូលខ្មែរណាមួយដើម្បីបញ្ចូលឈុត 46 ទំព័រចូល PowerPoint ដោយស្វ័យប្រវត្តិ។", "Pick any Khmer Hol theme to insert a 46-slide editable deck into PowerPoint.")}</p>
+        <div class="search-stack">
+          <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគំរូ Slide (ឈាមជ្រូក, ខៀវ, មាស, ទំនើប)...", "🔍 Search slide themes (Navy, Gold, Royal)...")}" />
+        </div>
+        <div class="chip-bar">
+          ${slideCats.map(([k, lbl]) => `<button type="button" class="chip-btn${activeTemplateCat === k ? " active" : ""}" data-tpl-cat="${k}">${lbl}</button>`).join("")}
+        </div>
+        <div class="tpl-list">${cardsHtml}</div>
+      `;
+
+      const inp = document.getElementById("tplSearchInput");
+      if (inp) {
+        inp.addEventListener("input", () => {
+          templateSearchQuery = inp.value;
+          renderKhmerTemplatesUI();
+          const nextInp = document.getElementById("tplSearchInput");
+          if (nextInp) {
+            nextInp.focus();
+            nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
+          }
+        });
+      }
+
+      mount.querySelectorAll("[data-tpl-cat]").forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeTemplateCat = chip.getAttribute("data-tpl-cat") || "all";
+          renderKhmerTemplatesUI();
+        });
+      });
+
+      mount.querySelectorAll("[data-slide-tpl]").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.getAttribute("data-slide-tpl");
+          btn.classList.add("is-loading");
+          try {
+            setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ (46 ទំព័រ)...", "Creating Khmer Hol Slide Deck (46 slides)..."), "busy");
+            const msg = await kt.insertSlideThemeMac(id);
+            setStatus(msg, "ok");
+          } catch (err) {
+            setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+          } finally {
+            btn.classList.remove("is-loading");
+          }
+        });
+      });
+      return;
+    }
+
+    // WORD HOST: Coverbooks ONLY (30 school coverbooks in 5 color groups)
+    const coverCats = [
+      ["all", t("ទាំងអស់ (30)", "All (30)")],
+      ["classic", t("ឈាមជ្រូក (6)", "Maroon (6)")],
+      ["royal", t("ខៀវរាជវង្ស (6)", "Navy (6)")],
+      ["emerald", t("បៃតង (6)", "Emerald (6)")],
+      ["gold", t("មាសប្រាសាទ (6)", "Gold (6)")],
+      ["modern", t("ទំនើប (6)", "Modern (6)")]
+    ];
+    if (!coverCats.some(([k]) => k === activeTemplateCat)) activeTemplateCat = "all";
+
+    const q = (templateSearchQuery || "").trim().toLowerCase();
+    const filtered = kt.COVER_BOOKS.filter(c => {
+      const catOk = activeTemplateCat === "all" || c.cat === activeTemplateCat;
+      const qOk = !q || c.label.toLowerCase().includes(q) || c.cat.includes(q);
+      return catOk && qOk;
+    });
+
+    const cardsHtml = filtered.length > 0
+      ? filtered.map(c => {
+          const bg = (c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper;
+          const borderCol = c.acc;
+          const innerBorder = (c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`;
+          return `
+          <button type="button" class="tpl-card" data-cover-tpl="${c.id}">
+            <span class="thumb-cover" style="background:${bg};border-color:${borderCol}">
+              ${c.ly === 3 ? `<span style="position:absolute;top:0;bottom:0;left:0;width:8px;background:${c.prim};border-right:1.5px solid ${c.acc}"></span>` : ""}
+              ${c.ly === 5 ? `<span style="position:absolute;top:0;left:0;right:0;height:14px;background:${c.prim};border-bottom:1.5px solid ${c.acc}"></span>` : ""}
+              <span class="thumb-cover-inner" style="border:${innerBorder}">
+                <span class="thumb-cover-crest" style="background:${c.acc}"></span>
+                <span class="thumb-cover-line" style="background:${c.txt}"></span>
+                <span class="thumb-cover-line" style="background:${c.acc};width:12px"></span>
+              </span>
+            </span>
+            <span class="tpl-meta">
+              <span class="tpl-title">${fmt(c.label)}</span>
+              <span class="tpl-sub">${t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")}</span>
+            </span>
+            <span class="tpl-apply-tag">${t("ដាក់", "Insert")}</span>
+          </button>`;
+        }).join("")
+      : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
+
+    mount.innerHTML = `
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ (ចុចគំរូថ្មីនឹងប្តូរជំនួសគំរូចាស់)។", "Pick any School Coverbook to insert on Page 1 of Word (picking another replaces the previous cover).")}</p>
+      <div class="search-stack">
+        <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
+      </div>
+      <div class="chip-bar">
+        ${coverCats.map(([k, lbl]) => `<button type="button" class="chip-btn${activeTemplateCat === k ? " active" : ""}" data-tpl-cat="${k}">${lbl}</button>`).join("")}
+      </div>
+      <div class="tpl-list">${cardsHtml}</div>
+    `;
+
+    const inp = document.getElementById("tplSearchInput");
+    if (inp) {
+      inp.addEventListener("input", () => {
+        templateSearchQuery = inp.value;
+        renderKhmerTemplatesUI();
+        const nextInp = document.getElementById("tplSearchInput");
+        if (nextInp) {
+          nextInp.focus();
+          nextInp.setSelectionRange(nextInp.value.length, nextInp.value.length);
         }
+      });
+    }
+
+    mount.querySelectorAll("[data-tpl-cat]").forEach(chip => {
+      chip.addEventListener("click", () => {
+        activeTemplateCat = chip.getAttribute("data-tpl-cat") || "all";
+        renderKhmerTemplatesUI();
       });
     });
 
     mount.querySelectorAll("[data-cover-tpl]").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-cover-tpl");
+        btn.classList.add("is-loading");
         try {
-          setStatus(t("កំពុងបង្កើតគម្រប Coverbook...", "Inserting School Coverbook..."));
+          setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook on Page 1..."), "busy");
           const msg = await kt.insertCoverBookMac(id);
           setStatus(msg, "ok");
         } catch (err) {
           setStatus(t("កំហុស៖ ", "Error: ") + (err && err.message ? err.message : String(err)), "error");
+        } finally {
+          btn.classList.remove("is-loading");
         }
       });
     });
   }
 
   function openQuickChartsPicker() {
-    const chartGroup = document.querySelector('.sub-group[data-vis-kind="chart"]');
-    if (chartGroup) {
-      const grid = chartGroup.querySelector("[class*='btn-grid']");
-      const chev = chartGroup.querySelector(".vis-chev");
-      if (grid) grid.classList.remove("hidden");
-      if (chev) chev.textContent = "▾";
-      chartGroup.scrollIntoView({ behavior: "smooth", block: "center" });
-    }
+    switchTab("visual");
+    const chartChip = document.querySelector('#visualChipBar [data-vis-filter="chart"]');
+    if (chartChip) chartChip.click();
     if (window.VthoeurnVisualCatalog) {
       const defChart = window.VthoeurnVisualCatalog.BY_ID["ch_colClassic"]
         || window.VthoeurnVisualCatalog.ITEMS.find(it => it.kind === "chart");
@@ -858,8 +1122,43 @@
     }
   }
 
+  function openFontSyncInTools() {
+    switchTab("tools");
+    const card = document.getElementById("fontSyncCard");
+    if (card) {
+      card.classList.remove("collapsed");
+      const hdr = card.querySelector(".acc-toggle");
+      const chev = card.querySelector(".acc-chev");
+      if (hdr) hdr.setAttribute("aria-expanded", "true");
+      if (chev) chev.textContent = "▾";
+      setTimeout(() => card.scrollIntoView({ behavior: "smooth", block: "center" }), 60);
+    }
+  }
+
   async function handleAction(action) {
     try {
+      if (action === "openTemplatesTab") {
+        switchTab("templates");
+        return;
+      }
+      if (action === "toggleFontSyncHome") {
+        openFontSyncInTools();
+        return;
+      }
+      if (action === "qCharts") {
+        openQuickChartsPicker();
+        return;
+      }
+      if (action === "charCustom") {
+        const box = document.getElementById("customPtBox");
+        if (box) box.classList.toggle("hidden");
+        return;
+      }
+      if (action === "smartPaste") {
+        await runSmartPaste();
+        return;
+      }
+
       if (isPowerPoint()) {
         let msg = null;
         switch (action) {
@@ -870,7 +1169,6 @@
           case "char-0.5": msg = await VthoeurnPptMac.runCharSpacing(-0.5, null); break;
           case "char+0.5": msg = await VthoeurnPptMac.runCharSpacing(0.5, null); break;
           case "char0": msg = await VthoeurnPptMac.runCharSpacing(0, 0); break;
-          case "charCustom": document.getElementById("customPtBox").classList.toggle("hidden"); return;
 
           case "justify": msg = await VthoeurnPptMac.runAlignOrJustify("justify"); break;
           case "alignLeft": msg = await VthoeurnPptMac.runAlignOrJustify("alignLeft"); break;
@@ -890,7 +1188,6 @@
 
           case "cleanAISel": msg = await VthoeurnPptMac.runCleanAI(false); break;
           case "cleanAIDoc": msg = await VthoeurnPptMac.runCleanAI(true); break;
-          case "smartPaste": await runSmartPaste(); return;
           case "mergePdfLines": msg = await VthoeurnPptMac.runMergePdfLines(); break;
 
           case "mathSel": msg = await VthoeurnPptMac.runMathConvert(false); break;
@@ -926,8 +1223,7 @@
           case "tableHeader2Rows": msg = await VthoeurnPptMac.runFixTables("fix2", false); break;
           case "tableFitWindow": msg = await VthoeurnPptMac.runFixTables("fitWindow", false); break;
 
-          case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); return;
-          case "qCharts": openQuickChartsPicker(); return;
+          case "toggleFontSync": openFontSyncInTools(); return;
           case "compressImages": msg = "លើ Mac PowerPoint៖ File → Compress Pictures ដើម្បីបង្រួមទំហំរូបភាព"; break;
           case "optimizeDoc": msg = await VthoeurnPptMac.runOptimize(); break;
           case "macPortabilityGuide": msg = "លើ Mac PowerPoint៖ Preferences → Save (Embed fonts) ឬ File → Export → PDF"; break;
@@ -944,7 +1240,6 @@
         case "char-0.5": await runCharSpacing(-10, null); break;
         case "char+0.5": await runCharSpacing(10, null); break;
         case "char0": await runCharSpacing(0, 0); break;
-        case "charCustom": document.getElementById("customPtBox").classList.toggle("hidden"); break;
 
         case "justify": await runOoxmlTransform(false, VthoeurnOoxml.justifyKhmerOoxml, "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត!"); break;
         case "alignLeft": await runAlignLeft(); break;
@@ -964,7 +1259,6 @@
 
         case "cleanAISel": await runOoxmlTransform(false, VthoeurnOoxml.cleanAIOoxml, "បានលុប Format AI និងរក្សាពណ៌/Shapes រួចរាល់!"); break;
         case "cleanAIDoc": await runOoxmlTransform(true, VthoeurnOoxml.cleanAIOoxml, "បានសម្អាត Format AI ទូទាំងឯកសាររួចរាល់!"); break;
-        case "smartPaste": await runSmartPaste(); break;
         case "mergePdfLines": await runMergePdfLines(); break;
 
         case "mathSel": await runMathConvert(false); break;
@@ -1000,8 +1294,7 @@
         case "tableHeader2Rows": await runTableFix("fix2", false, "បានដាក់ក្បាលតារាង ២ ជួរ"); break;
         case "tableFitWindow": await runTableFix("fitWindow", false, "បានតម្រឹមតារាងសមទំព័រ 100%"); break;
 
-        case "toggleFontSync": document.getElementById("fontSyncBox").classList.toggle("hidden"); break;
-        case "qCharts": openQuickChartsPicker(); break;
+        case "toggleFontSync": openFontSyncInTools(); break;
         case "compressImages": await runCompressImages(); break;
         case "optimizeDoc": await runOptimizeDoc(); break;
         case "macPortabilityGuide":
@@ -1013,6 +1306,7 @@
     }
   }
 })();
+
 
 
 

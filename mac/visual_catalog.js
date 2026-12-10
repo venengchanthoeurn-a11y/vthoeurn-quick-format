@@ -613,21 +613,28 @@
     const fmt = (lbl) => (i18n ? i18n.formatMixedLabel(lbl) : lbl);
 
     const groups = [
-      { kind: "smartart", title: t("SmartArt & Flowchart (37)", "SmartArt & Flowchart (37)"), cols: 2 },
-      { kind: "chart", title: t("Chart ស្អាតៗ (+តារាង Excel) (36)", "Charts (+Excel Data Table) (36)"), cols: 3 },
-      { kind: "shape", title: t("Shape & Callout (56)", "Shapes & Callouts (56)"), cols: 2 },
-      { kind: "icon", title: t("Icons វិជ្ជាជីវៈ (48)", "Professional Icons (48)"), cols: 4 },
-      { kind: "wordart", title: t("WordArt ទំនើប (35)", "Modern WordArt (35)"), cols: 2 }
+      { kind: "smartart", chipKh: "SmartArt", chipEn: "SmartArt", title: t("SmartArt & Flowchart (37)", "SmartArt & Flowchart (37)"), cols: 2 },
+      { kind: "chart", chipKh: "Chart", chipEn: "Chart", title: t("Chart ស្អាតៗ (+Excel) (36)", "Charts (+Excel Data) (36)"), cols: 2 },
+      { kind: "shape", chipKh: "Shape", chipEn: "Shape", title: t("Shape & Callout (56)", "Shapes & Callouts (56)"), cols: 2 },
+      { kind: "icon", chipKh: "Icons", chipEn: "Icons", title: t("Icons វិជ្ជាជីវៈ (48)", "Professional Icons (48)"), cols: 4 },
+      { kind: "wordart", chipKh: "WordArt", chipEn: "WordArt", title: t("WordArt ទំនើប (35)", "Modern WordArt (35)"), cols: 2 }
     ];
 
+    let activeFilter = "all";
+
     container.innerHTML = `
-      <div class="row" style="margin-bottom:8px;">
-        <input id="visualSearchInput" type="text" placeholder="${t("🔍 ស្វែងរកគំរូក្រាហ្វិក (SWOT, Funnel, Pie)...", "🔍 Search templates (SWOT, Funnel, Pie)...")}" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
+      <div class="search-stack">
+        <input id="visualSearchInput" class="search-inp" type="text" placeholder="${t("🔍 ស្វែងរកក្រាហ្វិក (SWOT, Funnel, Pie)...", "🔍 Search visuals (SWOT, Funnel, Pie)...")}" />
+        <input id="wordArtCustomText" class="search-inp" type="text" placeholder="${t("✏️ អក្សរ WordArt (ទុកទទេប្រើលំនាំដើម)...", "✏️ Custom WordArt text (optional)...")}" />
       </div>
-      <div class="row" style="margin-bottom:8px;">
-        <input id="wordArtCustomText" type="text" placeholder="${t("✏️ អក្សរ WordArt (ទុកទទេដើម្បីប្រើលំនាំដើម)...", "✏️ Custom WordArt text (optional)...")}" style="width:100%;padding:6px 8px;border:1px solid #cbd5e1;border-radius:6px;font-size:11.5px;" />
+      <div class="chip-bar" id="visualChipBar">
+        <button type="button" class="chip-btn active" data-vis-filter="all">${t("ទាំងអស់ (212)", "All (212)")}</button>
+        ${groups.map(g => `<button type="button" class="chip-btn" data-vis-filter="${g.kind}">${t(g.chipKh, g.chipEn)}</button>`).join("")}
       </div>
+      <div id="visualGroupsWrap"></div>
     `;
+
+    const wrap = document.getElementById("visualGroupsWrap");
 
     groups.forEach((grp, idx) => {
       const sub = document.createElement("div");
@@ -648,10 +655,11 @@
 
       list.forEach(it => {
         const btn = document.createElement("button");
-        btn.className = "btn vis-item";
+        btn.type = "button";
+        btn.className = "btn vis-item" + (it.kind === "icon" ? " vis-item-icon" : "");
         btn.setAttribute("data-tpl", it.id);
         btn.setAttribute("data-raw-label", it.label);
-        btn.setAttribute("data-label", (it.label + " " + (it.title || "")).toLowerCase());
+        btn.setAttribute("data-label", (it.label + " " + (it.title || "") + " " + it.kind).toLowerCase());
         const dotColor = bgrToCss(it.c1);
         const icoSpan = it.kind === "icon"
           ? `<span class="vis-ico-pill" style="background:${dotColor}">${it.glyph}</span>`
@@ -666,28 +674,53 @@
 
       sub.appendChild(header);
       sub.appendChild(grid);
-      container.appendChild(sub);
+      wrap.appendChild(sub);
     });
+
+    function applyFilterAndSearch() {
+      const searchInp = document.getElementById("visualSearchInput");
+      const q = searchInp ? searchInp.value.trim().toLowerCase() : "";
+      wrap.querySelectorAll(".sub-group").forEach(sg => {
+        const kind = sg.getAttribute("data-vis-kind");
+        const grid = sg.querySelector("[class*='btn-grid']");
+        const chev = sg.querySelector(".vis-chev");
+        const kindMatches = activeFilter === "all" || activeFilter === kind;
+        if (!kindMatches) {
+          sg.classList.add("hidden");
+          return;
+        }
+        sg.classList.remove("hidden");
+        let matches = 0;
+        sg.querySelectorAll(".vis-item").forEach(b => {
+          const ok = !q || (b.getAttribute("data-label") || "").includes(q);
+          b.style.display = ok ? "" : "none";
+          if (ok) matches++;
+        });
+        if (q) {
+          sg.classList.toggle("hidden", matches === 0);
+          if (grid) grid.classList.toggle("hidden", matches === 0);
+          if (chev) chev.textContent = matches > 0 ? "▾" : "▸";
+        } else if (activeFilter !== "all") {
+          if (grid) grid.classList.remove("hidden");
+          if (chev) chev.textContent = "▾";
+        }
+      });
+    }
+
+    const chipBar = document.getElementById("visualChipBar");
+    if (chipBar) {
+      chipBar.querySelectorAll(".chip-btn").forEach(chip => {
+        chip.addEventListener("click", () => {
+          activeFilter = chip.getAttribute("data-vis-filter") || "all";
+          chipBar.querySelectorAll(".chip-btn").forEach(c => c.classList.toggle("active", c === chip));
+          applyFilterAndSearch();
+        });
+      });
+    }
 
     const searchInp = document.getElementById("visualSearchInput");
     if (searchInp) {
-      searchInp.addEventListener("input", () => {
-        const q = searchInp.value.trim().toLowerCase();
-        container.querySelectorAll(".sub-group").forEach(sg => {
-          const grid = sg.querySelector("[class*='btn-grid']");
-          const chev = sg.querySelector(".vis-chev");
-          let matches = 0;
-          sg.querySelectorAll(".vis-item").forEach(b => {
-            const ok = !q || (b.getAttribute("data-label") || "").includes(q);
-            b.style.display = ok ? "" : "none";
-            if (ok) matches++;
-          });
-          if (q) {
-            grid.classList.toggle("hidden", matches === 0);
-            if (chev) chev.textContent = matches > 0 ? "▾" : "▸";
-          }
-        });
-      });
+      searchInp.addEventListener("input", applyFilterAndSearch);
     }
   }
 
@@ -697,11 +730,14 @@
     const t = (kh, en) => i18n.t(kh, en);
     const titles = {
       smartart: t("SmartArt & Flowchart (37)", "SmartArt & Flowchart (37)"),
-      chart: t("Chart ស្អាតៗ (+តារាង Excel) (36)", "Charts (+Excel Data Table) (36)"),
+      chart: t("Chart ស្អាតៗ (+Excel) (36)", "Charts (+Excel Data) (36)"),
       shape: t("Shape & Callout (56)", "Shapes & Callouts (56)"),
       icon: t("Icons វិជ្ជាជីវៈ (48)", "Professional Icons (48)"),
       wordart: t("WordArt ទំនើប (35)", "Modern WordArt (35)")
     };
+    const allChip = document.querySelector('#visualChipBar [data-vis-filter="all"]');
+    if (allChip) allChip.textContent = t("ទាំងអស់ (212)", "All (212)");
+
     document.querySelectorAll(".sub-group[data-vis-kind]").forEach(sg => {
       const k = sg.getAttribute("data-vis-kind");
       const titleEl = sg.querySelector(".vis-grp-title");
