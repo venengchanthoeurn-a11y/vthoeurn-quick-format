@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>23.0.0.0</Version>
+  <Version>24.0.0.0</Version>
   <ProviderName>V-thoeurn</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="V-thoeurn (Quick Format)" />
-  <Description DefaultValue="V-thoeurn (Quick Format) v23 for Word &amp; PowerPoint on MacBook &amp; Windows: 100 Khmer Hol &amp; Kbach Slide Templates (46 pages each), 70 Coverbooks, Smart Khmer Justify, Clean AI &amp; Paste, Math Equations, TOC/Agenda, Language Switcher, and Interactive Excel Charts." />
+  <Description DefaultValue="V-thoeurn (Quick Format) v24: Auto Format Thesis, 100 Khmer Slides, 73 Coverbooks &amp; 212 Visuals." />
   <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
@@ -119,7 +119,7 @@
         <bt:String id="Vthoeurn.ButtonLabel" DefaultValue="Quick Format" />
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GetStarted.Description" DefaultValue="Open V-thoeurn (Quick Format) in Word or PowerPoint to fix Khmer spacing, clean AI/PDF paste, convert math equations, build TOC/Agenda, and insert 212 Visual Pro graphics." />
+        <bt:String id="GetStarted.Description" DefaultValue="Open V-thoeurn (Quick Format) for Auto Format Thesis, 100 Khmer Slides, 73 Coverbooks, Smart Justify &amp; Math AI." />
         <bt:String id="Vthoeurn.ButtonTooltip" DefaultValue="Open V-thoeurn (Quick Format) panel for Word &amp; PowerPoint." />
       </bt:LongStrings>
     </Resources>

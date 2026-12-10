@@ -2566,11 +2566,31 @@
           if (i < 6) {
             ins(makeThesisParagraphEl(doc, "សូមបំពេញខ្លឹមសារ " + THESIS_FRONT_TITLES[i] + " នៅទីនេះ...", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
           } else {
-            // Section break paragraph after មាតិកា
             ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }));
           }
         }
         // Section 3: Sample Chapter 1 + References
+        ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
+        ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
+        ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
+        ins(makeThesisParagraphEl(doc, "១.១.១ ចំណោទបញ្ហា", THESIS_KHMER_HEAD, 22, "left", { before: 80, after: 60 }));
+        ins(makeThesisParagraphEl(doc, "របាយការណ៍សិក្សាស្រាវជ្រាវនេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារសារណាបញ្ចប់ការសិក្សារបស់សាកលវិទ្យាល័យ ដោយកំណត់ទំហំក្រដាស A4 និងគម្លាតសងខាងត្រឹមត្រូវ។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
+        ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
+        ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
+      } else if (allText.length < 5 && hasCoverShapes) {
+        // Document has ONLY Coverbook Page 1 (and/or Page 2)! Keep Cover(s) in Section 1, append Section 2 (i..vii) + Section 3!
+        const ins = (el) => body.insertBefore(el, bodySectPr);
+        if (!directParas().some(paraHasSectPr)) {
+          ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }));
+        }
+        for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
+          ins(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }));
+          if (i < 6) {
+            ins(makeThesisParagraphEl(doc, "សូមបំពេញខ្លឹមសារ " + THESIS_FRONT_TITLES[i] + " នៅទីនេះ...", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
+          } else {
+            ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }));
+          }
+        }
         ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
         ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
         ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
@@ -2615,6 +2635,8 @@
             body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), insertRef);
+          } else if (firstSectBreakIdx < 0) {
+            body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }), insertRef);
           }
           for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
             body.insertBefore(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }), insertRef);
@@ -2631,7 +2653,7 @@
               body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), firstFmEl);
-            } else if (firstFmIdx > 0) {
+            } else if (firstFmIdx > 0 || hasCoverShapes) {
               body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }), firstFmEl);
             }
           }

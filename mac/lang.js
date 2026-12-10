@@ -11,9 +11,9 @@
 
   const DICT = {
     // Header & Tabs
-    subtitle: { kh: "Quick Format • MacBook (v23)", en: "Quick Format • MacBook (v23)" },
+    subtitle: { kh: "Quick Format • MacBook (v24)", en: "Quick Format • MacBook (v24)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v23)", en: "Ready to use (v23)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v24)", en: "Ready to use (v24)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -28,7 +28,7 @@
     qSmartPaste: { kh: "Paste ស្អាត (Web/PDF)", en: "Smart Paste" },
     qTocAuto: { kh: "មាតិកាស្វ័យប្រវត្តិ", en: "Auto TOC / Agenda" },
     qFormatThesis: { kh: "Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)", en: "Format Thesis (Auto Academic)" },
-    qCoverbook: { kh: "គម្រប Coverbook សាលា (72 ម៉ូដ)", en: "School Coverbooks (72 Templates)" },
+    qCoverbook: { kh: "គម្រប Coverbook សាលា (73 ម៉ូដ)", en: "School Coverbooks (73 Templates)" },
     qSlideThemes: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
     qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
     qFontSync: { kh: "ផ្គូផ្គង Font ខ្មែរ + EN", en: "Sync Khmer + EN Font" },
@@ -47,7 +47,7 @@
     subTbl: { kh: "តារាង", en: "Tables" },
     secKhmer: { kh: "Font ខ្មែរ + EN & ល្បឿនឯកសារ", en: "Khmer + EN Font & Performance" },
     secVisual: { kh: "រចនា & ក្រាហ្វិក (Visual Pro — 212)", en: "Visual Design Pro (212)" },
-    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (72 ម៉ូដ)", en: "School Coverbooks (72 Templates)" },
+    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (73 ម៉ូដ)", en: "School Coverbooks (73 Templates)" },
     secSlideThemesOnly: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
 
     // Buttons
@@ -220,6 +220,7 @@
     applyDomTranslations
   };
 })(window);
+
 
 
 

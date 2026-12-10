@@ -1,12 +1,12 @@
 {
-    "version":  23,
-    "wordDll":  "QuickFormatWordAddin_v23.dll",
-    "wordUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v23.dll",
-    "wordSha256":  "e366e35aa62b66f73a08c520cfcad97eccb780e08cfe6552dfa5f9b49967a1c0",
-    "pptDll":  "VthoeurnPptAddin_v23.dll",
-    "pptUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v23.dll",
-    "pptSha256":  "33c315ea2d994dca61472b03bc19c94a86bbffd2e5540a288fa03f2a186298b9",
-    "macVersion":  "23.0.0.0",
+    "version":  24,
+    "wordDll":  "QuickFormatWordAddin_v24.dll",
+    "wordUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v24.dll",
+    "wordSha256":  "b7a3a47f7a062e7d4d82bda47fe5942639860dbbe906869e8d2e10bd9f471584",
+    "pptDll":  "VthoeurnPptAddin_v24.dll",
+    "pptUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v24.dll",
+    "pptSha256":  "d10a1705a46e3fcd2f48e7b1b45e711a15fd8b141aa88d62b71ee60df9dd40cc",
+    "macVersion":  "24.0.0.0",
     "macManifestUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/manifest.xml",
-    "updatedAt":  "2026-12-10T10:46:16Z"
+    "updatedAt":  "2026-12-10T11:19:32Z"
 }

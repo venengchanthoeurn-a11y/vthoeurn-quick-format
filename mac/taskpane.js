@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 23;
+  const CURRENT_MAC_VERSION = 24;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -105,7 +105,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
-        tplHeading.textContent = t("គម្រប Coverbook សាលា (72 ម៉ូដ)", "School Coverbooks (72 Templates)");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (73 ម៉ូដ)", "School Coverbooks (73 Templates)");
       }
     } else {
       if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
@@ -115,6 +115,23 @@
     }
   }
 
+  async function primeFreshAssetsForVersion(ver) {
+    const assets = [
+      "taskpane.html", "thesis_dialog.html", "taskpane.css", "taskpane.js",
+      "ooxml_tools.js", "khmer_templates.js", "ume_logos.js", "lang.js",
+      "icons.js", "visual_catalog.js", "visual_templates.js", "ppt_mac.js"
+    ];
+    const jobs = assets.map(f => {
+      try {
+        const u = new URL(f + "?v=" + ver, window.location.href).href;
+        return fetch(u, { cache: "reload" }).catch(() => null);
+      } catch (e) {
+        return Promise.resolve(null);
+      }
+    });
+    try { await Promise.all(jobs); } catch (e) { /* ignore */ }
+  }
+
   async function checkMacAutoUpdate(manual) {
     try {
       const resp = await fetch(VERSION_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
@@ -122,18 +139,27 @@
       const data = await resp.json();
       const remoteVer = parseInt(data.version, 10) || 0;
       if (remoteVer > CURRENT_MAC_VERSION) {
-        const key = "vthoeurn_reloaded_v" + remoteVer;
-        if (manual || !sessionStorage.getItem(key)) {
-          sessionStorage.setItem(key, "1");
-          setStatus(t("កំពុងទាញយកកំណែថ្មី v" + remoteVer + "...", "Updating to v" + remoteVer + "..."), "busy");
+        const key = "vthoeurn_reload_tries_v" + remoteVer;
+        const tries = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+        if (manual || tries < 3) {
+          sessionStorage.setItem(key, String(tries + 1));
+          setStatus(t("កំពុង Auto-Update ទៅកំណែថ្មី v" + remoteVer + "...", "Auto-updating to v" + remoteVer + "..."), "busy");
+          await primeFreshAssetsForVersion(remoteVer);
           const url = new URL(window.location.href);
           url.searchParams.set("v", String(remoteVer));
           url.searchParams.set("t", String(Date.now()));
-          window.location.replace(url.toString());
+          if (tries > 0 && !manual) {
+            setTimeout(() => window.location.replace(url.toString()), 2500);
+          } else {
+            window.location.replace(url.toString());
+          }
           return;
         }
       } else if (manual) {
+        setStatus(t("កំពុងផ្ទុកកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + "...", "Reloading latest v" + CURRENT_MAC_VERSION + "..."), "busy");
+        await primeFreshAssetsForVersion(Math.max(CURRENT_MAC_VERSION, remoteVer));
         const url = new URL(window.location.href);
+        url.searchParams.set("v", String(Math.max(CURRENT_MAC_VERSION, remoteVer)));
         url.searchParams.set("t", String(Date.now()));
         window.location.replace(url.toString());
       }
@@ -1302,10 +1328,10 @@
       return;
     }
 
-    // WORD HOST: Coverbooks ONLY (72 school coverbooks including 2 official editable UME covers!)
+    // WORD HOST: Coverbooks ONLY (73 school coverbooks including 2-page UME Cover Set!)
     const coverCats = [
-      ["all", t("ទាំងអស់ (72)", "All (72)")],
-      ["ume_thesis", t("★ សារណា UME (2)", "★ UME Thesis (2)")],
+      ["all", t("ទាំងអស់ (73)", "All (73)")],
+      ["ume_thesis", t("★ សារណា UME (3)", "★ UME Thesis (3)")],
       ["kbach_ivory", t("ក្បាច់ភ្លុក & អង្គរ (14)", "Ivory Kbach (14)")],
       ["kbach_royal", t("ក្បាច់វត្ត & ផ្កាចន្ទន៍ (14)", "Temple Kbach (14)")],
       ["kbach_palace", t("ក្បាច់រាជវាំង (12)", "Palace Kbach (12)")],
@@ -1326,22 +1352,27 @@
 
     const cardsHtml = filtered.length > 0
       ? filtered.map(c => {
+          const isUmeBoth = c.ly === 8;
           const isUmeCurve = c.ly === 6;
           const isUmeWhite = c.ly === 7;
-          const bg = isUmeCurve
-            ? `linear-gradient(90deg,#2B328C 0%,#2B328C 64%,#00B8F4 64%,#00B8F4 88%,#F7C69E 88%,#F7C69E 100%)`
-            : (isUmeWhite
-              ? `#FFFFFF`
-              : (c.tex > 0
-                ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
-                : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper)));
-          const borderCol = isUmeWhite ? "#E01B24" : c.acc;
-          const innerBorder = isUmeCurve
+          const bg = isUmeBoth
+            ? `linear-gradient(90deg,#2B328C 0%,#2B328C 42%,#00B8F4 42%,#00B8F4 54%,#FFFFFF 54%,#FFFFFF 100%)`
+            : (isUmeCurve
+              ? `linear-gradient(90deg,#2B328C 0%,#2B328C 64%,#00B8F4 64%,#00B8F4 88%,#F7C69E 88%,#F7C69E 100%)`
+              : (isUmeWhite
+                ? `#FFFFFF`
+                : (c.tex > 0
+                  ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
+                  : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper))));
+          const borderCol = isUmeBoth ? "#F5E614" : (isUmeWhite ? "#E01B24" : c.acc);
+          const innerBorder = (isUmeCurve || isUmeBoth)
             ? "none"
             : (isUmeWhite ? "1px solid #CBD5E1" : ((c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`));
-          const subText = (isUmeCurve || isUmeWhite)
-            ? t("100% Editable • ទាញ/កែ Shape, Logo & អក្សរបានគ្រប់ផ្នែក", "100% Editable • drag/edit every Shape, Logo & Text")
-            : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo"));
+          const subText = isUmeBoth
+            ? t("ដាក់ទាំង ២ ទំព័រ (Page 1 ពណ៌ + Page 2 ស) • 100% Editable", "Inserts BOTH Page 1 + Page 2 • 100% Editable")
+            : ((isUmeCurve || isUmeWhite)
+              ? t("ដាក់ដាច់ដោយឡែក Page 1 & Page 2 មិនលុបគ្នា • 100% Editable", "Places on Page 1 or Page 2 without overwriting • 100% Editable")
+              : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")));
           return `
           <button type="button" class="tpl-card" data-cover-tpl="${c.id}">
             <span class="thumb-cover" style="background:${bg};border-color:${borderCol}">
@@ -1365,7 +1396,7 @@
       : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
 
     mount.innerHTML = `
-      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook សាលាណាមួយ (72 ម៉ូដ — រួមទាំងគម្របសារណា UME 100% Editable ២ ម៉ូដថ្មី) ដើម្បីដាក់លើទំព័រទី ១ នៃ Word ដោយស្វ័យប្រវត្តិ។", "Pick any of 72 School Coverbooks (including 2 new 100% editable UME Thesis covers) to insert on Page 1 of Word.")}</p>
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook (73 ម៉ូដ) — គម្របសារណា UME អាចដាក់បានទាំងពីរនៅ Page 1 (គម្របពណ៌) និង Page 2 (គម្របស) ដោយមិនលុបគ្នាឡើយ!", "Pick any of 73 Coverbooks — UME Thesis covers place cleanly on BOTH Page 1 (Color) & Page 2 (White)!")}</p>
       <div class="search-stack">
         <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
       </div>
@@ -1609,6 +1640,7 @@
     }
   }
 })();
+
 
 
 
