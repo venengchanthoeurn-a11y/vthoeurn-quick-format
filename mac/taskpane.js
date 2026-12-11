@@ -143,12 +143,23 @@
         const r = await fetch("/api/sync" + (manual ? "?force=1&t=" : "?t=") + Date.now(), { cache: "no-store" });
         if (!r.ok) throw new Error("HTTP " + r.status);
         const info = await r.json();
-        if (info && info.updated) {
-          setStatus(t("បានទាញយក Update ថ្មី v" + (info.version || CURRENT_MAC_VERSION) + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + (info.version || CURRENT_MAC_VERSION) + "! Reloading..."), "ok");
-          const url = new URL(window.location.href);
-          url.searchParams.set("t", String(Date.now()));
-          setTimeout(() => window.location.replace(url.toString()), 500);
-          return;
+        const serverVer = parseInt(info && info.version, 10) || 0;
+        const needsReload = !!(info && (info.updated || serverVer > CURRENT_MAC_VERSION));
+        if (needsReload) {
+          const targetVer = Math.max(serverVer, CURRENT_MAC_VERSION);
+          const guardKey = "vthoeurn_local_reload_v" + targetVer;
+          const tries = parseInt(sessionStorage.getItem(guardKey) || "0", 10) || 0;
+          if (manual || tries < 3) {
+            sessionStorage.setItem(guardKey, String(tries + 1));
+            setStatus(t("បានទាញយក Update ថ្មី v" + targetVer + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + targetVer + "! Reloading..."), "ok");
+            await primeFreshAssetsForVersion(targetVer);
+            const url = new URL(window.location.href);
+            url.searchParams.set("v", String(targetVer));
+            url.searchParams.set("t", String(Date.now()));
+            try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
+            setTimeout(() => window.location.replace(url.toString()), 350);
+            return;
+          }
         }
         if (manual) {
           if (info && info.online) {
@@ -180,6 +191,7 @@
           const url = new URL(window.location.href);
           url.searchParams.set("v", String(remoteVer));
           url.searchParams.set("t", String(Date.now()));
+          try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
           if (tries > 0 && !manual) {
             setTimeout(() => window.location.replace(url.toString()), 2500);
           } else {
@@ -193,6 +205,7 @@
         const url = new URL(window.location.href);
         url.searchParams.set("v", String(Math.max(CURRENT_MAC_VERSION, remoteVer)));
         url.searchParams.set("t", String(Date.now()));
+        try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
         window.location.replace(url.toString());
       }
     } catch (e) {
@@ -201,6 +214,14 @@
       }
     }
   }
+
+  let _lastVisSyncAt = Date.now();
+  document.addEventListener("visibilitychange", function () {
+    if (!document.hidden && Date.now() - _lastVisSyncAt > 600000) {
+      _lastVisSyncAt = Date.now();
+      checkMacAutoUpdate(false);
+    }
+  });
 
   function initIconsAndEvents() {
     applyHostChrome();

@@ -37,15 +37,54 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 26, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 27, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+
+def detect_disk_version
+  tp = File.join(WWW_DIR, 'taskpane.js')
+  if File.file?(tp)
+    head = File.read(tp, 1024, encoding: 'UTF-8')
+    return $1.to_i if head =~ /CURRENT_MAC_VERSION\s*=\s*(\d+)/
+  end
+  0
+rescue StandardError
+  0
+end
 
 begin
+  dv = detect_disk_version
+  $sync_status['version'] = dv if dv > 0
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
-    $sync_status['version'] = st['version'].to_i if st['version']
-    $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt']
+    sv = st['version'].to_i
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 27)
+    $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError
+end
+
+def sync_office_manifests_best_effort(ts)
+  tmp = File.join(BASE_DIR, ".manifest_#{ts}.xml")
+  return false unless curl_get("#{REMOTE_BASE}/mac/manifest-offline.xml?t=#{ts}", tmp, 12) && File.file?(tmp)
+  data = File.binread(tmp)
+  FileUtils.rm_f(tmp)
+  return false unless data.include?('<OfficeApp') && data.include?('7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10')
+  updated = false
+  [
+    File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Word', 'Data', 'Documents', 'wef', 'VthoeurnQuickFormat.xml'),
+    File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Powerpoint', 'Data', 'Documents', 'wef', 'VthoeurnQuickFormat.xml')
+  ].each do |tpath|
+    begin
+      if File.file?(tpath) && File.binread(tpath) != data
+        File.binwrite("#{tpath}.tmp", data)
+        FileUtils.mv("#{tpath}.tmp", tpath)
+        updated = true
+      end
+    rescue StandardError
+    end
+  end
+  updated
+rescue StandardError
+  false
 end
 
 def curl_get(url, out_path, max_time = 12)
@@ -68,7 +107,10 @@ def perform_sync(force = false)
     r_ver = (meta['version'] || $sync_status['version']).to_i
     r_upd = (meta['updatedAt'] || '').to_s
 
-    if !force && !$sync_status['updatedAt'].empty? && r_upd == $sync_status['updatedAt'] && r_ver == $sync_status['version']
+    disk_ver = detect_disk_version
+    $sync_status['version'] = disk_ver if disk_ver > 0
+
+    if !force && disk_ver >= r_ver && !$sync_status['updatedAt'].empty? && r_upd == $sync_status['updatedAt'] && r_ver == $sync_status['version']
       $sync_status['lastSyncOk'] = true
       return { 'ok' => true, 'online' => true, 'updated' => false, 'version' => r_ver, 'updatedAt' => r_upd }
     end
@@ -91,11 +133,13 @@ def perform_sync(force = false)
           FileUtils.mkdir_p(File.dirname(dst))
           FileUtils.mv(File.join(stage, rel), dst)
         end
-        $sync_status['version'] = r_ver
+        sync_office_manifests_best_effort(ts)
+        dv_now = detect_disk_version
+        $sync_status['version'] = dv_now > 0 ? dv_now : r_ver
         $sync_status['updatedAt'] = r_upd
         $sync_status['lastSyncOk'] = true
-        File.write(STATE_FILE, JSON.generate({ 'version' => r_ver, 'updatedAt' => r_upd, 'syncedAt' => Time.now.utc.iso8601 }))
-        return { 'ok' => true, 'online' => true, 'updated' => true, 'version' => r_ver, 'updatedAt' => r_upd }
+        File.write(STATE_FILE, JSON.generate({ 'version' => $sync_status['version'], 'updatedAt' => r_upd, 'syncedAt' => Time.now.utc.iso8601 }))
+        return { 'ok' => true, 'online' => true, 'updated' => true, 'version' => $sync_status['version'], 'updatedAt' => r_upd }
       end
     ensure
       FileUtils.rm_rf(stage)

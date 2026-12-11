@@ -13,9 +13,11 @@ import json
 import mimetypes
 import os
 import posixpath
+import re
 import shutil
 import socketserver
 import ssl
+import subprocess
 import sys
 import tempfile
 import threading
@@ -62,7 +64,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 26,
+    "version": 27,
     "updatedAt": "",
     "lastSyncOk": False,
     "lastSyncTime": 0,
@@ -85,14 +87,33 @@ EXTRA_MIME = {
 }
 
 
+def detect_disk_version():
+    try:
+        tp = os.path.join(WWW_DIR, "taskpane.js")
+        if os.path.isfile(tp):
+            with open(tp, "r", encoding="utf-8", errors="ignore") as f:
+                head = f.read(1024)
+            m = re.search(r"CURRENT_MAC_VERSION\s*=\s*(\d+)", head)
+            if m:
+                return int(m.group(1))
+    except Exception:
+        pass
+    return 0
+
+
 def load_sync_state():
+    disk_ver = detect_disk_version()
+    if disk_ver > 0:
+        SYNC_STATUS["version"] = disk_ver
     try:
         if os.path.isfile(STATE_FILE):
             with open(STATE_FILE, "r", encoding="utf-8") as f:
                 data = json.load(f)
                 if isinstance(data, dict):
-                    SYNC_STATUS["version"] = int(data.get("version", 26))
-                    SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
+                    st_ver = int(data.get("version", 0) or 0)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 27)
+                    if disk_ver == 0 or st_ver == disk_ver:
+                        SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
     except Exception:
         pass
 
@@ -116,19 +137,85 @@ def save_sync_state(ver, updated_at):
         pass
 
 
+def _curl_fetch_bytes(url, timeout=12):
+    curl_bin = "/usr/bin/curl" if os.path.isfile("/usr/bin/curl") else shutil.which("curl")
+    if not curl_bin:
+        raise RuntimeError("curl not found")
+    res = subprocess.run(
+        [
+            curl_bin,
+            "-fsSL",
+            "--max-time",
+            str(int(max(3, timeout))),
+            "-H",
+            "Cache-Control: no-cache",
+            "-H",
+            "Pragma: no-cache",
+            "-A",
+            "ECThoeurnQFormatMac-OfflineSync/27",
+            url,
+        ],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        timeout=int(max(5, timeout)) + 4,
+    )
+    if res.returncode != 0:
+        err = res.stderr.decode("utf-8", errors="ignore").strip()
+        raise RuntimeError(f"curl exit {res.returncode}: {err[:160]}")
+    return res.stdout
+
+
 def fetch_bytes(url, timeout=10):
+    # On macOS, /usr/bin/curl uses Apple's native Keychain/SecureTransport trust store,
+    # avoiding Python's common SSL: CERTIFICATE_VERIFY_FAILED error on macOS!
+    if sys.platform == "darwin" and os.path.isfile("/usr/bin/curl"):
+        return _curl_fetch_bytes(url, timeout=timeout)
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "VthoeurnQuickFormatMac-OfflineSync/26",
+            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/27",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
         },
     )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        if getattr(resp, "status", 200) != 200:
-            raise RuntimeError(f"HTTP {resp.status}")
-        return resp.read()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            if getattr(resp, "status", 200) != 200:
+                raise RuntimeError(f"HTTP {resp.status}")
+            return resp.read()
+    except Exception as e:
+        if shutil.which("curl") or os.path.isfile("/usr/bin/curl"):
+            return _curl_fetch_bytes(url, timeout=timeout)
+        raise e
+
+
+def sync_office_manifests_best_effort(ts):
+    """Best-effort update of Word/PowerPoint wef/ manifests so Ribbon button labels stay in sync."""
+    try:
+        mdata = fetch_bytes(f"{REMOTE_MAC_BASE}/manifest-offline.xml?t={ts}", timeout=12)
+        if b"<OfficeApp" not in mdata or b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" not in mdata:
+            return False
+        home = os.path.expanduser("~")
+        targets = [
+            os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
+            os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
+        ]
+        updated_any = False
+        for tpath in targets:
+            try:
+                if os.path.isfile(tpath):
+                    existing = open(tpath, "rb").read()
+                    if existing != mdata:
+                        tmp = tpath + ".tmp"
+                        with open(tmp, "wb") as f:
+                            f.write(mdata)
+                        os.replace(tmp, tpath)
+                        updated_any = True
+            except Exception:
+                pass
+        return updated_any
+    except Exception:
+        return False
 
 
 def perform_sync(force=False):
@@ -143,8 +230,12 @@ def perform_sync(force=False):
         }
     try:
         ts = int(time.time())
+        disk_ver = detect_disk_version()
+        if disk_ver > 0:
+            SYNC_STATUS["version"] = disk_ver
+
         try:
-            raw_ver = fetch_bytes(f"{REMOTE_VERSION_URL}?t={ts}", timeout=6)
+            raw_ver = fetch_bytes(f"{REMOTE_VERSION_URL}?t={ts}", timeout=8)
             meta = json.loads(raw_ver.decode("utf-8-sig"))
         except Exception as e:
             SYNC_STATUS["online"] = False
@@ -164,6 +255,7 @@ def perform_sync(force=False):
 
         if (
             not force
+            and disk_ver >= remote_ver
             and SYNC_STATUS["updatedAt"]
             and remote_upd == SYNC_STATUS["updatedAt"]
             and remote_ver == SYNC_STATUS["version"]
@@ -183,7 +275,7 @@ def perform_sync(force=False):
         try:
             def _dl_one(rel):
                 url = f"{REMOTE_MAC_BASE}/{rel}?t={ts}"
-                data = fetch_bytes(url, timeout=18)
+                data = fetch_bytes(url, timeout=20)
                 if len(data) < 32:
                     raise RuntimeError(f"File too small: {rel}")
                 if rel.endswith(".html") and b"<html" not in data.lower():
@@ -206,17 +298,21 @@ def perform_sync(force=False):
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 os.replace(staged_path, target)
 
-            SYNC_STATUS["version"] = remote_ver
+            # Best-effort update Word & PowerPoint wef/ manifests too
+            manifest_updated = sync_office_manifests_best_effort(ts)
+
+            SYNC_STATUS["version"] = detect_disk_version() or remote_ver
             SYNC_STATUS["updatedAt"] = remote_upd
             SYNC_STATUS["lastSyncOk"] = True
             SYNC_STATUS["lastSyncTime"] = ts
-            save_sync_state(remote_ver, remote_upd)
+            save_sync_state(SYNC_STATUS["version"], remote_upd)
             return {
                 "ok": True,
                 "online": True,
                 "updated": True,
+                "manifestUpdated": manifest_updated,
                 "files": len(downloaded),
-                "version": remote_ver,
+                "version": SYNC_STATUS["version"],
                 "updatedAt": remote_upd,
             }
         finally:
