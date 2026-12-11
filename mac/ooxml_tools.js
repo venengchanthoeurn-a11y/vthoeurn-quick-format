@@ -1836,7 +1836,7 @@
 
     if (kind === "hundreds") {
       const val = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =INT(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">/100) </w:instrText></w:r>${s}${e}`;
-      for (let d = 1; d <= 9; d++) {
+      for (let d = 1; d <= 4; d++) {
         out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${val}` +
           `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
       }
@@ -1847,9 +1847,9 @@
           `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${d} "${kh[d]}" "" </w:instrText></w:r>${s}${e}`;
       }
     } else if (kind === "tensZero") {
-      // Exact 100..109, 200..209, ..., 900..909 -> ZERO nested quotes!
+      // Exact 100..109, 200..209, 300..309, 400..409 -> ZERO nested quotes!
       const tenBlock = `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> =INT(</w:instrText></w:r>${pageF}<w:r>${rPr}<w:instrText xml:space="preserve">/10) </w:instrText></w:r>${s}${e}`;
-      for (let h = 1; h <= 9; h++) {
+      for (let h = 1; h <= 4; h++) {
         out += `${b}<w:r>${rPr}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${tenBlock}` +
           `<w:r>${rPr}<w:instrText xml:space="preserve"> = ${h * 10} "${kh[0]}" "" </w:instrText></w:r>${s}${e}`;
       }
@@ -2519,12 +2519,15 @@
         pgField = it.bmName
           ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* roman`, it.cachedPage)
           : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
-      } else {
-        // Lightweight single native PAGEREF field (1 field per row instead of 37 -> 10x faster, instant updateResult!)
-        // For Khmer mode, taskpane.js resolves exact real page numbers in 1 sync and replaces with crisp Khmer numerals!
+      } else if (pageNumMode === "arabic") {
         pgField = it.bmName
           ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage)
           : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
+      } else {
+        // Khmer mode (default): Native Word Khmer-digit PAGEREF field -> displays exact Khmer numerals (១, ២, ៣...) on EVERY Mac Word & Windows Word!
+        pgField = it.bmName
+          ? buildKhmerDigitFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage || "១")
+          : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage || "១")}</w:t></w:r>`;
       }
 
       rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs>` +
@@ -2723,15 +2726,26 @@
         ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
         ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
       } else if (allText.length < 5 && hasCoverShapes) {
-        // Document has ONLY Coverbook Page 1 (and/or Page 2)! Keep Cover(s) in Section 1, append Section 2 (i..vii) + Section 3!
+        // Document has ONLY Coverbook Page 1 (and/or Page 2 in its own Section 2)!
+        // NEVER collapse the section break between Cover 1 & Cover 2 — only ensure 1 section break AFTER the last cover node!
         const ins = (el) => body.insertBefore(el, bodySectPr);
-        // Collapse any multiple stray section breaks after Cover down to at most 1
-        const preBreaks = Array.from(body.childNodes).filter(n => n !== bodySectPr && nodeHasSectPr(n));
-        for (let b = 0; b < preBreaks.length - 1; b++) {
-          const sps = Array.from(preBreaks[b].getElementsByTagNameNS(W_NS, "sectPr"));
-          for (const sp of sps) { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+        let lastCov = null;
+        for (let i = 0; i < body.childNodes.length; i++) {
+          const ch = body.childNodes[i];
+          if (ch !== bodySectPr && nodeHasCover(ch)) lastCov = ch;
         }
-        if (preBreaks.length === 0) {
+        let hasBreakAfterLastCov = false;
+        for (let cur = lastCov ? lastCov.nextSibling : body.firstChild; cur && cur !== bodySectPr; cur = cur.nextSibling) {
+          if (cur.nodeType === 1 && nodeHasSectPr(cur)) {
+            if (!hasBreakAfterLastCov) {
+              hasBreakAfterLastCov = true;
+            } else {
+              const sps = Array.from(cur.getElementsByTagNameNS(W_NS, "sectPr"));
+              for (const sp of sps) { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+            }
+          }
+        }
+        if (!hasBreakAfterLastCov) {
           ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }));
         }
         for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
@@ -2812,9 +2826,10 @@
           }
           body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }), insertRef);
         } else {
-          // Collapse any duplicate/empty section breaks BEFORE firstFmEl so Cover = Section 1 and Front Matter = Section 2!
+          // Collapse any duplicate/empty section breaks AFTER lastCoverNode and BEFORE firstFmEl (NEVER touch break between Cover 1 & Cover 2!)
           const preFmBreaks = [];
-          for (let cur = body.firstChild; cur && cur !== firstFmEl; cur = cur.nextSibling) {
+          const scanStart = lastCoverNode ? lastCoverNode.nextSibling : body.firstChild;
+          for (let cur = scanStart; cur && cur !== firstFmEl; cur = cur.nextSibling) {
             if (cur.nodeType === 1 && cur.localName === "p" && paraHasSectPr(cur)) {
               preFmBreaks.push(cur);
             }
@@ -3281,23 +3296,13 @@
       stats.tocEntries = tocEntries.length;
     }
 
-    // 6. Universal Mac Word A4 Trick (works on ALL Mac Word versions even without WordApiDesktop 1.3!):
-    //    body.insertOoxml(..., replace) keeps the host's US Letter on Section 1 while applying ISO A4 to Sections 2..N.
-    //    Prepending ONE tiny dummy A4 section-break paragraph makes Sections 2..N+1 ALL exact ISO A4 (210x297mm, code=9);
-    //    then deleting Dummy Section 1 via WordApi 1.1 promotes exact ISO A4 onto Section 1..N (ZERO US Letter anywhere!).
-    let hasLeadingA4Dummy = false;
-    if (o.applyPaperAndMargins) {
-      prependLeadingA4DummyBreak(doc, body);
-      hasLeadingA4Dummy = true;
-    }
-
     return {
       oxml: serializePackage(doc),
       stats,
       tocEntries,
       frontSec,
       mainMinSec,
-      hasLeadingA4Dummy,
+      hasLeadingA4Dummy: false,
       expectedSections: stats.sections
     };
   }

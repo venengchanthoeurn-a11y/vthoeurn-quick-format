@@ -1003,13 +1003,18 @@
             await context.sync();
 
             const pageRefFields = [];
+            const seenBm = Object.create(null);
             for (let i = 0; i < flds.items.length; i++) {
-              const code = String(flds.items[i].code || "");
-              if (code.indexOf("PAGEREF") !== -1 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
-                if (typeof flds.items[i].updateResult === "function") {
-                  flds.items[i].updateResult();
+              const code = String(flds.items[i].code || "").trim();
+              if (code.indexOf("PAGEREF") === 0 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
+                const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
+                if (mBm && !seenBm[mBm[1]]) {
+                  seenBm[mBm[1]] = true;
+                  if (typeof flds.items[i].updateResult === "function") {
+                    flds.items[i].updateResult();
+                  }
+                  pageRefFields.push(flds.items[i]);
                 }
-                pageRefFields.push(flds.items[i]);
               }
             }
             if (pageRefFields.length > 0) {
@@ -1087,18 +1092,19 @@
         await context.sync();
       }
 
-      // Always enforce exact ISO A4 (210x297mm) across all sections BEFORE writing footers (never US Letter!)
+      // Always enforce exact ISO A4 (210x297mm) across all sections (native PageSetup, never blank Page 1!)
       try {
-        const bRange = context.document.body.getRange(Word.RangeLocation.whole);
-        const bOx = bRange.getOoxml();
-        await context.sync();
-        const a4Res = VthoeurnOoxml.forceAllSectionsA4InOoxml(bOx.value, false);
-        if (a4Res && a4Res.hasLeadingA4Dummy) {
-          bRange.insertOoxml(a4Res.oxml, Word.InsertLocation.replace);
-          await context.sync();
-          await VthoeurnOoxml.removeLeadingA4DummyInWord(context, a4Res.expectedSections);
-          sections.load("items");
-          await context.sync();
+        const a4Val = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
+        const portVal = (Word.PageOrientation && Word.PageOrientation.portrait) ? Word.PageOrientation.portrait : "Portrait";
+        for (let i = 0; i < sections.items.length; i++) {
+          try {
+            const ps = sections.items[i].pageSetup;
+            if (ps) {
+              ps.orientation = portVal;
+              ps.paperSize = a4Val;
+              await context.sync();
+            }
+          } catch (e) { /* ignore */ }
         }
       } catch (e) { /* ignore */ }
 
