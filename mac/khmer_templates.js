@@ -1821,32 +1821,43 @@ ${slideRelsXml}</Relationships>`;
   }
 
   async function enforceA4PaperAllSections(context) {
+    const A4_W_PT = 595.2756; // Exact 210 mm = 21.0 cm = 8.27 in
+    const A4_H_PT = 841.8898; // Exact 297 mm = 29.7 cm = 11.69 in
+    const a4Val = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
+    const portVal = (Word.PageOrientation && Word.PageOrientation.portrait) ? Word.PageOrientation.portrait : "Portrait";
+
+    const applyOne = async (ps) => {
+      if (!ps) return;
+      try { ps.orientation = portVal; await context.sync(); } catch (e) { /* ignore */ }
+      let okPaper = false;
+      try { ps.paperSize = a4Val; await context.sync(); okPaper = true; } catch (e) { /* fallback */ }
+      let needDims = !okPaper;
+      if (okPaper) {
+        try {
+          ps.load("pageWidth,pageHeight");
+          await context.sync();
+          if (Math.abs(Number(ps.pageWidth || 0) - A4_W_PT) > 2.5 || Math.abs(Number(ps.pageHeight || 0) - A4_H_PT) > 2.5) {
+            needDims = true;
+          }
+        } catch (e) { /* ignore */ }
+      }
+      if (needDims) {
+        try { ps.pageWidth = A4_W_PT; ps.pageHeight = A4_H_PT; await context.sync(); } catch (e) { /* ignore */ }
+      }
+    };
+
+    try {
+      if (context.document.pageSetup) await applyOne(context.document.pageSetup);
+    } catch (e) { /* ignore */ }
+
     try {
       const secs = context.document.sections;
       secs.load("items");
       await context.sync();
       if (!secs.items || secs.items.length === 0) return;
-
-      // Isolated Sync 1: Native A4 paperSize enum
-      try {
-        for (let i = 0; i < secs.items.length; i++) {
-          const ps = secs.items[i].pageSetup;
-          if (ps) ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
-        }
-        await context.sync();
-      } catch (e1) { /* fallback to explicit A4 dimensions below */ }
-
-      // Isolated Sync 2: Explicit A4 width & height in points (21.0cm = 595.3pt, 29.7cm = 841.9pt)
-      try {
-        for (let i = 0; i < secs.items.length; i++) {
-          const ps = secs.items[i].pageSetup;
-          if (ps) {
-            ps.pageWidth = 595.3;
-            ps.pageHeight = 841.9;
-          }
-        }
-        await context.sync();
-      } catch (e2) { /* ignore if read-only on older WordApi */ }
+      for (let i = 0; i < secs.items.length; i++) {
+        await applyOne(secs.items[i].pageSetup);
+      }
     } catch (e) { /* ignore */ }
   }
 

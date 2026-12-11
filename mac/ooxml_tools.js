@@ -1729,11 +1729,14 @@
     "references", "bibliography", "appendix"
   ];
 
-  const RX_THESIS_CH = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+)(?:[\s:\u17D6\-\u2013]+(.*))?$/i;
-  const RX_THESIS_SUBSUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?:[.\-\u2013][\u17E0-\u17E90-9]{1,2})?(?:[.\-\u2013:\u17D6]\s*|\s+)[^\s0-9\u17E0-\u17E9]/;
-  const RX_THESIS_SUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[.\-\u2013][\u17E0-\u17E90-9])(?:[.\-\u2013:\u17D6]\s*|\s+)[^\s0-9\u17E0-\u17E9]/;
-  const RX_THESIS_ROMAN_SUB = /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X)[.\-)]\s*\S/;
-  const RX_THESIS_LIST = /^([\u2022\u25CF\u25CB\u25AA\-*+]|[\u17E0-\u17E90-9]+[.)]|[ក-អ][.)]|[a-zA-Z][.)])\s+/;
+  const RX_THESIS_CH = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)(?:[\s:\u17D6.\-\u2013\u2014]+(.*))?$/i;
+  const RX_THESIS_SUBSUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?:[.\-\u2013][\u17E0-\u17E90-9]{1,2})?(?:[.\-\u2013:\u17D6]\s*|\s*)(?=[^\s0-9\u17E0-\u17E9.\-])/;
+  const RX_THESIS_SUB = /^[\u17E0-\u17E90-9]{1,2}[.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[.\-\u2013][\u17E0-\u17E90-9])(?:[.\-\u2013:\u17D6]\s*|\s*)(?=[^\s0-9\u17E0-\u17E9.\-])/;
+  const RX_THESIS_ROMAN_SUB = /^(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[.\-):\u17D6]\s*\S/;
+  const RX_THESIS_NUM1 = /^[\u17E0-\u17E90-9]{1,2}[.)\-\u2013:\u17D6]\s*[^\s0-9\u17E0-\u17E9]/;
+  const RX_THESIS_KHMER_ALPHA = /^[កខគឃងចឆជឈញដឋឌឍណតថទធនបផពភមយរលវសហឡអ][.)\-\u2013:\u17D6]\s*\S/;
+  const RX_THESIS_BULLET = /^[\u2022\u25CF\u25CB\u25AA\u25AB\u25A0\u25A1\u25C6\u25C7\u25B8\u2756\u27A2\u27A4\u2713\u2714\u2192\-\u2013\u2014*+]\s*/;
+  const RX_THESIS_LIST = /^([\u2022\u25CF\u25CB\u25AA\-\u2013\u2014*+]|[\u17E0-\u17E90-9]+[.)]|[ក-អ][.)]|[a-zA-Z][.)])\s+/;
 
   function escXmlThesis(s) {
     return String(s == null ? "" : s)
@@ -1888,21 +1891,28 @@
     return Math.min(12, Math.max(0.25, n));
   }
 
-  function makeThesisVectorBarRunXml(docPrId, linePt, colorHex) {
+  function makeThesisPureTextLineRunXml(linePt, colorHex) {
     const ptVal = normalizeLineSizePt(linePt, 1.0);
     if (ptVal <= 0) return "";
-    const cy = Math.max(3175, Math.round(ptVal * 12700)); // 1pt = 12700 EMU
-    const cx = 5760000; // 16.0cm exact printable width on A4 (21.0 - 3.0 - 2.0 cm)
     const col = String(colorHex || "334155").replace("#", "");
-    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing>` +
-      `<wp:inline distT="0" distB="0" distL="0" distR="0">` +
-      `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>` +
-      `<wp:docPr id="${docPrId}" name="VthThesisRule_${docPrId}"/><wp:cNvGraphicFramePr/>` +
-      `<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">` +
-      `<wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
-      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
-      `<a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr>` +
-      `<wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+    let uVal = "single";
+    let szPt = 15;
+    if (ptVal <= 0.55) { uVal = "single"; szPt = 8; }
+    else if (ptVal <= 0.85) { uVal = "single"; szPt = 11; }
+    else if (ptVal <= 1.2) { uVal = "single"; szPt = 15; }
+    else if (ptVal <= 1.8) { uVal = "thick"; szPt = 11; }
+    else if (ptVal <= 2.5) { uVal = "thick"; szPt = 16; }
+    else { uVal = "thick"; szPt = 22; }
+    // Courier New advance width = 0.6 * szPt -> fill exact 16.0 cm (453.0 pt) with pure <w:t> NBSP + underline!
+    // 100% pure text run inside { IF { SECTION } >= minSec } -> works on EVERY Mac Word & Windows Word version!
+    const count = Math.max(1, Math.floor(452.5 / (0.6 * szPt)));
+    const wScale = Math.min(108, Math.max(100, Math.floor((453.0 / (count * 0.6 * szPt)) * 100)));
+    const sz2 = szPt * 2;
+    const nbsp = "\u00A0".repeat(count);
+    const lrPr = `<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>` +
+      `<w:color w:val="${col}"/><w:w w:val="${wScale}"/><w:sz w:val="${sz2}"/><w:szCs w:val="${sz2}"/>` +
+      `<w:u w:val="${uVal}" w:color="${col}"/><w:noProof/></w:rPr>`;
+    return `<w:r>${lrPr}<w:t xml:space="preserve">${nbsp}</w:t></w:r>`;
   }
 
   function buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt) {
@@ -2025,7 +2035,7 @@
 
     const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
-    const pBar = `<w:pPr><w:spacing w:before="20" w:after="20" w:line="120" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/><w:rPr><w:sz w:val="4"/><w:szCs w:val="4"/><w:noProof/></w:rPr></w:pPr>`;
+    const pBar = `<w:pPr><w:spacing w:before="0" w:after="20" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
 
     const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
@@ -2035,7 +2045,7 @@
       `<w:tc><w:tcPr><w:tcW w:w="4771" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pR}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r>`)}</w:p></w:tc>` +
       `</w:tr></w:tbl>`;
     const barXml = linePt > 0
-      ? `<w:p>${pBar}${wrapIf(makeThesisVectorBarRunXml(8501, linePt, "334155"))}</w:p>`
+      ? `<w:p>${pBar}${wrapIf(makeThesisPureTextLineRunXml(linePt, "334155"))}</w:p>`
       : "";
     return wrapFlatOpcThesis(tbl + barXml);
   }
@@ -2084,11 +2094,11 @@
     const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
     const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
-    const pBar = `<w:pPr><w:spacing w:before="20" w:after="20" w:line="120" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/><w:rPr><w:sz w:val="4"/><w:szCs w:val="4"/><w:noProof/></w:rPr></w:pPr>`;
+    const pBar = `<w:pPr><w:spacing w:before="0" w:after="40" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
 
     const barXml = linePt > 0
-      ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisVectorBarRunXml(8502, linePt, "334155"))}</w:p>`
+      ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisPureTextLineRunXml(linePt, "334155"))}</w:p>`
       : "";
     const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
       `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
@@ -2231,6 +2241,8 @@
     const pgSz = doc.createElementNS(W_NS, "w:pgSz");
     pgSz.setAttributeNS(W_NS, "w:w", "11906");
     pgSz.setAttributeNS(W_NS, "w:h", "16838");
+    pgSz.setAttributeNS(W_NS, "w:orient", "portrait");
+    pgSz.setAttributeNS(W_NS, "w:code", "9");
 
     const pgMar = doc.createElementNS(W_NS, "w:pgMar");
     pgMar.setAttributeNS(W_NS, "w:top", "1417");
@@ -2598,14 +2610,72 @@
     }
 
     const directParas = () => Array.from(body.childNodes).filter(n => n.nodeType === 1 && n.localName === "p");
-    // IMPORTANT: Never read <w:t> inside floating cover/shape drawings when classifying document paragraphs!
+    // IMPORTANT: Never read <w:t> inside floating cover/shape drawings, and ALWAYS strip ZWSP/BOM so segmented Khmer headings still match!
     const getParaText = (p) => {
       const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t"));
       let out = "";
       for (let k = 0; k < ts.length; k++) {
         if (!isInsideCoverOrDrawing(ts[k])) out += ts[k].textContent || "";
       }
-      return out.trim();
+      return out
+        .replace(/[\u200B\u200C\u200D\uFEFF]/g, "")
+        .replace(/[\u00A0\t]+/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    };
+    const getParaHeadingCues = (p) => {
+      let outlineLvl = 9;
+      let isMuol = false;
+      let allBold = true;
+      let hasTextRun = false;
+      let maxHalfPt = 0;
+      let isCenter = false;
+      const pPr = Array.from(p.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr");
+      if (pPr) {
+        for (let i = 0; i < pPr.childNodes.length; i++) {
+          const c = pPr.childNodes[i];
+          if (c.nodeType !== 1) continue;
+          if (c.localName === "outlineLvl") {
+            const v = parseInt(c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "9", 10);
+            if (!isNaN(v)) outlineLvl = v;
+          } else if (c.localName === "jc") {
+            const v = (c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "").toLowerCase();
+            if (v === "center") isCenter = true;
+          }
+        }
+      }
+      const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
+      for (let i = 0; i < runs.length; i++) {
+        const r = runs[i];
+        if (isInsideCoverOrDrawing(r) || isInsideMath(r)) continue;
+        const rTxt = Array.from(r.getElementsByTagNameNS(W_NS, "t")).map(t => t.textContent || "").join("").replace(/[\u200B\u200C\u200D\s]/g, "");
+        if (!rTxt) continue;
+        hasTextRun = true;
+        let runBold = false;
+        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+        if (rPr) {
+          for (let j = 0; j < rPr.childNodes.length; j++) {
+            const c = rPr.childNodes[j];
+            if (c.nodeType !== 1) continue;
+            if (c.localName === "rFonts") {
+              const fAll = [
+                c.getAttributeNS(W_NS, "cs") || c.getAttribute("w:cs") || "",
+                c.getAttributeNS(W_NS, "ascii") || c.getAttribute("w:ascii") || "",
+                c.getAttributeNS(W_NS, "hAnsi") || c.getAttribute("w:hAnsi") || ""
+              ].join(" ").toLowerCase();
+              if (fAll.indexOf("muol") !== -1 || fAll.indexOf("moul") !== -1) isMuol = true;
+            } else if (c.localName === "b" || c.localName === "bCs") {
+              const bv = c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val");
+              if (bv !== "0" && bv !== "false") runBold = true;
+            } else if (c.localName === "sz" || c.localName === "szCs") {
+              const sv = parseInt(c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "0", 10);
+              if (sv > maxHalfPt) maxHalfPt = sv;
+            }
+          }
+        }
+        if (!runBold) allBold = false;
+      }
+      return { outlineLvl, isMuol, allBold: hasTextRun && allBold, maxHalfPt, isCenter };
     };
     const paraHasSectPr = (p) => {
       for (let i = 0; i < p.childNodes.length; i++) {
@@ -3056,9 +3126,13 @@
 
       // 4b. Major Title or Chapter Title right after ជំពូកទីX (13pt Muol Light)
       const pStyle = getParaStyleVal(p);
+      const cues = getParaHeadingCues(p);
+      const isBullet = RX_THESIS_BULLET.test(txt);
+      const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
+      const endsKhPeriod = txt.endsWith("។");
       const maj = classifyThesisMajor(txt);
-      const isFollowTitle = expectChTitle && txt.length <= 120 && !txt.endsWith("។") && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt);
-      const isHeading1Style = (pStyle === "heading1" || pStyle === "heading 1") && txt.length <= 120;
+      const isFollowTitle = expectChTitle && !isBullet && txt.length <= 120 && !endsKhPeriod && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt);
+      const isHeading1Style = !isBullet && (pStyle === "heading1" || pStyle === "heading 1" || pStyle === "title" || cues.outlineLvl === 0) && txt.length <= 130;
       if (maj.isMajor || isFollowTitle || isHeading1Style) {
         const wasFollow = isFollowTitle && !maj.isRef && !maj.isApp && maj.fmIdx < 0;
         expectChTitle = false;
@@ -3108,9 +3182,10 @@
 
       expectChTitle = false;
 
-      // 4c. Sub-sub-heading: ១.១.១ ... or Heading3/Heading4 style (11pt Muol Light)
-      const isH3Style = (pStyle === "heading3" || pStyle === "heading 3" || pStyle === "heading4" || pStyle === "heading 4");
-      if (txt.length <= 130 && (RX_THESIS_SUBSUB.test(txt) || isH3Style)) {
+      // 4c. Sub-sub-heading: ១.១.១ ... | ក. ខ. គ. (styled) | Heading3/Heading4 (11pt Muol Light)
+      const isH3Style = !isBullet && (pStyle === "heading3" || pStyle === "heading 3" || pStyle === "heading4" || pStyle === "heading 4" || cues.outlineLvl === 2 || cues.outlineLvl === 3);
+      const isKhmerAlphaSub = !inReferences && !isBullet && !endsKhPeriod && txt.length <= 100 && RX_THESIS_KHMER_ALPHA.test(txt) && (cues.isMuol || cues.allBold || cues.maxHalfPt >= 22);
+      if (txt.length <= 130 && (RX_THESIS_SUBSUB.test(txt) || isKhmerAlphaSub || isH3Style)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true); // 11pt Muol Light
@@ -3126,9 +3201,14 @@
         continue;
       }
 
-      // 4d. Sub-heading: ១.១ ... or Heading2 style (12pt Muol Light)
-      const isH2Style = (pStyle === "heading2" || pStyle === "heading 2");
-      if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!txt.endsWith("។") && RX_THESIS_ROMAN_SUB.test(txt)) || isH2Style)) {
+      // 4d. Sub-heading: ១.១ ... | I. II. III. | ១. ២. ៣. (heading) | Styled Main Points (Muol Light / Bold heading) | Heading2 (12pt Muol Light)
+      const isH2Style = !isBullet && (pStyle === "heading2" || pStyle === "heading 2" || cues.outlineLvl === 1);
+      const isNum1Heading = !inReferences && !isBullet && !endsKhPeriod && txt.length <= 105 && RX_THESIS_NUM1.test(txt) && (cues.isMuol || cues.allBold || cues.maxHalfPt >= 24 || txt.length <= 75);
+      const isStyledMainPoint = isMainSec && !inReferences && !isBullet && !isPlaceholder && !endsKhPeriod && txt.length >= 4 && txt.length <= 105 &&
+        !txt.endsWith(".") && !txt.endsWith(",") && !txt.endsWith(":") && !txt.endsWith("៖") && !txt.startsWith("(") &&
+        txt.indexOf("ព្រះរាជាណាចក្រកម្ពុជា") === -1 && txt.indexOf("ជាតិ សាសនា") === -1 &&
+        (cues.isMuol || (cues.allBold && txt.length <= 85 && txt.indexOf("។") === -1) || (cues.maxHalfPt >= 26 && txt.length <= 95));
+      if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!endsKhPeriod && RX_THESIS_ROMAN_SUB.test(txt)) || isNum1Heading || isH2Style || isStyledMainPoint)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 24, true); // 12pt Muol Light

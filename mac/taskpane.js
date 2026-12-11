@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 25;
+  const CURRENT_MAC_VERSION = 26;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -873,6 +873,65 @@
       const oxRes = bodyRange.getOoxml();
       await context.sync();
 
+      const CM = 28.3464567;
+      const A4_W_PT = 595.2756; // Exact 210 mm = 21.0 cm = 8.27 in
+      const A4_H_PT = 841.8898; // Exact 297 mm = 29.7 cm = 11.69 in
+      const enforceA4OnPageSetup = async (ps, withMargins) => {
+        if (!ps) return;
+        const a4Val = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
+        const portVal = (Word.PageOrientation && Word.PageOrientation.portrait) ? Word.PageOrientation.portrait : "Portrait";
+        try { ps.orientation = portVal; await context.sync(); } catch (e) { /* ignore */ }
+        let paperSet = false;
+        try { ps.paperSize = a4Val; await context.sync(); paperSet = true; } catch (e) { /* try explicit dims */ }
+        // Only write custom pageWidth/pageHeight if paperSize enum didn't already set exact 210x297mm A4!
+        let needDims = !paperSet;
+        if (paperSet) {
+          try {
+            ps.load("pageWidth,pageHeight");
+            await context.sync();
+            if (Math.abs(Number(ps.pageWidth || 0) - A4_W_PT) > 2.5 || Math.abs(Number(ps.pageHeight || 0) - A4_H_PT) > 2.5) {
+              needDims = true;
+            }
+          } catch (e) { /* ignore */ }
+        }
+        if (needDims) {
+          try { ps.pageWidth = A4_W_PT; ps.pageHeight = A4_H_PT; await context.sync(); } catch (e) { /* ignore */ }
+        }
+        if (withMargins) {
+          try {
+            ps.topMargin = 2.5 * CM;
+            ps.bottomMargin = 2.5 * CM;
+            ps.leftMargin = 3.0 * CM;
+            ps.rightMargin = 2.0 * CM;
+            await context.sync();
+          } catch (e) { /* ignore */ }
+          try { ps.headerDistance = 1.25 * CM; ps.footerDistance = 1.25 * CM; await context.sync(); } catch (e) { /* ignore */ }
+          try { ps.differentFirstPageHeaderFooter = false; await context.sync(); } catch (e) { /* ignore */ }
+        }
+      };
+      const enforceA4Everywhere = async (withMargins) => {
+        // Layer 1: Document-level pageSetup (applies baseline A4 across the whole document)
+        try {
+          if (context.document.pageSetup) {
+            await enforceA4OnPageSetup(context.document.pageSetup, withMargins);
+          }
+        } catch (e) { /* ignore */ }
+        // Layer 2: Every individual section (isolated sync per section so no section can stay US Letter!)
+        try {
+          const secsNow = context.document.sections;
+          secsNow.load("items");
+          await context.sync();
+          for (let s = 0; s < secsNow.items.length; s++) {
+            await enforceA4OnPageSetup(secsNow.items[s].pageSetup, withMargins);
+          }
+        } catch (e) { /* ignore */ }
+      };
+
+      // 0. Pre-enforce exact A4 (210x297mm) BEFORE insertOoxml so final inherited sectPr is ALREADY A4!
+      if (opts.applyPaperAndMargins) {
+        await enforceA4Everywhere(true);
+      }
+
       // 1. Fast macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + A4/Margins sectPr + Bookmarks + 1-Field-Per-Row Auto TOC
       const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
       bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
@@ -883,28 +942,9 @@
       await context.sync();
       const secCount = sections.items.length;
 
-      // 2. Apply Native Paper Size A4 & Margins on EVERY section in ISOLATED sync batches
-      //    (one rejected property on Mac Word can never roll back the others -> every page is 100% uniform A4!)
+      // 2. Post-enforce Native Paper Size A4 (210x297mm / 21x29.7cm / 8.27x11.69in) & Margins on EVERY section individually!
       if (opts.applyPaperAndMargins) {
-        const CM = 28.3464567;
-        const runIsolated = async (applyFn) => {
-          try {
-            for (let s = 0; s < secCount; s++) {
-              const ps = sections.items[s].pageSetup;
-              if (ps) applyFn(ps);
-            }
-            await context.sync();
-          } catch (e) { /* ignore; OOXML sectPr already carries A4 + margins */ }
-        };
-        await runIsolated((ps) => { ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4"; });
-        await runIsolated((ps) => { ps.pageWidth = 595.3; ps.pageHeight = 841.9; });
-        await runIsolated((ps) => {
-          ps.topMargin = 2.5 * CM;
-          ps.bottomMargin = 2.5 * CM;
-          ps.leftMargin = 3.0 * CM;
-          ps.rightMargin = 2.0 * CM;
-        });
-        await runIsolated((ps) => { ps.headerDistance = 1.25 * CM; ps.footerDistance = 1.25 * CM; });
+        await enforceA4Everywhere(true);
       }
 
       // 3. Apply Native Footnote Font (Khmer OS Siemreap, Size 9) on ALL footnotes!
@@ -1664,6 +1704,7 @@
     }
   }
 })();
+
 
 
 
