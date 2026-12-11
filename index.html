@@ -16,17 +16,13 @@
       --blue-600: #2563eb;
       --teal-600: #0d9488;
       --teal-700: #0f766e;
-      --gold-400: #facc15;
-      --gold-500: #eab308;
       --bg: #f4f7fb;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #475569;
       --subtle: #64748b;
       --radius-lg: 18px;
-      --radius-md: 12px;
       --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
       --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
       --shadow-hero: 0 20px 50px rgba(8, 21, 43, 0.28);
@@ -52,6 +48,13 @@
       padding: 24px 18px 48px;
     }
 
+    /* Inline SVG & Logo helpers */
+    .ico { width: 16px; height: 16px; vertical-align: -3px; flex-shrink: 0; display: inline-block; }
+    .ico-sm { width: 14px; height: 14px; vertical-align: -2px; flex-shrink: 0; display: inline-block; }
+    .ico-md { width: 18px; height: 18px; flex-shrink: 0; display: inline-block; }
+    .ico-lg { width: 22px; height: 22px; flex-shrink: 0; display: inline-block; }
+    .logo-inline { width: 18px; height: 18px; object-fit: contain; vertical-align: -3px; flex-shrink: 0; }
+
     /* ===== HERO ===== */
     .hero {
       position: relative;
@@ -68,7 +71,7 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(420px 260px at 88% 12%, rgba(250, 204, 21, 0.18), transparent 65%),
+        radial-gradient(420px 260px at 88% 12%, rgba(250, 204, 21, 0.16), transparent 65%),
         radial-gradient(360px 260px at 8% 95%, rgba(56, 189, 248, 0.18), transparent 65%);
       pointer-events: none;
     }
@@ -86,8 +89,8 @@
       gap: 16px;
     }
     .brand-logo {
-      width: 64px;
-      height: 64px;
+      width: 66px;
+      height: 66px;
       border-radius: 16px;
       background: rgba(255, 255, 255, 0.14);
       padding: 6px;
@@ -128,7 +131,38 @@
       margin: 8px 0 0;
       font-size: 14.5px;
       color: rgba(241, 245, 249, 0.92);
-      max-width: 700px;
+      max-width: 710px;
+    }
+
+    .hero-office-bar {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 12px;
+      color: rgba(241, 245, 249, 0.95);
+    }
+    .office-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .office-chip img {
+      width: 18px;
+      height: 18px;
+      object-fit: contain;
+    }
+    .office-sep {
+      width: 1px;
+      height: 14px;
+      background: rgba(255, 255, 255, 0.22);
     }
 
     .lang-toggle {
@@ -162,7 +196,7 @@
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 10px;
-      margin-top: 22px;
+      margin-top: 18px;
     }
     .stat-box {
       background: rgba(255, 255, 255, 0.10);
@@ -172,10 +206,13 @@
       backdrop-filter: blur(8px);
     }
     .stat-num {
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 700;
       color: #fde047;
-      display: block;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin-bottom: 2px;
     }
     .stat-lbl {
       font-size: 12px;
@@ -198,12 +235,22 @@
       color: var(--navy-900);
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
     }
     .sec-hdr p {
       margin: 0;
       font-size: 13px;
       color: var(--subtle);
+    }
+    .sec-ico {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #1d4ed8, #0d9488);
+      color: #fff;
+      display: inline-grid;
+      place-items: center;
+      flex-shrink: 0;
     }
 
     /* ===== INSTALL GRID ===== */
@@ -229,52 +276,65 @@
       box-shadow: 0 16px 36px rgba(15, 23, 42, 0.11);
     }
     .os-card.recommended {
-      border-color: #3b82f6;
+      border-color: #2563eb;
       box-shadow: 0 12px 32px rgba(37, 99, 235, 0.14);
     }
     .os-card.win-card.recommended {
-      border-color: var(--teal-600);
-      box-shadow: 0 12px 32px rgba(13, 148, 136, 0.14);
+      border-color: #0078d4;
+      box-shadow: 0 12px 32px rgba(0, 120, 212, 0.16);
     }
     .rec-ribbon {
       display: none;
       position: absolute;
       top: -11px;
       right: 18px;
-      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      background: linear-gradient(135deg, #1d4ed8, #1e40af);
       color: #fff;
       font-size: 11px;
       font-weight: 700;
-      padding: 3px 11px;
+      padding: 3px 12px;
       border-radius: 999px;
-      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.35);
     }
     .os-card.win-card .rec-ribbon {
-      background: linear-gradient(135deg, #0d9488, #0f766e);
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+      background: linear-gradient(135deg, #0078d4, #005a9e);
+      box-shadow: 0 4px 12px rgba(0, 120, 212, 0.35);
     }
-    .os-card.recommended .rec-ribbon { display: inline-flex; align-items: center; gap: 4px; }
+    .os-card.recommended .rec-ribbon { display: inline-flex; align-items: center; gap: 5px; }
 
     .os-head {
       display: flex;
       align-items: center;
-      gap: 13px;
+      gap: 14px;
       margin-bottom: 14px;
     }
     .os-ico {
-      width: 46px;
-      height: 46px;
-      border-radius: 13px;
+      width: 50px;
+      height: 50px;
+      border-radius: 14px;
       display: grid;
       place-items: center;
-      font-size: 24px;
       flex-shrink: 0;
+      padding: 9px;
     }
-    .mac-ico { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe; }
-    .win-ico { background: linear-gradient(135deg, #ecfdf5, #ccfbf1); border: 1px solid #99f6e4; }
+    .mac-ico {
+      background: linear-gradient(145deg, #f8fafc, #e2e8f0);
+      border: 1px solid #cbd5e1;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+    .win-ico {
+      background: linear-gradient(145deg, #f0f9ff, #e0f2fe);
+      border: 1px solid #bae6fd;
+      box-shadow: inset 0 1px 0 #fff;
+    }
+    .os-ico img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+    }
     .os-head h3 {
       margin: 0;
-      font-size: 17px;
+      font-size: 17.5px;
       font-weight: 700;
       color: var(--navy-900);
     }
@@ -295,6 +355,10 @@
     }
     .m-tab {
       flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       border: none;
       background: transparent;
       font-family: inherit;
@@ -305,7 +369,11 @@
       border-radius: 8px;
       cursor: pointer;
       transition: all 0.16s ease;
-      text-align: center;
+    }
+    .m-tab img {
+      width: 15px;
+      height: 15px;
+      object-fit: contain;
     }
     .m-tab.active {
       background: #fff;
@@ -341,12 +409,19 @@
     .dot-y { background: #f59e0b; }
     .dot-g { background: #22c55e; }
     .term-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-family: "JetBrains Mono", monospace;
       font-size: 11px;
-      color: #94a3b8;
+      color: #cbd5e1;
       margin-left: 6px;
     }
+    .term-title img { width: 14px; height: 14px; object-fit: contain; }
     .term-copy-mini {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
       background: rgba(255, 255, 255, 0.10);
       color: #e2e8f0;
       border: 1px solid rgba(255, 255, 255, 0.16);
@@ -386,7 +461,7 @@
       font-weight: 700;
       cursor: pointer;
       text-decoration: none;
-      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+      transition: transform 0.12s ease, filter 0.15s ease;
     }
     .btn:active { transform: scale(0.99); }
     .btn-mac {
@@ -396,29 +471,17 @@
     }
     .btn-mac:hover { filter: brightness(1.07); }
     .btn-win {
-      background: linear-gradient(135deg, #0d9488, #0f766e);
+      background: linear-gradient(135deg, #0078d4, #005a9e);
       color: #fff;
-      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+      box-shadow: 0 6px 16px rgba(0, 120, 212, 0.28);
     }
     .btn-win:hover { filter: brightness(1.07); }
-    .btn-dark {
+    .btn-git {
       background: linear-gradient(135deg, #334155, #0f172a);
       color: #fff;
       box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
     }
-    .btn-dark:hover { filter: brightness(1.1); }
-    .btn-soft {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-    }
-    .btn-soft:hover { background: #dbeafe; }
-    .btn-soft-win {
-      background: #ecfdf5;
-      color: #0f766e;
-      border: 1px solid #99f6e4;
-    }
-    .btn-soft-win:hover { background: #d1fae5; }
+    .btn-git:hover { filter: brightness(1.1); }
 
     /* Step-by-step Guide */
     .guide-title {
@@ -428,7 +491,7 @@
       margin: 16px 0 10px;
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
     }
     .step-list {
       list-style: none;
@@ -459,8 +522,8 @@
       margin-top: 1px;
     }
     .win-card .step-num {
-      background: #d1fae5;
-      color: #0f766e;
+      background: #e0f2fe;
+      color: #0078d4;
     }
     kbd {
       display: inline-block;
@@ -476,23 +539,24 @@
       vertical-align: baseline;
     }
     .note-box {
-      margin-top: 14px;
-      padding: 10px 12px;
+      margin-top: auto;
+      padding: 11px 13px;
       border-radius: 10px;
       font-size: 12px;
       line-height: 1.55;
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      color: #475569;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 16px;
     }
     .note-box.ok {
       background: #f0fdf4;
-      border-color: #bbf7d0;
+      border: 1px solid #bbf7d0;
       color: #166534;
     }
     .note-box.info {
       background: #eff6ff;
-      border-color: #bfdbfe;
+      border: 1px solid #bfdbfe;
       color: #1e40af;
     }
 
@@ -506,21 +570,27 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 15px;
-      padding: 16px 18px;
+      padding: 18px;
       box-shadow: var(--shadow-sm);
     }
     .feat-ico {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      background: #eff6ff;
+      width: 42px;
+      height: 42px;
+      border-radius: 11px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
       display: grid;
       place-items: center;
-      font-size: 19px;
-      margin-bottom: 10px;
+      margin-bottom: 11px;
+      color: #1d4ed8;
+    }
+    .feat-ico img {
+      width: 24px;
+      height: 24px;
+      object-fit: contain;
     }
     .feat-card h4 {
-      margin: 0 0 5px;
+      margin: 0 0 6px;
       font-size: 14.5px;
       font-weight: 700;
       color: var(--navy-900);
@@ -531,7 +601,7 @@
       color: var(--muted);
     }
 
-    /* ===== FAQ / TIPS ===== */
+    /* ===== FAQ ===== */
     .faq-list {
       display: flex;
       flex-direction: column;
@@ -541,7 +611,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 13px;
-      padding: 13px 16px;
+      padding: 14px 16px;
       box-shadow: var(--shadow-sm);
     }
     details.faq summary {
@@ -642,12 +712,27 @@
             <div class="brand-title-row">
               <h1>V-thoeurn (Quick Format)</h1>
               <span class="pill pill-ver" id="heroVerBadge">v26</span>
-              <span class="pill pill-offline">✓ Offline 100%</span>
-              <span class="pill pill-gold">⚡ Auto-Sync</span>
+              <span class="pill pill-offline">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+                Offline 100%
+              </span>
+              <span class="pill pill-gold">
+                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+                Auto-Sync
+              </span>
             </div>
             <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook និង Slide ហូលខ្មែរ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Add-in for automated Khmer/English thesis formatting, 73 school Coverbooks, 100 Khmer Hol slides, and 212 visuals — 100% Offline Ready on MacBook &amp; Windows.">
               កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook និង Slide ហូលខ្មែរ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!
             </p>
+            <div class="hero-office-bar">
+              <span class="office-chip"><img src="./assets/logo-word.svg" alt="Microsoft Word" /> Microsoft Word</span>
+              <span class="office-sep"></span>
+              <span class="office-chip"><img src="./assets/logo-powerpoint.svg" alt="Microsoft PowerPoint" /> Microsoft PowerPoint</span>
+              <span class="office-sep"></span>
+              <span class="office-chip"><img src="./assets/logo-apple.svg" alt="macOS" /> macOS</span>
+              <span class="office-sep"></span>
+              <span class="office-chip"><img src="./assets/logo-windows.png" alt="Windows" /> Windows</span>
+            </div>
           </div>
         </div>
         <div class="lang-toggle" role="group" aria-label="Language">
@@ -658,19 +743,31 @@
 
       <div class="hero-stats">
         <div class="stat-box">
-          <span class="stat-num">🎓 Format Thesis Auto</span>
+          <span class="stat-num">
+            <img class="logo-inline" src="./assets/logo-word.svg" alt="Word" />
+            Format Thesis Auto
+          </span>
           <span class="stat-lbl" data-km="A4 • ទម្រង់ UME i..viii • មាតិកាខ្មែរ" data-en="ISO A4 • Front Matter i..viii • Khmer TOC">A4 • ទម្រង់ UME i..viii • មាតិកាខ្មែរ</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num">📘 73 Coverbooks</span>
+          <span class="stat-num">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            73 Coverbooks
+          </span>
           <span class="stat-lbl" data-km="គម្រប UME ២ ទំព័រ &amp; កែអក្សរបាន" data-en="2-Page UME Covers • Fully Editable">គម្រប UME ២ ទំព័រ &amp; កែអក្សរបាន</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num">🎞️ 100 Khmer Slides</span>
+          <span class="stat-num">
+            <img class="logo-inline" src="./assets/logo-powerpoint.svg" alt="PowerPoint" />
+            100 Khmer Slides
+          </span>
           <span class="stat-lbl" data-km="គំរូហូល &amp; ក្បាច់ខ្មែរ (46 ទំព័រ/ម៉ូដ)" data-en="Khmer Hol &amp; Kbach Decks (46 slides)">គំរូហូល &amp; ក្បាច់ខ្មែរ (46 ទំព័រ/ម៉ូដ)</span>
         </div>
         <div class="stat-box">
-          <span class="stat-num">🎨 212 Visual Pro</span>
+          <span class="stat-num">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            212 Visual Pro
+          </span>
           <span class="stat-lbl" data-km="Chart (+Excel) • Math AI • Justify" data-en="Charts (+Excel) • Math AI • Smart Justify">Chart (+Excel) • Math AI • Justify</span>
         </div>
       </div>
@@ -678,16 +775,26 @@
 
     <!-- ==================== INSTALLATION SECTION ==================== -->
     <div class="sec-hdr">
-      <h2 data-km="🚀 របៀបដំឡើង (ជ្រើសរើសតាមម៉ាស៊ីនរបស់អ្នក)" data-en="🚀 Easy 1-Step Installation (Choose Your Device)">🚀 របៀបដំឡើង (ជ្រើសរើសតាមម៉ាស៊ីនរបស់អ្នក)</h2>
-      <p data-km="ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Word និង PowerPoint ព្រមទាំង Offline 100%" data-en="Install once for both Word &amp; PowerPoint — 100% Offline &amp; Auto-Updating">ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Word និង PowerPoint ព្រមទាំង Offline 100%</p>
+      <h2>
+        <span class="sec-ico">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        </span>
+        <span data-km="របៀបដំឡើង (ជ្រើសរើសតាមប្រព័ន្ធម៉ាស៊ីនរបស់អ្នក)" data-en="Easy 1-Step Installation (Choose Your Platform)">របៀបដំឡើង (ជ្រើសរើសតាមប្រព័ន្ធម៉ាស៊ីនរបស់អ្នក)</span>
+      </h2>
+      <p data-km="ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Microsoft Word &amp; PowerPoint ព្រមទាំង Offline 100%" data-en="Install once for Microsoft Word &amp; PowerPoint — 100% Offline &amp; Auto-Updating">ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Microsoft Word &amp; PowerPoint ព្រមទាំង Offline 100%</p>
     </div>
 
     <section class="install-grid">
       <!-- ===== MACBOOK CARD ===== -->
       <article class="os-card mac-card" id="cardMac">
-        <span class="rec-ribbon" data-km="✨ ណែនាំសម្រាប់ MacBook របស់អ្នក" data-en="✨ Recommended for your Mac">✨ ណែនាំសម្រាប់ MacBook របស់អ្នក</span>
+        <span class="rec-ribbon">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-km="ណែនាំសម្រាប់ MacBook របស់អ្នក" data-en="Recommended for your Mac">ណែនាំសម្រាប់ MacBook របស់អ្នក</span>
+        </span>
         <div class="os-head">
-          <div class="os-ico mac-ico">🍎</div>
+          <div class="os-ico mac-ico">
+            <img src="./assets/logo-apple.svg" alt="Apple macOS Official Logo" />
+          </div>
           <div>
             <h3>MacBook (macOS)</h3>
             <div class="os-meta" data-km="Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync" data-en="Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync">Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync</div>
@@ -695,8 +802,14 @@
         </div>
 
         <div class="method-tabs" role="tablist">
-          <button class="m-tab active" onclick="switchMethod('mac','term',this)" data-km="⚡ Terminal (១ បន្ទាត់)" data-en="⚡ Terminal (1-Line)">⚡ Terminal (១ បន្ទាត់)</button>
-          <button class="m-tab" onclick="switchMethod('mac','zip',this)" data-km="📦 ទាញយក ZIP" data-en="📦 Download ZIP">📦 ទាញយក ZIP</button>
+          <button class="m-tab active" onclick="switchMethod('mac','term',this)">
+            <img src="./assets/logo-terminal.svg" alt="Terminal" />
+            <span data-km="Terminal (១ បន្ទាត់)" data-en="Terminal (1-Line)">Terminal (១ បន្ទាត់)</span>
+          </button>
+          <button class="m-tab" onclick="switchMethod('mac','zip',this)">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-km="ទាញយក ZIP" data-en="Download ZIP">ទាញយក ZIP</span>
+          </button>
         </div>
 
         <!-- Mac Terminal Pane -->
@@ -705,15 +818,21 @@
             <div class="term-bar">
               <div class="term-dots">
                 <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-                <span class="term-title">Terminal — bash</span>
+                <span class="term-title"><img src="./assets/logo-terminal.svg" alt="" /> macOS Terminal</span>
               </div>
               <button class="term-copy-mini" onclick="copyCmd('macCmd', this)">Copy</button>
             </div>
             <div class="term-code"><span class="prompt">$</span><span id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh | bash</span></div>
           </div>
-          <button class="btn btn-mac" onclick="copyCmd('macCmd', this)" data-km="📋 Copy កូដដំឡើង MacBook" data-en="📋 Copy MacBook Install Command">📋 Copy កូដដំឡើង MacBook</button>
+          <button class="btn btn-mac" onclick="copyCmd('macCmd', this)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-km="Copy កូដដំឡើង MacBook" data-en="Copy MacBook Install Command">Copy កូដដំឡើង MacBook</span>
+          </button>
 
-          <div class="guide-title" data-km="📋 ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖" data-en="📋 MacBook Setup Steps (15 seconds):">📋 ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖</div>
+          <div class="guide-title">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span data-km="ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖" data-en="MacBook Setup Steps (15 seconds):">ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖</span>
+          </div>
           <ol class="step-list">
             <li class="step-item">
               <span class="step-num">1</span>
@@ -732,8 +851,11 @@
 
         <!-- Mac ZIP Pane -->
         <div class="m-pane" id="mac-pane-zip">
-          <a class="btn btn-mac" href="./VthoeurnQuickFormatMac.zip" data-km="⬇️ ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)" data-en="⬇️ Download VthoeurnQuickFormatMac.zip (Offline Ready)">⬇️ ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)</a>
-          <div class="guide-title" data-km="📋 ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="📋 Install from ZIP Steps:">📋 ជំហានដំឡើងពីឯកសារ ZIP៖</div>
+          <a class="btn btn-mac" href="./VthoeurnQuickFormatMac.zip">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-km="ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)" data-en="Download VthoeurnQuickFormatMac.zip (Offline Ready)">ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)</span>
+          </a>
+          <div class="guide-title" data-km="ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="Install from ZIP Steps:">ជំហានដំឡើងពីឯកសារ ZIP៖</div>
           <ol class="step-list">
             <li class="step-item"><span class="step-num">1</span><span data-km="ចុចពីរដងដើម្បីពន្លាឯកសារ <strong>VthoeurnQuickFormatMac.zip</strong>។" data-en="Double-click to unzip <strong>VthoeurnQuickFormatMac.zip</strong>.">ចុចពីរដងដើម្បីពន្លាឯកសារ <strong>VthoeurnQuickFormatMac.zip</strong>។</span></li>
             <li class="step-item"><span class="step-num">2</span><span data-km="ចុចពីរដង (ឬ <strong>Right-Click → Open</strong>) លើ <code>Install-Mac.command</code> រួចវាយ Password ម៉ាស៊ីន ១ ដង។" data-en="Double-click (or <strong>Right-Click → Open</strong>) <code>Install-Mac.command</code> and enter your Mac password once.">ចុចពីរដង (ឬ <strong>Right-Click → Open</strong>) លើ <code>Install-Mac.command</code> រួចវាយ Password ម៉ាស៊ីន ១ ដង។</span></li>
@@ -741,16 +863,24 @@
           </ol>
         </div>
 
-        <div class="note-box info" data-km="💡 <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="💡 <strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v26 • Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
-          💡 <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+        <div class="note-box info">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v26 • Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
+            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+          </span>
         </div>
       </article>
 
       <!-- ===== WINDOWS CARD ===== -->
       <article class="os-card win-card" id="cardWin">
-        <span class="rec-ribbon" data-km="✨ ណែនាំសម្រាប់ Windows របស់អ្នក" data-en="✨ Recommended for your Windows PC">✨ ណែនាំសម្រាប់ Windows របស់អ្នក</span>
+        <span class="rec-ribbon">
+          <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-km="ណែនាំសម្រាប់ Windows របស់អ្នក" data-en="Recommended for your Windows PC">ណែនាំសម្រាប់ Windows របស់អ្នក</span>
+        </span>
         <div class="os-head">
-          <div class="os-ico win-ico">🪟</div>
+          <div class="os-ico win-ico">
+            <img src="./assets/logo-windows.png" alt="Microsoft Windows Official Logo" />
+          </div>
           <div>
             <h3>Windows PC (Windows 10 / 11)</h3>
             <div class="os-meta" data-km="64-bit &amp; 32-bit Office • Offline 100% • មិនបាច់ Admin" data-en="64-bit &amp; 32-bit Office • 100% Offline • No Admin Required">64-bit &amp; 32-bit Office • Offline 100% • មិនបាច់ Admin</div>
@@ -758,9 +888,18 @@
         </div>
 
         <div class="method-tabs" role="tablist">
-          <button class="m-tab active" onclick="switchMethod('win','ps',this)" data-km="⚡ PowerShell" data-en="⚡ PowerShell">⚡ PowerShell</button>
-          <button class="m-tab" onclick="switchMethod('win','bash',this)" data-km="💻 Git Bash" data-en="💻 Git Bash">💻 Git Bash</button>
-          <button class="m-tab" onclick="switchMethod('win','zip',this)" data-km="📦 ទាញយក ZIP" data-en="📦 ZIP">📦 ទាញយក ZIP</button>
+          <button class="m-tab active" onclick="switchMethod('win','ps',this)">
+            <img src="./assets/logo-powershell.svg" alt="PowerShell" />
+            <span>PowerShell</span>
+          </button>
+          <button class="m-tab" onclick="switchMethod('win','bash',this)">
+            <img src="./assets/logo-git.svg" alt="Git Bash" />
+            <span>Git Bash</span>
+          </button>
+          <button class="m-tab" onclick="switchMethod('win','zip',this)">
+            <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-km="ទាញយក ZIP" data-en="ZIP">ទាញយក ZIP</span>
+          </button>
         </div>
 
         <!-- Windows PowerShell Pane -->
@@ -769,15 +908,21 @@
             <div class="term-bar">
               <div class="term-dots">
                 <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-                <span class="term-title">Windows PowerShell / Terminal</span>
+                <span class="term-title"><img src="./assets/logo-powershell.svg" alt="" /> Windows PowerShell</span>
               </div>
               <button class="term-copy-mini" onclick="copyCmd('winPsCmd', this)">Copy</button>
             </div>
             <div class="term-code"><span class="prompt-win">PS&gt;</span><span id="winPsCmd">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex</span></div>
           </div>
-          <button class="btn btn-win" onclick="copyCmd('winPsCmd', this)" data-km="📋 Copy កូដដំឡើង Windows (PowerShell)" data-en="📋 Copy Windows PowerShell Command">📋 Copy កូដដំឡើង Windows (PowerShell)</button>
+          <button class="btn btn-win" onclick="copyCmd('winPsCmd', this)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-km="Copy កូដដំឡើង Windows (PowerShell)" data-en="Copy Windows PowerShell Command">Copy កូដដំឡើង Windows (PowerShell)</span>
+          </button>
 
-          <div class="guide-title" data-km="📋 ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖" data-en="📋 Windows Setup Steps (10 seconds):">📋 ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖</div>
+          <div class="guide-title">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#0078d4" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span data-km="ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖" data-en="Windows Setup Steps (10 seconds):">ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖</span>
+          </div>
           <ol class="step-list">
             <li class="step-item">
               <span class="step-num">1</span>
@@ -800,15 +945,18 @@
             <div class="term-bar">
               <div class="term-dots">
                 <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
-                <span class="term-title">Git Bash / MSYS2 / WSL</span>
+                <span class="term-title"><img src="./assets/logo-git.svg" alt="" /> Git Bash / MSYS2 / WSL</span>
               </div>
               <button class="term-copy-mini" onclick="copyCmd('winBashCmd', this)">Copy</button>
             </div>
             <div class="term-code"><span class="prompt-win">$</span><span id="winBashCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash</span></div>
           </div>
-          <button class="btn btn-dark" onclick="copyCmd('winBashCmd', this)" data-km="📋 Copy កូដដំឡើង Git Bash" data-en="📋 Copy Git Bash Install Command">📋 Copy កូដដំឡើង Git Bash</button>
+          <button class="btn btn-git" onclick="copyCmd('winBashCmd', this)">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            <span data-km="Copy កូដដំឡើង Git Bash" data-en="Copy Git Bash Install Command">Copy កូដដំឡើង Git Bash</span>
+          </button>
 
-          <div class="guide-title" data-km="📋 ជំហានដំឡើងតាម Git Bash៖" data-en="📋 Install via Git Bash:">📋 ជំហានដំឡើងតាម Git Bash៖</div>
+          <div class="guide-title" data-km="ជំហានដំឡើងតាម Git Bash៖" data-en="Install via Git Bash:">ជំហានដំឡើងតាម Git Bash៖</div>
           <ol class="step-list">
             <li class="step-item"><span class="step-num">1</span><span data-km="បើក <strong>Git Bash</strong> ឬ <strong>VS Code Bash Terminal</strong> លើ Windows។" data-en="Open <strong>Git Bash</strong> or <strong>VS Code Bash Terminal</strong> on Windows.">បើក <strong>Git Bash</strong> ឬ <strong>VS Code Bash Terminal</strong> លើ Windows។</span></li>
             <li class="step-item"><span class="step-num">2</span><span data-km="Paste កូដ <code>curl ... | bash</code> ខាងលើ រួចចុច <kbd>Enter</kbd>។" data-en="Paste the <code>curl ... | bash</code> command above and press <kbd>Enter</kbd>.">Paste កូដ <code>curl ... | bash</code> ខាងលើ រួចចុច <kbd>Enter</kbd>។</span></li>
@@ -818,8 +966,11 @@
 
         <!-- Windows ZIP Pane -->
         <div class="m-pane" id="win-pane-zip">
-          <a class="btn btn-win" href="./VthoeurnQuickFormatWindows.zip" data-km="⬇️ ទាញយក VthoeurnQuickFormatWindows.zip" data-en="⬇️ Download VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
-          <div class="guide-title" data-km="📋 ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="📋 Install from ZIP Steps:">📋 ជំហានដំឡើងពីឯកសារ ZIP៖</div>
+          <a class="btn btn-win" href="./VthoeurnQuickFormatWindows.zip">
+            <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span data-km="ទាញយក VthoeurnQuickFormatWindows.zip" data-en="Download VthoeurnQuickFormatWindows.zip">ទាញយក VthoeurnQuickFormatWindows.zip</span>
+          </a>
+          <div class="guide-title" data-km="ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="Install from ZIP Steps:">ជំហានដំឡើងពីឯកសារ ZIP៖</div>
           <ol class="step-list">
             <li class="step-item"><span class="step-num">1</span><span data-km="ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All)។" data-en="Extract <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All).">ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All)។</span></li>
             <li class="step-item"><span class="step-num">2</span><span data-km="ចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code>។" data-en="Double-click <code>Install-Vthoeurn-Windows.bat</code>.">ចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code>។</span></li>
@@ -827,46 +978,62 @@
           </ol>
         </div>
 
-        <div class="note-box ok" data-km="✅ <strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និងមានប៊ូតុង Auto-Update ក្នុង Ribbon។" data-en="✅ <strong>100% Native Offline:</strong> Installed locally in <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — runs completely offline with built-in Ribbon Auto-Update.">
-          ✅ <strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និងមានប៊ូតុង Auto-Update ក្នុង Ribbon។
+        <div class="note-box ok">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="margin-top:2px;"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          <span data-km="<strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និង Auto-Update ស្វ័យប្រវត្តិពេលមាន Version ថ្មី។" data-en="<strong>100% Native Offline:</strong> Installed locally in <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — runs completely offline and auto-updates automatically on new versions.">
+            <strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និង Auto-Update ស្វ័យប្រវត្តិពេលមាន Version ថ្មី។
+          </span>
         </div>
       </article>
     </section>
 
     <!-- ==================== KEY FEATURES ==================== -->
     <div class="sec-hdr">
-      <h2 data-km="✨ មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn" data-en="✨ 6 Core Capabilities in V-thoeurn">✨ មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn</h2>
+      <h2>
+        <span class="sec-ico">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        </span>
+        <span data-km="មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn" data-en="6 Core Capabilities in V-thoeurn">មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn</span>
+      </h2>
       <p data-km="ដំណើរការដូចគ្នា ១០០% ទាំងលើ MacBook និង Windows PC" data-en="100% consistent workflow across both MacBook &amp; Windows">ដំណើរការដូចគ្នា ១០០% ទាំងលើ MacBook និង Windows PC</p>
     </div>
 
     <section class="feat-grid">
       <div class="feat-card">
-        <div class="feat-ico">🎓</div>
+        <div class="feat-ico"><img src="./assets/logo-word.svg" alt="Microsoft Word" /></div>
         <h4 data-km="Format Thesis ស្វ័យប្រវត្តិ (១ ចុច)" data-en="1-Click Auto Format Thesis">Format Thesis ស្វ័យប្រវត្តិ (១ ចុច)</h4>
         <p data-km="កំណត់ក្រដាស ISO A4 តែម៉្យាង, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer កំណត់កម្រាស់បាន និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។" data-en="Enforces ISO A4 across all sections, standard thesis typography, 4 official UME front-matter templates (i..viii), configurable Header/Footer lines &amp; Khmer/Arabic/Roman page numbers.">កំណត់ក្រដាស ISO A4 តែម៉្យាង, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer កំណត់កម្រាស់បាន និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico">📘</div>
+        <div class="feat-ico">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#1d4ed8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
         <h4 data-km="គម្រប Coverbook សាលា ៧៣ ម៉ូដ" data-en="73 School Coverbook Templates">គម្រប Coverbook សាលា ៧៣ ម៉ូដ</h4>
         <p data-km="រួមមានគម្របផ្លូវការ UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ ដាច់គ្នាស្អាត មិនជាន់គ្នា) អាចចុចកែអក្សរ និងប្តូរ Logo ផ្ទាល់លើ Word។" data-en="Includes the official 2-page UME outer &amp; inner covers cleanly separated on Page 1 &amp; Page 2 — every text box and logo is fully editable.">រួមមានគម្របផ្លូវការ UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ ដាច់គ្នាស្អាត មិនជាន់គ្នា) អាចចុចកែអក្សរ និងប្តូរ Logo ផ្ទាល់លើ Word។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico">📑</div>
+        <div class="feat-ico">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#0d9488" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        </div>
         <h4 data-km="មាតិកាស្វ័យប្រវត្តិ (លេខខ្មែរ)" data-en="Automatic Khmer Table of Contents">មាតិកាស្វ័យប្រវត្តិ (លេខខ្មែរ)</h4>
         <p data-km="ចាប់ជំពូក, ចំណងជើងរង (១.១, ១.១.១), ឯកសារយោង និងផ្នែកបឋម (i..viii) មកបង្កើតមាតិកាលេខទំព័រខ្មែរ (១, ២, ៣...) ដោយស្វ័យប្រវត្តិ។" data-en="Automatically detects chapters, subheadings, references &amp; front matter to generate a clean TOC with native Khmer numerals (១, ២, ៣...).">ចាប់ជំពូក, ចំណងជើងរង (១.១, ១.១.១), ឯកសារយោង និងផ្នែកបឋម (i..viii) មកបង្កើតមាតិកាលេខទំព័រខ្មែរ (១, ២, ៣...) ដោយស្វ័យប្រវត្តិ។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico">✍️</div>
+        <div class="feat-ico">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="21" y1="6" x2="3" y2="6"/><line x1="21" y1="12" x2="3" y2="12"/><line x1="21" y1="18" x2="3" y2="18"/></svg>
+        </div>
         <h4 data-km="Smart Justify &amp; លុប Format AI" data-en="Smart Khmer Justify &amp; Clean AI">Smart Justify &amp; លុប Format AI</h4>
         <p data-km="កាត់ពាក្យខ្មែរតម្រឹមសងខាងស្អាតគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។" data-en="Even Khmer word-segmented justification with zero wide gaps, cleans ChatGPT/Gemini formatting &amp; red underlines, and converts AI math into native Word equations.">កាត់ពាក្យខ្មែរតម្រឹមសងខាងស្អាតគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico">🎞️</div>
+        <div class="feat-ico"><img src="./assets/logo-powerpoint.svg" alt="Microsoft PowerPoint" /></div>
         <h4 data-km="១០០ គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ" data-en="100 Khmer Hol &amp; Kbach Slides">១០០ គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ</h4>
         <p data-km="បង្កើតឈុត Slide ធ្វើបទបង្ហាញ PowerPoint ៤៦ ទំព័រក្នុង ១ ចុច ជាមួយក្បាច់ខ្មែរ តារាង ក្រាហ្វ និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។" data-en="Generates complete 46-slide PowerPoint presentation decks in 1 click featuring Khmer Hol &amp; Kbach artwork with fully editable layouts.">បង្កើតឈុត Slide ធ្វើបទបង្ហាញ PowerPoint ៤៦ ទំព័រក្នុង ១ ចុច ជាមួយក្បាច់ខ្មែរ តារាង ក្រាហ្វ និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico">📡</div>
+        <div class="feat-ico">
+          <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+        </div>
         <h4 data-km="Offline 100% &amp; Auto-Update" data-en="100% Offline &amp; Auto-Sync">Offline 100% &amp; Auto-Update</h4>
         <p data-km="ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធនឹងទាញយកមុខងារថ្មីៗដោយស្វ័យប្រវត្តិ។" data-en="Works completely offline on both Windows and MacBook, and automatically pulls the latest updates whenever an Internet connection is available.">ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធនឹងទាញយកមុខងារថ្មីៗដោយស្វ័យប្រវត្តិ។</p>
       </div>
@@ -874,7 +1041,12 @@
 
     <!-- ==================== FAQ / QUICK HELP ==================== -->
     <div class="sec-hdr">
-      <h2 data-km="❓ សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស" data-en="❓ Quick Help &amp; FAQ">❓ សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស</h2>
+      <h2>
+        <span class="sec-ico">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </span>
+        <span data-km="សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស" data-en="Quick Help &amp; FAQ">សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស</span>
+      </h2>
     </div>
 
     <section class="faq-list">
@@ -894,8 +1066,8 @@
 
       <details class="faq">
         <summary data-km="៣. តើធ្វើដូចម្តេចដើម្បី Update ទៅកំណែថ្មីបំផុត?" data-en="3. How do I update to the latest version?">៣. តើធ្វើដូចម្តេចដើម្បី Update ទៅកំណែថ្មីបំផុត?</summary>
-        <div class="faq-body" data-km="• <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត។" data-en="• <strong>MacBook:</strong> Auto-Sync runs automatically when online, or click the <strong>↻</strong> button at the top-right of the taskpane.<br>• <strong>Windows:</strong> Click <strong>Update</strong> on the Ribbon, or re-run the 1-line PowerShell/Git Bash command above.">
-          • <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត។
+        <div class="faq-body" data-km="• <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ប្រព័ន្ធ Auto-Update ដោយស្វ័យប្រវត្តិពេលមាន Version ថ្មី (ឬចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត)។" data-en="• <strong>MacBook:</strong> Auto-Sync runs automatically when online, or click the <strong>↻</strong> button at the top-right of the taskpane.<br>• <strong>Windows:</strong> Auto-updates automatically on new versions (or click <strong>Update</strong> on the Ribbon, or re-run the 1-line command).">
+          • <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ប្រព័ន្ធ Auto-Update ដោយស្វ័យប្រវត្តិពេលមាន Version ថ្មី (ឬចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត)។
         </div>
       </details>
     </section>
@@ -916,7 +1088,7 @@
     </footer>
   </div>
 
-  <div class="toast" id="toast">✓ បាន Copy រួចរាល់!</div>
+  <div class="toast" id="toast">បាន Copy រួចរាល់!</div>
 
   <script>
     let currentLang = "km";
@@ -934,11 +1106,11 @@
       if (!el) return;
       const txt = el.textContent.trim();
       const done = () => {
-        showToast(currentLang === "en" ? "✓ Copied! Paste into Terminal and press Enter." : "✓ បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal រួចចុច Enter");
+        showToast(currentLang === "en" ? "Copied! Paste into Terminal and press Enter." : "បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal រួចចុច Enter");
         if (btn) {
-          const orig = btn.textContent;
-          btn.textContent = currentLang === "en" ? "✓ Copied!" : "✓ បាន Copy!";
-          setTimeout(() => { btn.textContent = orig; }, 2000);
+          const origHtml = btn.innerHTML;
+          btn.textContent = currentLang === "en" ? "Copied!" : "បាន Copy!";
+          setTimeout(() => { btn.innerHTML = origHtml; }, 2000);
         }
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -981,7 +1153,6 @@
       });
     }
 
-    // Auto-detect visitor OS to highlight matching card
     (function detectOs() {
       const ua = (navigator.userAgent || "").toLowerCase();
       const plat = (navigator.platform || "").toLowerCase();
@@ -992,7 +1163,6 @@
       }
     })();
 
-    // Live version metadata display from version.json
     fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
       .then(r => r.ok ? r.json() : null)
       .then(d => {
