@@ -1606,36 +1606,28 @@ ${slideRelsXml}</Relationships>`;
     return items;
   }
 
-  function buildUmeEditableCoverOoxml(spec, wrapInSdt) {
-    const logos = global.VthoeurnUmeLogos || {};
-    const umeB64 = logos.umePngB64 || renderCoverLogoPngB64(spec);
-    const moeysB64 = logos.moeysPngB64 || renderCoverCrestPngB64(spec);
+  const COVER_HARD_PAGE_BREAK_XML =
+    `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr><w:r><w:rPr><w:noProof/></w:rPr><w:br w:type="page"/></w:r></w:p>`;
 
-    let bodyContent = "";
-    if (spec.ly === 8) {
-      // 1-Click Full 2-Page UME Cover Set: Page 1 Outer Color Cover + Page 2 Inner White Cover!
-      const p1Xml = `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${buildUmeSinglePageDrawingsXml(6, 100, "VTHOEURN_COVER_P1_")}</w:p>`;
-      const p2Xml = `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:before="0" w:after="0"/></w:pPr>${buildUmeSinglePageDrawingsXml(7, 200, "VTHOEURN_COVER_P2_")}</w:p>`;
-      if (wrapInSdt !== false) {
-        bodyContent =
-          `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook Page 1"/><w:tag w:val="VTHOEURN_COVERBOOK"/></w:sdtPr><w:sdtContent>${p1Xml}</w:sdtContent></w:sdt>` +
-          `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook Page 2"/><w:tag w:val="VTHOEURN_COVERBOOK_P2"/></w:sdtPr><w:sdtContent>${p2Xml}</w:sdtContent></w:sdt>`;
-      } else {
-        bodyContent = p1Xml + p2Xml;
-      }
-    } else if (spec.ly === 7) {
-      // Page 2 Inner White Cover (has <w:pageBreakBefore/> so it always sits cleanly on Page 2 when Page 1 exists, or Page 1 if alone!)
-      const p2Xml = `<w:p><w:pPr><w:pageBreakBefore/><w:spacing w:before="0" w:after="0"/></w:pPr>${buildUmeSinglePageDrawingsXml(7, 200, "VTHOEURN_COVER_P2_")}</w:p>`;
-      bodyContent = wrapInSdt !== false
+  function buildUmePageBlockXml(layoutNum, wrapInSdt) {
+    if (layoutNum === 7) {
+      const p2Xml = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(7, 200, "VTHOEURN_COVER_P2_")}</w:p>`;
+      return wrapInSdt !== false
         ? `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook Page 2"/><w:tag w:val="VTHOEURN_COVERBOOK_P2"/></w:sdtPr><w:sdtContent>${p2Xml}</w:sdtContent></w:sdt>`
         : p2Xml;
-    } else {
-      // Page 1 Outer Color Cover
-      const p1Xml = `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/></w:pPr>${buildUmeSinglePageDrawingsXml(6, 100, "VTHOEURN_COVER_P1_")}</w:p>`;
-      bodyContent = wrapInSdt !== false
-        ? `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook Page 1"/><w:tag w:val="VTHOEURN_COVERBOOK"/></w:sdtPr><w:sdtContent>${p1Xml}</w:sdtContent></w:sdt>`
-        : p1Xml;
     }
+    const p1Xml = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(6, 100, "VTHOEURN_COVER_P1_")}</w:p>`;
+    return wrapInSdt !== false
+      ? `<w:sdt><w:sdtPr><w:alias w:val="V-thoeurn Coverbook Page 1"/><w:tag w:val="VTHOEURN_COVERBOOK"/></w:sdtPr><w:sdtContent>${p1Xml}</w:sdtContent></w:sdt>`
+      : p1Xml;
+  }
+
+  function wrapUmeCoverFlatOpc(bodyContent, spec, extraMedia) {
+    const logos = global.VthoeurnUmeLogos || {};
+    const umeB64 = logos.umePngB64 || renderCoverLogoPngB64(spec || COVER_BY_ID["cb_71"]);
+    const moeysB64 = logos.moeysPngB64 || renderCoverCrestPngB64(spec || COVER_BY_ID["cb_71"]);
+    const extraRels = (extraMedia && extraMedia.relsXml) ? extraMedia.relsXml : "";
+    const extraParts = (extraMedia && extraMedia.partsXml) ? extraMedia.partsXml : "";
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
@@ -1657,7 +1649,7 @@ ${slideRelsXml}</Relationships>`;
     <pkg:xmlData>
       <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
         <Relationship Id="rIdUme" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/ume_logo.png"/>
-        <Relationship Id="rIdMoeys" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/moeys_logo.png"/>
+        <Relationship Id="rIdMoeys" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/moeys_logo.png"/>${extraRels}
       </Relationships>
     </pkg:xmlData>
   </pkg:part>
@@ -1666,8 +1658,21 @@ ${slideRelsXml}</Relationships>`;
   </pkg:part>
   <pkg:part pkg:name="/word/media/moeys_logo.png" pkg:contentType="image/png">
     <pkg:binaryData>${moeysB64}</pkg:binaryData>
-  </pkg:part>
+  </pkg:part>${extraParts}
 </pkg:package>`;
+  }
+
+  function buildUmeEditableCoverOoxml(spec, wrapInSdt) {
+    let bodyContent = "";
+    if (spec.ly === 8) {
+      // 1-Click Full 2-Page UME Cover Set: Page 1 Outer Color Cover + explicit hard <w:br w:type="page"/> + Page 2 Inner White Cover!
+      bodyContent = buildUmePageBlockXml(6, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(7, wrapInSdt);
+    } else if (spec.ly === 7) {
+      bodyContent = buildUmePageBlockXml(7, wrapInSdt);
+    } else {
+      bodyContent = buildUmePageBlockXml(6, wrapInSdt);
+    }
+    return wrapUmeCoverFlatOpc(bodyContent, spec, null);
   }
 
   function buildCoverBookWordOoxml(spec, wrapInSdt) {
@@ -1815,6 +1820,285 @@ ${slideRelsXml}</Relationships>`;
     }
   }
 
+  async function enforceA4PaperAllSections(context) {
+    try {
+      const secs = context.document.sections;
+      secs.load("items");
+      await context.sync();
+      if (!secs.items || secs.items.length === 0) return;
+
+      // Isolated Sync 1: Native A4 paperSize enum
+      try {
+        for (let i = 0; i < secs.items.length; i++) {
+          const ps = secs.items[i].pageSetup;
+          if (ps) ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
+        }
+        await context.sync();
+      } catch (e1) { /* fallback to explicit A4 dimensions below */ }
+
+      // Isolated Sync 2: Explicit A4 width & height in points (21.0cm = 595.3pt, 29.7cm = 841.9pt)
+      try {
+        for (let i = 0; i < secs.items.length; i++) {
+          const ps = secs.items[i].pageSetup;
+          if (ps) {
+            ps.pageWidth = 595.3;
+            ps.pageHeight = 841.9;
+          }
+        }
+        await context.sync();
+      } catch (e2) { /* ignore if read-only on older WordApi */ }
+    } catch (e) { /* ignore */ }
+  }
+
+  function extractExistingCoverStateFromSec0(sec0Ooxml) {
+    const W_NS = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+    const R_NS = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+    const PKG_NS = "http://schemas.microsoft.com/office/2006/xmlPackage";
+    const REL_NS = "http://schemas.openxmlformats.org/package/2006/relationships";
+    const empty = { p1Xml: null, p2Xml: null, otherP1Xml: null, extraMedia: null, hasAnyCover: false, hasNonCoverContent: false };
+    if (!sec0Ooxml) return empty;
+
+    try {
+      const cleanOx = String(sec0Ooxml).replace(/^\uFEFF/, "");
+      const doc = new DOMParser().parseFromString(cleanOx, "application/xml");
+      const bodies = doc.getElementsByTagNameNS(W_NS, "body");
+      if (!bodies || bodies.length === 0) return empty;
+      const body = bodies[0];
+      const ser = new XMLSerializer();
+
+      const cleanCoverClone = (node, normalizeUmeRels) => {
+        const clone = node.cloneNode(true);
+        // Strip any embedded sectPr or page-break runs so our clean 2-page separator controls pagination
+        const sectPrs = Array.from(clone.getElementsByTagNameNS(W_NS, "sectPr"));
+        for (const sp of sectPrs) { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+        const pBrs = Array.from(clone.getElementsByTagNameNS(W_NS, "pageBreakBefore"));
+        for (const pb of pBrs) { if (pb.parentNode) pb.parentNode.removeChild(pb); }
+        const brs = Array.from(clone.getElementsByTagNameNS(W_NS, "br"));
+        for (const br of brs) {
+          const bt = br.getAttributeNS(W_NS, "type") || br.getAttribute("w:type") || "";
+          if (bt === "page" && br.parentNode) br.parentNode.removeChild(br);
+        }
+        if (normalizeUmeRels) {
+          const pics = Array.from(clone.getElementsByTagName("*")).filter(n => n.localName === "pic");
+          for (const pic of pics) {
+            const cNvPr = Array.from(pic.getElementsByTagName("*")).find(n => n.localName === "cNvPr");
+            const blip = Array.from(pic.getElementsByTagName("*")).find(n => n.localName === "blip");
+            if (cNvPr && blip) {
+              const nm = cNvPr.getAttribute("name") || "";
+              if (nm.indexOf("LOGO_UME") !== -1) {
+                blip.setAttributeNS(R_NS, "r:embed", "rIdUme");
+              } else if (nm.indexOf("LOGO_MOEYS") !== -1) {
+                blip.setAttributeNS(R_NS, "r:embed", "rIdMoeys");
+              }
+            }
+          }
+        }
+        return ser.serializeToString(clone);
+      };
+
+      const hasTextOutsideDrawing = (el) => {
+        const ts = Array.from(el.getElementsByTagNameNS(W_NS, "t"));
+        for (const t of ts) {
+          let cur = t.parentNode;
+          let inDraw = false;
+          while (cur && cur !== el) {
+            if (cur.localName === "drawing" || cur.localName === "txbxContent" || cur.localName === "pict") {
+              inDraw = true;
+              break;
+            }
+            cur = cur.parentNode;
+          }
+          if (!inDraw && (t.textContent || "").trim().length > 0) return true;
+        }
+        return false;
+      };
+
+      let p1Node = null;
+      let p2Node = null;
+      let otherP1Node = null;
+      let hadMergedP1P2 = false;
+      let hasNonCoverContent = false;
+
+      for (let i = 0; i < body.childNodes.length; i++) {
+        const ch = body.childNodes[i];
+        if (ch.nodeType !== 1) continue;
+        if (ch.localName === "sectPr" || ch.localName === "bookmarkStart" || ch.localName === "bookmarkEnd") continue;
+        const xmlStr = ser.serializeToString(ch);
+        const hasP1 = xmlStr.indexOf("VTHOEURN_COVER_P1_") !== -1;
+        const hasP2 = xmlStr.indexOf("VTHOEURN_COVER_P2_") !== -1;
+        const hasOther = xmlStr.indexOf("VTHOEURN_COVER_BG") !== -1 || xmlStr.indexOf("VTHOEURN_COVER_LOGO") !== -1;
+
+        if (hasP1 && hasP2) {
+          // Previously merged/overlapped P1+P2 paragraph -> mark so we auto-separate onto Page 1 & Page 2!
+          hadMergedP1P2 = true;
+        } else if (hasP1) {
+          p1Node = ch;
+        } else if (hasP2) {
+          p2Node = ch;
+        } else if (hasOther) {
+          otherP1Node = ch;
+        } else if (ch.localName === "tbl") {
+          hasNonCoverContent = true;
+        } else if (hasTextOutsideDrawing(ch)) {
+          hasNonCoverContent = true;
+        } else if (ch.getElementsByTagNameNS(W_NS, "drawing").length > 0) {
+          hasNonCoverContent = true;
+        }
+      }
+
+      let extraMedia = null;
+      if (otherP1Node) {
+        // Preserve media & non-conflicting rels for cb_01..cb_70 when paired with Page 2 cb_72
+        let relsXml = "";
+        let partsXml = "";
+        const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+        for (const pt of parts) {
+          const nm = pt.getAttribute("pkg:name") || pt.getAttribute("name") || "";
+          if (nm.indexOf("/word/media/") === 0 && nm !== "/word/media/ume_logo.png" && nm !== "/word/media/moeys_logo.png") {
+            partsXml += ser.serializeToString(pt);
+          } else if (nm === "/word/_rels/document.xml.rels") {
+            const rels = Array.from(pt.getElementsByTagNameNS(REL_NS, "Relationship"));
+            for (const rl of rels) {
+              const id = rl.getAttribute("Id") || "";
+              const tg = rl.getAttribute("Target") || "";
+              if (tg.indexOf("media/") === 0 && id !== "rIdUme" && id !== "rIdMoeys") {
+                relsXml += `<Relationship Id="${escXml(id)}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${escXml(tg)}"/>`;
+              }
+            }
+          }
+        }
+        extraMedia = { relsXml, partsXml };
+      }
+
+      return {
+        p1Xml: p1Node ? cleanCoverClone(p1Node, true) : (hadMergedP1P2 ? buildUmePageBlockXml(6, true) : null),
+        p2Xml: p2Node ? cleanCoverClone(p2Node, true) : (hadMergedP1P2 ? buildUmePageBlockXml(7, true) : null),
+        otherP1Xml: otherP1Node ? cleanCoverClone(otherP1Node, false) : null,
+        extraMedia,
+        hasAnyCover: !!(p1Node || p2Node || otherP1Node || hadMergedP1P2),
+        hasNonCoverContent
+      };
+    } catch (e) {
+      return empty;
+    }
+  }
+
+  function buildTargetCoverFlatOpc(spec, state, wrapInSdt) {
+    if (spec.ly === 8) {
+      // Both Pages (cb_73): Page 1 Outer Color + hard page break + Page 2 Inner White
+      const bodyXml = buildUmePageBlockXml(6, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(7, wrapInSdt);
+      return wrapUmeCoverFlatOpc(bodyXml, spec, null);
+    }
+    if (spec.ly === 7) {
+      // Page 2 Inner White (cb_72): if Page 1 already exists, keep Page 1 on Page 1 + hard page break + place Page 2 on Page 2!
+      const freshP2 = buildUmePageBlockXml(7, wrapInSdt);
+      if (state && state.p1Xml) {
+        return wrapUmeCoverFlatOpc(state.p1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, null);
+      }
+      if (state && state.otherP1Xml) {
+        return wrapUmeCoverFlatOpc(state.otherP1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, state.extraMedia);
+      }
+      return wrapUmeCoverFlatOpc(freshP2, spec, null);
+    }
+    if (spec.ly === 6) {
+      // Page 1 Outer Color (cb_71): if Page 2 already exists, place Page 1 on Page 1 + hard page break + keep Page 2 on Page 2!
+      const freshP1 = buildUmePageBlockXml(6, wrapInSdt);
+      if (state && state.p2Xml) {
+        return wrapUmeCoverFlatOpc(freshP1 + COVER_HARD_PAGE_BREAK_XML + state.p2Xml, spec, null);
+      }
+      return wrapUmeCoverFlatOpc(freshP1, spec, null);
+    }
+    // Standard 1-page coverbook (cb_01..cb_70)
+    return buildCoverBookWordOoxml(spec, wrapInSdt);
+  }
+
+  async function applyCoverPackageInWord(context, spec, wrapInSdt) {
+    // 1. Always switch paper size to exact A4 first so Page 1 & Page 2 shapes fit edge-to-edge with zero US-Letter right gap!
+    await enforceA4PaperAllSections(context);
+
+    const sections = context.document.sections;
+    sections.load("items");
+    await context.sync();
+
+    const sec0 = sections.items[0];
+    const sec0Ox = sec0.body.getOoxml();
+    await context.sync();
+
+    const state = extractExistingCoverStateFromSec0(sec0Ox.value);
+    const targetFlatOpc = buildTargetCoverFlatOpc(spec, state, wrapInSdt);
+
+    if (!state.hasNonCoverContent) {
+      // Section 1 is blank or contains only cover page(s) -> atomic replace guarantees Page 1 & Page 2 NEVER merge/overlap!
+      const secCountBefore = sections.items.length;
+      if (secCountBefore >= 2) {
+        sec0.body.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
+      } else {
+        context.document.body.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
+      }
+      await context.sync();
+
+      // Safety: if this Word build dropped the Cover/Thesis section break during replace, restore it right after the Cover!
+      if (secCountBefore >= 2) {
+        try {
+          const secsAfter = context.document.sections;
+          secsAfter.load("items");
+          await context.sync();
+          if (secsAfter.items.length < secCountBefore) {
+            const ccA = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK_P2");
+            const ccB = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK");
+            ccA.load("items");
+            ccB.load("items");
+            await context.sync();
+            const lastCc = ccA.items.length > 0 ? ccA.items[ccA.items.length - 1] : (ccB.items.length > 0 ? ccB.items[ccB.items.length - 1] : null);
+            if (lastCc) {
+              lastCc.getRange(Word.RangeLocation.whole).insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.after);
+              await context.sync();
+            }
+          }
+        } catch (e) { /* ignore */ }
+      }
+    } else {
+      // Section 1 has thesis text: clean any inline cover content controls first, split Cover into its own Section 1, then replace Section 1!
+      if (state.hasAnyCover) {
+        try {
+          const cc1 = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK");
+          const cc2 = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK_P2");
+          cc1.load("items");
+          cc2.load("items");
+          await context.sync();
+          for (let i = cc2.items.length - 1; i >= 0; i--) cc2.items[i].delete(false);
+          for (let i = cc1.items.length - 1; i >= 0; i--) cc1.items[i].delete(false);
+          await context.sync();
+        } catch (e) { /* ignore */ }
+      }
+
+      const topRange = context.document.body.getRange(Word.RangeLocation.start);
+      topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+      await context.sync();
+
+      sections.load("items");
+      await context.sync();
+
+      try {
+        if (sections.items.length >= 2) {
+          const f2 = sections.items[1].getFooter(Word.HeaderFooterType.primary);
+          const h2 = sections.items[1].getHeader(Word.HeaderFooterType.primary);
+          if (f2 && "linkToPrevious" in f2) f2.linkToPrevious = false;
+          if (h2 && "linkToPrevious" in h2) h2.linkToPrevious = false;
+          sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
+          sections.items[0].getHeader(Word.HeaderFooterType.primary).clear();
+          await context.sync();
+        }
+      } catch (secErr) { /* continue even if unlink unsupported */ }
+
+      sections.items[0].body.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
+      await context.sync();
+    }
+
+    // Re-confirm exact A4 dimensions across all sections after insertion
+    await enforceA4PaperAllSections(context);
+  }
+
   async function insertCoverBookMac(id) {
     if (typeof Word === "undefined" || typeof Word.run !== "function") {
       throw new Error("មុខងារគម្រប Coverbook ប្រើបានតែក្នុង Microsoft Word ប៉ុណ្ណោះ!");
@@ -1825,113 +2109,24 @@ ${slideRelsXml}</Relationships>`;
       await global.VthoeurnKbachTextures.ensureTextureLoaded(spec.tex);
     }
 
-    const ooxmlSdt = buildCoverBookWordOoxml(spec, true);
-    const isPage2Only = (spec.ly === 7);
-    const isPage1Ume = (spec.ly === 6);
-    const isBothPages = (spec.ly === 8);
-
     try {
       await Word.run(async (context) => {
-        let handled = false;
-        try {
-          const ccP1 = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK");
-          const ccP2 = context.document.contentControls.getByTag("VTHOEURN_COVERBOOK_P2");
-          ccP1.load("items");
-          ccP2.load("items");
-          await context.sync();
-
-          if (isBothPages) {
-            if (ccP2.items.length > 0) {
-              for (let i = ccP2.items.length - 1; i >= 0; i--) ccP2.items[i].delete(false);
-              await context.sync();
-            }
-            if (ccP1.items.length > 0) {
-              ccP1.items[0].getRange().insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
-              await context.sync();
-              handled = true;
-            }
-          } else if (isPage2Only) {
-            // Place/replace UME Inner White Cover on Page 2 while keeping Page 1 Cover 100% intact!
-            if (ccP2.items.length > 0) {
-              ccP2.items[0].getRange().insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
-              await context.sync();
-              handled = true;
-            } else if (ccP1.items.length > 0) {
-              ccP1.items[0].getRange(Word.RangeLocation.after).insertOoxml(ooxmlSdt, Word.InsertLocation.after);
-              await context.sync();
-              handled = true;
-            }
-          } else if (isPage1Ume) {
-            // Place/replace UME Outer Cover on Page 1 while keeping Page 2 Inner White Cover 100% intact!
-            if (ccP1.items.length > 0) {
-              ccP1.items[0].getRange().insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
-              await context.sync();
-              handled = true;
-            } else if (ccP2.items.length > 0) {
-              ccP2.items[0].getRange(Word.RangeLocation.before).insertOoxml(ooxmlSdt, Word.InsertLocation.before);
-              await context.sync();
-              handled = true;
-            }
-          } else {
-            // Standard 1-page coverbook: clean up any Page 2 cover and replace Page 1
-            if (ccP2.items.length > 0) {
-              for (let i = ccP2.items.length - 1; i >= 0; i--) ccP2.items[i].delete(false);
-              await context.sync();
-            }
-            if (ccP1.items.length > 0) {
-              ccP1.items[0].getRange().insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
-              await context.sync();
-              handled = true;
-            }
-          }
-        } catch (ccErr) { /* ContentControl API unavailable; proceed to insert */ }
-
-        if (handled) return;
-
-        // 2. Fresh cover insertion on Page 1
-        const body = context.document.body;
-        body.load("text");
-        await context.sync();
-        const hasBody = (body.text || "").replace(/[\r\n\s\u0007]/g, "").length > 0;
-
-        if (hasBody) {
-          const topRange = body.getRange(Word.RangeLocation.start);
-          topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
-          await context.sync();
-
-          try {
-            const sections = context.document.sections;
-            sections.load("items");
-            await context.sync();
-            if (sections.items.length >= 2) {
-              const f2 = sections.items[1].getFooter(Word.HeaderFooterType.primary);
-              const h2 = sections.items[1].getHeader(Word.HeaderFooterType.primary);
-              if (f2 && "linkToPrevious" in f2) f2.linkToPrevious = false;
-              if (h2 && "linkToPrevious" in h2) h2.linkToPrevious = false;
-              sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
-              await context.sync();
-            }
-          } catch (secErr) { /* continue even if footer unlink unsupported */ }
-
-          const covRange = context.document.body.getRange(Word.RangeLocation.start);
-          covRange.insertOoxml(ooxmlSdt, Word.InsertLocation.before);
-          await context.sync();
-        } else {
-          body.insertOoxml(ooxmlSdt, Word.InsertLocation.replace);
-          await context.sync();
-        }
+        await applyCoverPackageInWord(context, spec, true);
       });
     } catch (sdtErr) {
       // Fallback without <w:sdt> wrapper for older Mac Word builds
-      const ooxmlPlain = buildCoverBookWordOoxml(spec, false);
       await Word.run(async (context) => {
-        const startRange = context.document.body.getRange(Word.RangeLocation.start);
-        startRange.insertOoxml(ooxmlPlain, Word.InsertLocation.before);
-        await context.sync();
+        await applyCoverPackageInWord(context, spec, false);
       });
     }
 
-    return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (អាចចុចកែអក្សរ & ប្តូរ Logo បាន)!";
+    if (spec.ly === 8) {
+      return "បានបង្កើតគម្រប UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ • ក្រដាស A4 ស្មើគ្នា) រួចរាល់!";
+    }
+    if (spec.ly === 7) {
+      return "បានដាក់គម្របក្នុង UME (ទំព័រទី ២ • A4) ដោយស្វ័យប្រវត្តិរួចរាល់!";
+    }
+    return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (ក្រដាស A4 • អាចចុចកែអក្សរ & ប្តូរ Logo បាន)!";
   }
 
   global.VthoeurnKhmerTemplates = {
@@ -1940,6 +2135,7 @@ ${slideRelsXml}</Relationships>`;
     buildKhmerSlideTemplatePptxBase64,
     buildCoverBookWordOoxml,
     insertSlideThemeMac,
-    insertCoverBookMac
+    insertCoverBookMac,
+    _coverTest: { extractExistingCoverStateFromSec0, buildTargetCoverFlatOpc, COVER_BY_ID }
   };
 })(window);

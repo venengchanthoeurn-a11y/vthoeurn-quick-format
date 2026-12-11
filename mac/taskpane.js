@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 24;
+  const CURRENT_MAC_VERSION = 25;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -331,6 +331,15 @@
         if (e.target === thesisModal) hideThesisModal();
       });
     }
+    document.querySelectorAll(".th-line-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const target = pill.getAttribute("data-line-target");
+        const val = pill.getAttribute("data-line-pt") || "1";
+        const inp = document.getElementById(target === "bottom" ? "thBotLineSize" : "thTopLineSize");
+        if (inp) inp.value = val;
+        document.querySelectorAll('.th-line-pill[data-line-target="' + target + '"]').forEach(p => p.classList.toggle("active", p === pill));
+      });
+    });
     document.querySelectorAll(".th-pg-pill").forEach(pill => {
       pill.addEventListener("click", () => {
         const mode = pill.getAttribute("data-pgmode") || "khmer";
@@ -347,6 +356,8 @@
           bottomLeft: (document.getElementById("thBotLeft").value || "").trim() || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
           bottomRight: (document.getElementById("thBotRight").value || "").trim() || "ឯកទេស..........",
           pageNumMode: (document.getElementById("thPageMode").value || "khmer"),
+          topLineSizePt: parseFloat((document.getElementById("thTopLineSize") || {}).value || "1"),
+          bottomLineSizePt: parseFloat((document.getElementById("thBotLineSize") || {}).value || "1"),
           applyPaperAndMargins: !!document.getElementById("thChkPaper").checked,
           applyTypography: !!document.getElementById("thChkTypo").checked,
           applyStructureAndToc: !!document.getElementById("thChkStruct").checked
@@ -797,7 +808,7 @@
           activeThesisDialog = null;
         }
         const dlgUrl = new URL("thesis_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
-        Office.context.ui.displayDialogAsync(dlgUrl, { height: 76, width: 46, displayInIframe: false }, (asyncResult) => {
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 84, width: 48, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
             openInlineFallback();
             return;
@@ -872,24 +883,28 @@
       await context.sync();
       const secCount = sections.items.length;
 
-      // 2. Apply Native Paper Size A4 & Margins (Top=2.5cm, Bottom=2.5cm, Left=3cm, Right=2cm) on EVERY section!
+      // 2. Apply Native Paper Size A4 & Margins on EVERY section in ISOLATED sync batches
+      //    (one rejected property on Mac Word can never roll back the others -> every page is 100% uniform A4!)
       if (opts.applyPaperAndMargins) {
         const CM = 28.3464567;
-        for (let s = 0; s < secCount; s++) {
+        const runIsolated = async (applyFn) => {
           try {
-            const ps = sections.items[s].pageSetup;
-            if (ps) {
-              try { ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4"; } catch (e) { /* ignore */ }
-              try { ps.topMargin = 2.5 * CM; } catch (e) { /* ignore */ }
-              try { ps.bottomMargin = 2.5 * CM; } catch (e) { /* ignore */ }
-              try { ps.leftMargin = 3.0 * CM; } catch (e) { /* ignore */ }
-              try { ps.rightMargin = 2.0 * CM; } catch (e) { /* ignore */ }
-              try { ps.headerDistance = 1.25 * CM; } catch (e) { /* ignore */ }
-              try { ps.footerDistance = 1.25 * CM; } catch (e) { /* ignore */ }
+            for (let s = 0; s < secCount; s++) {
+              const ps = sections.items[s].pageSetup;
+              if (ps) applyFn(ps);
             }
-          } catch (e) { /* fallback handled by OOXML sectPr */ }
-        }
-        try { await context.sync(); } catch (e) { /* ignore if older WordApi */ }
+            await context.sync();
+          } catch (e) { /* ignore; OOXML sectPr already carries A4 + margins */ }
+        };
+        await runIsolated((ps) => { ps.paperSize = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4"; });
+        await runIsolated((ps) => { ps.pageWidth = 595.3; ps.pageHeight = 841.9; });
+        await runIsolated((ps) => {
+          ps.topMargin = 2.5 * CM;
+          ps.bottomMargin = 2.5 * CM;
+          ps.leftMargin = 3.0 * CM;
+          ps.rightMargin = 2.0 * CM;
+        });
+        await runIsolated((ps) => { ps.headerDistance = 1.25 * CM; ps.footerDistance = 1.25 * CM; });
       }
 
       // 3. Apply Native Footnote Font (Khmer OS Siemreap, Size 9) on ALL footnotes!
@@ -913,10 +928,19 @@
 
       // 4. Apply SECTION-Conditional 2-Col Header Table & 3-Col Footer Table (Cover=Blank | Front=Dead-Center Roman i..vii | Main=Flush Header + Line + Flush Footer + Dead-Center Khmer/Arabic/Roman 9pt!)
       if (opts.applyStructureAndToc && secCount > 0) {
-        const hasFrontSec = secCount >= 3;
-        const mainMinSec = secCount >= 3 ? 3 : (secCount === 2 ? 2 : 1);
-        const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec);
-        const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, hasFrontSec, mainMinSec);
+        // Use EXACT section indices computed from the final document structure (Header never leaks onto Front Matter!)
+        let frontSec = Number(res.frontSec) || 0;
+        let mainMinSec = Number(res.mainMinSec) || (secCount >= 3 ? 3 : (secCount === 2 ? 2 : 1));
+        if (frontSec > secCount) frontSec = 0;
+        if (frontSec > 0) {
+          if (mainMinSec <= frontSec) mainMinSec = frontSec + 1;
+        } else if (mainMinSec > secCount) {
+          mainMinSec = secCount;
+        }
+        const topLinePt = (opts.topLineSizePt !== undefined) ? Number(opts.topLineSizePt) : 1.0;
+        const botLinePt = (opts.bottomLineSizePt !== undefined) ? Number(opts.bottomLineSizePt) : 1.0;
+        const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec, topLinePt);
+        const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, frontSec, mainMinSec, botLinePt);
 
         for (let s = 0; s < secCount; s++) {
           sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
@@ -1640,6 +1664,7 @@
     }
   }
 })();
+
 
 
 

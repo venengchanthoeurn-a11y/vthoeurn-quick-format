@@ -1873,36 +1873,74 @@
       `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>` +
       `</Relationships></pkg:xmlData></pkg:part>` +
       `<pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">` +
-      `<pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">` +
+      `<pkg:xmlData><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" ` +
+      `xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" ` +
+      `xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" ` +
+      `xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">` +
       `<w:body>${bodyInner}</w:body></w:document></pkg:xmlData></pkg:part></pkg:package>`;
   }
 
-  function buildThesisHeaderInnerXml(topLeft, topRight) {
+  function normalizeLineSizePt(val, fallbackPt) {
+    if (val === undefined || val === null || val === "") return fallbackPt;
+    const n = Number(val);
+    if (isNaN(n)) return fallbackPt;
+    if (n <= 0) return 0;
+    return Math.min(12, Math.max(0.25, n));
+  }
+
+  function makeThesisVectorBarRunXml(docPrId, linePt, colorHex) {
+    const ptVal = normalizeLineSizePt(linePt, 1.0);
+    if (ptVal <= 0) return "";
+    const cy = Math.max(3175, Math.round(ptVal * 12700)); // 1pt = 12700 EMU
+    const cx = 5760000; // 16.0cm exact printable width on A4 (21.0 - 3.0 - 2.0 cm)
+    const col = String(colorHex || "334155").replace("#", "");
+    return `<w:r><w:rPr><w:noProof/></w:rPr><w:drawing>` +
+      `<wp:inline distT="0" distB="0" distL="0" distR="0">` +
+      `<wp:extent cx="${cx}" cy="${cy}"/><wp:effectExtent l="0" t="0" r="0" b="0"/>` +
+      `<wp:docPr id="${docPrId}" name="VthThesisRule_${docPrId}"/><wp:cNvGraphicFramePr/>` +
+      `<a:graphic><a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">` +
+      `<wps:wsp><wps:cNvSpPr/><wps:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="${cx}" cy="${cy}"/></a:xfrm>` +
+      `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>` +
+      `<a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:ln><a:noFill/></a:ln></wps:spPr>` +
+      `<wps:bodyPr/></wps:wsp></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>`;
+  }
+
+  function buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt) {
+    const linePt = normalizeLineSizePt(topLineSizePt, 1.0);
+    const bdrSz = linePt > 0 ? Math.max(2, Math.min(96, Math.round(linePt * 8))) : 0;
+    const bdrBottom = bdrSz > 0
+      ? `<w:bottom w:val="single" w:sz="${bdrSz}" w:space="0" w:color="334155"/>`
+      : `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>`;
     const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
     return `<w:tbl>` +
-      `<w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="autofit"/>` +
+      `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
       `<w:tblBorders>` +
       `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
-      `<w:bottom w:val="single" w:sz="4" w:space="0" w:color="64748B"/>` +
+      bdrBottom +
       `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `</w:tblBorders>` +
       `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
       `</w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="4354"/><w:gridCol w:w="4717"/></w:tblGrid>` +
+      `<w:tblGrid><w:gridCol w:w="4300"/><w:gridCol w:w="4771"/></w:tblGrid>` +
       `<w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="2400" w:type="pct"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="4300" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
       `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច")}</w:t></w:r></w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="2600" w:type="pct"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="4771" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
       `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topRight || "(ប្រធានបទ)")}</w:t></w:r></w:p></w:tc>` +
       `</w:tr></w:tbl>`;
   }
 
-  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode) {
+  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt) {
+    const linePt = normalizeLineSizePt(bottomLineSizePt, 1.0);
+    const bdrSz = linePt > 0 ? Math.max(2, Math.min(96, Math.round(linePt * 8))) : 0;
+    const bdrTop = bdrSz > 0
+      ? `<w:top w:val="single" w:sz="${bdrSz}" w:space="0" w:color="334155"/>`
+      : `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>`;
     const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const mode = String(pageNumMode || "khmer").toLowerCase();
     let pageRuns;
@@ -1915,9 +1953,9 @@
     const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
 
     return `<w:tbl>` +
-      `<w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="autofit"/>` +
+      `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
       `<w:tblBorders>` +
-      `<w:top w:val="single" w:sz="4" w:space="0" w:color="64748B"/>` +
+      bdrTop +
       `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
@@ -1926,13 +1964,13 @@
       `</w:tblBorders>` +
       `<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
       `</w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="3900"/><w:gridCol w:w="1271"/><w:gridCol w:w="3900"/></w:tblGrid>` +
+      `<w:tblGrid><w:gridCol w:w="4035"/><w:gridCol w:w="1001"/><w:gridCol w:w="4035"/></w:tblGrid>` +
       `<w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="2150" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="4035" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>` +
       `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....")}</w:t></w:r></w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="700" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="1001" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>` +
       `<w:p>${pPrC}${pageRuns}</w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="2150" w:type="pct"/><w:vAlign w:val="top"/></w:tcPr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="4035" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>` +
       `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(bottomRight || "ឯកទេស..........")}</w:t></w:r></w:p></w:tc>` +
       `</w:tr></w:tbl>`;
   }
@@ -1947,32 +1985,33 @@
     return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
   }
 
-  function buildThesisHeaderOoxml(topLeft, topRight) {
-    return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight));
+  function buildThesisHeaderOoxml(topLeft, topRight, topLineSizePt) {
+    return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt));
   }
 
-  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode) {
-    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode));
+  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt) {
+    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt));
   }
 
   function buildSimplePageNumFooterOoxml(pageNumMode) {
     return wrapFlatOpcThesis(buildSimplePageNumInnerXml(pageNumMode));
   }
 
-  // SECTION-conditional 2-col Header & 3-col Footer OOXML for MacBook Word
-  // Uses fixed 16cm (9071 dxa) borderless tables + conditional 9071-dxa underscore rule:
-  // - Works 100% even when Office.js links sections (Same as Previous)!
-  // - ZERO tab-stop collisions: Front Matter (i..vii) & Main Body (១,២,៣...) are ALWAYS dead-center,
-  //   Header Left/Right are ALWAYS flush-left / flush-right with crisp bottom line, ZERO wrapping or clipping!
-  function buildThesisSectionAwareHeaderOoxml(topLeft, topRight, mainMinSec) {
+  // SECTION-conditional 2-col Header & 3-col Footer OOXML for MacBook Word:
+  // - Uses fixed 16.0cm (9071 dxa) borderless tables + inline DrawingML solid vector bar (5760000 EMU × configurable pt size):
+  // - ZERO <w:tab/> anywhere -> Mac Word renders the horizontal line 100% razor-sharp at exact user-selected thickness!
+  // - Cover sections (< frontSec): completely blank!
+  // - Front Matter section (= frontSec): NO Header, NO Footer text, NO horizontal line, DEAD-CENTER Roman i..vii!
+  // - Main Body sections (>= mainMinSec): Flush Header + Top Line + Bottom Line + Flush Footer + DEAD-CENTER Khmer/Arabic/Roman 9pt!
+  function buildThesisSectionAwareHeaderOoxml(topLeft, topRight, mainMinSec, topLineSizePt) {
     const minSec = Math.max(1, Number(mainMinSec) || 3);
+    const linePt = normalizeLineSizePt(topLineSizePt, 1.0);
     const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
-    const lineRPr = `<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="64748B"/><w:sz w:val="12"/><w:szCs w:val="12"/><w:noProof/></w:rPr>`;
     const tl = escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច");
     const tr = escXmlThesis(topRight || "(ប្រធានបទ)");
 
     if (minSec <= 1) {
-      return buildThesisHeaderOoxml(topLeft, topRight);
+      return buildThesisHeaderOoxml(topLeft, topRight, linePt);
     }
 
     const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
@@ -1986,7 +2025,7 @@
 
     const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
-    const pLine = `<w:pPr><w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="9071"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="80" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pBar = `<w:pPr><w:spacing w:before="20" w:after="20" w:line="120" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/><w:rPr><w:sz w:val="4"/><w:szCs w:val="4"/><w:noProof/></w:rPr></w:pPr>`;
     const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
 
     const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
@@ -1995,20 +2034,23 @@
       `<w:tc><w:tcPr><w:tcW w:w="4300" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pL}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tl}</w:t></w:r>`)}</w:p></w:tc>` +
       `<w:tc><w:tcPr><w:tcW w:w="4771" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pR}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r>`)}</w:p></w:tc>` +
       `</w:tr></w:tbl>`;
-    const lineP = `<w:p>${pLine}${wrapIf(`<w:r>${lineRPr}<w:t xml:space="preserve"> </w:t><w:tab/></w:r>`)}</w:p>`;
-    return wrapFlatOpcThesis(tbl + lineP);
+    const barXml = linePt > 0
+      ? `<w:p>${pBar}${wrapIf(makeThesisVectorBarRunXml(8501, linePt, "334155"))}</w:p>`
+      : "";
+    return wrapFlatOpcThesis(tbl + barXml);
   }
 
-  function buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, hasFrontMatterSec, mainMinSec) {
+  function buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, frontSecOrBool, mainMinSec, bottomLineSizePt) {
     const minSec = Math.max(1, Number(mainMinSec) || 3);
+    const frontSec = typeof frontSecOrBool === "number" ? frontSecOrBool : (frontSecOrBool ? 2 : 0);
+    const linePt = normalizeLineSizePt(bottomLineSizePt, 1.0);
     const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
-    const lineRPr = `<w:rPr><w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:cs="Calibri"/><w:color w:val="64748B"/><w:sz w:val="12"/><w:szCs w:val="12"/><w:noProof/></w:rPr>`;
     const bl = escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
     const br = escXmlThesis(bottomRight || "ឯកទេស..........");
     const mode = String(pageNumMode || "khmer").toLowerCase();
 
     if (minSec <= 1) {
-      return buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode);
+      return buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, linePt);
     }
 
     const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
@@ -2023,12 +2065,12 @@
       `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
 
     let centerRuns = "";
-    if (hasFrontMatterSec) {
-      // Section 2 (Front Matter): DEAD-CENTER lowercase Roman (i, ii, iii, iv, v, vi, vii...)
-      centerRuns += wrapIfOp("=", 2, romFld);
+    if (frontSec > 0 && frontSec < minSec) {
+      // Front Matter Section: DEAD-CENTER lowercase Roman (i, ii, iii, iv, v, vi, vii...)
+      centerRuns += wrapIfOp("=", frontSec, romFld);
     }
     if (mode === "khmer") {
-      // Section 3+ (Main Body): Split into 4 compact IF blocks (<=10 fields each -> instant layout & PDF!)
+      // Main Body Sections (>= minSec): Split into 4 compact IF blocks (<=10 fields each -> instant layout & PDF!)
       centerRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "hundreds"));
       centerRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "tens"));
       centerRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPr, "PAGE \\* Arabic", "tensZero"));
@@ -2042,10 +2084,12 @@
     const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
     const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
-    const pLine = `<w:pPr><w:tabs><w:tab w:val="right" w:leader="underscore" w:pos="9071"/></w:tabs><w:spacing w:before="0" w:after="0" w:line="80" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pBar = `<w:pPr><w:spacing w:before="20" w:after="20" w:line="120" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/><w:rPr><w:sz w:val="4"/><w:szCs w:val="4"/><w:noProof/></w:rPr></w:pPr>`;
     const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
 
-    const lineP = `<w:p>${pLine}${wrapIfOp("&gt;=", minSec, `<w:r>${lineRPr}<w:t xml:space="preserve"> </w:t><w:tab/></w:r>`)}</w:p>`;
+    const barXml = linePt > 0
+      ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisVectorBarRunXml(8502, linePt, "334155"))}</w:p>`
+      : "";
     const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
       `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
       `<w:tblGrid><w:gridCol w:w="4035"/><w:gridCol w:w="1001"/><w:gridCol w:w="4035"/></w:tblGrid><w:tr>` +
@@ -2053,7 +2097,7 @@
       `<w:tc><w:tcPr><w:tcW w:w="1001" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr><w:p>${pC}${centerRuns}</w:p></w:tc>` +
       `<w:tc><w:tcPr><w:tcW w:w="4035" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr><w:p>${pR}${wrapIfOp("&gt;=", minSec, `<w:r>${rPr}<w:t xml:space="preserve">${br}</w:t></w:r>`)}</w:p></w:tc>` +
       `</w:tr></w:tbl>`;
-    return wrapFlatOpcThesis(lineP + tbl);
+    return wrapFlatOpcThesis(barXml + tbl);
   }
 
   function embedThesisHeadersFootersInPackage(doc, allSectPrs, opts) {
@@ -2114,8 +2158,8 @@
       { id: "rIdVthHdrEmpty", target: "vth_hdr_empty.xml", relType: HDR_REL, ct: HDR_CT, xml: `<w:hdr xmlns:w="${W_NS}">${emptyP}</w:hdr>` },
       { id: "rIdVthFtrEmpty", target: "vth_ftr_empty.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${emptyP}</w:ftr>` },
       { id: "rIdVthFtrRoman", target: "vth_ftr_roman.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${buildSimplePageNumInnerXml("roman")}</w:ftr>` },
-      { id: "rIdVthHdrMain", target: "vth_hdr_main.xml", relType: HDR_REL, ct: HDR_CT, xml: `<w:hdr xmlns:w="${W_NS}">${buildThesisHeaderInnerXml(opts.topLeft, opts.topRight)}${emptyP}</w:hdr>` },
-      { id: "rIdVthFtrMain", target: "vth_ftr_main.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${buildThesisFooterInnerXml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode)}${emptyP}</w:ftr>` }
+      { id: "rIdVthHdrMain", target: "vth_hdr_main.xml", relType: HDR_REL, ct: HDR_CT, xml: `<w:hdr xmlns:w="${W_NS}">${buildThesisHeaderInnerXml(opts.topLeft, opts.topRight, opts.topLineSizePt)}${emptyP}</w:hdr>` },
+      { id: "rIdVthFtrMain", target: "vth_ftr_main.xml", relType: FTR_REL, ct: FTR_CT, xml: `<w:ftr xmlns:w="${W_NS}">${buildThesisFooterInnerXml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, opts.bottomLineSizePt)}${emptyP}</w:ftr>` }
     ];
 
     for (const pd of partDefs) {
@@ -2182,6 +2226,7 @@
     removeDirectChild(sectPr, W_NS, "pgSz");
     removeDirectChild(sectPr, W_NS, "pgMar");
     removeDirectChild(sectPr, W_NS, "pgNumType");
+    removeDirectChild(sectPr, W_NS, "titlePg");
 
     const pgSz = doc.createElementNS(W_NS, "w:pgSz");
     pgSz.setAttributeNS(W_NS, "w:w", "11906");
@@ -2519,8 +2564,27 @@
       }
     }
 
-    // Check if document has Coverbook shapes
-    const hasCoverShapes = oxml.indexOf("VTHOEURN_COVER_") !== -1 || oxml.indexOf("txbxContent") !== -1;
+    // Check if document has V-thoeurn Coverbook shapes
+    const hasCoverShapes = oxml.indexOf("VTHOEURN_COVER_") !== -1 || oxml.indexOf("VTHOEURN_COVERBOOK") !== -1;
+    const xmlSer = new XMLSerializer();
+    const nodeHasCover = (n) => {
+      if (!n || n.nodeType !== 1) return false;
+      const s = xmlSer.serializeToString(n);
+      return s.indexOf("VTHOEURN_COVER_") !== -1 || s.indexOf("VTHOEURN_COVERBOOK") !== -1;
+    };
+    const nodeHasSectPr = (n) => {
+      if (!n || n.nodeType !== 1 || n.localName === "sectPr") return false;
+      return n.getElementsByTagNameNS(W_NS, "sectPr").length > 0;
+    };
+    const isInsideCoverOrDrawing = (node) => {
+      let cur = node.parentNode;
+      while (cur && cur.nodeType === 1) {
+        const ln = cur.localName;
+        if (ln === "txbxContent" || ln === "drawing" || ln === "pict") return true;
+        cur = cur.parentNode;
+      }
+      return false;
+    };
 
     // Collect top-level children before final body sectPr
     let bodySectPr = null;
@@ -2534,7 +2598,15 @@
     }
 
     const directParas = () => Array.from(body.childNodes).filter(n => n.nodeType === 1 && n.localName === "p");
-    const getParaText = (p) => Array.from(p.getElementsByTagNameNS(W_NS, "t")).map(t => t.textContent || "").join("").trim();
+    // IMPORTANT: Never read <w:t> inside floating cover/shape drawings when classifying document paragraphs!
+    const getParaText = (p) => {
+      const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t"));
+      let out = "";
+      for (let k = 0; k < ts.length; k++) {
+        if (!isInsideCoverOrDrawing(ts[k])) out += ts[k].textContent || "";
+      }
+      return out.trim();
+    };
     const paraHasSectPr = (p) => {
       for (let i = 0; i < p.childNodes.length; i++) {
         if (p.childNodes[i].nodeType === 1 && p.childNodes[i].localName === "pPr") {
@@ -2580,7 +2652,13 @@
       } else if (allText.length < 5 && hasCoverShapes) {
         // Document has ONLY Coverbook Page 1 (and/or Page 2)! Keep Cover(s) in Section 1, append Section 2 (i..vii) + Section 3!
         const ins = (el) => body.insertBefore(el, bodySectPr);
-        if (!directParas().some(paraHasSectPr)) {
+        // Collapse any multiple stray section breaks after Cover down to at most 1
+        const preBreaks = Array.from(body.childNodes).filter(n => n !== bodySectPr && nodeHasSectPr(n));
+        for (let b = 0; b < preBreaks.length - 1; b++) {
+          const sps = Array.from(preBreaks[b].getElementsByTagNameNS(W_NS, "sectPr"));
+          for (const sp of sps) { if (sp.parentNode) sp.parentNode.removeChild(sp); }
+        }
+        if (preBreaks.length === 0) {
           ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }));
         }
         for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
@@ -2599,17 +2677,22 @@
         ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
         ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
       } else {
-        // Existing document: check for Front Matter & first Chapter
+        // Existing document: check for Cover nodes, Front Matter & first Chapter
         const paras = directParas();
         const foundFm = new Array(THESIS_FRONT_TITLES.length).fill(false);
         let firstFmEl = null;
         let tocEl = null;
         let firstChEl = null;
-        let firstSectBreakIdx = -1;
+
+        let lastCoverNode = null;
+        for (let i = 0; i < body.childNodes.length; i++) {
+          const ch = body.childNodes[i];
+          if (ch !== bodySectPr && nodeHasCover(ch)) lastCoverNode = ch;
+        }
 
         for (let i = 0; i < paras.length; i++) {
           const p = paras[i];
-          if (firstSectBreakIdx < 0 && paraHasSectPr(p)) firstSectBreakIdx = i;
+          if (nodeHasCover(p)) continue;
           const txt = getParaText(p);
           if (!txt) continue;
           const info = classifyThesisMajor(txt);
@@ -2624,36 +2707,65 @@
 
         const anyFm = foundFm.some(Boolean);
         if (!anyFm) {
-          // Insert Cover (if no cover shapes) + 7 Front Matter pages + Section Break before existing content
-          let insertRef = (hasCoverShapes && firstSectBreakIdx >= 0 && firstSectBreakIdx + 1 < paras.length)
-            ? paras[firstSectBreakIdx + 1]
-            : (paras[0] || bodySectPr);
-
-          if (!hasCoverShapes) {
+          // Insert Cover (if no cover shapes) + 7 Front Matter pages + Section Break AFTER Cover and BEFORE existing content!
+          let insertRef = null;
+          if (lastCoverNode) {
+            let coverBreakNode = null;
+            let cur = lastCoverNode.nextSibling;
+            while (cur && cur !== bodySectPr) {
+              if (cur.nodeType === 1) {
+                if (nodeHasSectPr(cur)) { coverBreakNode = cur; break; }
+                if (cur.localName === "tbl" || (cur.localName === "p" && getParaText(cur).length > 0)) break;
+              }
+              cur = cur.nextSibling;
+            }
+            if (coverBreakNode) {
+              insertRef = coverBreakNode.nextSibling || bodySectPr;
+            } else {
+              const newCovBreak = makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true });
+              body.insertBefore(newCovBreak, lastCoverNode.nextSibling || bodySectPr);
+              insertRef = newCovBreak.nextSibling || bodySectPr;
+            }
+          } else {
+            insertRef = paras[0] || bodySectPr;
             body.insertBefore(makeThesisParagraphEl(doc, o.topLeft, THESIS_KHMER_HEAD, 28, "center", { before: 400, after: 200 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា", THESIS_KHMER_HEAD, 32, "center", { before: 300, after: 160 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), insertRef);
-          } else if (firstSectBreakIdx < 0) {
-            body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }), insertRef);
           }
           for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
             body.insertBefore(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }), insertRef);
           }
           body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }), insertRef);
         } else {
-          // Ensure Cover section break before firstFmEl if needed
-          const firstFmIdx = paras.indexOf(firstFmEl);
-          const hasBreakBeforeFm = paras.slice(0, firstFmIdx).some(paraHasSectPr);
-          if (!hasBreakBeforeFm) {
-            if (firstFmIdx === 0 && !hasCoverShapes) {
+          // Collapse any duplicate/empty section breaks BEFORE firstFmEl so Cover = Section 1 and Front Matter = Section 2!
+          const preFmBreaks = [];
+          for (let cur = body.firstChild; cur && cur !== firstFmEl; cur = cur.nextSibling) {
+            if (cur.nodeType === 1 && cur.localName === "p" && paraHasSectPr(cur)) {
+              preFmBreaks.push(cur);
+            }
+          }
+          if (preFmBreaks.length > 1) {
+            for (let b = 0; b < preFmBreaks.length - 1; b++) {
+              const bp = preFmBreaks[b];
+              for (let ci = 0; ci < bp.childNodes.length; ci++) {
+                const ch = bp.childNodes[ci];
+                if (ch.nodeType === 1 && ch.localName === "pPr") removeDirectChild(ch, W_NS, "sectPr");
+              }
+              if (!getParaText(bp) && bp.getElementsByTagNameNS(W_NS, "drawing").length === 0 && bp.getElementsByTagNameNS(W_NS, "br").length === 0 && bp.parentNode) {
+                bp.parentNode.removeChild(bp);
+              }
+            }
+          } else if (preFmBreaks.length === 0) {
+            const firstFmIdx = directParas().indexOf(firstFmEl);
+            if (firstFmIdx === 0 && !hasCoverShapes && !lastCoverNode) {
               body.insertBefore(makeThesisParagraphEl(doc, o.topLeft, THESIS_KHMER_HEAD, 28, "center", { before: 400, after: 200 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា", THESIS_KHMER_HEAD, 32, "center", { before: 300, after: 160 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), firstFmEl);
-            } else if (firstFmIdx > 0 || hasCoverShapes) {
+            } else {
               body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }), firstFmEl);
             }
           }
@@ -2690,7 +2802,6 @@
           }
           // Ensure missing Front Matter titles (including មាតិកា) exist in Section 2
           if (!tocEl) {
-            const pNow = directParas();
             let sec2EndRef = firstChEl ? firstChEl.previousSibling : bodySectPr;
             if (!sec2EndRef || !paraHasSectPr(sec2EndRef)) sec2EndRef = firstChEl || bodySectPr;
             tocEl = makeThesisParagraphEl(doc, "មាតិកា", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true });
@@ -2706,23 +2817,58 @@
       }
     }
 
-    // 2. Apply Paper Size A4 & Margins (2.5 / 2.5 / 3.0 / 2.0 cm) + Page Number Formats
+    // 1b. Compute EXACT 1-based section indices for Front Matter (frontSec) & Main Body (mainMinSec)
     const allSectPrs = Array.from(body.getElementsByTagNameNS(W_NS, "sectPr"));
     stats.sections = Math.max(1, allSectPrs.length);
+    let frontSec = 0;
+    let mainMinSec = 0;
+    {
+      let walkSec = 1;
+      for (let i = 0; i < body.childNodes.length; i++) {
+        const ch = body.childNodes[i];
+        if (!ch || ch.nodeType !== 1 || ch === bodySectPr) continue;
+        if (ch.localName === "p" && !nodeHasCover(ch)) {
+          const wt = getParaText(ch);
+          if (wt) {
+            const inf = classifyThesisMajor(wt);
+            if (inf.fmIdx >= 0) {
+              if (frontSec === 0) frontSec = walkSec;
+            } else if (RX_THESIS_CH.test(wt)) {
+              if (mainMinSec === 0) mainMinSec = walkSec;
+            }
+          }
+        }
+        if (nodeHasSectPr(ch)) walkSec++;
+      }
+      if (frontSec > 0 && mainMinSec === 0) {
+        mainMinSec = frontSec + 1;
+      } else if (frontSec === 0) {
+        if (stats.sections >= 3) { frontSec = 2; if (mainMinSec === 0) mainMinSec = 3; }
+        else if (stats.sections === 2) { frontSec = 0; if (mainMinSec === 0) mainMinSec = 2; }
+        else { frontSec = 0; mainMinSec = 1; }
+      }
+      if (frontSec > 0 && mainMinSec <= frontSec) {
+        mainMinSec = frontSec + 1;
+      }
+    }
+
+    // 2. Apply Paper Size A4 & Margins (2.5 / 2.5 / 3.0 / 2.0 cm) + Page Number Formats
     if (o.applyPaperAndMargins || o.applyStructureAndToc) {
       const bodyFmt = o.pageNumMode === "roman" ? "lowerRoman" : "decimal";
       for (let s = 0; s < allSectPrs.length; s++) {
+        const sec1 = s + 1;
         if (s === 0) removeDirectChild(allSectPrs[s], W_NS, "type");
         let fmt = null;
         let restart = false;
-        if (allSectPrs.length >= 3) {
-          if (s === 1) { fmt = "lowerRoman"; restart = true; }
-          else if (s === 2) { fmt = bodyFmt; restart = true; }
-          else if (s > 2) { fmt = bodyFmt; restart = false; }
-        } else if (allSectPrs.length === 2) {
-          if (s === 1) { fmt = bodyFmt; restart = true; }
-        } else {
-          fmt = bodyFmt; restart = true;
+        if (frontSec > 0 && sec1 === frontSec) {
+          fmt = "lowerRoman";
+          restart = true;
+        } else if (sec1 === mainMinSec) {
+          fmt = bodyFmt;
+          restart = true;
+        } else if (sec1 > mainMinSec) {
+          fmt = bodyFmt;
+          restart = false;
         }
         if (o.applyPaperAndMargins) {
           applyA4MarginsToSectPr(doc, allSectPrs[s], fmt, restart);
@@ -2804,10 +2950,11 @@
     // 3b. Remove stray empty manual page-break-only paragraphs in Section 2/3 so pageBreakBefore never creates blank pages
     if (o.applyStructureAndToc) {
       const scanPs = directParas();
+      const cleanMinSec = frontSec > 0 ? frontSec : 2;
       let sc = 1;
       for (const p of scanPs) {
         const ends = paraHasSectPr(p);
-        if (sc >= 2 && !ends && !getParaText(p)) {
+        if (sc >= cleanMinSec && !ends && !getParaText(p)) {
           const brs = Array.from(p.getElementsByTagNameNS(W_NS, "br"));
           let hadPageBr = false;
           for (const br of brs) {
@@ -2846,7 +2993,7 @@
       const endsSection = paraHasSectPr(p);
 
       // Skip paragraphs inside Cover Section 1 (when >= 3 sections)
-      if (stats.sections >= 3 && thisSec === 1) {
+      if (frontSec > 1 ? (thisSec < frontSec) : (stats.sections >= 3 && thisSec === 1)) {
         if (!hasCoverShapes && o.applyTypography) {
           const txtCov = getParaText(p);
           if (txtCov) {
@@ -2870,7 +3017,8 @@
         continue;
       }
 
-      const isMainSec = (stats.sections >= 3) ? (thisSec >= 3) : (stats.sections === 2 ? thisSec >= 2 : true);
+      const isMainSec = thisSec >= mainMinSec;
+      const isFrontSec = frontSec > 0 && thisSec === frontSec;
 
       // 4a. Chapter label: ជំពូកទី១
       const mCh = txt.match(RX_THESIS_CH);
@@ -2920,7 +3068,7 @@
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 26, true); // 13pt Muol Light
           let pb = false;
-          if (maj.fmIdx >= 0 && thisSec === 2) {
+          if (maj.fmIdx >= 0 && isFrontSec) {
             pb = seenFirstFm;
             seenFirstFm = true;
           } else if (maj.isRef || maj.isApp) {
@@ -2935,7 +3083,7 @@
         }
         stats.headings++;
 
-        if (stats.sections >= 3 && thisSec === 2 && maj.isMajor) {
+        if (isFrontSec && maj.isMajor) {
           if (maj.isToc) tocHeadingEl = p;
           fmPageCounter++;
           fmCharsOnPage = 0;
@@ -3021,7 +3169,7 @@
         }
       }
       stats.bodyParas++;
-      if (stats.sections >= 3 && thisSec === 2) {
+      if (isFrontSec) {
         fmCharsOnPage += txt.length + 120;
         if (fmCharsOnPage > 2300) { fmPageCounter++; fmCharsOnPage = 0; }
       } else if (isMainSec) {
@@ -3050,7 +3198,7 @@
       stats.tocEntries = tocEntries.length;
     }
 
-    return { oxml: serializePackage(doc), stats, tocEntries };
+    return { oxml: serializePackage(doc), stats, tocEntries, frontSec, mainMinSec };
   }
 
   global.VthoeurnOoxml = {

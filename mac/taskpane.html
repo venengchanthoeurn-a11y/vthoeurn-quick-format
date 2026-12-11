@@ -8,18 +8,18 @@
   <meta http-equiv="Expires" content="0" />
   <title>V-thoeurn (Quick Format)</title>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <script src="math_omml.js?v=24"></script>
-  <script src="ooxml_tools.js?v=24"></script>
-  <script src="visual_templates.js?v=24"></script>
-  <script src="visual_catalog.js?v=24"></script>
-  <script src="ppt_mac.js?v=24"></script>
-  <script src="icons.js?v=24"></script>
-  <script src="lang.js?v=24"></script>
-  <script src="chart_editor.js?v=24"></script>
-  <script src="kbach_textures.js?v=24"></script>
-  <script src="ume_logos.js?v=24"></script>
-  <script src="khmer_templates.js?v=24"></script>
-  <link rel="stylesheet" href="taskpane.css?v=24" />
+  <script src="math_omml.js?v=25"></script>
+  <script src="ooxml_tools.js?v=25"></script>
+  <script src="visual_templates.js?v=25"></script>
+  <script src="visual_catalog.js?v=25"></script>
+  <script src="ppt_mac.js?v=25"></script>
+  <script src="icons.js?v=25"></script>
+  <script src="lang.js?v=25"></script>
+  <script src="chart_editor.js?v=25"></script>
+  <script src="kbach_textures.js?v=25"></script>
+  <script src="ume_logos.js?v=25"></script>
+  <script src="khmer_templates.js?v=25"></script>
+  <link rel="stylesheet" href="taskpane.css?v=25" />
 </head>
 <body data-host="unknown">
   <header class="app-header">
@@ -28,9 +28,9 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1>V-thoeurn</h1>
-          <span id="hostBadge" class="host-badge">Mac (v24)</span>
+          <span id="hostBadge" class="host-badge">Mac (v25)</span>
         </div>
-        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v24)</p>
+        <p class="subtitle" data-i18n="subtitle">Quick Format • MacBook (v25)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
     </div>
@@ -403,6 +403,32 @@
           </div>
         </div>
 
+        <div class="thesis-group-card">
+          <div class="thesis-group-title">📏 កម្រាស់បន្ទាត់ Header (លើ) &amp; Footer (ក្រោម)</div>
+          <input type="hidden" id="thTopLineSize" value="1" />
+          <input type="hidden" id="thBotLineSize" value="1" />
+          <div class="th-line-lbl">បន្ទាត់លើ (Top):</div>
+          <div class="th-line-pills">
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="0">គ្មាន</button>
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="0.5">0.5</button>
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="0.75">0.75</button>
+            <button type="button" class="th-line-pill active" data-line-target="top" data-line-pt="1">1.0</button>
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="1.5">1.5</button>
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="2.25">2.25</button>
+            <button type="button" class="th-line-pill" data-line-target="top" data-line-pt="3">3.0</button>
+          </div>
+          <div class="th-line-lbl">បន្ទាត់ក្រោម (Bottom):</div>
+          <div class="th-line-pills">
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="0">គ្មាន</button>
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="0.5">0.5</button>
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="0.75">0.75</button>
+            <button type="button" class="th-line-pill active" data-line-target="bottom" data-line-pt="1">1.0</button>
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="1.5">1.5</button>
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="2.25">2.25</button>
+            <button type="button" class="th-line-pill" data-line-target="bottom" data-line-pt="3">3.0</button>
+          </div>
+        </div>
+
         <div class="thesis-checks">
           <label class="th-chk"><input type="checkbox" id="thChkPaper" checked /> <span>ក្រដាស A4 &amp; Margin (លើ 2.5 / ក្រោម 2.5 / ឆ្វេង 3 / ស្តាំ 2 cm)</span></label>
           <label class="th-chk"><input type="checkbox" id="thChkTypo" checked /> <span>ទំហំអក្សរស្វ័យប្រវត្តិ (14 / 13 / 12 / 11 / អត្ថបទ 11 / Footnote 9 / យោង 10)</span></label>
@@ -421,12 +447,13 @@
 
   <footer class="status-dock" role="status" aria-live="polite">
     <span id="statusDot" class="status-dot"></span>
-    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v24)</div>
+    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v25)</div>
   </footer>
 
-  <script src="taskpane.js?v=24"></script>
+  <script src="taskpane.js?v=25"></script>
 </body>
 </html>
+
 
 
 

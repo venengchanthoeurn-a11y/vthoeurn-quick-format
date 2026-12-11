@@ -1105,6 +1105,38 @@ body[data-host="powerpoint"] .host-badge {
   font-size: 9.8px;
   opacity: 0.92;
 }
+.th-line-lbl {
+  font-size: 10px;
+  font-weight: 700;
+  color: #475569;
+}
+.th-line-pills {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+}
+.th-line-pill {
+  border: 1.5px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 6px;
+  padding: 4px 1px;
+  font-size: 9.6px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+.th-line-pill:hover {
+  border-color: #1b4a8b;
+  background: #eff6ff;
+}
+.th-line-pill.active {
+  background: linear-gradient(135deg, #13315e, #1b4a8b);
+  border-color: #13315e;
+  color: #fde047;
+}
 .thesis-checks {
   display: flex;
   flex-direction: column;
