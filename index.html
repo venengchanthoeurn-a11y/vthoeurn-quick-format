@@ -4,96 +4,1009 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>V-thoeurn (Quick Format) — ដំឡើងងាយស្រួល MacBook &amp; Windows</title>
+  <link rel="icon" type="image/png" href="./mac/assets/icon-80.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Kantumruy+Pro:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --navy-950: #08152b;
+      --navy-900: #0e2447;
+      --navy-800: #163970;
+      --blue-600: #2563eb;
+      --teal-600: #0d9488;
+      --teal-700: #0f766e;
+      --gold-400: #facc15;
+      --gold-500: #eab308;
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 10px 30px rgba(15, 23, 42, 0.08);
+      --shadow-hero: 0 20px 50px rgba(8, 21, 43, 0.28);
+    }
+
     * { box-sizing: border-box; }
-    body { font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 840px; margin: 28px auto; padding: 16px; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
-    .hero { background: linear-gradient(135deg, #13315e, #1b4a8b); color: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(19, 49, 94, 0.2); }
-    .hero h1 { margin: 0 0 6px; font-size: 22px; }
-    .hero p { margin: 0; opacity: 0.92; font-size: 13.5px; }
-    .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 6px; }
-    .badge-ok { background: #10b981; color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
-    .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #dce3ee; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
-    .card h2 { margin: 0 0 10px; font-size: 16px; color: #1b4a8b; }
-    .cmd-box { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; word-break: break-all; margin: 8px 0; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 9px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; width: 100%; margin-top: 4px; }
-    .btn-primary { background: #1b4a8b; color: #fff; }
-    .btn-primary:hover { background: #14396b; }
-    .btn-accent { background: #0e7c66; color: #fff; }
-    .btn-accent:hover { background: #0a5e4d; }
-    .btn-dark { background: #334155; color: #fff; }
-    .btn-dark:hover { background: #1e293b; }
-    .btn-outline { background: #eff4fb; color: #1b4a8b; border: 1px solid #c4d6ef; }
-    .steps { padding-left: 20px; margin: 10px 0; font-size: 12.5px; }
-    .steps li { margin-bottom: 5px; }
-    .sub-lbl { font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
-    .meta { margin-top: 16px; font-size: 12px; color: #64748b; text-align: center; }
-    .meta a { color: #1b4a8b; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Kantumruy Pro", "Khmer OS Siemreap", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(900px 420px at 12% -5%, rgba(37, 99, 235, 0.10), transparent 60%),
+        radial-gradient(800px 420px at 90% 0%, rgba(13, 148, 136, 0.10), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 18px 48px;
+    }
+
+    /* ===== HERO ===== */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      border-radius: 24px;
+      padding: 32px 32px 28px;
+      background: linear-gradient(135deg, #091934 0%, #153a75 52%, #0d626e 100%);
+      color: #fff;
+      box-shadow: var(--shadow-hero);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(420px 260px at 88% 12%, rgba(250, 204, 21, 0.18), transparent 65%),
+        radial-gradient(360px 260px at 8% 95%, rgba(56, 189, 248, 0.18), transparent 65%);
+      pointer-events: none;
+    }
+    .hero-top {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .brand-logo {
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14);
+      padding: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-family: "Plus Jakarta Sans", "Kantumruy Pro", sans-serif;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .pill-ver { background: rgba(255, 255, 255, 0.18); color: #fff; border: 1px solid rgba(255, 255, 255, 0.25); }
+    .pill-offline { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 3px 10px rgba(16, 185, 129, 0.35); }
+    .pill-gold { background: rgba(250, 204, 21, 0.2); color: #fef08a; border: 1px solid rgba(250, 204, 21, 0.45); }
+
+    .hero-sub {
+      margin: 8px 0 0;
+      font-size: 14.5px;
+      color: rgba(241, 245, 249, 0.92);
+      max-width: 700px;
+    }
+
+    .lang-toggle {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .lang-btn {
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .lang-btn.active {
+      background: #fff;
+      color: var(--navy-900);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+    }
+
+    .hero-stats {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin-top: 22px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 13px;
+      padding: 11px 13px;
+      backdrop-filter: blur(8px);
+    }
+    .stat-num {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #fde047;
+      display: block;
+    }
+    .stat-lbl {
+      font-size: 12px;
+      color: rgba(241, 245, 249, 0.88);
+    }
+
+    /* ===== SECTION HEADINGS ===== */
+    .sec-hdr {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin: 28px 0 14px;
+    }
+    .sec-hdr h2 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .sec-hdr p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--subtle);
+    }
+
+    /* ===== INSTALL GRID ===== */
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+      align-items: stretch;
+    }
+    .os-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      background: var(--surface);
+      border-radius: var(--radius-lg);
+      border: 1.5px solid var(--border);
+      padding: 22px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .os-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.11);
+    }
+    .os-card.recommended {
+      border-color: #3b82f6;
+      box-shadow: 0 12px 32px rgba(37, 99, 235, 0.14);
+    }
+    .os-card.win-card.recommended {
+      border-color: var(--teal-600);
+      box-shadow: 0 12px 32px rgba(13, 148, 136, 0.14);
+    }
+    .rec-ribbon {
+      display: none;
+      position: absolute;
+      top: -11px;
+      right: 18px;
+      background: linear-gradient(135deg, #2563eb, #1d4ed8);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 11px;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.35);
+    }
+    .os-card.win-card .rec-ribbon {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+    .os-card.recommended .rec-ribbon { display: inline-flex; align-items: center; gap: 4px; }
+
+    .os-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 14px;
+    }
+    .os-ico {
+      width: 46px;
+      height: 46px;
+      border-radius: 13px;
+      display: grid;
+      place-items: center;
+      font-size: 24px;
+      flex-shrink: 0;
+    }
+    .mac-ico { background: linear-gradient(135deg, #eff6ff, #dbeafe); border: 1px solid #bfdbfe; }
+    .win-ico { background: linear-gradient(135deg, #ecfdf5, #ccfbf1); border: 1px solid #99f6e4; }
+    .os-head h3 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .os-meta {
+      font-size: 12px;
+      color: var(--subtle);
+      margin-top: 2px;
+    }
+
+    /* Method Tabs */
+    .method-tabs {
+      display: flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 11px;
+      margin-bottom: 14px;
+    }
+    .m-tab {
+      flex: 1;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 7px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+      text-align: center;
+    }
+    .m-tab.active {
+      background: #fff;
+      color: var(--navy-900);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .m-pane { display: none; }
+    .m-pane.active { display: block; }
+
+    /* Terminal Code Box */
+    .term-box {
+      background: #0b1220;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid #1e293b;
+      margin-bottom: 12px;
+    }
+    .term-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 12px;
+      background: #131c31;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+    .term-dots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dot { width: 10px; height: 10px; border-radius: 50%; }
+    .dot-r { background: #ef4444; }
+    .dot-y { background: #f59e0b; }
+    .dot-g { background: #22c55e; }
+    .term-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      color: #94a3b8;
+      margin-left: 6px;
+    }
+    .term-copy-mini {
+      background: rgba(255, 255, 255, 0.10);
+      color: #e2e8f0;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      border-radius: 6px;
+      padding: 3px 10px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+    .term-copy-mini:hover { background: rgba(255, 255, 255, 0.20); }
+    .term-code {
+      padding: 13px 14px;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.55;
+      color: #e2e8f0;
+      word-break: break-all;
+      user-select: all;
+    }
+    .term-code .prompt { color: #38bdf8; user-select: none; margin-right: 6px; }
+    .term-code .prompt-win { color: #34d399; user-select: none; margin-right: 6px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 0.12s ease, filter 0.15s ease, box-shadow 0.15s ease;
+    }
+    .btn:active { transform: scale(0.99); }
+    .btn-mac {
+      background: linear-gradient(135deg, #1d4ed8, #1e3a8a);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.28);
+    }
+    .btn-mac:hover { filter: brightness(1.07); }
+    .btn-win {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(13, 148, 136, 0.28);
+    }
+    .btn-win:hover { filter: brightness(1.07); }
+    .btn-dark {
+      background: linear-gradient(135deg, #334155, #0f172a);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.22);
+    }
+    .btn-dark:hover { filter: brightness(1.1); }
+    .btn-soft {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+    .btn-soft:hover { background: #dbeafe; }
+    .btn-soft-win {
+      background: #ecfdf5;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+    }
+    .btn-soft-win:hover { background: #d1fae5; }
+
+    /* Step-by-step Guide */
+    .guide-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+      margin: 16px 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .step-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .step-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      font-size: 13px;
+      color: #334155;
+    }
+    .step-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #e0ecff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 800;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .win-card .step-num {
+      background: #d1fae5;
+      color: #0f766e;
+    }
+    kbd {
+      display: inline-block;
+      padding: 1px 6px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 11px;
+      font-weight: 600;
+      color: #1e293b;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 5px;
+      vertical-align: baseline;
+    }
+    .note-box {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12px;
+      line-height: 1.55;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      color: #475569;
+    }
+    .note-box.ok {
+      background: #f0fdf4;
+      border-color: #bbf7d0;
+      color: #166534;
+    }
+    .note-box.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
+    /* ===== FEATURES GRID ===== */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .feat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      padding: 16px 18px;
+      box-shadow: var(--shadow-sm);
+    }
+    .feat-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #eff6ff;
+      display: grid;
+      place-items: center;
+      font-size: 19px;
+      margin-bottom: 10px;
+    }
+    .feat-card h4 {
+      margin: 0 0 5px;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--navy-900);
+    }
+    .feat-card p {
+      margin: 0;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    /* ===== FAQ / TIPS ===== */
+    .faq-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    details.faq {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 13px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    details.faq summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--navy-900);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    details.faq summary::-webkit-details-marker { display: none; }
+    details.faq summary::after {
+      content: "▾";
+      color: var(--subtle);
+      font-size: 14px;
+      transition: transform 0.2s ease;
+    }
+    details.faq[open] summary::after { transform: rotate(180deg); }
+    details.faq .faq-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #f1f5f9;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      margin-top: 32px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: var(--subtle);
+    }
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer a {
+      color: var(--navy-800);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .footer a:hover { text-decoration: underline; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+    }
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    @media (max-width: 860px) {
+      .install-grid { grid-template-columns: 1fr; }
+      .hero-stats { grid-template-columns: repeat(2, 1fr); }
+      .feat-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .hero { padding: 22px 18px; border-radius: 18px; }
+      .feat-grid { grid-template-columns: 1fr; }
+      .os-card { padding: 18px; }
+    }
   </style>
 </head>
 <body>
-  <div class="hero">
-    <h1>V-thoeurn (Quick Format) <span class="badge">v26</span> <span class="badge badge-ok">Offline 100% + Auto-Sync</span></h1>
-    <p><strong>Format Thesis ស្វ័យប្រវត្តិ (Auto)</strong> • ទម្រង់ផ្លូវការ UME (i..viii) • គម្រប Coverbook <strong>៧៣ ម៉ូដ</strong> • គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ <strong>១០០ ម៉ូដ</strong> • Visual Pro <strong>២១២ ម៉ូដ</strong></p>
-  </div>
+  <div class="wrap">
+    <!-- ==================== HERO ==================== -->
+    <header class="hero">
+      <div class="hero-top">
+        <div class="brand">
+          <img class="brand-logo" src="./mac/assets/icon-80.png" alt="V-thoeurn Logo" />
+          <div>
+            <div class="brand-title-row">
+              <h1>V-thoeurn (Quick Format)</h1>
+              <span class="pill pill-ver" id="heroVerBadge">v26</span>
+              <span class="pill pill-offline">✓ Offline 100%</span>
+              <span class="pill pill-gold">⚡ Auto-Sync</span>
+            </div>
+            <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook និង Slide ហូលខ្មែរ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Add-in for automated Khmer/English thesis formatting, 73 school Coverbooks, 100 Khmer Hol slides, and 212 visuals — 100% Offline Ready on MacBook &amp; Windows.">
+              កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook និង Slide ហូលខ្មែរ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!
+            </p>
+          </div>
+        </div>
+        <div class="lang-toggle" role="group" aria-label="Language">
+          <button class="lang-btn active" id="langKh" onclick="setLang('km')">ខ្មែរ</button>
+          <button class="lang-btn" id="langEn" onclick="setLang('en')">English</button>
+        </div>
+      </div>
 
-  <div class="grid">
-    <div class="card">
-      <h2>🍎 ដំឡើងលើ MacBook (Offline 100% + Auto-Sync)</h2>
-      <div class="sub-lbl">វិធីទី ១ (Terminal ១ បន្ទាត់ — ណែនាំ)៖</div>
-      <div class="cmd-box" id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh | bash</div>
-      <button class="btn btn-primary" id="copyMacBtn" onclick="copyText('macCmd','copyMacBtn','📋 Copy កូដដំឡើង MacBook')">📋 Copy កូដដំឡើង MacBook</button>
-      <ol class="steps">
-        <li>ចុច <strong>⌘ + Space</strong> វាយ <strong>Terminal</strong> រួចចុច <strong>Enter</strong></li>
-        <li>ចុច <strong>⌘ + V</strong> (Paste) រួចចុច <strong>Enter</strong> (បញ្ចូល Password ម៉ាស៊ីន ១ ដង សម្រាប់ម៉ូដ Offline)</li>
-        <li>បើក <strong>Word / PowerPoint</strong> → បិទ Wi-Fi ក៏ប្រើបាន ១០០% ហើយ Auto-Sync ស្វ័យប្រវត្តិពេលមានអ៊ីនធឺណិត!</li>
-      </ol>
-      <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
-      <div class="sub-lbl">វិធីទី ២ (ទាញយក ZIP)៖</div>
-      <a class="btn btn-outline" href="./VthoeurnQuickFormatMac.zip">⬇️ ទាញយក VthoeurnQuickFormatMac.zip</a>
-      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដងលើ <code>Install-Mac.command</code></p>
+      <div class="hero-stats">
+        <div class="stat-box">
+          <span class="stat-num">🎓 Format Thesis Auto</span>
+          <span class="stat-lbl" data-km="A4 • ទម្រង់ UME i..viii • មាតិកាខ្មែរ" data-en="ISO A4 • Front Matter i..viii • Khmer TOC">A4 • ទម្រង់ UME i..viii • មាតិកាខ្មែរ</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">📘 73 Coverbooks</span>
+          <span class="stat-lbl" data-km="គម្រប UME ២ ទំព័រ &amp; កែអក្សរបាន" data-en="2-Page UME Covers • Fully Editable">គម្រប UME ២ ទំព័រ &amp; កែអក្សរបាន</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">🎞️ 100 Khmer Slides</span>
+          <span class="stat-lbl" data-km="គំរូហូល &amp; ក្បាច់ខ្មែរ (46 ទំព័រ/ម៉ូដ)" data-en="Khmer Hol &amp; Kbach Decks (46 slides)">គំរូហូល &amp; ក្បាច់ខ្មែរ (46 ទំព័រ/ម៉ូដ)</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-num">🎨 212 Visual Pro</span>
+          <span class="stat-lbl" data-km="Chart (+Excel) • Math AI • Justify" data-en="Charts (+Excel) • Math AI • Smart Justify">Chart (+Excel) • Math AI • Justify</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== INSTALLATION SECTION ==================== -->
+    <div class="sec-hdr">
+      <h2 data-km="🚀 របៀបដំឡើង (ជ្រើសរើសតាមម៉ាស៊ីនរបស់អ្នក)" data-en="🚀 Easy 1-Step Installation (Choose Your Device)">🚀 របៀបដំឡើង (ជ្រើសរើសតាមម៉ាស៊ីនរបស់អ្នក)</h2>
+      <p data-km="ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Word និង PowerPoint ព្រមទាំង Offline 100%" data-en="Install once for both Word &amp; PowerPoint — 100% Offline &amp; Auto-Updating">ដំឡើងតែម្តងគត់ — ប្រើបានទាំង Word និង PowerPoint ព្រមទាំង Offline 100%</p>
     </div>
 
-    <div class="card">
-      <h2>🪟 ដំឡើងលើ Windows (Offline 100% + Auto-Update)</h2>
-      <div class="sub-lbl">វិធីទី ១ — Windows PowerShell / Terminal (មានស្រាប់លើ Windows)៖</div>
-      <div class="cmd-box" id="winPsCmd">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex</div>
-      <button class="btn btn-accent" id="copyWinPsBtn" onclick="copyText('winPsCmd','copyWinPsBtn','📋 Copy កូដ PowerShell (Windows)')">📋 Copy កូដ PowerShell (Windows)</button>
+    <section class="install-grid">
+      <!-- ===== MACBOOK CARD ===== -->
+      <article class="os-card mac-card" id="cardMac">
+        <span class="rec-ribbon" data-km="✨ ណែនាំសម្រាប់ MacBook របស់អ្នក" data-en="✨ Recommended for your Mac">✨ ណែនាំសម្រាប់ MacBook របស់អ្នក</span>
+        <div class="os-head">
+          <div class="os-ico mac-ico">🍎</div>
+          <div>
+            <h3>MacBook (macOS)</h3>
+            <div class="os-meta" data-km="Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync" data-en="Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync">Apple Silicon (M1–M4) &amp; Intel • Offline 100% + Auto-Sync</div>
+          </div>
+        </div>
 
-      <div class="sub-lbl">វិធីទី ២ — Git Bash / Bash on Windows៖</div>
-      <div class="cmd-box" id="winBashCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash</div>
-      <button class="btn btn-dark" id="copyWinBashBtn" onclick="copyText('winBashCmd','copyWinBashBtn','📋 Copy កូដ Bash (Git Bash)')">📋 Copy កូដ Bash (Git Bash)</button>
+        <div class="method-tabs" role="tablist">
+          <button class="m-tab active" onclick="switchMethod('mac','term',this)" data-km="⚡ Terminal (១ បន្ទាត់)" data-en="⚡ Terminal (1-Line)">⚡ Terminal (១ បន្ទាត់)</button>
+          <button class="m-tab" onclick="switchMethod('mac','zip',this)" data-km="📦 ទាញយក ZIP" data-en="📦 Download ZIP">📦 ទាញយក ZIP</button>
+        </div>
 
-      <ol class="steps">
-        <li>បើក <strong>Windows Terminal / PowerShell</strong> (ឬ <strong>Git Bash</strong>)</li>
-        <li>Paste កូដខាងលើ រួចចុច <strong>Enter</strong> (មិនត្រូវការសិទ្ធិ Admin ទេ)</li>
-        <li>បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → ចុច Tab <strong>V-thoeurn (Quick Format)</strong></li>
-      </ol>
-      <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
-      <div class="sub-lbl">វិធីទី ៣ (ទាញយក ZIP)៖</div>
-      <a class="btn btn-outline" href="./VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
-      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code></p>
+        <!-- Mac Terminal Pane -->
+        <div class="m-pane active" id="mac-pane-term">
+          <div class="term-box">
+            <div class="term-bar">
+              <div class="term-dots">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="term-title">Terminal — bash</span>
+              </div>
+              <button class="term-copy-mini" onclick="copyCmd('macCmd', this)">Copy</button>
+            </div>
+            <div class="term-code"><span class="prompt">$</span><span id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh | bash</span></div>
+          </div>
+          <button class="btn btn-mac" onclick="copyCmd('macCmd', this)" data-km="📋 Copy កូដដំឡើង MacBook" data-en="📋 Copy MacBook Install Command">📋 Copy កូដដំឡើង MacBook</button>
+
+          <div class="guide-title" data-km="📋 ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖" data-en="📋 MacBook Setup Steps (15 seconds):">📋 ជំហានដំឡើងលើ MacBook (១៥ វិនាទី)៖</div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <span data-km="ចុច <kbd>⌘ Command</kbd> + <kbd>Space</kbd> វាយពាក្យ <strong>Terminal</strong> រួចចុច <kbd>Enter</kbd>។" data-en="Press <kbd>⌘ Command</kbd> + <kbd>Space</kbd>, type <strong>Terminal</strong>, and hit <kbd>Enter</kbd>.">ចុច <kbd>⌘ Command</kbd> + <kbd>Space</kbd> វាយពាក្យ <strong>Terminal</strong> រួចចុច <kbd>Enter</kbd>។</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <span data-km="ចុច <kbd>⌘</kbd> + <kbd>V</kbd> (Paste កូដខាងលើ) រួចចុច <kbd>Enter</kbd> — វានឹងសុំ Password ម៉ាស៊ីន <strong>១ ដងគត់</strong> ដើម្បីអនុញ្ញាតម៉ូដ Offline 100% <i>(ពេលវាយ Password មិនបង្ហាញតួអក្សរទេ វាយរួចចុច Enter)</i>។" data-en="Press <kbd>⌘</kbd> + <kbd>V</kbd> and hit <kbd>Enter</kbd>. Enter your Mac password <strong>once</strong> to trust the local Offline HTTPS certificate.">ចុច <kbd>⌘</kbd> + <kbd>V</kbd> (Paste កូដខាងលើ) រួចចុច <kbd>Enter</kbd> — វានឹងសុំ Password ម៉ាស៊ីន <strong>១ ដងគត់</strong> ដើម្បីអនុញ្ញាតម៉ូដ Offline 100% <i>(ពេលវាយ Password មិនបង្ហាញតួអក្សរទេ វាយរួចចុច Enter)</i>។</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <span data-km="បើក <strong>Microsoft Word</strong> ឬ <strong>PowerPoint</strong> → ចុចប៊ូតុង <strong>V-thoeurn (Quick Format)</strong> លើផ្ទាំង <strong>Home</strong> (ឬ <i>Insert → Add-ins → My Add-ins</i>)។" data-en="Open <strong>Microsoft Word</strong> or <strong>PowerPoint</strong> → click <strong>V-thoeurn (Quick Format)</strong> on the <strong>Home</strong> tab (or <i>Insert → Add-ins → My Add-ins</i>).">បើក <strong>Microsoft Word</strong> ឬ <strong>PowerPoint</strong> → ចុចប៊ូតុង <strong>V-thoeurn (Quick Format)</strong> លើផ្ទាំង <strong>Home</strong> (ឬ <i>Insert → Add-ins → My Add-ins</i>)។</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Mac ZIP Pane -->
+        <div class="m-pane" id="mac-pane-zip">
+          <a class="btn btn-mac" href="./VthoeurnQuickFormatMac.zip" data-km="⬇️ ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)" data-en="⬇️ Download VthoeurnQuickFormatMac.zip (Offline Ready)">⬇️ ទាញយក VthoeurnQuickFormatMac.zip (Offline Ready)</a>
+          <div class="guide-title" data-km="📋 ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="📋 Install from ZIP Steps:">📋 ជំហានដំឡើងពីឯកសារ ZIP៖</div>
+          <ol class="step-list">
+            <li class="step-item"><span class="step-num">1</span><span data-km="ចុចពីរដងដើម្បីពន្លាឯកសារ <strong>VthoeurnQuickFormatMac.zip</strong>។" data-en="Double-click to unzip <strong>VthoeurnQuickFormatMac.zip</strong>.">ចុចពីរដងដើម្បីពន្លាឯកសារ <strong>VthoeurnQuickFormatMac.zip</strong>។</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-km="ចុចពីរដង (ឬ <strong>Right-Click → Open</strong>) លើ <code>Install-Mac.command</code> រួចវាយ Password ម៉ាស៊ីន ១ ដង។" data-en="Double-click (or <strong>Right-Click → Open</strong>) <code>Install-Mac.command</code> and enter your Mac password once.">ចុចពីរដង (ឬ <strong>Right-Click → Open</strong>) លើ <code>Install-Mac.command</code> រួចវាយ Password ម៉ាស៊ីន ១ ដង។</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-km="បើក <strong>Word / PowerPoint</strong> ឡើងវិញ → ប្រើបាន Offline 100% ភ្លាមៗ!" data-en="Reopen <strong>Word / PowerPoint</strong> — ready to use 100% Offline!">បើក <strong>Word / PowerPoint</strong> ឡើងវិញ → ប្រើបាន Offline 100% ភ្លាមៗ!</span></li>
+          </ol>
+        </div>
+
+        <div class="note-box info" data-km="💡 <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="💡 <strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v26 • Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
+          💡 <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v26 • Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+        </div>
+      </article>
+
+      <!-- ===== WINDOWS CARD ===== -->
+      <article class="os-card win-card" id="cardWin">
+        <span class="rec-ribbon" data-km="✨ ណែនាំសម្រាប់ Windows របស់អ្នក" data-en="✨ Recommended for your Windows PC">✨ ណែនាំសម្រាប់ Windows របស់អ្នក</span>
+        <div class="os-head">
+          <div class="os-ico win-ico">🪟</div>
+          <div>
+            <h3>Windows PC (Windows 10 / 11)</h3>
+            <div class="os-meta" data-km="64-bit &amp; 32-bit Office • Offline 100% • មិនបាច់ Admin" data-en="64-bit &amp; 32-bit Office • 100% Offline • No Admin Required">64-bit &amp; 32-bit Office • Offline 100% • មិនបាច់ Admin</div>
+          </div>
+        </div>
+
+        <div class="method-tabs" role="tablist">
+          <button class="m-tab active" onclick="switchMethod('win','ps',this)" data-km="⚡ PowerShell" data-en="⚡ PowerShell">⚡ PowerShell</button>
+          <button class="m-tab" onclick="switchMethod('win','bash',this)" data-km="💻 Git Bash" data-en="💻 Git Bash">💻 Git Bash</button>
+          <button class="m-tab" onclick="switchMethod('win','zip',this)" data-km="📦 ទាញយក ZIP" data-en="📦 ZIP">📦 ទាញយក ZIP</button>
+        </div>
+
+        <!-- Windows PowerShell Pane -->
+        <div class="m-pane active" id="win-pane-ps">
+          <div class="term-box">
+            <div class="term-bar">
+              <div class="term-dots">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="term-title">Windows PowerShell / Terminal</span>
+              </div>
+              <button class="term-copy-mini" onclick="copyCmd('winPsCmd', this)">Copy</button>
+            </div>
+            <div class="term-code"><span class="prompt-win">PS&gt;</span><span id="winPsCmd">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex</span></div>
+          </div>
+          <button class="btn btn-win" onclick="copyCmd('winPsCmd', this)" data-km="📋 Copy កូដដំឡើង Windows (PowerShell)" data-en="📋 Copy Windows PowerShell Command">📋 Copy កូដដំឡើង Windows (PowerShell)</button>
+
+          <div class="guide-title" data-km="📋 ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖" data-en="📋 Windows Setup Steps (10 seconds):">📋 ជំហានដំឡើងលើ Windows (១០ វិនាទី)៖</div>
+          <ol class="step-list">
+            <li class="step-item">
+              <span class="step-num">1</span>
+              <span data-km="ចុច <kbd>Win</kbd> + <kbd>X</kbd> រួចជ្រើស <strong>Terminal</strong> ឬ <strong>Windows PowerShell</strong> (មានស្រាប់លើ Windows)។" data-en="Press <kbd>Win</kbd> + <kbd>X</kbd> and open <strong>Terminal</strong> or <strong>Windows PowerShell</strong>.">ចុច <kbd>Win</kbd> + <kbd>X</kbd> រួចជ្រើស <strong>Terminal</strong> ឬ <strong>Windows PowerShell</strong> (មានស្រាប់លើ Windows)។</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">2</span>
+              <span data-km="ចុច <kbd>Ctrl</kbd> + <kbd>V</kbd> (ឬ Right-Click) ដើម្បី Paste កូដខាងលើ រួចចុច <kbd>Enter</kbd> — <strong>មិនត្រូវការសិទ្ធិ Admin ទេ</strong>!" data-en="Press <kbd>Ctrl</kbd> + <kbd>V</kbd> (or Right-Click) to paste and press <kbd>Enter</kbd> — <strong>no Admin rights needed</strong>!">ចុច <kbd>Ctrl</kbd> + <kbd>V</kbd> (ឬ Right-Click) ដើម្បី Paste កូដខាងលើ រួចចុច <kbd>Enter</kbd> — <strong>មិនត្រូវការសិទ្ធិ Admin ទេ</strong>!</span>
+            </li>
+            <li class="step-item">
+              <span class="step-num">3</span>
+              <span data-km="បិទហើយបើក <strong>Microsoft Word</strong> ឬ <strong>PowerPoint</strong> ឡើងវិញ → នឹងឃើញផ្ទាំង <strong>V-thoeurn (Quick Format)</strong> លើ Ribbon ភ្លាមៗ!" data-en="Restart <strong>Microsoft Word</strong> or <strong>PowerPoint</strong> → the <strong>V-thoeurn (Quick Format)</strong> Ribbon tab appears immediately!">បិទហើយបើក <strong>Microsoft Word</strong> ឬ <strong>PowerPoint</strong> ឡើងវិញ → នឹងឃើញផ្ទាំង <strong>V-thoeurn (Quick Format)</strong> លើ Ribbon ភ្លាមៗ!</span>
+            </li>
+          </ol>
+        </div>
+
+        <!-- Windows Git Bash Pane -->
+        <div class="m-pane" id="win-pane-bash">
+          <div class="term-box">
+            <div class="term-bar">
+              <div class="term-dots">
+                <span class="dot dot-r"></span><span class="dot dot-y"></span><span class="dot dot-g"></span>
+                <span class="term-title">Git Bash / MSYS2 / WSL</span>
+              </div>
+              <button class="term-copy-mini" onclick="copyCmd('winBashCmd', this)">Copy</button>
+            </div>
+            <div class="term-code"><span class="prompt-win">$</span><span id="winBashCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash</span></div>
+          </div>
+          <button class="btn btn-dark" onclick="copyCmd('winBashCmd', this)" data-km="📋 Copy កូដដំឡើង Git Bash" data-en="📋 Copy Git Bash Install Command">📋 Copy កូដដំឡើង Git Bash</button>
+
+          <div class="guide-title" data-km="📋 ជំហានដំឡើងតាម Git Bash៖" data-en="📋 Install via Git Bash:">📋 ជំហានដំឡើងតាម Git Bash៖</div>
+          <ol class="step-list">
+            <li class="step-item"><span class="step-num">1</span><span data-km="បើក <strong>Git Bash</strong> ឬ <strong>VS Code Bash Terminal</strong> លើ Windows។" data-en="Open <strong>Git Bash</strong> or <strong>VS Code Bash Terminal</strong> on Windows.">បើក <strong>Git Bash</strong> ឬ <strong>VS Code Bash Terminal</strong> លើ Windows។</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-km="Paste កូដ <code>curl ... | bash</code> ខាងលើ រួចចុច <kbd>Enter</kbd>។" data-en="Paste the <code>curl ... | bash</code> command above and press <kbd>Enter</kbd>.">Paste កូដ <code>curl ... | bash</code> ខាងលើ រួចចុច <kbd>Enter</kbd>។</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-km="បិទហើយបើក <strong>Word / PowerPoint</strong> ឡើងវិញ ជាការស្រេច!" data-en="Restart <strong>Word / PowerPoint</strong> and enjoy!">បិទហើយបើក <strong>Word / PowerPoint</strong> ឡើងវិញ ជាការស្រេច!</span></li>
+          </ol>
+        </div>
+
+        <!-- Windows ZIP Pane -->
+        <div class="m-pane" id="win-pane-zip">
+          <a class="btn btn-win" href="./VthoeurnQuickFormatWindows.zip" data-km="⬇️ ទាញយក VthoeurnQuickFormatWindows.zip" data-en="⬇️ Download VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
+          <div class="guide-title" data-km="📋 ជំហានដំឡើងពីឯកសារ ZIP៖" data-en="📋 Install from ZIP Steps:">📋 ជំហានដំឡើងពីឯកសារ ZIP៖</div>
+          <ol class="step-list">
+            <li class="step-item"><span class="step-num">1</span><span data-km="ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All)។" data-en="Extract <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All).">ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong> (Extract All)។</span></li>
+            <li class="step-item"><span class="step-num">2</span><span data-km="ចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code>។" data-en="Double-click <code>Install-Vthoeurn-Windows.bat</code>.">ចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code>។</span></li>
+            <li class="step-item"><span class="step-num">3</span><span data-km="បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → ចុច Tab <strong>V-thoeurn (Quick Format)</strong>។" data-en="Open <strong>Word</strong> or <strong>PowerPoint</strong> → click the <strong>V-thoeurn (Quick Format)</strong> tab.">បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → ចុច Tab <strong>V-thoeurn (Quick Format)</strong>។</span></li>
+          </ol>
+        </div>
+
+        <div class="note-box ok" data-km="✅ <strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និងមានប៊ូតុង Auto-Update ក្នុង Ribbon។" data-en="✅ <strong>100% Native Offline:</strong> Installed locally in <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — runs completely offline with built-in Ribbon Auto-Update.">
+          ✅ <strong>Offline 100% ភ្លាមៗ៖</strong> ឯកសារ Add-in ដំឡើងផ្ទាល់ក្នុង <code>%LOCALAPPDATA%\VthoeurnQuickFormat</code> — ប្រើបានគ្រប់មុខងារដោយគ្មានអ៊ីនធឺណិត និងមានប៊ូតុង Auto-Update ក្នុង Ribbon។
+        </div>
+      </article>
+    </section>
+
+    <!-- ==================== KEY FEATURES ==================== -->
+    <div class="sec-hdr">
+      <h2 data-km="✨ មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn" data-en="✨ 6 Core Capabilities in V-thoeurn">✨ មុខងារសំខាន់ៗទាំង ៦ ក្នុង V-thoeurn</h2>
+      <p data-km="ដំណើរការដូចគ្នា ១០០% ទាំងលើ MacBook និង Windows PC" data-en="100% consistent workflow across both MacBook &amp; Windows">ដំណើរការដូចគ្នា ១០០% ទាំងលើ MacBook និង Windows PC</p>
     </div>
+
+    <section class="feat-grid">
+      <div class="feat-card">
+        <div class="feat-ico">🎓</div>
+        <h4 data-km="Format Thesis ស្វ័យប្រវត្តិ (១ ចុច)" data-en="1-Click Auto Format Thesis">Format Thesis ស្វ័យប្រវត្តិ (១ ចុច)</h4>
+        <p data-km="កំណត់ក្រដាស ISO A4 តែម៉្យាង, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer កំណត់កម្រាស់បាន និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។" data-en="Enforces ISO A4 across all sections, standard thesis typography, 4 official UME front-matter templates (i..viii), configurable Header/Footer lines &amp; Khmer/Arabic/Roman page numbers.">កំណត់ក្រដាស ISO A4 តែម៉្យាង, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer កំណត់កម្រាស់បាន និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">📘</div>
+        <h4 data-km="គម្រប Coverbook សាលា ៧៣ ម៉ូដ" data-en="73 School Coverbook Templates">គម្រប Coverbook សាលា ៧៣ ម៉ូដ</h4>
+        <p data-km="រួមមានគម្របផ្លូវការ UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ ដាច់គ្នាស្អាត មិនជាន់គ្នា) អាចចុចកែអក្សរ និងប្តូរ Logo ផ្ទាល់លើ Word។" data-en="Includes the official 2-page UME outer &amp; inner covers cleanly separated on Page 1 &amp; Page 2 — every text box and logo is fully editable.">រួមមានគម្របផ្លូវការ UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ ដាច់គ្នាស្អាត មិនជាន់គ្នា) អាចចុចកែអក្សរ និងប្តូរ Logo ផ្ទាល់លើ Word។</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">📑</div>
+        <h4 data-km="មាតិកាស្វ័យប្រវត្តិ (លេខខ្មែរ)" data-en="Automatic Khmer Table of Contents">មាតិកាស្វ័យប្រវត្តិ (លេខខ្មែរ)</h4>
+        <p data-km="ចាប់ជំពូក, ចំណងជើងរង (១.១, ១.១.១), ឯកសារយោង និងផ្នែកបឋម (i..viii) មកបង្កើតមាតិកាលេខទំព័រខ្មែរ (១, ២, ៣...) ដោយស្វ័យប្រវត្តិ។" data-en="Automatically detects chapters, subheadings, references &amp; front matter to generate a clean TOC with native Khmer numerals (១, ២, ៣...).">ចាប់ជំពូក, ចំណងជើងរង (១.១, ១.១.១), ឯកសារយោង និងផ្នែកបឋម (i..viii) មកបង្កើតមាតិកាលេខទំព័រខ្មែរ (១, ២, ៣...) ដោយស្វ័យប្រវត្តិ។</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">✍️</div>
+        <h4 data-km="Smart Justify &amp; លុប Format AI" data-en="Smart Khmer Justify &amp; Clean AI">Smart Justify &amp; លុប Format AI</h4>
+        <p data-km="កាត់ពាក្យខ្មែរតម្រឹមសងខាងស្អាតគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។" data-en="Even Khmer word-segmented justification with zero wide gaps, cleans ChatGPT/Gemini formatting &amp; red underlines, and converts AI math into native Word equations.">កាត់ពាក្យខ្មែរតម្រឹមសងខាងស្អាតគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">🎞️</div>
+        <h4 data-km="១០០ គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ" data-en="100 Khmer Hol &amp; Kbach Slides">១០០ គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ</h4>
+        <p data-km="បង្កើតឈុត Slide ធ្វើបទបង្ហាញ PowerPoint ៤៦ ទំព័រក្នុង ១ ចុច ជាមួយក្បាច់ខ្មែរ តារាង ក្រាហ្វ និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។" data-en="Generates complete 46-slide PowerPoint presentation decks in 1 click featuring Khmer Hol &amp; Kbach artwork with fully editable layouts.">បង្កើតឈុត Slide ធ្វើបទបង្ហាញ PowerPoint ៤៦ ទំព័រក្នុង ១ ចុច ជាមួយក្បាច់ខ្មែរ តារាង ក្រាហ្វ និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។</p>
+      </div>
+      <div class="feat-card">
+        <div class="feat-ico">📡</div>
+        <h4 data-km="Offline 100% &amp; Auto-Update" data-en="100% Offline &amp; Auto-Sync">Offline 100% &amp; Auto-Update</h4>
+        <p data-km="ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធនឹងទាញយកមុខងារថ្មីៗដោយស្វ័យប្រវត្តិ។" data-en="Works completely offline on both Windows and MacBook, and automatically pulls the latest updates whenever an Internet connection is available.">ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធនឹងទាញយកមុខងារថ្មីៗដោយស្វ័យប្រវត្តិ។</p>
+      </div>
+    </section>
+
+    <!-- ==================== FAQ / QUICK HELP ==================== -->
+    <div class="sec-hdr">
+      <h2 data-km="❓ សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស" data-en="❓ Quick Help &amp; FAQ">❓ សំណួរញឹកញាប់ &amp; ជំនួយរហ័ស</h2>
+    </div>
+
+    <section class="faq-list">
+      <details class="faq">
+        <summary data-km="១. បន្ទាប់ពីដំឡើងរួច តើបើក Add-in នៅកន្លែងណា?" data-en="1. Where do I find the Add-in after installing?">១. បន្ទាប់ពីដំឡើងរួច តើបើក Add-in នៅកន្លែងណា?</summary>
+        <div class="faq-body" data-km="• <strong>លើ Windows៖</strong> បិទហើយបើក Word ឬ PowerPoint ឡើងវិញ → នឹងឃើញ Tab ឈ្មោះ <strong>V-thoeurn (Quick Format)</strong> នៅលើរបារ Ribbon ខាងលើដោយស្វ័យប្រវត្តិ។<br>• <strong>លើ MacBook៖</strong> បើក Word ឬ PowerPoint → ចុច <strong>Add-ins</strong> លើផ្ទាំង Home (ឬ <i>Insert → Add-ins → My Add-ins</i>) → ជ្រើស <strong>V-thoeurn (Quick Format)</strong> ជាការស្រេច។" data-en="• <strong>Windows:</strong> Restart Word or PowerPoint → the <strong>V-thoeurn (Quick Format)</strong> tab appears automatically on the top Ribbon.<br>• <strong>MacBook:</strong> Open Word or PowerPoint → click <strong>Add-ins</strong> on Home (or <i>Insert → Add-ins → My Add-ins</i>) → choose <strong>V-thoeurn (Quick Format)</strong>.">
+          • <strong>លើ Windows៖</strong> បិទហើយបើក Word ឬ PowerPoint ឡើងវិញ → នឹងឃើញ Tab ឈ្មោះ <strong>V-thoeurn (Quick Format)</strong> នៅលើរបារ Ribbon ខាងលើដោយស្វ័យប្រវត្តិ។<br>• <strong>លើ MacBook៖</strong> បើក Word ឬ PowerPoint → ចុច <strong>Add-ins</strong> លើផ្ទាំង Home (ឬ <i>Insert → Add-ins → My Add-ins</i>) → ជ្រើស <strong>V-thoeurn (Quick Format)</strong> ជាការស្រេច។
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary data-km="២. បើ MacBook បង្ហាញសារប្លុកសិទ្ធិ Folder (TCC Privacy) ត្រូវធ្វើដូចម្តេច?" data-en="2. What if macOS blocks folder access (TCC Privacy)?">២. បើ MacBook បង្ហាញសារប្លុកសិទ្ធិ Folder (TCC Privacy) ត្រូវធ្វើដូចម្តេច?</summary>
+        <div class="faq-body" data-km="ចូលទៅ <strong>System Settings → Privacy &amp; Security → Full Disk Access</strong> → បើក (Turn ON) សម្រាប់ <strong>Terminal</strong> → បិទ Terminal រួច Paste កូដដំឡើងម្តងទៀត ជាការស្រេច។" data-en="Go to <strong>System Settings → Privacy &amp; Security → Full Disk Access</strong> → enable <strong>Terminal</strong> → quit Terminal and run the install command again.">
+          ចូលទៅ <strong>System Settings → Privacy &amp; Security → Full Disk Access</strong> → បើក (Turn ON) សម្រាប់ <strong>Terminal</strong> → បិទ Terminal រួច Paste កូដដំឡើងម្តងទៀត ជាការស្រេច។
+        </div>
+      </details>
+
+      <details class="faq">
+        <summary data-km="៣. តើធ្វើដូចម្តេចដើម្បី Update ទៅកំណែថ្មីបំផុត?" data-en="3. How do I update to the latest version?">៣. តើធ្វើដូចម្តេចដើម្បី Update ទៅកំណែថ្មីបំផុត?</summary>
+        <div class="faq-body" data-km="• <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត។" data-en="• <strong>MacBook:</strong> Auto-Sync runs automatically when online, or click the <strong>↻</strong> button at the top-right of the taskpane.<br>• <strong>Windows:</strong> Click <strong>Update</strong> on the Ribbon, or re-run the 1-line PowerShell/Git Bash command above.">
+          • <strong>លើ MacBook៖</strong> ពេលមានអ៊ីនធឺណិត វា Auto-Sync ស្វ័យប្រវត្តិ ឬចុចប៊ូតុង <strong>↻</strong> នៅជ្រុងខាងស្តាំលើនៃផ្ទាំង Add-in។<br>• <strong>លើ Windows៖</strong> ចុចប៊ូតុង <strong>Update</strong> លើ Ribbon ឬរត់កូដ PowerShell/Git Bash ១ បន្ទាត់ខាងលើម្តងទៀត។
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== FOOTER ==================== -->
+    <footer class="footer">
+      <div>
+        <strong>V-thoeurn (Quick Format)</strong> • <span id="footerVer">v26</span> <span id="footerDate"></span>
+      </div>
+      <div class="footer-links">
+        <a href="./version.json">version.json</a>
+        <a href="./mac/install-mac.sh">install-mac.sh</a>
+        <a href="./mac/manifest-offline.xml">Mac Offline XML</a>
+        <a href="./win/install-win.ps1">install-win.ps1</a>
+        <a href="./win/install-win.sh">install-win.sh</a>
+        <a href="./win/QuickFormatWordAddin_v26.dll">Word DLL</a>
+      </div>
+    </footer>
   </div>
 
-  <div class="meta">
-    Version <code>v26</code> •
-    <a href="./version.json">version.json</a> •
-    <a href="./mac/manifest-offline.xml">Mac Offline Manifest</a> •
-    <a href="./win/install-win.ps1">install-win.ps1</a> •
-    <a href="./win/install-win.sh">install-win.sh</a> •
-    <a href="./win/QuickFormatWordAddin_v26.dll">Word DLL</a>
-  </div>
+  <div class="toast" id="toast">✓ បាន Copy រួចរាល់!</div>
 
   <script>
-    function copyText(elId, btnId, origLabel) {
-      var txt = document.getElementById(elId).textContent;
-      navigator.clipboard.writeText(txt).then(function () {
-        var b = document.getElementById(btnId);
-        b.textContent = "✓ បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal";
-        setTimeout(function () { b.textContent = origLabel; }, 3000);
+    let currentLang = "km";
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.add("show");
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => t.classList.remove("show"), 2600);
+    }
+
+    function copyCmd(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = el.textContent.trim();
+      const done = () => {
+        showToast(currentLang === "en" ? "✓ Copied! Paste into Terminal and press Enter." : "✓ បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal រួចចុច Enter");
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = currentLang === "en" ? "✓ Copied!" : "✓ បាន Copy!";
+          setTimeout(() => { btn.textContent = orig; }, 2000);
+        }
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+      } else {
+        fallbackCopy(txt, done);
+      }
+    }
+
+    function fallbackCopy(txt, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+
+    function switchMethod(os, paneKey, tabBtn) {
+      const card = os === "mac" ? document.getElementById("cardMac") : document.getElementById("cardWin");
+      if (!card) return;
+      card.querySelectorAll(".m-tab").forEach(b => b.classList.remove("active"));
+      card.querySelectorAll(".m-pane").forEach(p => p.classList.remove("active"));
+      if (tabBtn) tabBtn.classList.add("active");
+      const target = document.getElementById(os + "-pane-" + paneKey);
+      if (target) target.classList.add("active");
+    }
+
+    function setLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById("langKh").classList.toggle("active", lang === "km");
+      document.getElementById("langEn").classList.toggle("active", lang === "en");
+      document.querySelectorAll("[data-km][data-en]").forEach(el => {
+        const val = el.getAttribute(lang === "en" ? "data-en" : "data-km");
+        if (val != null) el.innerHTML = val;
       });
     }
+
+    // Auto-detect visitor OS to highlight matching card
+    (function detectOs() {
+      const ua = (navigator.userAgent || "").toLowerCase();
+      const plat = (navigator.platform || "").toLowerCase();
+      if (plat.includes("mac") || ua.includes("macintosh")) {
+        document.getElementById("cardMac").classList.add("recommended");
+      } else if (plat.includes("win") || ua.includes("windows")) {
+        document.getElementById("cardWin").classList.add("recommended");
+      }
+    })();
+
+    // Live version metadata display from version.json
+    fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+      .then(r => r.ok ? r.json() : null)
+      .then(d => {
+        if (!d) return;
+        if (d.version) {
+          document.getElementById("heroVerBadge").textContent = "v" + d.version;
+          document.getElementById("footerVer").textContent = "v" + d.version;
+        }
+        if (d.updatedAt) {
+          const dt = String(d.updatedAt).slice(0, 10);
+          document.getElementById("footerDate").textContent = "• Updated " + dt;
+        }
+      })
+      .catch(() => {});
   </script>
 </body>
 </html>
