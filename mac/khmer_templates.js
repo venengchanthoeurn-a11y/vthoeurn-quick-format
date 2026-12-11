@@ -1622,12 +1622,20 @@ ${slideRelsXml}</Relationships>`;
       : p1Xml;
   }
 
-  function wrapUmeCoverFlatOpc(bodyContent, spec, extraMedia) {
+  const COVER_A4_SECTPR_XML =
+    `<w:sectPr><w:pgSz w:w="11906" w:h="16838" w:orient="portrait" w:code="9"/><w:pgMar w:top="1417" w:right="1134" w:bottom="1417" w:left="1701" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>`;
+  const COVER_LEADING_A4_DUMMY_XML =
+    `<w:p><w:pPr>${COVER_A4_SECTPR_XML}</w:pPr></w:p>`;
+
+  function wrapUmeCoverFlatOpc(bodyContent, spec, extraMedia, forceUniversalA4) {
     const logos = global.VthoeurnUmeLogos || {};
     const umeB64 = logos.umePngB64 || renderCoverLogoPngB64(spec || COVER_BY_ID["cb_71"]);
     const moeysB64 = logos.moeysPngB64 || renderCoverCrestPngB64(spec || COVER_BY_ID["cb_71"]);
     const extraRels = (extraMedia && extraMedia.relsXml) ? extraMedia.relsXml : "";
     const extraParts = (extraMedia && extraMedia.partsXml) ? extraMedia.partsXml : "";
+    const innerBody = forceUniversalA4
+      ? (COVER_LEADING_A4_DUMMY_XML + bodyContent + COVER_A4_SECTPR_XML)
+      : bodyContent;
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
@@ -1641,7 +1649,7 @@ ${slideRelsXml}</Relationships>`;
   <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
     <pkg:xmlData>
       <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
-        <w:body>${bodyContent}</w:body>
+        <w:body>${innerBody}</w:body>
       </w:document>
     </pkg:xmlData>
   </pkg:part>
@@ -1675,7 +1683,7 @@ ${slideRelsXml}</Relationships>`;
     return wrapUmeCoverFlatOpc(bodyContent, spec, null);
   }
 
-  function buildCoverBookWordOoxml(spec, wrapInSdt) {
+  function buildCoverBookWordOoxml(spec, wrapInSdt, forceUniversalA4) {
     if (spec && (spec.ly === 6 || spec.ly === 7 || spec.ly === 8)) {
       return buildUmeEditableCoverOoxml(spec, wrapInSdt);
     }
@@ -1745,7 +1753,7 @@ ${slideRelsXml}</Relationships>`;
   <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
     <pkg:xmlData>
       <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
-        <w:body>${bodyContent}</w:body>
+        <w:body>${forceUniversalA4 ? (COVER_LEADING_A4_DUMMY_XML + bodyContent + COVER_A4_SECTPR_XML) : bodyContent}</w:body>
       </w:document>
     </pkg:xmlData>
   </pkg:part>
@@ -1994,37 +2002,37 @@ ${slideRelsXml}</Relationships>`;
     }
   }
 
-  function buildTargetCoverFlatOpc(spec, state, wrapInSdt) {
+  function buildTargetCoverFlatOpc(spec, state, wrapInSdt, forceUniversalA4) {
     if (spec.ly === 8) {
       // Both Pages (cb_73): Page 1 Outer Color + hard page break + Page 2 Inner White
       const bodyXml = buildUmePageBlockXml(6, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(7, wrapInSdt);
-      return wrapUmeCoverFlatOpc(bodyXml, spec, null);
+      return wrapUmeCoverFlatOpc(bodyXml, spec, null, forceUniversalA4);
     }
     if (spec.ly === 7) {
       // Page 2 Inner White (cb_72): if Page 1 already exists, keep Page 1 on Page 1 + hard page break + place Page 2 on Page 2!
       const freshP2 = buildUmePageBlockXml(7, wrapInSdt);
       if (state && state.p1Xml) {
-        return wrapUmeCoverFlatOpc(state.p1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, null);
+        return wrapUmeCoverFlatOpc(state.p1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, null, forceUniversalA4);
       }
       if (state && state.otherP1Xml) {
-        return wrapUmeCoverFlatOpc(state.otherP1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, state.extraMedia);
+        return wrapUmeCoverFlatOpc(state.otherP1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, state.extraMedia, forceUniversalA4);
       }
-      return wrapUmeCoverFlatOpc(freshP2, spec, null);
+      return wrapUmeCoverFlatOpc(freshP2, spec, null, forceUniversalA4);
     }
     if (spec.ly === 6) {
       // Page 1 Outer Color (cb_71): if Page 2 already exists, place Page 1 on Page 1 + hard page break + keep Page 2 on Page 2!
       const freshP1 = buildUmePageBlockXml(6, wrapInSdt);
       if (state && state.p2Xml) {
-        return wrapUmeCoverFlatOpc(freshP1 + COVER_HARD_PAGE_BREAK_XML + state.p2Xml, spec, null);
+        return wrapUmeCoverFlatOpc(freshP1 + COVER_HARD_PAGE_BREAK_XML + state.p2Xml, spec, null, forceUniversalA4);
       }
-      return wrapUmeCoverFlatOpc(freshP1, spec, null);
+      return wrapUmeCoverFlatOpc(freshP1, spec, null, forceUniversalA4);
     }
     // Standard 1-page coverbook (cb_01..cb_70)
-    return buildCoverBookWordOoxml(spec, wrapInSdt);
+    return buildCoverBookWordOoxml(spec, wrapInSdt, forceUniversalA4);
   }
 
   async function applyCoverPackageInWord(context, spec, wrapInSdt) {
-    // 1. Always switch paper size to exact A4 first so Page 1 & Page 2 shapes fit edge-to-edge with zero US-Letter right gap!
+    // 1. Always switch paper size to exact ISO A4 (210x297mm) first
     await enforceA4PaperAllSections(context);
 
     const sections = context.document.sections;
@@ -2036,17 +2044,23 @@ ${slideRelsXml}</Relationships>`;
     await context.sync();
 
     const state = extractExistingCoverStateFromSec0(sec0Ox.value);
-    const targetFlatOpc = buildTargetCoverFlatOpc(spec, state, wrapInSdt);
+    const secCountBefore = sections.items.length;
+    const useSingleBodyA4Trick = (!state.hasNonCoverContent && secCountBefore <= 1);
+    const targetFlatOpc = buildTargetCoverFlatOpc(spec, state, wrapInSdt, useSingleBodyA4Trick);
 
     if (!state.hasNonCoverContent) {
       // Section 1 is blank or contains only cover page(s) -> atomic replace guarantees Page 1 & Page 2 NEVER merge/overlap!
-      const secCountBefore = sections.items.length;
       if (secCountBefore >= 2) {
         sec0.body.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
       } else {
         context.document.body.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
       }
       await context.sync();
+
+      if (useSingleBodyA4Trick && global.VthoeurnOoxml && typeof global.VthoeurnOoxml.removeLeadingA4DummyInWord === "function") {
+        // Delete Dummy Section 1 break -> promotes exact ISO A4 (210x297mm, code=9) onto Section 1 on ALL Mac Word versions!
+        await global.VthoeurnOoxml.removeLeadingA4DummyInWord(context, 1);
+      }
 
       // Safety: if this Word build dropped the Cover/Thesis section break during replace, restore it right after the Cover!
       if (secCountBefore >= 2) {
@@ -2106,7 +2120,22 @@ ${slideRelsXml}</Relationships>`;
       await context.sync();
     }
 
-    // Re-confirm exact A4 dimensions across all sections after insertion
+    // For multi-section documents (Cover + existing Thesis), ALSO run universal OOXML A4 pass so EVERY section (Section 1..N) becomes exact ISO A4 (ZERO US Letter anywhere!)
+    if (!useSingleBodyA4Trick && global.VthoeurnOoxml && typeof global.VthoeurnOoxml.forceAllSectionsA4InOoxml === "function") {
+      try {
+        const bodyRangeAll = context.document.body.getRange(Word.RangeLocation.whole);
+        const fullOx = bodyRangeAll.getOoxml();
+        await context.sync();
+        const a4Res = global.VthoeurnOoxml.forceAllSectionsA4InOoxml(fullOx.value, false);
+        if (a4Res && a4Res.hasLeadingA4Dummy) {
+          bodyRangeAll.insertOoxml(a4Res.oxml, Word.InsertLocation.replace);
+          await context.sync();
+          await global.VthoeurnOoxml.removeLeadingA4DummyInWord(context, a4Res.expectedSections);
+        }
+      } catch (a4Err) { /* fallback handled by enforceA4PaperAllSections below */ }
+    }
+
+    // Re-confirm exact ISO A4 (210x297mm) dimensions across all sections after insertion
     await enforceA4PaperAllSections(context);
   }
 

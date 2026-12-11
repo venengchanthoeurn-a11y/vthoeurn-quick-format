@@ -1008,6 +1008,8 @@
     const pgSzBefore = doc.createElementNS(W_NS, "w:pgSz");
     pgSzBefore.setAttributeNS(W_NS, "w:w", "11906");
     pgSzBefore.setAttributeNS(W_NS, "w:h", "16838");
+    pgSzBefore.setAttributeNS(W_NS, "w:orient", "portrait");
+    pgSzBefore.setAttributeNS(W_NS, "w:code", "9");
     sectBefore.appendChild(typeBefore);
     sectBefore.appendChild(pgSzBefore);
     pPrBefore.appendChild(sectBefore);
@@ -1022,6 +1024,7 @@
     pgSzAfter.setAttributeNS(W_NS, "w:w", "16838");
     pgSzAfter.setAttributeNS(W_NS, "w:h", "11906");
     pgSzAfter.setAttributeNS(W_NS, "w:orient", "landscape");
+    pgSzAfter.setAttributeNS(W_NS, "w:code", "9");
     sectAfter.appendChild(typeAfter);
     sectAfter.appendChild(pgSzAfter);
     pPrAfter.appendChild(sectAfter);
@@ -3278,7 +3281,144 @@
       stats.tocEntries = tocEntries.length;
     }
 
-    return { oxml: serializePackage(doc), stats, tocEntries, frontSec, mainMinSec };
+    // 6. Universal Mac Word A4 Trick (works on ALL Mac Word versions even without WordApiDesktop 1.3!):
+    //    body.insertOoxml(..., replace) keeps the host's US Letter on Section 1 while applying ISO A4 to Sections 2..N.
+    //    Prepending ONE tiny dummy A4 section-break paragraph makes Sections 2..N+1 ALL exact ISO A4 (210x297mm, code=9);
+    //    then deleting Dummy Section 1 via WordApi 1.1 promotes exact ISO A4 onto Section 1..N (ZERO US Letter anywhere!).
+    let hasLeadingA4Dummy = false;
+    if (o.applyPaperAndMargins) {
+      prependLeadingA4DummyBreak(doc, body);
+      hasLeadingA4Dummy = true;
+    }
+
+    return {
+      oxml: serializePackage(doc),
+      stats,
+      tocEntries,
+      frontSec,
+      mainMinSec,
+      hasLeadingA4Dummy,
+      expectedSections: stats.sections
+    };
+  }
+
+  function prependLeadingA4DummyBreak(doc, body) {
+    const dummyP = doc.createElementNS(W_NS, "w:p");
+    const dummyPPr = doc.createElementNS(W_NS, "w:pPr");
+    const dummySect = doc.createElementNS(W_NS, "w:sectPr");
+    applyA4MarginsToSectPr(doc, dummySect, null, false);
+    dummyPPr.appendChild(dummySect);
+    dummyP.appendChild(dummyPPr);
+    if (body.firstChild) body.insertBefore(dummyP, body.firstChild);
+    else body.appendChild(dummyP);
+  }
+
+  function forceAllSectionsA4InOoxml(oxml, withThesisMargins) {
+    const cleanOx = String(oxml || "").replace(/^\uFEFF/, "");
+    const { doc, body } = parsePackage(cleanOx);
+    if (!body) return { oxml: cleanOx, expectedSections: 1, hasLeadingA4Dummy: false };
+
+    let bodySectPr = null;
+    for (let i = body.childNodes.length - 1; i >= 0; i--) {
+      const c = body.childNodes[i];
+      if (c.nodeType === 1 && c.localName === "sectPr") { bodySectPr = c; break; }
+    }
+    if (!bodySectPr) {
+      bodySectPr = doc.createElementNS(W_NS, "w:sectPr");
+      body.appendChild(bodySectPr);
+    }
+
+    const allSectPrs = Array.from(body.getElementsByTagNameNS(W_NS, "sectPr"));
+    const expectedSections = Math.max(1, allSectPrs.length);
+    for (let i = 0; i < allSectPrs.length; i++) {
+      const sp = allSectPrs[i];
+      if (withThesisMargins) {
+        // Preserve any existing pgNumType when rewriting margins
+        let existingPgNum = null;
+        for (let k = 0; k < sp.childNodes.length; k++) {
+          if (sp.childNodes[k].nodeType === 1 && sp.childNodes[k].localName === "pgNumType") {
+            existingPgNum = sp.childNodes[k].cloneNode(true);
+            break;
+          }
+        }
+        applyA4MarginsToSectPr(doc, sp, null, false);
+        if (existingPgNum) sp.appendChild(existingPgNum);
+      } else {
+        removeDirectChild(sp, W_NS, "pgSz");
+        const pgSz = doc.createElementNS(W_NS, "w:pgSz");
+        pgSz.setAttributeNS(W_NS, "w:w", "11906");
+        pgSz.setAttributeNS(W_NS, "w:h", "16838");
+        pgSz.setAttributeNS(W_NS, "w:orient", "portrait");
+        pgSz.setAttributeNS(W_NS, "w:code", "9");
+        let anchor = null;
+        for (let k = 0; k < sp.childNodes.length; k++) {
+          const ch = sp.childNodes[k];
+          if (ch.nodeType === 1 && (ch.localName === "pgMar" || ch.localName === "cols" || ch.localName === "docGrid" || ch.localName === "pgNumType")) {
+            anchor = ch;
+            break;
+          }
+        }
+        if (anchor) sp.insertBefore(pgSz, anchor);
+        else sp.appendChild(pgSz);
+      }
+    }
+
+    prependLeadingA4DummyBreak(doc, body);
+    return { oxml: serializePackage(doc), expectedSections, hasLeadingA4Dummy: true };
+  }
+
+  async function removeLeadingA4DummyInWord(context, expectedSections) {
+    const targetSecs = Math.max(1, Number(expectedSections) || 1);
+    const getSecCount = async () => {
+      const secs = context.document.sections;
+      secs.load("items");
+      await context.sync();
+      return secs;
+    };
+
+    try {
+      let secs = await getSecCount();
+      if (secs.items.length <= targetSecs) return true;
+
+      // Tier 1 (WordApi 1.1): Search for first section break (^b) and delete it cleanly (merges Dummy S1 into A4 S2!)
+      try {
+        const hits = context.document.body.search("^b", { matchWildcards: false });
+        hits.load("items");
+        await context.sync();
+        if (hits.items && hits.items.length > 0) {
+          hits.items[0].delete();
+          await context.sync();
+        }
+      } catch (e1) { /* try Tier 2 */ }
+
+      secs = await getSecCount();
+      if (secs.items.length <= targetSecs) return true;
+
+      // Tier 2 (WordApi 1.1): Expand range across Dummy S1 -> S2 start boundary and delete
+      try {
+        if (secs.items.length >= 2) {
+          const rStart = secs.items[0].body.getRange(Word.RangeLocation.start);
+          const rNext = secs.items[1].body.getRange(Word.RangeLocation.start);
+          rStart.expandTo(rNext).delete();
+          await context.sync();
+        }
+      } catch (e2) { /* try Tier 3 */ }
+
+      secs = await getSecCount();
+      if (secs.items.length <= targetSecs) return true;
+
+      // Tier 3 (WordApi 1.1): Delete first paragraph whole range
+      try {
+        const firstP = context.document.body.paragraphs.getFirst();
+        firstP.getRange(Word.RangeLocation.whole).delete();
+        await context.sync();
+      } catch (e3) { /* ignore */ }
+
+      secs = await getSecCount();
+      return secs.items.length <= targetSecs;
+    } catch (e) {
+      return false;
+    }
   }
 
   global.VthoeurnOoxml = {
@@ -3305,6 +3445,8 @@
     buildThesisTocFlatOpc,
     buildSimplePageNumFooterOoxml,
     formatThesisInOoxml,
+    forceAllSectionsA4InOoxml,
+    removeLeadingA4DummyInWord,
     wrapContentAsLandscapeOoxml,
     fixImagesInOoxml,
     fixTablesInOoxml,

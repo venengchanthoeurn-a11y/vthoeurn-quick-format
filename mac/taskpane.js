@@ -932,10 +932,15 @@
         await enforceA4Everywhere(true);
       }
 
-      // 1. Fast macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + A4/Margins sectPr + Bookmarks + 1-Field-Per-Row Auto TOC
+      // 1. Fast macOS-safe OOXML pass: Typography (14/13/12/11/11/10pt) + 3 Sections + Universal ISO A4/Margins sectPr + Bookmarks + Auto TOC
       const res = VthoeurnOoxml.formatThesisInOoxml(oxRes.value, opts);
       bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
       await context.sync();
+
+      // 1b. Remove Dummy Leading Section 1 break (WordApi 1.1) -> promotes exact ISO A4 (210x297mm, code=9) onto Section 1..N (ZERO US Letter on ANY Mac Word!)
+      if (res.hasLeadingA4Dummy && typeof VthoeurnOoxml.removeLeadingA4DummyInWord === "function") {
+        await VthoeurnOoxml.removeLeadingA4DummyInWord(context, res.expectedSections);
+      }
 
       const sections = context.document.sections;
       sections.load("items");
@@ -1082,6 +1087,21 @@
         await context.sync();
       }
 
+      // Always enforce exact ISO A4 (210x297mm) across all sections BEFORE writing footers (never US Letter!)
+      try {
+        const bRange = context.document.body.getRange(Word.RangeLocation.whole);
+        const bOx = bRange.getOoxml();
+        await context.sync();
+        const a4Res = VthoeurnOoxml.forceAllSectionsA4InOoxml(bOx.value, false);
+        if (a4Res && a4Res.hasLeadingA4Dummy) {
+          bRange.insertOoxml(a4Res.oxml, Word.InsertLocation.replace);
+          await context.sync();
+          await VthoeurnOoxml.removeLeadingA4DummyInWord(context, a4Res.expectedSections);
+          sections.load("items");
+          await context.sync();
+        }
+      } catch (e) { /* ignore */ }
+
       for (let i = 1; i < sections.items.length; i++) {
         tryUnlinkFooter(sections.items[i].getFooter(Word.HeaderFooterType.primary));
       }
@@ -1089,7 +1109,7 @@
       sections.items[1].getFooter(Word.HeaderFooterType.primary).insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml("lowerRoman"), Word.InsertLocation.replace);
       sections.items[2].getFooter(Word.HeaderFooterType.primary).insertOoxml(VthoeurnOoxml.buildPageNumberFooterOoxml("decimal"), Word.InsertLocation.replace);
       await context.sync();
-      setStatus("បានរៀបចំលេខទំព័រ ៣ ផ្នែក (គម្រប | i, ii | 1, 2) រួចរាល់!", "ok");
+      setStatus("បានរៀបចំលេខទំព័រ ៣ ផ្នែក (គម្រប | i, ii | 1, 2 • ក្រដាស A4) រួចរាល់!", "ok");
     });
   }
 
