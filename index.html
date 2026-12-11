@@ -699,6 +699,54 @@
       .feat-grid { grid-template-columns: 1fr; }
       .os-card { padding: 18px; }
     }
+    .pill-live { cursor: pointer; border: 1px solid rgba(255,255,255,0.28); transition: background 0.2s, border-color 0.2s, transform 0.1s; font-family: inherit; }
+    .pill-live:active { transform: scale(0.96); }
+    .pill-live .live-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+    .pill-live.is-online { background: rgba(16, 185, 129, 0.26); border-color: rgba(110, 231, 183, 0.78); color: #ecfdf5; }
+    .pill-live.is-online .live-dot { background: #34d399; box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.32); }
+    .pill-live.is-offline { background: rgba(245, 158, 11, 0.28); border-color: rgba(252, 211, 77, 0.78); color: #fffbeb; }
+    .pill-live.is-offline .live-dot { background: #fbbf24; box-shadow: 0 0 0 3px rgba(251, 191, 36, 0.28); }
+    .whats-new-bar {
+      margin-top: 16px;
+      background: linear-gradient(135deg, #ffffff 0%, #f4f8ff 100%);
+      border: 1px solid #d5e2f5;
+      border-left: 4px solid #0e7c66;
+      border-radius: 14px;
+      padding: 13px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      box-shadow: 0 3px 12px rgba(15, 23, 42, 0.04);
+    }
+    .wn-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: #0d2348;
+      color: #fde047;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+      flex-shrink: 0;
+    }
+    .wn-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      flex: 1;
+      font-size: 12.2px;
+      color: #1e293b;
+    }
+    .wn-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-weight: 600;
+    }
+    .wn-item svg { width: 14px; height: 14px; stroke: #0e7c66; flex-shrink: 0; }
   </style>
 </head>
 <body>
@@ -712,10 +760,10 @@
             <div class="brand-title-row">
               <h1>E.C.THOEURN-Q-FORMAT</h1>
               <span class="pill pill-ver" id="heroVerBadge">v28</span>
-              <span class="pill pill-offline">
-                <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-                Offline 100%
-              </span>
+              <button type="button" class="pill pill-live is-online" id="heroNetPill" onclick="probeSiteNetwork(true)" title="ស្ថានភាពអ៊ីនធឺណិតផ្ទាល់ (ចុចដើម្បីពិនិត្យឡើងវិញ)">
+                <span class="live-dot"></span>
+                <span id="heroNetText">Online</span>
+              </button>
               <span class="pill pill-gold">
                 <svg class="ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
                 Auto-Sync
@@ -772,6 +820,25 @@
         </div>
       </div>
     </header>
+
+    <!-- ==================== WHAT'S NEW IN V28 ==================== -->
+    <section class="whats-new-bar" aria-label="What is new in v28">
+      <span class="wn-badge" data-km="កំណែថ្មី v28" data-en="NEW IN v28">កំណែថ្មី v28</span>
+      <div class="wn-list">
+        <span class="wn-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-km="ចាប់សញ្ញា Online / Offline ស្វ័យប្រវត្តិ (Real-Time)" data-en="Real-Time Online / Offline Auto-Detection">ចាប់សញ្ញា Online / Offline ស្វ័យប្រវត្តិ (Real-Time)</span>
+        </span>
+        <span class="wn-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-km="ឈ្មោះផ្លូវការ E.C.THOEURN-Q-FORMAT (អ.ច.ធឿន / E.C.THOEURN)" data-en="Official E.C.THOEURN-Q-FORMAT Ribbon &amp; Dynamic KH/EN Logo">ឈ្មោះផ្លូវការ E.C.THOEURN-Q-FORMAT (អ.ច.ធឿន / E.C.THOEURN)</span>
+        </span>
+        <span class="wn-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+          <span data-km="ផ្ទាំង Format Thesis UI ថ្មី + Live Preview (Windows &amp; Mac)" data-en="Redesigned Format Thesis UI + Live Preview (Windows &amp; Mac)">ផ្ទាំង Format Thesis UI ថ្មី + Live Preview (Windows &amp; Mac)</span>
+        </span>
+      </div>
+    </section>
 
     <!-- ==================== INSTALLATION SECTION ==================== -->
     <div class="sec-hdr">
@@ -1163,20 +1230,52 @@
       }
     })();
 
-    fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
-      .then(r => r.ok ? r.json() : null)
-      .then(d => {
-        if (!d) return;
-        if (d.version) {
-          document.getElementById("heroVerBadge").textContent = "v" + d.version;
-          document.getElementById("footerVer").textContent = "v" + d.version;
-        }
-        if (d.updatedAt) {
-          const dt = String(d.updatedAt).slice(0, 10);
-          document.getElementById("footerDate").textContent = "• Updated " + dt;
-        }
-      })
-      .catch(() => {});
+    let siteOnlineState = null;
+    function renderSiteNetPill(isOnline) {
+      siteOnlineState = !!isOnline;
+      const pill = document.getElementById("heroNetPill");
+      const txt = document.getElementById("heroNetText");
+      if (!pill || !txt) return;
+      pill.classList.toggle("is-online", siteOnlineState);
+      pill.classList.toggle("is-offline", !siteOnlineState);
+      txt.textContent = siteOnlineState ? "Online" : "Offline";
+    }
+
+    function probeSiteNetwork(manual) {
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        renderSiteNetPill(false);
+        if (manual) showToast(currentLang === "en" ? "Offline — No internet connection." : "Offline — កុំព្យូទ័រគ្មានអ៊ីនធឺណិត");
+        return;
+      }
+      fetch("./version.json?t=" + Date.now(), { cache: "no-store" })
+        .then(r => {
+          const ok = !!(r && r.ok);
+          renderSiteNetPill(ok);
+          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v28)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
+          return ok ? r.json() : null;
+        })
+        .then(d => {
+          if (!d) return;
+          if (d.version) {
+            document.getElementById("heroVerBadge").textContent = "v" + d.version;
+            document.getElementById("footerVer").textContent = "v" + d.version;
+          }
+          if (d.updatedAt) {
+            const dt = String(d.updatedAt).slice(0, 10);
+            document.getElementById("footerDate").textContent = "• Updated " + dt;
+          }
+        })
+        .catch(() => {
+          renderSiteNetPill(false);
+          if (manual) showToast(currentLang === "en" ? "Offline — Cannot reach internet." : "Offline — មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ");
+        });
+    }
+
+    window.addEventListener("online", () => probeSiteNetwork(false));
+    window.addEventListener("offline", () => renderSiteNetPill(false));
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) probeSiteNetwork(false); });
+    setInterval(() => { if (!document.hidden) probeSiteNetwork(false); }, 10000);
+    probeSiteNetwork(false);
   </script>
 </body>
 </html>
