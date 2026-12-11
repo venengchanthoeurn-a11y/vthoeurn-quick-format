@@ -12,9 +12,9 @@
   const DICT = {
     // Header & Tabs
     brandName: { kh: "អ.ច.ធឿន", en: "E.C.THOEURN" },
-    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v27)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v27)" },
+    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v28)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v28)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v27)", en: "Ready to use (v27)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v28)", en: "Ready to use (v28)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },

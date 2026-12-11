@@ -37,7 +37,7 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 27, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 28, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
 
 def detect_disk_version
   tp = File.join(WWW_DIR, 'taskpane.js')
@@ -56,7 +56,7 @@ begin
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
     sv = st['version'].to_i
-    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 27)
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 28)
     $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError
@@ -89,6 +89,21 @@ end
 
 def curl_get(url, out_path, max_time = 12)
   system('/usr/bin/curl', '-fsSL', '--max-time', max_time.to_s, '-H', 'Cache-Control: no-cache', url, '-o', out_path)
+end
+
+def check_internet_fast
+  ts = Time.now.to_i
+  ["#{REMOTE_BASE}/version.json?t=#{ts}", 'https://captive.apple.com/hotspot-detect.html'].each do |url|
+    if system('/usr/bin/curl', '-fsSI', '--connect-timeout', '2', '--max-time', '3', '-H', 'Cache-Control: no-cache', url, out: File::NULL, err: File::NULL)
+      $sync_status['online'] = true
+      return true
+    end
+  end
+  $sync_status['online'] = false
+  false
+rescue StandardError
+  $sync_status['online'] = false
+  false
 end
 
 def perform_sync(force = false)
@@ -196,6 +211,11 @@ loop do
 
         if path_only == '/api/health'
           body = JSON.generate($sync_status.merge('ok' => true, 'mode' => 'offline'))
+          send_resp(io, 200, 'OK', 'application/json; charset=utf-8', body, head_only)
+        elsif path_only == '/api/netcheck'
+          online_now = check_internet_fast
+          dv = detect_disk_version
+          body = JSON.generate({ 'ok' => true, 'online' => online_now, 'version' => (dv > 0 ? dv : $sync_status['version']), 'checkedAt' => Time.now.to_i })
           send_resp(io, 200, 'OK', 'application/json; charset=utf-8', body, head_only)
         elsif path_only == '/api/sync'
           force = (query || '').include?('force=1')

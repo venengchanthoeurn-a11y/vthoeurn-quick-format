@@ -64,7 +64,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 27,
+    "version": 28,
     "updatedAt": "",
     "lastSyncOk": False,
     "lastSyncTime": 0,
@@ -111,7 +111,7 @@ def load_sync_state():
                 data = json.load(f)
                 if isinstance(data, dict):
                     st_ver = int(data.get("version", 0) or 0)
-                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 27)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 28)
                     if disk_ver == 0 or st_ver == disk_ver:
                         SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
     except Exception:
@@ -152,7 +152,7 @@ def _curl_fetch_bytes(url, timeout=12):
             "-H",
             "Pragma: no-cache",
             "-A",
-            "ECThoeurnQFormatMac-OfflineSync/27",
+            "ECThoeurnQFormatMac-OfflineSync/28",
             url,
         ],
         stdout=subprocess.PIPE,
@@ -173,7 +173,7 @@ def fetch_bytes(url, timeout=10):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/27",
+            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/28",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
         },
@@ -187,6 +187,38 @@ def fetch_bytes(url, timeout=10):
         if shutil.which("curl") or os.path.isfile("/usr/bin/curl"):
             return _curl_fetch_bytes(url, timeout=timeout)
         raise e
+
+
+def check_internet_fast():
+    """Ultra-fast real internet connectivity check (<300ms when online, <=3s when offline)."""
+    ts = int(time.time())
+    probes = [
+        f"{REMOTE_VERSION_URL}?t={ts}",
+        "https://captive.apple.com/hotspot-detect.html",
+    ]
+    curl_bin = "/usr/bin/curl" if os.path.isfile("/usr/bin/curl") else shutil.which("curl")
+    for url in probes:
+        try:
+            if curl_bin:
+                res = subprocess.run(
+                    [curl_bin, "-fsSI", "--connect-timeout", "2", "--max-time", "3", "-H", "Cache-Control: no-cache", url],
+                    stdout=subprocess.DEVNULL,
+                    stderr=subprocess.DEVNULL,
+                    timeout=5,
+                )
+                if res.returncode == 0:
+                    SYNC_STATUS["online"] = True
+                    return True
+            else:
+                req = urllib.request.Request(url, method="HEAD", headers={"Cache-Control": "no-cache"})
+                with urllib.request.urlopen(req, timeout=3) as resp:
+                    if getattr(resp, "status", 200) < 400:
+                        SYNC_STATUS["online"] = True
+                        return True
+        except Exception:
+            continue
+    SYNC_STATUS["online"] = False
+    return False
 
 
 def sync_office_manifests_best_effort(ts):
@@ -298,8 +330,21 @@ def perform_sync(force=False):
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 os.replace(staged_path, target)
 
-            # Best-effort update Word & PowerPoint wef/ manifests too
+            # Best-effort update Word & PowerPoint wef/ manifests + server script too
             manifest_updated = sync_office_manifests_best_effort(ts)
+            try:
+                srv_path = os.path.join(BASE_DIR, "vthoeurn_mac_server.py")
+                if os.path.isfile(srv_path):
+                    srv_bytes = fetch_bytes(f"{REMOTE_MAC_BASE}/vthoeurn_mac_server.py?t={ts}", timeout=12)
+                    if b"def perform_sync" in srv_bytes and b"def check_internet_fast" in srv_bytes:
+                        compile(srv_bytes.decode("utf-8"), "vthoeurn_mac_server.py", "exec")
+                        if open(srv_path, "rb").read() != srv_bytes:
+                            tmp_srv = srv_path + ".tmp"
+                            with open(tmp_srv, "wb") as f:
+                                f.write(srv_bytes)
+                            os.replace(tmp_srv, srv_path)
+            except Exception:
+                pass
 
             SYNC_STATUS["version"] = detect_disk_version() or remote_ver
             SYNC_STATUS["updatedAt"] = remote_upd
@@ -394,6 +439,19 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     "updatedAt": SYNC_STATUS["updatedAt"],
                     "online": SYNC_STATUS["online"],
                     "lastSyncOk": SYNC_STATUS["lastSyncOk"],
+                },
+            )
+            return
+
+        if req_path == "/api/netcheck":
+            online_now = check_internet_fast()
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "online": online_now,
+                    "version": detect_disk_version() or SYNC_STATUS["version"],
+                    "checkedAt": int(time.time()),
                 },
             )
             return

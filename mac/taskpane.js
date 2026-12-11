@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 27;
+  const CURRENT_MAC_VERSION = 28;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -11,6 +11,9 @@
   let templateSearchQuery = "";
   let catalogMounted = false;
   let eventsBound = false;
+  let lastKnownOnline = null; // null = unknown, true = Online, false = Offline
+  let netProbeInFlight = false;
+  let netMonitorStarted = false;
 
   function t(kh, en) {
     return window.VthoeurnMacI18n ? window.VthoeurnMacI18n.t(kh, en) : kh;
@@ -86,9 +89,8 @@
     const tabLbl = document.getElementById("tabTemplatesLbl");
     const tplHeading = document.getElementById("khmerTemplatesHeading");
 
-    const offlineSuffix = IS_LOCAL_OFFLINE_HOST ? " • Offline" : "";
     if (host === "powerpoint") {
-      if (badge) badge.textContent = "PPT v" + CURRENT_MAC_VERSION + offlineSuffix;
+      if (badge) badge.textContent = "PPT v" + CURRENT_MAC_VERSION;
       if (tabIco) tabIco.textContent = "🎞️";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabSlides");
@@ -99,7 +101,7 @@
         tplHeading.textContent = t("គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", "Khmer Hol & Kbach Slides (100)");
       }
     } else if (host === "word") {
-      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION + offlineSuffix;
+      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabCoverbook");
@@ -110,11 +112,166 @@
         tplHeading.textContent = t("គម្រប Coverbook សាលា (73 ម៉ូដ)", "School Coverbooks (73 Templates)");
       }
     } else {
-      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION + offlineSuffix;
+      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) tabLbl.textContent = t("គំរូ", "Templates");
       if (tplHeading) tplHeading.textContent = t("កំពុងភ្ជាប់កម្មវិធី Office...", "Connecting to Office...");
     }
+    if (lastKnownOnline !== null) {
+      updateNetworkPill(lastKnownOnline, false);
+    }
+  }
+
+  function updateNetworkPill(isOnline, isChecking) {
+    const pill = document.getElementById("netStatusPill");
+    const txt = document.getElementById("netStatusText");
+    if (document.body) {
+      document.body.setAttribute("data-net", isChecking ? "checking" : (isOnline ? "online" : "offline"));
+    }
+    if (!pill || !txt) return;
+    pill.classList.remove("net-online", "net-offline", "net-checking");
+    if (isChecking) {
+      pill.classList.add("net-checking");
+      txt.textContent = "...";
+      pill.title = t("កំពុងពិនិត្យស្ថានភាពអ៊ីនធឺណិត...", "Checking internet connection...");
+    } else if (isOnline) {
+      pill.classList.add("net-online");
+      txt.textContent = "Online";
+      pill.title = t("កំពុងភ្ជាប់អ៊ីនធឺណិត (Online) • Auto-Sync សកម្ម — ចុចដើម្បីពិនិត្យ Update", "Internet Connected (Online) • Auto-Sync Active — Click to check update");
+    } else {
+      pill.classList.add("net-offline");
+      txt.textContent = "Offline";
+      pill.title = t("គ្មានអ៊ីនធឺណិត (Offline) • ប្រើបានធម្មតា ១០០% — ចុចដើម្បីពិនិត្យឡើងវិញ", "No Internet (Offline) • 100% Working Locally — Click to re-check");
+    }
+  }
+
+  function fetchWithTimeout(url, timeoutMs) {
+    const ms = timeoutMs || 3500;
+    if (typeof AbortController !== "undefined") {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => { try { ctrl.abort(); } catch (e) { /* ignore */ } }, ms);
+      return fetch(url, { cache: "no-store", signal: ctrl.signal }).finally(() => clearTimeout(timer));
+    }
+    return new Promise((resolve, reject) => {
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (!settled) { settled = true; reject(new Error("timeout")); }
+      }, ms);
+      fetch(url, { cache: "no-store" }).then(res => {
+        if (!settled) { settled = true; clearTimeout(timer); resolve(res); }
+      }).catch(err => {
+        if (!settled) { settled = true; clearTimeout(timer); reject(err); }
+      });
+    });
+  }
+
+  function applyNetworkState(onlineNow, opts) {
+    const o = opts || {};
+    const prev = lastKnownOnline;
+    lastKnownOnline = !!onlineNow;
+    updateNetworkPill(lastKnownOnline, false);
+
+    if (prev !== null && prev !== lastKnownOnline) {
+      if (lastKnownOnline) {
+        setStatus(t("បានភ្ជាប់អ៊ីនធឺណិត (Online) — កំពុងពិនិត្យ Auto-Update...", "Back Online — Checking Auto-Update..."), "ok");
+        checkMacAutoUpdate(false);
+      } else {
+        setStatus(t("គ្មានអ៊ីនធឺណិត (Offline) — នៅតែប្រើបាន ១០០%", "Offline Mode — Still 100% Ready to Use"), "warn");
+      }
+      return;
+    }
+
+    if (o.manual) {
+      if (lastKnownOnline) {
+        setStatus(t("កំពុងភ្ជាប់អ៊ីនធឺណិត (Online) — កំពុងពិនិត្យ Update...", "Online — Checking for updates..."), "ok");
+        checkMacAutoUpdate(true);
+      } else {
+        setStatus(t("គ្មានអ៊ីនធឺណិត (Offline) — ម៉ាស៊ីនកំពុងដំណើរការ Offline ១០០%", "Offline — Working 100% locally without internet"), "ok");
+      }
+    } else if (o.triggerSync && lastKnownOnline && prev === null) {
+      checkMacAutoUpdate(false);
+    }
+  }
+
+  async function probeRealInternet(opts) {
+    const o = opts || {};
+    if (netProbeInFlight && !o.manual) return lastKnownOnline;
+    netProbeInFlight = true;
+    if (o.manual || lastKnownOnline === null) {
+      updateNetworkPill(false, true);
+    }
+    try {
+      // Fast instant offline check from OS network stack
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        applyNetworkState(false, o);
+        return false;
+      }
+
+      let detectedOnline = null;
+      const ts = Date.now();
+
+      // 1. If served from local HTTPS server, ask /api/netcheck (Apple native curl HEAD, zero CORS/cache!)
+      if (IS_LOCAL_OFFLINE_HOST) {
+        try {
+          const r = await fetchWithTimeout("/api/netcheck?t=" + ts, 4500);
+          if (r && r.ok) {
+            const j = await r.json();
+            if (j && typeof j.online === "boolean") {
+              detectedOnline = j.online;
+            }
+          }
+        } catch (e) { /* fall through to direct browser probe */ }
+      }
+
+      // 2. Direct browser probe fallback (covers online host AND older local server before restart)
+      if (detectedOnline === null) {
+        try {
+          const r2 = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + ts, 4000);
+          detectedOnline = !!(r2 && r2.ok);
+        } catch (e) {
+          detectedOnline = false;
+        }
+      }
+
+      applyNetworkState(detectedOnline, o);
+      return detectedOnline;
+    } finally {
+      netProbeInFlight = false;
+    }
+  }
+
+  function startRealtimeNetworkMonitor() {
+    if (netMonitorStarted) return;
+    netMonitorStarted = true;
+
+    // Immediate initial state from navigator.onLine, then verify via real probe
+    const initGuess = (typeof navigator === "undefined" || navigator.onLine !== false);
+    updateNetworkPill(initGuess, true);
+
+    window.addEventListener("online", function () {
+      probeRealInternet({ announce: true, triggerSync: true });
+    });
+    window.addEventListener("offline", function () {
+      applyNetworkState(false, { announce: true });
+    });
+    window.addEventListener("focus", function () {
+      probeRealInternet({ announce: true });
+    });
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) {
+        probeRealInternet({ announce: true });
+      }
+    });
+
+    // Lightweight 8-second real connectivity heartbeat (detects Wi-Fi router / cable loss even if OS stays silent)
+    setInterval(function () {
+      if (!document.hidden) {
+        probeRealInternet({ announce: true });
+      }
+    }, 8000);
+
+    // Run first live probe right away
+    probeRealInternet({ announce: false, triggerSync: false });
   }
 
   async function primeFreshAssetsForVersion(ver) {
@@ -161,11 +318,15 @@
             return;
           }
         }
+        if (info && typeof info.online === "boolean") {
+          lastKnownOnline = info.online;
+          updateNetworkPill(info.online, false);
+        }
         if (manual) {
           if (info && info.online) {
-            setStatus(t("អ្នកកំពុងប្រើកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + " (Offline Ready)!", "Up to date v" + CURRENT_MAC_VERSION + " (Offline Ready)!"), "ok");
+            setStatus(t("Online • អ្នកកំពុងប្រើកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + "!", "Online • Up to date v" + CURRENT_MAC_VERSION + "!"), "ok");
           } else {
-            setStatus(t("កំពុងដំណើរការម៉ូដ Offline 100% (រួចរាល់ប្រើដោយគ្មានអ៊ីនធឺណិត)!", "Running 100% Offline Mode (Ready)!"), "ok");
+            setStatus(t("Offline • នៅតែប្រើបាន ១០០% ដោយគ្មានអ៊ីនធឺណិត!", "Offline • 100% Ready without internet!"), "ok");
           }
         }
       } catch (e) {
@@ -243,6 +404,7 @@
       }
     }
     bindEvents();
+    startRealtimeNetworkMonitor();
   }
 
   if (document.readyState === "loading") {
@@ -281,6 +443,10 @@
     const reloadBtn = document.getElementById("btnMacReload");
     if (reloadBtn) {
       reloadBtn.addEventListener("click", () => checkMacAutoUpdate(true));
+    }
+    const netPill = document.getElementById("netStatusPill");
+    if (netPill) {
+      netPill.addEventListener("click", () => probeRealInternet({ manual: true }));
     }
 
     const statusBar = document.getElementById("statusBar");

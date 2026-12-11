@@ -109,6 +109,65 @@ body[data-host="powerpoint"] .host-badge {
   background: #d9480f;
 }
 
+.net-pill {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1.5px 7px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 9.2px;
+  font-weight: 700;
+  letter-spacing: 0.25px;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.2s ease, border-color 0.2s ease, transform 0.1s ease;
+}
+.net-pill:hover {
+  filter: brightness(1.1);
+}
+.net-pill:active {
+  transform: scale(0.95);
+}
+.net-dot {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #cbd5e1;
+  flex-shrink: 0;
+}
+.net-pill.net-online {
+  background: rgba(16, 185, 129, 0.26);
+  border-color: rgba(110, 231, 183, 0.78);
+  color: #ecfdf5;
+}
+.net-pill.net-online .net-dot {
+  background: #34d399;
+  box-shadow: 0 0 0 2px rgba(52, 211, 153, 0.35);
+}
+.net-pill.net-offline {
+  background: rgba(245, 158, 11, 0.26);
+  border-color: rgba(252, 211, 77, 0.72);
+  color: #fffbeb;
+}
+.net-pill.net-offline .net-dot {
+  background: #fbbf24;
+  box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.3);
+}
+.net-pill.net-checking .net-dot {
+  background: #93c5fd;
+  animation: netPulse 1.1s ease-in-out infinite;
+}
+@keyframes netPulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 1; }
+}
+
 .subtitle {
   margin: 1px 0 0;
   font-size: 10px;
