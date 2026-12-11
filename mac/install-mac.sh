@@ -32,7 +32,7 @@ if [ "${1:-}" = "--cloud" ]; then
 fi
 
 echo "============================================================"
-echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v28)"
+echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v29)"
 echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""
@@ -313,7 +313,7 @@ if [ "$INSTALLED_COUNT" -gt 0 ]; then
   echo "============================================================"
   if command -v osascript >/dev/null 2>&1; then
     if [ "$OFFLINE_READY" -eq 1 ]; then
-      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT (Mac Offline + Auto-Sync v28) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT (Mac Offline + Auto-Sync v29) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     else
       osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT ជោគជ័យ!\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     fi

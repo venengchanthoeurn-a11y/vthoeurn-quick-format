@@ -199,10 +199,15 @@
     { id: "cb_69", cat: "kbach_palace", label: "៦៩. គម្របក្បាច់ស៊ុមមាសរាជវាំង-បដាឆ្វេងរាជ្យ", ly: 3, pat: 2, prim: "#3A1436", dk: "#20091E", acc: "#E4B244", paper: "#FBF7FC", txt: "#361232", sub: "#62265B", motto: false, tex: 8 },
     { id: "cb_70", cat: "kbach_palace", label: "៧០. គម្របក្បាច់ស៊ុមមាសមហានគរ-ពីរពណ៌", ly: 5, pat: 6, prim: "#361A12", dk: "#1E0D08", acc: "#E8BA44", paper: "#FCF8F1", txt: "#361A12", sub: "#6B3B28", motto: true, tex: 8 },
 
-    // 71-73: Official UME Fully Editable Vector Shapes + Real UME & MoEYS Logos (Page 1, Page 2, and 1-Click Both Pages!)
-    { id: "cb_73", cat: "ume_thesis", label: "★ គម្របសារណា UME ពេញឈុត ២ ទំព័រ (Page 1 ពណ៌ + Page 2 ស)", ly: 8, pat: 0, prim: "#2B328C", dk: "#00B8F4", acc: "#F5E614", paper: "#FFFFFF", txt: "#FFFFFF", sub: "#B30000", motto: true },
-    { id: "cb_71", cat: "ume_thesis", label: "៧១. គម្របក្រៅ UME ទំព័រទី ១ (Page 1) — ខៀវរាជវង្ស-ផ្ទៃមេឃកោង", ly: 6, pat: 0, prim: "#2B328C", dk: "#00B8F4", acc: "#F5E614", paper: "#F7C69E", txt: "#FFFFFF", sub: "#1A237E", motto: true },
-    { id: "cb_72", cat: "ume_thesis", label: "៧២. គម្របក្នុង UME ទំព័រទី ២ (Page 2) — ផ្ទៃស-ប្រអប់ក្រហមផ្លូវការ", ly: 7, pat: 0, prim: "#2B328C", dk: "#B30000", acc: "#E01B24", paper: "#FFFFFF", txt: "#2B328C", sub: "#1E293B", motto: true }
+    // 71-73: Official UME Master's Thesis Covers (Page 1, Page 2, and 1-Click Both Pages!)
+    { id: "cb_73", cat: "ume_thesis", label: "★ គម្របសារណា UME អនុបណ្ឌិត ២ ទំព័រ (Page 1 ខៀវ + Page 2 ស)", ly: 8, pat: 0, prim: "#2B328C", dk: "#00B8F4", acc: "#F5E614", paper: "#FFFFFF", txt: "#FFFFFF", sub: "#B30000", motto: true },
+    { id: "cb_71", cat: "ume_thesis", label: "៧១. គម្របក្រៅ UME អនុបណ្ឌិត ទំព័រទី ១ (Page 1) — ខៀវរាជវង្ស-ផ្ទៃមេឃកោង", ly: 6, pat: 0, prim: "#2B328C", dk: "#00B8F4", acc: "#F5E614", paper: "#F7C69E", txt: "#FFFFFF", sub: "#1A237E", motto: true },
+    { id: "cb_72", cat: "ume_thesis", label: "៧២. គម្របក្នុង UME អនុបណ្ឌិត ទំព័រទី ២ (Page 2) — ផ្ទៃស-ប្រអប់ក្រហមផ្លូវការ", ly: 7, pat: 0, prim: "#2B328C", dk: "#B30000", acc: "#E01B24", paper: "#FFFFFF", txt: "#2B328C", sub: "#1E293B", motto: true },
+
+    // 74-76: Official UME Bachelor's Degree Covers (Burnt Brown #993400 + Cyan #00CCFF + Peach #FFCB99 Page 1 & White Formal Page 2!)
+    { id: "cb_76", cat: "ume_thesis", label: "★ គម្របសារណា UME បរិញ្ញាបត្រ ២ ទំព័រ (Bachelor: Page 1 ត្នោត + Page 2 ស)", ly: 11, pat: 0, prim: "#993400", dk: "#00CCFF", acc: "#F9FF05", paper: "#FFFFFF", txt: "#FFFFFF", sub: "#C00000", motto: true },
+    { id: "cb_74", cat: "ume_thesis", label: "៧៤. គម្របក្រៅ UME បរិញ្ញាបត្រ ទំព័រទី ១ (Bachelor Page 1) — ត្នោត-ផ្ទៃមេឃកោង", ly: 9, pat: 0, prim: "#993400", dk: "#00CCFF", acc: "#F9FF05", paper: "#FFCB99", txt: "#FFFFFF", sub: "#0E1A80", motto: true },
+    { id: "cb_75", cat: "ume_thesis", label: "៧៥. គម្របក្នុង UME បរិញ្ញាបត្រ ទំព័រទី ២ (Bachelor Page 2) — ផ្ទៃស-ប្រអប់ក្រហម", ly: 10, pat: 0, prim: "#1E2278", dk: "#C00000", acc: "#E90B0A", paper: "#FFFFFF", txt: "#1E2278", sub: "#1E293B", motto: true }
   ];
 
   const SLIDE_BY_ID = Object.create(null);
@@ -1529,7 +1534,94 @@ ${slideRelsXml}</Relationships>`;
   function buildUmeSinglePageDrawingsXml(layoutNum, idBase, namePrefix) {
     const pt = (v) => Math.round(v * 12700);
     let items = "";
-    if (layoutNum === 6) {
+    if (layoutNum === 9) {
+      // Official UME Bachelor's Degree Page 1 (Burnt Brown #993400 Left + Warm Peach #FFCB99 Right + Bright Cyan #00CCFF Wave + Yellow #F9FF05 Bar)
+      items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 390, 0, 205.3, 841.9, "#FFCB99", null, 0, null, null, 10, "t");
+      const curveGeomB = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="1000" b="1000"/><a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="295" y="0"/></a:lnTo><a:cubicBezTo><a:pt x="705" y="154"/><a:pt x="995" y="404"/><a:pt x="978" y="641"/></a:cubicBezTo><a:cubicBezTo><a:pt x="955" y="815"/><a:pt x="818" y="941"/><a:pt x="648" y="1000"/></a:cubicBezTo><a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`;
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "CURVE_CYAN", 390, 0, 176, 841.9, "#00CCFF", null, 0, curveGeomB, null, 20, "t");
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "BROWN_PANEL", 0, 0, 396, 841.9, "#993400", null, 0, null, null, 30, "t");
+      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_TOP", 232, 64, 92, 1.8, "#FFFFFF", null, 0, null, null, 40);
+      items += makeWordShapeAnchor(idBase + 5, namePrefix + "LINE_YELLOW", 0, 346, 396, 6.0, "#F9FF05", null, 0, null, null, 50);
+
+      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(142), pt(174), pt(112), pt(112), false);
+      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(460), pt(64), pt(74), pt(100), false);
+
+      items += makeWordShapeAnchor(idBase + 12, namePrefix + "TXT_MOTTO", 156, 12, 240, 52, null, null, 0, null,
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 21, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 21, "#FFFFFF", false), 0, "center"), 100);
+      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 4, 288, 388, 56, null, null, 0, null,
+        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 23, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្មនិងទេសចរណ៍", "Khmer OS Muol Light", 19, "#FFFFFF", false), 0, "center"), 110);
+      items += makeWordShapeAnchor(idBase + 14, namePrefix + "TXT_TITLE", 4, 452, 388, 140, null, null, 0, null,
+        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 27, "#FFFFFF", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 20, "#FFFFFF", false), 60, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរបើសិនមាន)", "Khmer OS Siemreap", 21, "#FFFFFF", false), 60, "center") +
+        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 27, "#FFFFFF", false), 0, "center"), 120);
+      items += makeWordShapeAnchor(idBase + 15, namePrefix + "TXT_STUDENT", 14, 682, 374, 148, null, null, 0, null,
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 21, "#FFFFFF", false), 20, "left") +
+        makeWPara(makeWRun("១-និស្សិត.................................", "Khmer OS Siemreap", 21, "#FFFFFF", false), 15, "left") +
+        makeWPara(makeWRun("២-និស្សិត.................................", "Khmer OS Siemreap", 21, "#FFFFFF", false), 15, "left") +
+        makeWPara(makeWRun("៣-និស្សិត.................................", "Khmer OS Siemreap", 21, "#FFFFFF", false), 15, "left") +
+        makeWPara(makeWRun("៤-និស្សិត.................................", "Khmer OS Siemreap", 21, "#FFFFFF", false), 15, "left") +
+        makeWPara(makeWRun("៥-និស្សិត.................................", "Khmer OS Siemreap", 21, "#FFFFFF", false), 0, "left"), 130);
+
+      items += makeWordShapeAnchor(idBase + 16, namePrefix + "TXT_MOEYS", 394, 178, 200, 44, null, null, 0, null,
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 20, "#0E1A80", false), 0, "center"), 140);
+      items += makeWordShapeAnchor(idBase + 17, namePrefix + "TXT_REPORT", 394, 368, 198, 94, null, null, 0, null,
+        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់", "Khmer OS Muol Light", 18, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("ការសិក្សាថ្នាក់បរិញ្ញាបត្រ", "Khmer OS Muol Light", 18, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រងពាណិជ្ជកម្ម", "Khmer OS Muol Light", 18, "#FFFFFF", false), 0, "center"), 150);
+      items += makeWordShapeAnchor(idBase + 18, namePrefix + "TXT_MAJOR", 400, 504, 162, 62, null, null, 0, null,
+        makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 20, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 20, "#FFFFFF", false), 0, "center"), 160);
+      items += makeWordShapeAnchor(idBase + 19, namePrefix + "TXT_ADVISOR", 396, 614, 174, 68, null, null, 0, null,
+        makeWPara(makeWRun("សាស្ត្រាចារ្យណែនាំ", "Khmer OS Muol Light", 20, "#0E1A80", false), 30, "center") +
+        makeWPara(makeWRun("...................................", "Khmer OS Siemreap", 19, "#0E1A80", false), 0, "center"), 170);
+      items += makeWordShapeAnchor(idBase + 20, namePrefix + "TXT_YEAR", 386, 768, 140, 62, null, null, 0, null,
+        makeWPara(makeWRun("ឆ្នាំសិក្សា", "Khmer OS Muol Light", 20, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("២០២៣-២០២៦", "Khmer OS Muol Light", 20, "#FFFFFF", false), 0, "center"), 180);
+    } else if (layoutNum === 10) {
+      // Official UME Bachelor's Degree Page 2 (Pure White A4 + Navy #1E2278 + Red Bar #E90B0A + Solid Crimson #C00000 Major Box + 5 Students)
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "LINE_MOTTO", 244, 72, 108, 1.3, "#1E2278", null, 0, null, null, 20);
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "LINE_RED_L", 24, 332, 326, 3.0, "#E90B0A", null, 0, null, null, 30);
+      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_RED_R", 414, 244, 88, 2.0, "#E90B0A", null, 0, null, null, 40);
+      items += makeWordShapeAnchor(idBase + 5, namePrefix + "BOX_MAJOR", 378, 548, 182, 54, "#C00000", null, 0, null,
+        makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 20, "#FFFFFF", false), 15, "center") +
+        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 20, "#FFFFFF", false), 0, "center"), 50, "ctr");
+
+      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(122), pt(154), pt(114), pt(114), false);
+      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(418), pt(102), pt(76), pt(102), false);
+
+      items += makeWordShapeAnchor(idBase + 12, namePrefix + "TXT_MOTTO", 136, 14, 324, 56, null, null, 0, null,
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 22, "#1E2278", false), 15, "center") +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 22, "#1E2278", false), 0, "center"), 100);
+      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 8, 272, 356, 56, null, null, 0, null,
+        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 22, "#1E2278", false), 15, "center") +
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 18, "#1E2278", false), 0, "center"), 110);
+      items += makeWordShapeAnchor(idBase + 14, namePrefix + "TXT_MOEYS", 342, 208, 232, 34, null, null, 0, null,
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 20, "#1E2278", false), 0, "center"), 120);
+      items += makeWordShapeAnchor(idBase + 15, namePrefix + "TXT_REPORT", 344, 362, 230, 56, null, null, 0, null,
+        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់", "Khmer OS Muol Light", 19, "#1E2278", false), 15, "center") +
+        makeWPara(makeWRun("ការសិក្សាថ្នាក់បរិញ្ញាបត្រ", "Khmer OS Muol Light", 19, "#1E2278", false), 0, "center"), 130);
+      items += makeWordShapeAnchor(idBase + 16, namePrefix + "TXT_TITLE", 14, 434, 566, 110, null, null, 0, null,
+        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 28, "#1E2278", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 22, "#1E2278", false), 55, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរបើសិនមាន)", "Khmer OS Siemreap", 23, "#1E2278", false), 55, "center") +
+        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 28, "#1E2278", false), 0, "center"), 140);
+      items += makeWordShapeAnchor(idBase + 17, namePrefix + "TXT_STUDENT", 14, 622, 348, 152, null, null, 0, null,
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 21, "#1E2278", false), 20, "left") +
+        makeWPara(makeWRun("១. និស្សិត................... → (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 21, "#000000", false), 15, "left") +
+        makeWPara(makeWRun("២. និស្សិត...................", "Khmer OS Siemreap", 21, "#000000", false), 15, "left") +
+        makeWPara(makeWRun("៣. និស្សិត...................", "Khmer OS Siemreap", 21, "#000000", false), 15, "left") +
+        makeWPara(makeWRun("៤. និស្សិត...................", "Khmer OS Siemreap", 21, "#000000", false), 15, "left") +
+        makeWPara(makeWRun("៥. និស្សិត...................", "Khmer OS Siemreap", 21, "#000000", false), 0, "left"), 150);
+      items += makeWordShapeAnchor(idBase + 18, namePrefix + "TXT_ADVISOR", 364, 650, 214, 114, null, null, 0, null,
+        makeWPara(makeWRun("សាស្ត្រាចារ្យដឹកនាំ", "Khmer OS Siemreap", 22, "#000000", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Siemreap =12)", "Khmer OS Siemreap", 18, "#334155", false), 30, "center") +
+        makeWPara(makeWRun("ឈ្មោះសាស្ត្រាចារ្យ", "Khmer OS Muol Light", 20, "#000000", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Muol Light=11)", "Khmer OS Siemreap", 18, "#334155", false), 0, "center"), 160);
+      items += makeWordShapeAnchor(idBase + 19, namePrefix + "TXT_YEAR", 136, 772, 324, 56, null, null, 0, null,
+        makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២៣-២០២៦", "Khmer OS Muol Light", 20, "#000000", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Muol Light=11)", "Khmer OS Siemreap", 18, "#334155", false), 0, "center"), 170);
+    } else if (layoutNum === 6) {
       // Page 1 Outer Cover: Official Solid UME Design (Deep Cobalt #31379B Left + Warm Peach #F5CCA8 Right + Bright Cyan #08C4FF Curve + Yellow #F0EC00 Bar)
       items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 386, 0, 209.3, 841.9, "#F5CCA8", null, 0, null, null, 10, "t");
       const curveGeom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="1000" b="1000"/><a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="135" y="0"/></a:lnTo><a:cubicBezTo><a:pt x="620" y="180"/><a:pt x="980" y="420"/><a:pt x="960" y="640"/></a:cubicBezTo><a:cubicBezTo><a:pt x="945" y="810"/><a:pt x="760" y="940"/><a:pt x="515" y="1000"/></a:cubicBezTo><a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`;
@@ -1622,10 +1714,10 @@ ${slideRelsXml}</Relationships>`;
 
   function buildUmePageBlockXml(layoutNum, _wrapInSdt) {
     // Plain paragraph (no <w:sdt>) so Mac Word NEVER re-anchors Cover 1 & Cover 2 onto the same page!
-    if (layoutNum === 7) {
-      return `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(7, 200, "VTHOEURN_COVER_P2_")}</w:p>`;
+    if (layoutNum === 7 || layoutNum === 10) {
+      return `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(layoutNum, 200, "VTHOEURN_COVER_P2_")}</w:p>`;
     }
-    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(6, 100, "VTHOEURN_COVER_P1_")}</w:p>`;
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${buildUmeSinglePageDrawingsXml(layoutNum, 100, "VTHOEURN_COVER_P1_")}</w:p>`;
   }
 
   function wrapUmeCoverFlatOpc(bodyContent, spec, extraMedia, includeFinalA4SectPr) {
@@ -1671,19 +1763,21 @@ ${slideRelsXml}</Relationships>`;
 
   function buildUmeEditableCoverOoxml(spec, wrapInSdt) {
     let bodyContent = "";
-    if (spec.ly === 8) {
-      // 1-Click Full 2-Page UME Cover Set: Page 1 Outer Color Cover + explicit hard <w:br w:type="page"/> + Page 2 Inner White Cover!
+    if (spec.ly === 11) {
+      bodyContent = buildUmePageBlockXml(9, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(10, wrapInSdt);
+    } else if (spec.ly === 8) {
+      // 1-Click Full 2-Page UME Cover Set: Page 1 Outer Color Cover + explicit hard section break + Page 2 Inner White Cover!
       bodyContent = buildUmePageBlockXml(6, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(7, wrapInSdt);
-    } else if (spec.ly === 7) {
-      bodyContent = buildUmePageBlockXml(7, wrapInSdt);
+    } else if (spec.ly === 7 || spec.ly === 10) {
+      bodyContent = buildUmePageBlockXml(spec.ly, wrapInSdt);
     } else {
-      bodyContent = buildUmePageBlockXml(6, wrapInSdt);
+      bodyContent = buildUmePageBlockXml(spec.ly === 9 ? 9 : 6, wrapInSdt);
     }
     return wrapUmeCoverFlatOpc(bodyContent, spec, null);
   }
 
   function buildCoverBookWordOoxml(spec, wrapInSdt, forceUniversalA4) {
-    if (spec && (spec.ly === 6 || spec.ly === 7 || spec.ly === 8)) {
+    if (spec && (spec.ly >= 6 && spec.ly <= 11)) {
       return buildUmeEditableCoverOoxml(spec, wrapInSdt);
     }
     const bgB64 = renderCoverBookJpegB64(spec);
@@ -2002,14 +2096,14 @@ ${slideRelsXml}</Relationships>`;
   }
 
   function buildTargetCoverFlatOpc(spec, state, wrapInSdt, forceUniversalA4) {
-    if (spec.ly === 8) {
-      // Both Pages (cb_73): Page 1 Outer Color + hard page break + Page 2 Inner White
-      const bodyXml = buildUmePageBlockXml(6, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(7, wrapInSdt);
+    if (spec.ly === 8 || spec.ly === 11) {
+      const p1Ly = spec.ly === 11 ? 9 : 6;
+      const p2Ly = spec.ly === 11 ? 10 : 7;
+      const bodyXml = buildUmePageBlockXml(p1Ly, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(p2Ly, wrapInSdt);
       return wrapUmeCoverFlatOpc(bodyXml, spec, null, forceUniversalA4);
     }
-    if (spec.ly === 7) {
-      // Page 2 Inner White (cb_72): if Page 1 already exists, keep Page 1 on Page 1 + hard page break + place Page 2 on Page 2!
-      const freshP2 = buildUmePageBlockXml(7, wrapInSdt);
+    if (spec.ly === 7 || spec.ly === 10) {
+      const freshP2 = buildUmePageBlockXml(spec.ly, wrapInSdt);
       if (state && state.p1Xml) {
         return wrapUmeCoverFlatOpc(state.p1Xml + COVER_HARD_PAGE_BREAK_XML + freshP2, spec, null, forceUniversalA4);
       }
@@ -2018,9 +2112,8 @@ ${slideRelsXml}</Relationships>`;
       }
       return wrapUmeCoverFlatOpc(freshP2, spec, null, forceUniversalA4);
     }
-    if (spec.ly === 6) {
-      // Page 1 Outer Color (cb_71): if Page 2 already exists, place Page 1 on Page 1 + hard page break + keep Page 2 on Page 2!
-      const freshP1 = buildUmePageBlockXml(6, wrapInSdt);
+    if (spec.ly === 6 || spec.ly === 9) {
+      const freshP1 = buildUmePageBlockXml(spec.ly, wrapInSdt);
       if (state && state.p2Xml) {
         return wrapUmeCoverFlatOpc(freshP1 + COVER_HARD_PAGE_BREAK_XML + state.p2Xml, spec, null, forceUniversalA4);
       }
@@ -2032,15 +2125,17 @@ ${slideRelsXml}</Relationships>`;
 
   function buildSplitCoverFlatOpcs(spec, state) {
     // Returns strictly single-page OOXML payloads (ZERO internal <w:sectPr>!) so Mac Word NEVER collapses or overlaps Page 1 & Page 2!
-    if (spec.ly === 8) {
+    if (spec.ly === 8 || spec.ly === 11) {
+      const p1Ly = spec.ly === 11 ? 9 : 6;
+      const p2Ly = spec.ly === 11 ? 10 : 7;
       return {
         isTwoPage: true,
-        p1Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false),
-        p2Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false)
+        p1Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(p1Ly, false), spec, null, false),
+        p2Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(p2Ly, false), spec, null, false)
       };
     }
-    if (spec.ly === 7) {
-      const freshP2 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false);
+    if (spec.ly === 7 || spec.ly === 10) {
+      const freshP2 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(spec.ly, false), spec, null, false);
       if (state && state.p1Xml) {
         return {
           isTwoPage: true,
@@ -2057,8 +2152,8 @@ ${slideRelsXml}</Relationships>`;
       }
       return { isTwoPage: false, p1Ooxml: freshP2, p2Ooxml: null };
     }
-    if (spec.ly === 6) {
-      const freshP1 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false);
+    if (spec.ly === 6 || spec.ly === 9) {
+      const freshP1 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(spec.ly, false), spec, null, false);
       if (state && state.p2Xml) {
         return {
           isTwoPage: true,
@@ -2224,10 +2319,13 @@ ${slideRelsXml}</Relationships>`;
       });
     }
 
-    if (spec.ly === 8) {
-      return "បានបង្កើតគម្រប UME ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ • ក្រដាស A4 ស្មើគ្នា) រួចរាល់!";
+    if (spec.ly === 11) {
+      return "បានបង្កើតគម្របសារណា UME បរិញ្ញាបត្រ ទាំង ២ ទំព័រ (ទំព័រទី ១ ត្នោត + ទំព័រទី ២ ស • ក្រដាស A4 ស្មើគ្នា) រួចរាល់!";
     }
-    if (spec.ly === 7) {
+    if (spec.ly === 8) {
+      return "បានបង្កើតគម្របសារណា UME អនុបណ្ឌិត ទាំង ២ ទំព័រ (ទំព័រទី ១ + ទំព័រទី ២ • ក្រដាស A4 ស្មើគ្នា) រួចរាល់!";
+    }
+    if (spec.ly === 7 || spec.ly === 10) {
       return "បានដាក់គម្របក្នុង UME (ទំព័រទី ២ • A4) ដោយស្វ័យប្រវត្តិរួចរាល់!";
     }
     return "បានបង្កើតគម្រប Coverbook សាលាស្អាតរួចរាល់ (ក្រដាស A4 • អាចចុចកែអក្សរ & ប្តូរ Logo បាន)!";

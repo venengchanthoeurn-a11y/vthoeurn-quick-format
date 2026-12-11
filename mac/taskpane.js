@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 28;
+  const CURRENT_MAC_VERSION = 29;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -109,7 +109,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
-        tplHeading.textContent = t("គម្រប Coverbook សាលា (73 ម៉ូដ)", "School Coverbooks (73 Templates)");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (76 ម៉ូដ)", "School Coverbooks (76 Templates)");
       }
     } else {
       if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
@@ -1637,10 +1637,10 @@
       return;
     }
 
-    // WORD HOST: Coverbooks ONLY (73 school coverbooks including 2-page UME Cover Set!)
+    // WORD HOST: Coverbooks ONLY (76 school coverbooks including Master's & Bachelor's 2-page UME Cover Sets!)
     const coverCats = [
-      ["all", t("ទាំងអស់ (73)", "All (73)")],
-      ["ume_thesis", t("★ សារណា UME (3)", "★ UME Thesis (3)")],
+      ["all", t("ទាំងអស់ (76)", "All (76)")],
+      ["ume_thesis", t("★ សារណា UME (6)", "★ UME Thesis (6)")],
       ["kbach_ivory", t("ក្បាច់ភ្លុក & អង្គរ (14)", "Ivory Kbach (14)")],
       ["kbach_royal", t("ក្បាច់វត្ត & ផ្កាចន្ទន៍ (14)", "Temple Kbach (14)")],
       ["kbach_palace", t("ក្បាច់រាជវាំង (12)", "Palace Kbach (12)")],
@@ -1661,24 +1661,31 @@
 
     const cardsHtml = filtered.length > 0
       ? filtered.map(c => {
-          const isUmeBoth = c.ly === 8;
-          const isUmeCurve = c.ly === 6;
-          const isUmeWhite = c.ly === 7;
+          const isUmeBoth = c.ly === 8 || c.ly === 11;
+          const isUmeCurve = c.ly === 6 || c.ly === 9;
+          const isUmeWhite = c.ly === 7 || c.ly === 10;
+          const isBach = c.ly === 9 || c.ly === 10 || c.ly === 11;
+          const p1Col = isBach ? "#993400" : "#2B328C";
+          const cyCol = isBach ? "#00CCFF" : "#00B8F4";
+          const pcCol = isBach ? "#FFCB99" : "#F7C69E";
+          const ylCol = isBach ? "#F9FF05" : "#F5E614";
           const bg = isUmeBoth
-            ? `linear-gradient(90deg,#2B328C 0%,#2B328C 42%,#00B8F4 42%,#00B8F4 54%,#FFFFFF 54%,#FFFFFF 100%)`
+            ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 42%,${cyCol} 42%,${cyCol} 54%,#FFFFFF 54%,#FFFFFF 100%)`
             : (isUmeCurve
-              ? `linear-gradient(90deg,#2B328C 0%,#2B328C 64%,#00B8F4 64%,#00B8F4 88%,#F7C69E 88%,#F7C69E 100%)`
+              ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 64%,${cyCol} 64%,${cyCol} 88%,${pcCol} 88%,${pcCol} 100%)`
               : (isUmeWhite
                 ? `#FFFFFF`
                 : (c.tex > 0
                   ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
                   : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper))));
-          const borderCol = isUmeBoth ? "#F5E614" : (isUmeWhite ? "#E01B24" : c.acc);
+          const borderCol = isUmeBoth ? ylCol : (isUmeWhite ? "#E01B24" : c.acc);
           const innerBorder = (isUmeCurve || isUmeBoth)
             ? "none"
             : (isUmeWhite ? "1px solid #CBD5E1" : ((c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`));
           const subText = isUmeBoth
-            ? t("ដាក់ទាំង ២ ទំព័រ (Page 1 ពណ៌ + Page 2 ស) • 100% Editable", "Inserts BOTH Page 1 + Page 2 • 100% Editable")
+            ? (isBach
+              ? t("ថ្នាក់បរិញ្ញាបត្រ (Bachelor) ទាំង ២ ទំព័រ (ត្នោត + ស) • 100% Editable", "Bachelor's 2 Pages (Brown + White) • 100% Editable")
+              : t("ថ្នាក់អនុបណ្ឌិត (Master's) ទាំង ២ ទំព័រ (ខៀវ + ស) • 100% Editable", "Master's 2 Pages (Navy + White) • 100% Editable"))
             : ((isUmeCurve || isUmeWhite)
               ? t("ដាក់ដាច់ដោយឡែក Page 1 & Page 2 មិនលុបគ្នា • 100% Editable", "Places on Page 1 or Page 2 without overwriting • 100% Editable")
               : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")));
@@ -1687,8 +1694,8 @@
             <span class="thumb-cover" style="background:${bg};border-color:${borderCol}">
               ${c.ly === 3 ? `<span style="position:absolute;top:0;bottom:0;left:0;width:8px;background:${c.prim};border-right:1.5px solid ${c.acc}"></span>` : ""}
               ${c.ly === 5 ? `<span style="position:absolute;top:0;left:0;right:0;height:14px;background:${c.prim};border-bottom:1.5px solid ${c.acc}"></span>` : ""}
-              ${isUmeCurve ? `<span style="position:absolute;top:16px;left:0;width:64%;height:2px;background:#F5E614"></span>` : ""}
-              ${isUmeWhite ? `<span style="position:absolute;bottom:10px;right:4px;width:13px;height:6px;background:#B30000;border-radius:1px"></span>` : ""}
+              ${isUmeCurve ? `<span style="position:absolute;top:16px;left:0;width:64%;height:2px;background:${ylCol}"></span>` : ""}
+              ${isUmeWhite ? `<span style="position:absolute;bottom:10px;right:4px;width:13px;height:6px;background:#C00000;border-radius:1px"></span>` : ""}
               <span class="thumb-cover-inner" style="border:${innerBorder}">
                 <span class="thumb-cover-crest" style="background:${c.acc}"></span>
                 <span class="thumb-cover-line" style="background:${c.txt}"></span>
@@ -1705,7 +1712,7 @@
       : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
 
     mount.innerHTML = `
-      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook (73 ម៉ូដ) — គម្របសារណា UME អាចដាក់បានទាំងពីរនៅ Page 1 (គម្របពណ៌) និង Page 2 (គម្របស) ដោយមិនលុបគ្នាឡើយ!", "Pick any of 73 Coverbooks — UME Thesis covers place cleanly on BOTH Page 1 (Color) & Page 2 (White)!")}</p>
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook (76 ម៉ូដ) — គម្របសារណា UME ទាំងអនុបណ្ឌិត & បរិញ្ញាបត្រ ដាក់បាន ២ ទំព័រជាប់គ្នា (Page 1 ពណ៌ + Page 2 ស) មិនលុបគ្នាឡើយ!", "Pick any of 76 Coverbooks — UME Master's & Bachelor's covers place cleanly on BOTH Page 1 (Color) & Page 2 (White)!")}</p>
       <div class="search-stack">
         <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
       </div>

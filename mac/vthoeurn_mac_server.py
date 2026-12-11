@@ -64,7 +64,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 28,
+    "version": 29,
     "updatedAt": "",
     "lastSyncOk": False,
     "lastSyncTime": 0,
@@ -111,7 +111,7 @@ def load_sync_state():
                 data = json.load(f)
                 if isinstance(data, dict):
                     st_ver = int(data.get("version", 0) or 0)
-                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 28)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 29)
                     if disk_ver == 0 or st_ver == disk_ver:
                         SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
     except Exception:
@@ -152,7 +152,7 @@ def _curl_fetch_bytes(url, timeout=12):
             "-H",
             "Pragma: no-cache",
             "-A",
-            "ECThoeurnQFormatMac-OfflineSync/28",
+            "ECThoeurnQFormatMac-OfflineSync/29",
             url,
         ],
         stdout=subprocess.PIPE,
@@ -173,7 +173,7 @@ def fetch_bytes(url, timeout=10):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/28",
+            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/29",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
         },
