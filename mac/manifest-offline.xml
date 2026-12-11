@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1"
+           xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+           xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
+           xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
+           xsi:type="TaskPaneApp">
+  <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
+  <Version>26.0.0.0</Version>
+  <ProviderName>V-thoeurn</ProviderName>
+  <DefaultLocale>en-US</DefaultLocale>
+  <DisplayName DefaultValue="V-thoeurn (Quick Format)" />
+  <Description DefaultValue="V-thoeurn (Quick Format) v26 Offline + Auto-Sync: Auto Format Thesis, 100 Khmer Slides, 73 Coverbooks &amp; 212 Visuals." />
+  <IconUrl DefaultValue="https://localhost:47821/assets/icon-32.png" />
+  <HighResolutionIconUrl DefaultValue="https://localhost:47821/assets/icon-80.png" />
+  <SupportUrl DefaultValue="https://localhost:47821/taskpane.html" />
+  <AppDomains>
+    <AppDomain>https://localhost:47821</AppDomain>
+    <AppDomain>https://venengchanthoeurn-a11y.github.io</AppDomain>
+  </AppDomains>
+  <Hosts>
+    <Host Name="Document" />
+    <Host Name="Presentation" />
+  </Hosts>
+  <DefaultSettings>
+    <SourceLocation DefaultValue="https://localhost:47821/taskpane.html" />
+  </DefaultSettings>
+  <Permissions>ReadWriteDocument</Permissions>
+  <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
+    <Hosts>
+      <Host xsi:type="Document">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title" />
+            <Description resid="GetStarted.Description" />
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl" />
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Vthoeurn.Group">
+                <Label resid="Vthoeurn.GroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16" />
+                  <bt:Image size="32" resid="Icon.32x32" />
+                  <bt:Image size="80" resid="Icon.80x80" />
+                </Icon>
+                <Control xsi:type="Button" id="Vthoeurn.OpenPaneButton">
+                  <Label resid="Vthoeurn.ButtonLabel" />
+                  <Supertip>
+                    <Title resid="Vthoeurn.ButtonLabel" />
+                    <Description resid="Vthoeurn.ButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16" />
+                    <bt:Image size="32" resid="Icon.32x32" />
+                    <bt:Image size="80" resid="Icon.80x80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
+                    <SourceLocation resid="TaskpaneWord.Url" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+      <Host xsi:type="Presentation">
+        <DesktopFormFactor>
+          <GetStarted>
+            <Title resid="GetStarted.Title" />
+            <Description resid="GetStarted.Description" />
+            <LearnMoreUrl resid="GetStarted.LearnMoreUrl" />
+          </GetStarted>
+          <ExtensionPoint xsi:type="PrimaryCommandSurface">
+            <OfficeTab id="TabHome">
+              <Group id="Vthoeurn.PptGroup">
+                <Label resid="Vthoeurn.GroupLabel" />
+                <Icon>
+                  <bt:Image size="16" resid="Icon.16x16" />
+                  <bt:Image size="32" resid="Icon.32x32" />
+                  <bt:Image size="80" resid="Icon.80x80" />
+                </Icon>
+                <Control xsi:type="Button" id="Vthoeurn.OpenPptPaneButton">
+                  <Label resid="Vthoeurn.ButtonLabel" />
+                  <Supertip>
+                    <Title resid="Vthoeurn.ButtonLabel" />
+                    <Description resid="Vthoeurn.PptButtonTooltip" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Icon.16x16" />
+                    <bt:Image size="32" resid="Icon.32x32" />
+                    <bt:Image size="80" resid="Icon.80x80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
+                    <SourceLocation resid="TaskpanePpt.Url" />
+                  </Action>
+                </Control>
+              </Group>
+            </OfficeTab>
+          </ExtensionPoint>
+        </DesktopFormFactor>
+      </Host>
+    </Hosts>
+    <Resources>
+      <bt:Images>
+        <bt:Image id="Icon.16x16" DefaultValue="https://localhost:47821/assets/icon-16.png" />
+        <bt:Image id="Icon.32x32" DefaultValue="https://localhost:47821/assets/icon-32.png" />
+        <bt:Image id="Icon.80x80" DefaultValue="https://localhost:47821/assets/icon-80.png" />
+      </bt:Images>
+      <bt:Urls>
+        <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://localhost:47821/taskpane.html" />
+        <bt:Url id="TaskpaneWord.Url" DefaultValue="https://localhost:47821/taskpane.html?host=word" />
+        <bt:Url id="TaskpanePpt.Url" DefaultValue="https://localhost:47821/taskpane.html?host=ppt" />
+      </bt:Urls>
+      <bt:ShortStrings>
+        <bt:String id="GetStarted.Title" DefaultValue="V-thoeurn (Quick Format)" />
+        <bt:String id="Vthoeurn.GroupLabel" DefaultValue="V-thoeurn" />
+        <bt:String id="Vthoeurn.ButtonLabel" DefaultValue="Quick Format" />
+      </bt:ShortStrings>
+      <bt:LongStrings>
+        <bt:String id="GetStarted.Description" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ (Offline + Auto-Sync) លើ MacBook" />
+        <bt:String id="Vthoeurn.ButtonTooltip" DefaultValue="បើក V-thoeurn (Quick Format) — ប្រើបានទាំង Offline &amp; Auto-Sync" />
+        <bt:String id="Vthoeurn.PptButtonTooltip" DefaultValue="បើក V-thoeurn (Quick Format) — គំរូ Slide ហូលខ្មែរ &amp; Visual Pro (Offline + Auto-Sync)" />
+      </bt:LongStrings>
+    </Resources>
+  </VersionOverrides>
+</OfficeApp>

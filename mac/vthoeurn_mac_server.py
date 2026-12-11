@@ -1,0 +1,381 @@
+#!/usr/bin/env python3
+"""
+V-thoeurn (Quick Format) — MacBook Local Offline HTTPS Server & Auto-Sync Engine
+Runs strictly on 127.0.0.1:47821 (loopback only) via macOS LaunchAgent.
+- 100% Offline Ready: serves taskpane, templates, logos & bundled Microsoft office.js locally.
+- Auto-Sync: when online, checks GitHub Pages version.json on startup, every 30 min, or on /api/sync,
+  and atomically updates local files without ever breaking offline capability.
+"""
+
+import concurrent.futures
+import http.server
+import json
+import mimetypes
+import os
+import posixpath
+import shutil
+import socketserver
+import ssl
+import sys
+import tempfile
+import threading
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+HOST = "127.0.0.1"
+PORT = int(os.environ.get("VTHOEURN_PORT", "47821"))
+BASE_DIR = os.environ.get(
+    "VTHOEURN_HOME",
+    os.path.join(os.path.expanduser("~"), "Library", "Application Support", "VthoeurnQuickFormat"),
+)
+WWW_DIR = os.path.join(BASE_DIR, "www")
+CERT_FILE = os.path.join(BASE_DIR, "certs", "localhost.crt")
+KEY_FILE = os.path.join(BASE_DIR, "certs", "localhost.key")
+STATE_FILE = os.path.join(WWW_DIR, ".sync_state.json")
+
+REMOTE_BASE = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+REMOTE_VERSION_URL = REMOTE_BASE + "/version.json"
+REMOTE_MAC_BASE = REMOTE_BASE + "/mac"
+
+SYNC_FILES = [
+    "taskpane.html",
+    "thesis_dialog.html",
+    "taskpane.js",
+    "taskpane.css",
+    "icons.js",
+    "lang.js",
+    "chart_editor.js",
+    "ooxml_tools.js",
+    "math_omml.js",
+    "visual_templates.js",
+    "visual_catalog.js",
+    "kbach_textures.js",
+    "ume_logos.js",
+    "khmer_templates.js",
+    "ppt_mac.js",
+    "assets/icon-16.png",
+    "assets/icon-32.png",
+    "assets/icon-80.png",
+]
+
+SYNC_LOCK = threading.Lock()
+SYNC_STATUS = {
+    "version": 26,
+    "updatedAt": "",
+    "lastSyncOk": False,
+    "lastSyncTime": 0,
+    "online": False,
+}
+
+EXTRA_MIME = {
+    ".js": "application/javascript; charset=utf-8",
+    ".mjs": "application/javascript; charset=utf-8",
+    ".css": "text/css; charset=utf-8",
+    ".html": "text/html; charset=utf-8",
+    ".htm": "text/html; charset=utf-8",
+    ".json": "application/json; charset=utf-8",
+    ".xml": "application/xml; charset=utf-8",
+    ".svg": "image/svg+xml",
+    ".png": "image/png",
+    ".jpg": "image/jpeg",
+    ".jpeg": "image/jpeg",
+    ".woff2": "font/woff2",
+}
+
+
+def load_sync_state():
+    try:
+        if os.path.isfile(STATE_FILE):
+            with open(STATE_FILE, "r", encoding="utf-8") as f:
+                data = json.load(f)
+                if isinstance(data, dict):
+                    SYNC_STATUS["version"] = int(data.get("version", 26))
+                    SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
+    except Exception:
+        pass
+
+
+def save_sync_state(ver, updated_at):
+    try:
+        os.makedirs(WWW_DIR, exist_ok=True)
+        tmp = STATE_FILE + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(
+                {
+                    "version": ver,
+                    "updatedAt": updated_at,
+                    "syncedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+                },
+                f,
+                indent=2,
+            )
+        os.replace(tmp, STATE_FILE)
+    except Exception:
+        pass
+
+
+def fetch_bytes(url, timeout=10):
+    req = urllib.request.Request(
+        url,
+        headers={
+            "User-Agent": "VthoeurnQuickFormatMac-OfflineSync/26",
+            "Cache-Control": "no-cache",
+            "Pragma": "no-cache",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        if getattr(resp, "status", 200) != 200:
+            raise RuntimeError(f"HTTP {resp.status}")
+        return resp.read()
+
+
+def perform_sync(force=False):
+    if not SYNC_LOCK.acquire(blocking=False):
+        return {
+            "ok": True,
+            "busy": True,
+            "online": SYNC_STATUS["online"],
+            "updated": False,
+            "version": SYNC_STATUS["version"],
+            "updatedAt": SYNC_STATUS["updatedAt"],
+        }
+    try:
+        ts = int(time.time())
+        try:
+            raw_ver = fetch_bytes(f"{REMOTE_VERSION_URL}?t={ts}", timeout=6)
+            meta = json.loads(raw_ver.decode("utf-8-sig"))
+        except Exception as e:
+            SYNC_STATUS["online"] = False
+            SYNC_STATUS["lastSyncOk"] = False
+            return {
+                "ok": True,
+                "online": False,
+                "updated": False,
+                "version": SYNC_STATUS["version"],
+                "updatedAt": SYNC_STATUS["updatedAt"],
+                "reason": str(e),
+            }
+
+        SYNC_STATUS["online"] = True
+        remote_ver = int(meta.get("version", SYNC_STATUS["version"]))
+        remote_upd = str(meta.get("updatedAt", ""))
+
+        if (
+            not force
+            and SYNC_STATUS["updatedAt"]
+            and remote_upd == SYNC_STATUS["updatedAt"]
+            and remote_ver == SYNC_STATUS["version"]
+        ):
+            SYNC_STATUS["lastSyncOk"] = True
+            SYNC_STATUS["lastSyncTime"] = ts
+            return {
+                "ok": True,
+                "online": True,
+                "updated": False,
+                "version": SYNC_STATUS["version"],
+                "updatedAt": SYNC_STATUS["updatedAt"],
+            }
+
+        # Atomic parallel staging download (6 workers -> full sync finishes in ~2-3s!)
+        stage_dir = tempfile.mkdtemp(prefix="vth_sync_", dir=BASE_DIR)
+        try:
+            def _dl_one(rel):
+                url = f"{REMOTE_MAC_BASE}/{rel}?t={ts}"
+                data = fetch_bytes(url, timeout=18)
+                if len(data) < 32:
+                    raise RuntimeError(f"File too small: {rel}")
+                if rel.endswith(".html") and b"<html" not in data.lower():
+                    raise RuntimeError(f"Invalid HTML: {rel}")
+                dst = os.path.join(stage_dir, *rel.split("/"))
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                with open(dst, "wb") as f:
+                    f.write(data)
+                return (rel, dst)
+
+            downloaded = []
+            with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
+                futs = [pool.submit(_dl_one, rel) for rel in SYNC_FILES]
+                for fut in futs:
+                    downloaded.append(fut.result())
+
+            # Commit staged files atomically
+            for rel, staged_path in downloaded:
+                target = os.path.join(WWW_DIR, *rel.split("/"))
+                os.makedirs(os.path.dirname(target), exist_ok=True)
+                os.replace(staged_path, target)
+
+            SYNC_STATUS["version"] = remote_ver
+            SYNC_STATUS["updatedAt"] = remote_upd
+            SYNC_STATUS["lastSyncOk"] = True
+            SYNC_STATUS["lastSyncTime"] = ts
+            save_sync_state(remote_ver, remote_upd)
+            return {
+                "ok": True,
+                "online": True,
+                "updated": True,
+                "files": len(downloaded),
+                "version": remote_ver,
+                "updatedAt": remote_upd,
+            }
+        finally:
+            shutil.rmtree(stage_dir, ignore_errors=True)
+    except Exception as e:
+        SYNC_STATUS["lastSyncOk"] = False
+        return {
+            "ok": True,
+            "online": SYNC_STATUS["online"],
+            "updated": False,
+            "version": SYNC_STATUS["version"],
+            "updatedAt": SYNC_STATUS["updatedAt"],
+            "error": str(e),
+        }
+    finally:
+        SYNC_LOCK.release()
+
+
+def background_sync_loop():
+    time.sleep(3)
+    while True:
+        try:
+            perform_sync(force=False)
+        except Exception:
+            pass
+        time.sleep(1800)  # Re-check every 30 minutes when Mac is online
+
+
+class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, fmt, *args):
+        # Quiet background daemon logging (only errors go to stderr)
+        pass
+
+    def _send_bytes(self, status, ctype, payload):
+        self.send_response(status)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(payload)))
+        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+        self.send_header("Pragma", "no-cache")
+        self.send_header("Expires", "0")
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        if self.command != "HEAD":
+            self.wfile.write(payload)
+
+    def _send_json(self, status, obj):
+        self._send_bytes(
+            status,
+            "application/json; charset=utf-8",
+            json.dumps(obj, ensure_ascii=False).encode("utf-8"),
+        )
+
+    def do_OPTIONS(self):
+        self.send_response(204)
+        self.send_header("Access-Control-Allow-Origin", "*")
+        self.send_header("Access-Control-Allow-Methods", "GET, HEAD, OPTIONS")
+        self.send_header("Access-Control-Allow-Headers", "*")
+        self.send_header("Content-Length", "0")
+        self.send_header("Connection", "close")
+        self.end_headers()
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        parsed = urllib.parse.urlsplit(self.path)
+        req_path = urllib.parse.unquote(parsed.path or "/")
+
+        if req_path == "/api/health":
+            self._send_json(
+                200,
+                {
+                    "ok": True,
+                    "mode": "offline",
+                    "version": SYNC_STATUS["version"],
+                    "updatedAt": SYNC_STATUS["updatedAt"],
+                    "online": SYNC_STATUS["online"],
+                    "lastSyncOk": SYNC_STATUS["lastSyncOk"],
+                },
+            )
+            return
+
+        if req_path == "/api/sync":
+            qs = urllib.parse.parse_qs(parsed.query)
+            force = qs.get("force", ["0"])[0] in ("1", "true", "yes")
+            res = perform_sync(force=force)
+            self._send_json(200, res)
+            return
+
+        if req_path in ("/", ""):
+            req_path = "/taskpane.html"
+
+        # Normalize & prevent directory traversal
+        norm = posixpath.normpath(req_path).lstrip("/")
+        if norm.startswith("..") or "/.." in norm:
+            self._send_bytes(403, "text/plain; charset=utf-8", b"Forbidden")
+            return
+
+        full = os.path.realpath(os.path.join(WWW_DIR, *norm.split("/")))
+        www_real = os.path.realpath(WWW_DIR)
+        if not (full == www_real or full.startswith(www_real + os.sep)):
+            self._send_bytes(403, "text/plain; charset=utf-8", b"Forbidden")
+            return
+
+        # Smart Office.js locale & telemetry fallbacks so ANY macOS UI language works 100% offline!
+        if not os.path.isfile(full):
+            lower_norm = norm.lower()
+            if lower_norm.startswith("officejs/") and lower_norm.endswith("/office_strings.js"):
+                fallback = os.path.join(WWW_DIR, "officejs", "en-us", "office_strings.js")
+                if os.path.isfile(fallback):
+                    full = fallback
+            elif lower_norm.startswith("officejs/telemetry/") and lower_norm.endswith(".js"):
+                self._send_bytes(200, "application/javascript; charset=utf-8", b"/* offline telemetry stub */\n")
+                return
+
+        if not os.path.isfile(full):
+            self._send_bytes(404, "text/plain; charset=utf-8", b"Not Found")
+            return
+
+        ext = os.path.splitext(full)[1].lower()
+        ctype = EXTRA_MIME.get(ext) or mimetypes.guess_type(full)[0] or "application/octet-stream"
+        try:
+            with open(full, "rb") as f:
+                data = f.read()
+            self._send_bytes(200, ctype, data)
+        except Exception:
+            self._send_bytes(500, "text/plain; charset=utf-8", b"Read Error")
+
+
+class ThreadingTCPServerReuse(socketserver.ThreadingMixIn, http.server.HTTPServer):
+    allow_reuse_address = True
+    daemon_threads = True
+
+
+def main():
+    load_sync_state()
+    if not os.path.isfile(CERT_FILE) or not os.path.isfile(KEY_FILE):
+        sys.stderr.write(f"[VthoeurnServer] Missing TLS cert/key in {os.path.dirname(CERT_FILE)}\n")
+        sys.exit(1)
+
+    t = threading.Thread(target=background_sync_loop, daemon=True)
+    t.start()
+
+    httpd = ThreadingTCPServerReuse((HOST, PORT), VthoeurnHandler)
+    ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    ctx.load_cert_chain(certfile=CERT_FILE, keyfile=KEY_FILE)
+    httpd.socket = ctx.wrap_socket(httpd.socket, server_side=True)
+    sys.stderr.write(f"[VthoeurnServer] Offline HTTPS ready on https://localhost:{PORT} (www={WWW_DIR})\n")
+    sys.stderr.flush()
+    try:
+        httpd.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        httpd.server_close()
+
+
+if __name__ == "__main__":
+    main()

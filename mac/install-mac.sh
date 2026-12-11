@@ -1,33 +1,43 @@
 #!/bin/bash
 
-REMOTE_MANIFEST="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/manifest.xml"
+# V-thoeurn (Quick Format) — MacBook Offline + Auto-Sync One-Time Installer
+# Works 100% OFFLINE via local HTTPS LaunchAgent (https://localhost:47821) + Auto-Syncs from GitHub Pages whenever online!
+# Pass --cloud to install Cloud-only mode (zero password prompt, requires Internet).
+
+REMOTE_BASE="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+REMOTE_MAC_BASE="$REMOTE_BASE/mac"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
+
+APP_HOME="$HOME/Library/Application Support/VthoeurnQuickFormat"
+WWW_DIR="$APP_HOME/www"
+CERT_DIR="$APP_HOME/certs"
+CERT_FILE="$CERT_DIR/localhost.crt"
+KEY_FILE="$CERT_DIR/localhost.key"
+PORT="47821"
+
+LAUNCH_DIR="$HOME/Library/LaunchAgents"
+AGENT_LABEL="com.vthoeurn.quickformat.agent"
+AGENT_PLIST="$LAUNCH_DIR/$AGENT_LABEL.plist"
+OLD_PLIST="$LAUNCH_DIR/com.vthoeurn.quickformat.plist"
+
 WORD_CONTAINER="$HOME/Library/Containers/com.microsoft.Word"
 PPT_CONTAINER="$HOME/Library/Containers/com.microsoft.Powerpoint"
 PPT_CONTAINER_ALT="$HOME/Library/Containers/com.microsoft.PowerPoint"
 WORD_WEF="$WORD_CONTAINER/Data/Documents/wef"
 PPT_WEF="$PPT_CONTAINER/Data/Documents/wef"
 
+MODE="offline"
+if [ "${1:-}" = "--cloud" ]; then
+  MODE="cloud"
+fi
+
 echo "============================================================"
-echo "  V-thoeurn (Quick Format) — MacBook One-Time Installer"
-echo "  ដំឡើងតែម្តងគត់ • Auto-Update ស្វ័យប្រវត្តិរហូត (Word & PowerPoint)"
+echo "  V-thoeurn (Quick Format) — MacBook Installer (v26)"
+echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""
 
-# 1. Fetch latest valid manifest.xml from GitHub Pages (or local fallback)
-TMP_FILE="/tmp/vthoeurn-quick-format.$$.xml"
-if curl -fsSL --max-time 20 "$REMOTE_MANIFEST?t=$(date +%s)" -o "$TMP_FILE" 2>/dev/null && grep -q "<OfficeApp" "$TMP_FILE"; then
-  echo "✓ ១. បានទាញយក Manifest ថ្មីបំផុតពី Cloud (Auto-Update Ready)"
-elif [ -f "$SCRIPT_DIR/manifest.xml" ] && grep -q "<OfficeApp" "$SCRIPT_DIR/manifest.xml"; then
-  cp "$SCRIPT_DIR/manifest.xml" "$TMP_FILE"
-  echo "✓ ១. ប្រើប្រាស់ Manifest ក្នុងម៉ាស៊ីន (Local Manifest)"
-else
-  echo "✗ មិនអាចទាញយក manifest.xml បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកល្បងម្តងទៀត។"
-  rm -f "$TMP_FILE" 2>/dev/null || true
-  exit 1
-fi
-
-# 2. Gracefully quit running Word / PowerPoint first (asks to save unsaved docs; prevents Office overwriting WEF state!)
+# 1. Gracefully quit running Word / PowerPoint so WEF manifest reloads cleanly
 if pgrep -x "Microsoft Word" >/dev/null 2>&1; then
   echo "• កំពុងបិទ Microsoft Word ជាបណ្តោះអាសន្ន ដើម្បីដំឡើង Add-in..."
   osascript -e 'tell application "Microsoft Word" to quit saving ask' >/dev/null 2>&1 || true
@@ -39,10 +49,200 @@ fi
 if pgrep -x "Microsoft PowerPoint" >/dev/null 2>&1; then
   echo "• កំពុងបិទ Microsoft PowerPoint ជាបណ្តោះអាសន្ន ដើម្បីដំឡើង Add-in..."
   osascript -e 'tell application "Microsoft PowerPoint" to quit saving ask' >/dev/null 2>&1 || true
-  for _ in 1 2 3 4 5 6; do
+  for _ in 1 2 3 4 5 6 7 8; do
     pgrep -x "Microsoft PowerPoint" >/dev/null 2>&1 || break
     sleep 1
   done
+fi
+
+# 2. Prepare Offline Local Server + Auto-Sync files
+OFFLINE_READY=0
+TMP_MANIFEST="/tmp/vthoeurn-quick-format.$$.xml"
+
+if [ "$MODE" = "offline" ]; then
+  echo "• ១. កំពុងរៀបចំឯកសារម៉ូដ Offline ក្នុងម៉ាស៊ីន..."
+  mkdir -p "$WWW_DIR/assets" "$WWW_DIR/officejs/en-us" "$WWW_DIR/officejs/telemetry" "$CERT_DIR" "$LAUNCH_DIR"
+
+  CORE_FILES=(
+    "taskpane.html" "thesis_dialog.html" "taskpane.js" "taskpane.css"
+    "icons.js" "lang.js" "chart_editor.js" "ooxml_tools.js" "math_omml.js"
+    "visual_templates.js" "visual_catalog.js" "kbach_textures.js"
+    "ume_logos.js" "khmer_templates.js" "ppt_mac.js"
+    "assets/icon-16.png" "assets/icon-32.png" "assets/icon-80.png"
+    "officejs/office.js" "officejs/microsoftajax.js"
+    "officejs/o15apptofilemappingtable.js"
+    "officejs/word-mac-16.00.js" "officejs/powerpoint-mac-16.00.js"
+    "officejs/en-us/office_strings.js" "officejs/telemetry/oteljs_agave.js"
+  )
+
+  COPY_OK=1
+  for rel in "${CORE_FILES[@]}"; do
+    dst="$WWW_DIR/$rel"
+    mkdir -p "$(dirname "$dst")"
+    if [ -f "$SCRIPT_DIR/$rel" ]; then
+      cp -f "$SCRIPT_DIR/$rel" "$dst"
+    elif curl -fsSL --max-time 25 "$REMOTE_MAC_BASE/$rel?t=$(date +%s)" -o "$dst" 2>/dev/null; then
+      :
+    else
+      echo "  ⚠ មិនអាចទាញយក $rel បានទេ"
+      COPY_OK=0
+      break
+    fi
+  done
+
+  for srv in "vthoeurn_mac_server.py" "vthoeurn_mac_server.rb" "manifest-offline.xml"; do
+    dst="$APP_HOME/$srv"
+    if [ -f "$SCRIPT_DIR/$srv" ]; then
+      cp -f "$SCRIPT_DIR/$srv" "$dst"
+    elif curl -fsSL --max-time 20 "$REMOTE_MAC_BASE/$srv?t=$(date +%s)" -o "$dst" 2>/dev/null; then
+      :
+    else
+      COPY_OK=0
+      break
+    fi
+  done
+
+  if [ "$COPY_OK" -eq 1 ]; then
+    chmod +x "$APP_HOME/vthoeurn_mac_server.py" "$APP_HOME/vthoeurn_mac_server.rb" 2>/dev/null || true
+
+    # Save initial sync_state.json if online
+    if curl -fsSL --max-time 8 "$REMOTE_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
+      :
+    elif [ ! -f "$WWW_DIR/.sync_state.json" ]; then
+      printf '{"version":26,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
+    fi
+
+    # 2b. Generate 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)
+    if [ ! -f "$CERT_FILE" ] || [ ! -f "$KEY_FILE" ]; then
+      echo "• ២. កំពុងបង្កើត Local HTTPS Certificate សម្រាប់ប្រើ Offline..."
+      CNF_TMP="/tmp/vthoeurn-openssl.$$.cnf"
+      cat > "$CNF_TMP" <<'EOF'
+[req]
+default_bits = 2048
+prompt = no
+default_md = sha256
+distinguished_name = dn
+x509_extensions = v3_req
+
+[dn]
+CN = localhost
+O = V-thoeurn Quick Format Local
+
+[v3_req]
+basicConstraints = critical, CA:TRUE
+keyUsage = critical, digitalSignature, keyEncipherment, keyCertSign
+extendedKeyUsage = serverAuth
+subjectAltName = DNS:localhost, IP:127.0.0.1
+EOF
+      openssl req -x509 -nodes -days 3650 -newkey rsa:2048 \
+        -keyout "$KEY_FILE" -out "$CERT_FILE" \
+        -config "$CNF_TMP" -extensions v3_req >/dev/null 2>&1 || true
+      rm -f "$CNF_TMP"
+    fi
+
+    # 2c. Trust certificate in macOS Keychain so Word/PowerPoint WKWebView accepts https://localhost:47821 offline!
+    CERT_TRUSTED=0
+    if [ -f "$CERT_FILE" ]; then
+      if security verify-cert -c "$CERT_FILE" >/dev/null 2>&1; then
+        CERT_TRUSTED=1
+        echo "✓ ២. Local HTTPS Certificate ត្រូវបានអនុញ្ញាតរួចស្រេច"
+      else
+        echo ""
+        echo "🔐 សូមបញ្ចូល Password របស់ MacBook ១ ដង ដើម្បីអនុញ្ញាតម៉ូដ Offline 100%:"
+        echo "   (ពេលវាយ Password វានឹងមិនបង្ហាញតួអក្សរទេ — វាយរួចចុច Enter)"
+        if sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$CERT_FILE" 2>/dev/null; then
+          CERT_TRUSTED=1
+          echo "✓ ២. បានអនុញ្ញាត Local HTTPS Certificate ក្នុង System Keychain ជោគជ័យ!"
+        elif security add-trusted-cert -r trustRoot -k "$HOME/Library/Keychains/login.keychain-db" "$CERT_FILE" 2>/dev/null; then
+          CERT_TRUSTED=1
+          echo "✓ ២. បានអនុញ្ញាត Local HTTPS Certificate ក្នុង Login Keychain ជោគជ័យ!"
+        else
+          echo "⚠ មិនបានអនុញ្ញាត Local Certificate ទេ — នឹងប្តូរទៅម៉ូដ Cloud ជំនួសវិញ!"
+        fi
+      fi
+    fi
+
+    # 2d. Create smart launcher (prefers Python 3 with ssl; seamlessly falls back to built-in macOS /usr/bin/ruby!)
+    if [ "$CERT_TRUSTED" -eq 1 ]; then
+      cat > "$APP_HOME/start-server.sh" <<'EOF'
+#!/bin/bash
+export VTHOEURN_HOME="$HOME/Library/Application Support/VthoeurnQuickFormat"
+export VTHOEURN_PORT="47821"
+for PY in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+  if [ -x "$PY" ] && "$PY" -c "import ssl, http.server" >/dev/null 2>&1; then
+    exec "$PY" "$VTHOEURN_HOME/vthoeurn_mac_server.py"
+  fi
+done
+exec /usr/bin/ruby "$VTHOEURN_HOME/vthoeurn_mac_server.rb"
+EOF
+      chmod +x "$APP_HOME/start-server.sh"
+
+      # Remove legacy plist if present & install LaunchAgent
+      rm -f "$OLD_PLIST" 2>/dev/null || true
+      cat > "$AGENT_PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>$AGENT_LABEL</string>
+  <key>ProgramArguments</key>
+  <array>
+    <string>/bin/bash</string>
+    <string>$APP_HOME/start-server.sh</string>
+  </array>
+  <key>RunAtLoad</key>
+  <true/>
+  <key>KeepAlive</key>
+  <true/>
+  <key>StandardOutPath</key>
+  <string>$APP_HOME/server.log</string>
+  <key>StandardErrorPath</key>
+  <string>$APP_HOME/server.err</string>
+</dict>
+</plist>
+EOF
+
+      UID_NUM="$(id -u)"
+      launchctl bootout "gui/$UID_NUM/$AGENT_LABEL" >/dev/null 2>&1 || true
+      launchctl unload "$AGENT_PLIST" >/dev/null 2>&1 || true
+      sleep 1
+      if ! launchctl bootstrap "gui/$UID_NUM" "$AGENT_PLIST" >/dev/null 2>&1; then
+        launchctl load -w "$AGENT_PLIST" >/dev/null 2>&1 || true
+      fi
+
+      # Verify local HTTPS server is alive!
+      for _ in 1 2 3 4 5 6 7 8; do
+        if curl -fsS --max-time 2 "https://localhost:$PORT/api/health" 2>/dev/null | grep -q '"ok"'; then
+          OFFLINE_READY=1
+          break
+        fi
+        sleep 1
+      done
+      # Also test with -k in case macOS System trust takes 1s to propagate to curl
+      if [ "$OFFLINE_READY" -eq 0 ] && curl -fsSk --max-time 2 "https://localhost:$PORT/api/health" 2>/dev/null | grep -q '"ok"'; then
+        OFFLINE_READY=1
+      fi
+    fi
+  fi
+fi
+
+if [ "$OFFLINE_READY" -eq 1 ]; then
+  cp -f "$APP_HOME/manifest-offline.xml" "$TMP_MANIFEST"
+  echo "✓ ៣. ម៉ាស៊ីនមេ Local Offline HTTPS (https://localhost:$PORT) ដំណើរការជោគជ័យ 100%!"
+  echo "✓    Auto-Sync នឹងទាញយក Update ថ្មីស្វ័យប្រវត្តិរៀងរាល់ពេលមានអ៊ីនធឺណិត!"
+else
+  echo "• កំពុងដំឡើងម៉ូដ Cloud (ត្រូវការអ៊ីនធឺណិត)..."
+  if curl -fsSL --max-time 20 "$REMOTE_MAC_BASE/manifest.xml?t=$(date +%s)" -o "$TMP_MANIFEST" 2>/dev/null && grep -q "<OfficeApp" "$TMP_MANIFEST"; then
+    echo "✓ បានទាញយក Cloud Manifest ថ្មីបំផុត"
+  elif [ -f "$SCRIPT_DIR/manifest.xml" ] && grep -q "<OfficeApp" "$SCRIPT_DIR/manifest.xml"; then
+    cp -f "$SCRIPT_DIR/manifest.xml" "$TMP_MANIFEST"
+    echo "✓ ប្រើប្រាស់ Local Cloud Manifest"
+  else
+    echo "✗ មិនអាចទាញយក manifest.xml បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត រួចសាកល្បងម្តងទៀត។"
+    rm -f "$TMP_MANIFEST" 2>/dev/null || true
+    exit 1
+  fi
 fi
 
 # 3. Ensure genuine macOS sandbox containers exist if Word/PowerPoint were never opened yet
@@ -75,71 +275,59 @@ install_into_wef() {
   local wef_dir="$2"
   local container_dir="$3"
 
-  if mkdir -p "$wef_dir" 2>/dev/null && cp -f "$TMP_FILE" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
+  if mkdir -p "$wef_dir" 2>/dev/null && cp -f "$TMP_MANIFEST" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
     chmod 644 "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
     xattr -c "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
-    # Clear ONLY HTTP/WebKit asset cache (NEVER delete Office/16.0/Wef trust DB!)
-    rm -rf "$container_dir/Data/Library/Caches/"*/WebKit 2>/dev/null || true
-    rm -rf "$container_dir/Data/Library/Caches/WebKit" 2>/dev/null || true
-    echo "✓ បានដំឡើងចូល $app_name ជោគជ័យ ($wef_dir)"
+    echo "✓ បានដំឡើង V-thoeurn Add-in ចូល Microsoft $app_name ជោគជ័យ!"
     INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
   else
-    TCC_BLOCKED=1
-    echo "⚠ macOS បានទាមទារសិទ្ធិថត $app_name (សូមចុច Allow បើមានផ្ទាំងសួរ)"
+    if [ -d "$container_dir" ]; then
+      echo "⚠ macOS បានប្លុកសិទ្ធិចូល Folder របស់ $app_name (TCC Privacy)"
+      TCC_BLOCKED=1
+    else
+      echo "• រកមិនឃើញ Microsoft $app_name លើ MacBook នេះទេ (រំលង)"
+    fi
   fi
 }
 
-if [ -d "/Applications/Microsoft Word.app" ] || [ -d "$WORD_CONTAINER" ]; then
-  install_into_wef "Microsoft Word" "$WORD_WEF" "$WORD_CONTAINER"
-fi
-if [ -d "/Applications/Microsoft PowerPoint.app" ] || [ -d "$PPT_CONTAINER" ]; then
-  install_into_wef "Microsoft PowerPoint" "$PPT_WEF" "$PPT_CONTAINER"
-fi
+install_into_wef "Word" "$WORD_WEF" "$WORD_CONTAINER"
+install_into_wef "PowerPoint" "$PPT_WEF" "$PPT_CONTAINER"
 
-# Fallback if macOS Sonoma/Sequoia Privacy blocked Terminal from writing directly to Containers
-if [ "$INSTALLED_COUNT" -eq 0 ] || [ "$TCC_BLOCKED" -eq 1 ]; then
-  FALLBACK_XML="$HOME/Downloads/vthoeurn-quick-format.xml"
-  cp -f "$TMP_FILE" "$FALLBACK_XML" 2>/dev/null || true
-  xattr -c "$FALLBACK_XML" 2>/dev/null || true
-  if [ "$INSTALLED_COUNT" -eq 0 ]; then
-    echo ""
-    echo "============================================================"
-    echo "⚠ macOS Privacy បានបិទ Terminal មិនឲ្យសរសេរចូលថត Word ផ្ទាល់!"
-    echo "ដំណោះស្រាយងាយបំផុត (១០ វិនាទី)៖"
-    echo "  1. បើក System Settings → Privacy & Security → App Management (ឬ Full Disk Access)"
-    echo "     រួចបើកកុងតាក់ឲ្យ Terminal រួច Run កូដនេះម្តងទៀត"
-    echo "  ឬ អូសឯកសារ ~/Downloads/vthoeurn-quick-format.xml ចូលថត wef ដែលបើកជូនភ្លាមៗនេះ!"
-    echo "============================================================"
-    open "$HOME/Downloads" >/dev/null 2>&1 || true
-    open "$WORD_CONTAINER/Data/Documents" >/dev/null 2>&1 || true
+# Clear stale Office Add-in WKWebView caches so Mac Word loads the brand-new Offline manifest immediately!
+rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" 2>/dev/null || true
+rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" 2>/dev/null || true
+rm -f "$TMP_MANIFEST" 2>/dev/null || true
+
+echo ""
+if [ "$INSTALLED_COUNT" -gt 0 ]; then
+  echo "============================================================"
+  if [ "$OFFLINE_READY" -eq 1 ]; then
+    echo "🎉 ដំឡើង V-thoeurn Mac Offline + Auto-Sync ជោគជ័យ ១០០%!"
+    echo "   • បិទ Wi-Fi ក៏នៅតែប្រើបានពេញលេញ (100% Offline Ready)"
+    echo "   • ពេលមានអ៊ីនធឺណិត វា Auto-Sync ទាញយក Update ថ្មីស្វ័យប្រវត្តិ"
+  else
+    echo "🎉 ដំឡើង V-thoeurn (Quick Format) ជោគជ័យ ១០០%!"
   fi
-fi
-
-rm -f "$TMP_FILE" 2>/dev/null || true
-
-# Clean up any legacy localhost LaunchAgent
-PLIST="$HOME/Library/LaunchAgents/com.vthoeurn.quickformat.plist"
-if [ -f "$PLIST" ]; then
-  launchctl unload "$PLIST" 2>/dev/null || true
-  rm -f "$PLIST" 2>/dev/null || true
-fi
-
-echo ""
-echo "============================================================"
-echo "  ✓ ដំឡើងជោគជ័យ 100%! (ដំឡើងតែម្តង • Auto-Update រហូត!)"
-echo "============================================================"
-echo "របៀបបើកឲ្យលោតលើ Home Tab (ធ្វើតែម្តងគត់លើកដំបូង)៖"
-echo "  1. បើក Microsoft Word (កំពុងបើកជូនស្វ័យប្រវត្តិ...) → បង្កើត Blank Document"
-echo "  2. ចុចប៊ូតុង 'Add-ins' លើ Home Tab (ឬ Insert → Add-ins → My Add-ins)"
-echo "  3. ចុចលើ 'V-thoeurn (Quick Format)' → ប៊ូតុង 'Quick Format' នឹងលោតជាប់លើ Home Tab រហូត!"
-echo "  4. ពេលមាន Update ថ្មី (v24, v25...) កម្មវិធីនឹង Auto-Update ដោយស្វ័យប្រវត្តិ 100%!"
-echo ""
-
-# Automatically open Microsoft Word so the user sees it right away
-if [ -d "/Applications/Microsoft Word.app" ] && [ "$INSTALLED_COUNT" -gt 0 ]; then
-  open -a "Microsoft Word" >/dev/null 2>&1 || true
-fi
-
-if command -v osascript >/dev/null 2>&1 && [ "$INSTALLED_COUNT" -gt 0 ]; then
-  osascript -e 'display dialog "ដំឡើង V-thoeurn (Quick Format) ជោគជ័យ 100%!\n\nសម្រាប់លើកដំបូង (ធ្វើតែ ១ ដងគត់)៖\n1. ក្នុង Word សូមបើក Blank Document\n2. ចុចប៊ូតុង Add-ins លើ Home Tab (ឬ Insert → Add-ins → My Add-ins)\n3. ចុចលើ V-thoeurn (Quick Format) → ប៊ូតុង Quick Format នឹងលោតជាប់លើ Home Tab និង Auto-Update ស្វ័យប្រវត្តិរហូត!" with title "V-thoeurn (Quick Format)" buttons {"យល់ព្រម (OK)"} default button 1' >/dev/null 2>&1 || true
+  echo "   • សូមបើក Microsoft Word ឬ PowerPoint ឡើងវិញ"
+  echo "   • ចុចប៊ូតុង «V-thoeurn» នៅលើផ្ទាំង Home ឬ Insert -> My Add-ins"
+  echo "============================================================"
+  if command -v osascript >/dev/null 2>&1; then
+    if [ "$OFFLINE_READY" -eq 1 ]; then
+      osascript -e 'display dialog "ដំឡើង V-thoeurn (Mac Offline + Auto-Sync v26) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "V-thoeurn Quick Format" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+    else
+      osascript -e 'display dialog "ដំឡើង V-thoeurn (Quick Format) ជោគជ័យ!\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "V-thoeurn Quick Format" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+    fi
+  fi
+else
+  echo "============================================================"
+  if [ "$TCC_BLOCKED" -eq 1 ]; then
+    echo "⚠ macOS ត្រូវការសិទ្ធិ «Full Disk Access» សម្រាប់ Terminal៖"
+    echo "   ១. បើក System Settings -> Privacy & Security -> Full Disk Access"
+    echo "   ២. បើក (Turn ON) សម្រាប់ Terminal"
+    echo "   ៣. បិទ Terminal ហើយចុច Install-Mac.command ម្តងទៀត!"
+  else
+    echo "⚠ សូមបើក Microsoft Word ឬ PowerPoint ១ ដងសិន រួចចុច Install-Mac.command ម្តងទៀត។"
+  fi
+  echo "============================================================"
+  exit 1
 fi

@@ -4,6 +4,7 @@
 
   const CURRENT_MAC_VERSION = 26;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
+  const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
   let activeTemplateCat = "all";
@@ -85,8 +86,9 @@
     const tabLbl = document.getElementById("tabTemplatesLbl");
     const tplHeading = document.getElementById("khmerTemplatesHeading");
 
+    const offlineSuffix = IS_LOCAL_OFFLINE_HOST ? " • Offline" : "";
     if (host === "powerpoint") {
-      if (badge) badge.textContent = "PowerPoint v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "PPT v" + CURRENT_MAC_VERSION + offlineSuffix;
       if (tabIco) tabIco.textContent = "🎞️";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabSlides");
@@ -97,7 +99,7 @@
         tplHeading.textContent = t("គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", "Khmer Hol & Kbach Slides (100)");
       }
     } else if (host === "word") {
-      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION + offlineSuffix;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabCoverbook");
@@ -108,7 +110,7 @@
         tplHeading.textContent = t("គម្រប Coverbook សាលា (73 ម៉ូដ)", "School Coverbooks (73 Templates)");
       }
     } else {
-      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION + offlineSuffix;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) tabLbl.textContent = t("គំរូ", "Templates");
       if (tplHeading) tplHeading.textContent = t("កំពុងភ្ជាប់កម្មវិធី Office...", "Connecting to Office...");
@@ -133,6 +135,36 @@
   }
 
   async function checkMacAutoUpdate(manual) {
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        if (manual) {
+          setStatus(t("កំពុងពិនិត្យ Auto-Sync (Offline + Cloud)...", "Checking Auto-Sync..."), "busy");
+        }
+        const r = await fetch("/api/sync" + (manual ? "?force=1&t=" : "?t=") + Date.now(), { cache: "no-store" });
+        if (!r.ok) throw new Error("HTTP " + r.status);
+        const info = await r.json();
+        if (info && info.updated) {
+          setStatus(t("បានទាញយក Update ថ្មី v" + (info.version || CURRENT_MAC_VERSION) + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + (info.version || CURRENT_MAC_VERSION) + "! Reloading..."), "ok");
+          const url = new URL(window.location.href);
+          url.searchParams.set("t", String(Date.now()));
+          setTimeout(() => window.location.replace(url.toString()), 500);
+          return;
+        }
+        if (manual) {
+          if (info && info.online) {
+            setStatus(t("អ្នកកំពុងប្រើកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + " (Offline Ready)!", "Up to date v" + CURRENT_MAC_VERSION + " (Offline Ready)!"), "ok");
+          } else {
+            setStatus(t("កំពុងដំណើរការម៉ូដ Offline 100% (រួចរាល់ប្រើដោយគ្មានអ៊ីនធឺណិត)!", "Running 100% Offline Mode (Ready)!"), "ok");
+          }
+        }
+      } catch (e) {
+        if (manual) {
+          setStatus(t("កំពុងដំណើរការម៉ូដ Offline 100% (រួចរាល់)!", "Offline Mode Ready!"), "ok");
+        }
+      }
+      return;
+    }
+
     try {
       const resp = await fetch(VERSION_JSON_URL + "?t=" + Date.now(), { cache: "no-store" });
       if (!resp.ok) throw new Error("HTTP " + resp.status);

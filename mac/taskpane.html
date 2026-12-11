@@ -7,19 +7,25 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <title>V-thoeurn (Quick Format)</title>
-  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
-  <script src="math_omml.js?v=26c"></script>
-  <script src="ooxml_tools.js?v=26c"></script>
-  <script src="visual_templates.js?v=26c"></script>
-  <script src="visual_catalog.js?v=26c"></script>
-  <script src="ppt_mac.js?v=26c"></script>
-  <script src="icons.js?v=26c"></script>
-  <script src="lang.js?v=26c"></script>
-  <script src="chart_editor.js?v=26c"></script>
-  <script src="kbach_textures.js?v=26c"></script>
-  <script src="ume_logos.js?v=26c"></script>
-  <script src="khmer_templates.js?v=26c"></script>
-  <link rel="stylesheet" href="taskpane.css?v=26c" />
+  <script>
+    (function () {
+      var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
+      document.write('<script src="' + src + '"><\/script>');
+    })();
+  </script>
+  <script src="math_omml.js?v=26d"></script>
+  <script src="ooxml_tools.js?v=26d"></script>
+  <script src="visual_templates.js?v=26d"></script>
+  <script src="visual_catalog.js?v=26d"></script>
+  <script src="ppt_mac.js?v=26d"></script>
+  <script src="icons.js?v=26d"></script>
+  <script src="lang.js?v=26d"></script>
+  <script src="chart_editor.js?v=26d"></script>
+  <script src="kbach_textures.js?v=26d"></script>
+  <script src="ume_logos.js?v=26d"></script>
+  <script src="khmer_templates.js?v=26d"></script>
+  <link rel="stylesheet" href="taskpane.css?v=26d" />
 </head>
 <body data-host="unknown">
   <header class="app-header">
@@ -450,7 +456,7 @@
     <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v26)</div>
   </footer>
 
-  <script src="taskpane.js?v=26c"></script>
+  <script src="taskpane.js?v=26d"></script>
 </body>
 </html>
 
