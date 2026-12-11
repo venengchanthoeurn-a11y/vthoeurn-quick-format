@@ -1530,39 +1530,33 @@ ${slideRelsXml}</Relationships>`;
     const pt = (v) => Math.round(v * 12700);
     let items = "";
     if (layoutNum === 6) {
-      // Page 1 Outer Cover: Official UME Soft Sky-Blue -> Royal-Blue Vertical Gradient + Lavender-Peach Right Gradient + Cyan Curve Ribbon
-      items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 386, 0, 209.3, 841.9, null, null, 0, null, null, 10, "t", [
-        [0, "#B3C7FA"], [48000, "#DBC5E2"], [100000, "#F4C9B0"]
-      ]);
+      // Page 1 Outer Cover: Official Solid UME Design (Deep Cobalt #31379B Left + Warm Peach #F5CCA8 Right + Bright Cyan #08C4FF Curve + Yellow #F0EC00 Bar)
+      items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 386, 0, 209.3, 841.9, "#F5CCA8", null, 0, null, null, 10, "t");
       const curveGeom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="1000" b="1000"/><a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="135" y="0"/></a:lnTo><a:cubicBezTo><a:pt x="620" y="180"/><a:pt x="980" y="420"/><a:pt x="960" y="640"/></a:cubicBezTo><a:cubicBezTo><a:pt x="945" y="810"/><a:pt x="760" y="940"/><a:pt x="515" y="1000"/></a:cubicBezTo><a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`;
-      items += makeWordShapeAnchor(idBase + 2, namePrefix + "CURVE_CYAN", 386, 0, 176, 841.9, null, null, 0, curveGeom, null, 20, "t", [
-        [0, "#9BC4FF"], [48000, "#56C2FB"], [100000, "#1AB2F5"]
-      ]);
-      items += makeWordShapeAnchor(idBase + 3, namePrefix + "NAVY_PANEL", 0, 0, 392, 841.9, null, null, 0, null, null, 30, "t", [
-        [0, "#9DC2FF"], [50000, "#7494DE"], [100000, "#394CA2"]
-      ]);
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "CURVE_CYAN", 386, 0, 176, 841.9, "#08C4FF", null, 0, curveGeom, null, 20, "t");
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "NAVY_PANEL", 0, 0, 392, 841.9, "#31379B", null, 0, null, null, 30, "t");
       items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_TOP", 210, 68, 96, 2.4, "#FFFFFF", null, 0, null, null, 40);
-      items += makeWordShapeAnchor(idBase + 5, namePrefix + "LINE_YELLOW", 0, 322, 392, 6.0, "#F2DD4C", null, 0, null, null, 50);
+      items += makeWordShapeAnchor(idBase + 5, namePrefix + "LINE_YELLOW", 0, 326, 392, 6.5, "#F0EC00", null, 0, null, null, 50);
 
-      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(136), pt(132), pt(116), pt(116), false);
-      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(456), pt(54), pt(78), pt(104), false);
+      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(136), pt(136), pt(118), pt(118), false);
+      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(456), pt(54), pt(76), pt(104), false);
 
       items += makeWordShapeAnchor(idBase + 12, namePrefix + "TXT_MOTTO", 116, 10, 270, 58, null, null, 0, null,
         makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 23, "#FFFFFF", false), 15, "center") +
         makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 23, "#FFFFFF", false), 0, "center"), 100);
-      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 6, 252, 380, 66, null, null, 0, null,
+      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 6, 256, 380, 66, null, null, 0, null,
         makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 26, "#FFFFFF", false), 20, "center") +
-        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 21, "#FFFFFF", false), 0, "center"), 110);
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្មនិងទេសចរណ៍", "Khmer OS Muol Light", 21, "#FFFFFF", false), 0, "center"), 110);
       items += makeWordShapeAnchor(idBase + 14, namePrefix + "TXT_TITLE", 6, 424, 380, 168, null, null, 0, null,
         makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 30, "#FFFFFF", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 22, "#FFFFFF", false), 60, "center") +
-        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ បើសិនមាន)", "Khmer OS Siemreap", 22, "#FFFFFF", false), 60, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរបើសិនមាន)", "Khmer OS Siemreap", 22, "#FFFFFF", false), 60, "center") +
         makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 32, "#FFFFFF", false), 0, "center"), 120);
       items += makeWordShapeAnchor(idBase + 15, namePrefix + "TXT_STUDENT", 14, 664, 368, 84, null, null, 0, null,
-        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 22, "#FFFFFF", false), 50, "left") +
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 22, "#FFFFFF", false), 50, "left") +
         makeWPara(makeWRun("និស្សិត...........................................", "Khmer OS Siemreap", 22, "#FFFFFF", false), 0, "left"), 130);
 
-      items += makeWordShapeAnchor(idBase + 16, namePrefix + "TXT_MOEYS", 392, 160, 200, 44, null, null, 0, null,
-        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 22, "#1A237E", false), 0, "center"), 140);
+      items += makeWordShapeAnchor(idBase + 16, namePrefix + "TXT_MOEYS", 392, 162, 200, 44, null, null, 0, null,
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 22, "#1F2A88", false), 0, "center"), 140);
       items += makeWordShapeAnchor(idBase + 17, namePrefix + "TXT_REPORT", 392, 338, 186, 102, null, null, 0, null,
         makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់ការ", "Khmer OS Muol Light", 20, "#FFFFFF", false), 15, "center") +
         makeWPara(makeWRun("សិក្សាថ្នាក់បរិញ្ញាបត្រជាន់ខ្ពស់", "Khmer OS Muol Light", 20, "#FFFFFF", false), 15, "center") +
@@ -1571,54 +1565,49 @@ ${slideRelsXml}</Relationships>`;
         makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 22, "#FFFFFF", false), 20, "center") +
         makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 160);
       items += makeWordShapeAnchor(idBase + 19, namePrefix + "TXT_ADVISOR", 392, 592, 170, 78, null, null, 0, null,
-        makeWPara(makeWRun("សាស្ត្រាចារ្យណែនាំ", "Khmer OS Muol Light", 22, "#1A237E", false), 40, "center") +
-        makeWPara(makeWRun("...................................", "Khmer OS Siemreap", 20, "#1A237E", false), 0, "center"), 170);
-      items += makeWordShapeAnchor(idBase + 20, namePrefix + "TXT_YEAR", 396, 754, 168, 68, null, null, 0, null,
+        makeWPara(makeWRun("សាស្ត្រាចារ្យណែនាំ", "Khmer OS Muol Light", 22, "#1F2A88", false), 40, "center") +
+        makeWPara(makeWRun("...................................", "Khmer OS Siemreap", 20, "#1F2A88", false), 0, "center"), 170);
+      items += makeWordShapeAnchor(idBase + 20, namePrefix + "TXT_YEAR", 388, 754, 156, 68, null, null, 0, null,
         makeWPara(makeWRun("ឆ្នាំសិក្សា", "Khmer OS Muol Light", 22, "#FFFFFF", false), 15, "center") +
-        makeWPara(makeWRun("២០.....-២០.....", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 180);
+        makeWPara(makeWRun("២០....-២០....", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 180);
     } else {
-      // Page 2 Inner Cover: Official UME Soft Sky-Blue Top -> Pure White Bottom Vertical Gradient + Blue-to-Crimson Major Box
-      items += makeWordShapeAnchor(idBase + 1, namePrefix + "WHITE_FRAME", 0, 0, 595.3, 841.9, null, null, 0, null, null, 10, "t", [
-        [0, "#9BC1FF"], [22000, "#CCE0FF"], [44000, "#F2F7FF"], [60000, "#FFFFFF"], [100000, "#FFFFFF"]
-      ]);
-      items += makeWordShapeAnchor(idBase + 2, namePrefix + "LINE_MOTTO", 244, 72, 108, 1.8, "#2B328C", null, 0, null, null, 20);
-      items += makeWordShapeAnchor(idBase + 3, namePrefix + "LINE_RED_L", 20, 322, 328, 3.2, "#C64463", null, 0, null, null, 30);
-      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_RED_R", 408, 244, 96, 2.4, "#C64463", null, 0, null, null, 40);
-      items += makeWordShapeAnchor(idBase + 5, namePrefix + "BOX_MAJOR", 374, 542, 182, 68, null, null, 0, null,
+      // Page 2 Inner Cover: Crisp Official Pure White A4 + Navy #2B3595 Text + Solid Red #D41B1E Bars + Solid Crimson #B80000 Major Box
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "LINE_MOTTO", 244, 72, 108, 1.8, "#2B3595", null, 0, null, null, 20);
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "LINE_RED_L", 22, 326, 328, 3.5, "#D41B1E", null, 0, null, null, 30);
+      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_RED_R", 412, 244, 88, 2.4, "#D41B1E", null, 0, null, null, 40);
+      items += makeWordShapeAnchor(idBase + 5, namePrefix + "BOX_MAJOR", 374, 542, 182, 68, "#B80000", null, 0, null,
         makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 22, "#FFFFFF", false), 15, "center") +
-        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 50, "ctr", [
-        [0, "#8AB4FF"], [45000, "#994C77"], [100000, "#B81D24"]
-      ]);
+        makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 50, "ctr");
 
-      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(122), pt(132), pt(116), pt(116), false);
-      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(414), pt(94), pt(82), pt(108), false);
+      items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(122), pt(136), pt(118), pt(118), false);
+      items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(418), pt(96), pt(78), pt(106), false);
 
       items += makeWordShapeAnchor(idBase + 12, namePrefix + "TXT_MOTTO", 136, 10, 324, 62, null, null, 0, null,
-        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 24, "#1E2E6E", false), 15, "center") +
-        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 24, "#1E2E6E", false), 0, "center"), 100);
-      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 10, 252, 352, 68, null, null, 0, null,
-        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 26, "#1E2E6E", false), 15, "center") +
-        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 21, "#1E2E6E", false), 0, "center"), 110);
+        makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 24, "#2B3595", false), 15, "center") +
+        makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 24, "#2B3595", false), 0, "center"), 100);
+      items += makeWordShapeAnchor(idBase + 13, namePrefix + "TXT_UNI", 10, 256, 352, 68, null, null, 0, null,
+        makeWPara(makeWRun("សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច", "Khmer OS Muol Light", 26, "#2B3595", false), 15, "center") +
+        makeWPara(makeWRun("មហាវិទ្យាល័យគ្រប់គ្រងពាណិជ្ជកម្ម និងទេសចរណ៍", "Khmer OS Muol Light", 21, "#2B3595", false), 0, "center"), 110);
       items += makeWordShapeAnchor(idBase + 14, namePrefix + "TXT_MOEYS", 344, 206, 226, 38, null, null, 0, null,
-        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 22, "#1A237E", false), 0, "center"), 120);
+        makeWPara(makeWRun("ក្រសួងអប់រំ យុវជន និងកីឡា", "Khmer OS Muol Light", 22, "#2B3595", false), 0, "center"), 120);
       items += makeWordShapeAnchor(idBase + 15, namePrefix + "TXT_REPORT", 342, 354, 230, 72, null, null, 0, null,
-        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់ការ", "Khmer OS Muol Light", 21, "#1E2E6E", false), 15, "center") +
-        makeWPara(makeWRun("សិក្សាថ្នាក់បរិញ្ញាបត្រជាន់ខ្ពស់", "Khmer OS Muol Light", 21, "#1E2E6E", false), 0, "center"), 130);
+        makeWPara(makeWRun("របាយការណ៍ស្រាវជ្រាវបញ្ចប់ការ", "Khmer OS Muol Light", 21, "#2B3595", false), 15, "center") +
+        makeWPara(makeWRun("សិក្សាថ្នាក់បរិញ្ញាបត្រជាន់ខ្ពស់", "Khmer OS Muol Light", 21, "#2B3595", false), 0, "center"), 130);
       items += makeWordShapeAnchor(idBase + 16, namePrefix + "TXT_TITLE", 18, 428, 560, 118, null, null, 0, null,
-        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 30, "#1E2E6E", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 22, "#1E2E6E", false), 55, "center") +
-        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ)", "Khmer OS Siemreap", 22, "#1E2E6E", false), 55, "center") +
-        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 32, "#1E2E6E", false), 0, "center"), 140);
+        makeWPara(makeWRun("ចំណងជើងប្រធានបទ ", "Khmer OS Muol Light", 30, "#2B3595", false) + makeWRun("(Khmer OS Muol Light=16)", "Khmer OS Siemreap", 22, "#2B3595", false), 55, "center") +
+        makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ)", "Khmer OS Siemreap", 22, "#2B3595", false), 55, "center") +
+        makeWPara(makeWRun("(Times New Roman = 16)", "Times New Roman", 32, "#2B3595", false), 0, "center"), 140);
       items += makeWordShapeAnchor(idBase + 17, namePrefix + "TXT_STUDENT", 14, 624, 350, 88, null, null, 0, null,
-        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 22, "#1E293B", false), 50, "left") +
-        makeWPara(makeWRun("និស្សិត.................. (Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 22, "#1E293B", false), 0, "left"), 150);
+        makeWPara(makeWRun("រៀបរៀង និងចងក្រងដោយ (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 22, "#1E293B", false), 50, "left") +
+        makeWPara(makeWRun("និស្សិត.................. (Khmer OS Siemreap =12)", "Khmer OS Siemreap", 22, "#1E293B", false), 0, "left"), 150);
       items += makeWordShapeAnchor(idBase + 18, namePrefix + "TXT_ADVISOR", 364, 634, 214, 120, null, null, 0, null,
         makeWPara(makeWRun("សាស្ត្រាចារ្យដឹកនាំ", "Khmer OS Siemreap", 24, "#1E293B", false), 15, "center") +
-        makeWPara(makeWRun("(Khmer OS Siemreap = 12)", "Khmer OS Siemreap", 20, "#334155", false), 35, "center") +
+        makeWPara(makeWRun("(Khmer OS Siemreap =12)", "Khmer OS Siemreap", 20, "#334155", false), 35, "center") +
         makeWPara(makeWRun("ឈ្មោះសាស្ត្រាចារ្យ", "Khmer OS Muol Light", 22, "#1E293B", false), 15, "center") +
-        makeWPara(makeWRun("(Khmer OS Muol Light = 11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 160);
+        makeWPara(makeWRun("(Khmer OS Muol Light=11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 160);
       items += makeWordShapeAnchor(idBase + 19, namePrefix + "TXT_YEAR", 136, 754, 324, 68, null, null, 0, null,
-        makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២៣-២០២៦", "Khmer OS Muol Light", 22, "#1E293B", false), 15, "center") +
-        makeWPara(makeWRun("(Khmer OS Muol Light = 11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 170);
+        makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២៣-២០២៦", "Khmer OS Muol Light", 22, "#000000", false), 15, "center") +
+        makeWPara(makeWRun("(Khmer OS Muol Light=11)", "Khmer OS Siemreap", 19, "#334155", false), 0, "center"), 170);
     }
     return items;
   }
@@ -2041,7 +2030,52 @@ ${slideRelsXml}</Relationships>`;
     return buildCoverBookWordOoxml(spec, wrapInSdt, forceUniversalA4);
   }
 
-  async function applyCoverPackageInWord(context, spec, wrapInSdt) {
+  function buildSplitCoverFlatOpcs(spec, state) {
+    // Returns strictly single-page OOXML payloads (ZERO internal <w:sectPr>!) so Mac Word NEVER collapses or overlaps Page 1 & Page 2!
+    if (spec.ly === 8) {
+      return {
+        isTwoPage: true,
+        p1Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false),
+        p2Ooxml: wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false)
+      };
+    }
+    if (spec.ly === 7) {
+      const freshP2 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false);
+      if (state && state.p1Xml) {
+        return {
+          isTwoPage: true,
+          p1Ooxml: wrapUmeCoverFlatOpc(state.p1Xml, spec, null, false),
+          p2Ooxml: freshP2
+        };
+      }
+      if (state && state.otherP1Xml) {
+        return {
+          isTwoPage: true,
+          p1Ooxml: wrapUmeCoverFlatOpc(state.otherP1Xml, spec, state.extraMedia, false),
+          p2Ooxml: freshP2
+        };
+      }
+      return { isTwoPage: false, p1Ooxml: freshP2, p2Ooxml: null };
+    }
+    if (spec.ly === 6) {
+      const freshP1 = wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false);
+      if (state && state.p2Xml) {
+        return {
+          isTwoPage: true,
+          p1Ooxml: freshP1,
+          p2Ooxml: wrapUmeCoverFlatOpc(state.p2Xml, spec, null, false)
+        };
+      }
+      return { isTwoPage: false, p1Ooxml: freshP1, p2Ooxml: null };
+    }
+    return {
+      isTwoPage: false,
+      p1Ooxml: buildCoverBookWordOoxml(spec, false, false),
+      p2Ooxml: null
+    };
+  }
+
+  async function applyCoverPackageInWord(context, spec, _wrapInSdt) {
     // 1. Always switch paper size to exact ISO A4 (210x297mm / 8.27x11.69in) first!
     await enforceA4PaperAllSections(context);
 
@@ -2053,13 +2087,11 @@ ${slideRelsXml}</Relationships>`;
     const fullOx = bodyRangeAll.getOoxml();
     await context.sync();
 
-    // Scan whole document first to detect if it contains ONLY cover page(s) (whether 1 section or 2 cover sections!)
     const fullState = extractExistingCoverStateFromSec0(fullOx.value);
     const sec0Ox = sections.items[0].body.getOoxml();
     await context.sync();
     const sec0State = extractExistingCoverStateFromSec0(sec0Ox.value);
 
-    // Merge cover state across Section 1 & Section 2 (in case P1 is in Sec 1 and P2 is in Sec 2!)
     const state = {
       p1Xml: fullState.p1Xml || sec0State.p1Xml,
       p2Xml: fullState.p2Xml || sec0State.p2Xml,
@@ -2069,62 +2101,102 @@ ${slideRelsXml}</Relationships>`;
       hasNonCoverContent: fullState.hasNonCoverContent
     };
 
+    const split = buildSplitCoverFlatOpcs(spec, state);
     const onlyCoversInDoc = !fullState.hasNonCoverContent;
-    const targetFlatOpc = buildTargetCoverFlatOpc(spec, state, false, onlyCoversInDoc);
 
     if (onlyCoversInDoc) {
-      // Document is blank or contains ONLY cover page(s) -> clean atomic replace!
-      // Cover 1 (Section 1) + Next-Page A4 Section Break + Cover 2 (Section 2) -> ZERO blank Page 1, ZERO overlap on Mac!
-      bodyRangeAll.insertOoxml(targetFlatOpc, Word.InsertLocation.replace);
+      // Document is blank or contains ONLY cover page(s):
+      // Clear body cleanly -> Insert Page 1 into Section 1 -> Native Word sectionNext break -> Insert Page 2 into Section 2!
+      // ZERO internal <w:sectPr> inside insertOoxml => 100% IMPOSSIBLE for Mac Word to overlap Page 1 & Page 2 or create a blank Page 1!
+      context.document.body.clear();
       await context.sync();
-    } else if (!sec0State.hasNonCoverContent && sections.items.length >= 2) {
-      // Section 1 has only Cover (and Section 2 might be Cover 2 or Thesis text!)
-      // Check if Section 2 is ALSO a cover-only section
-      const sec1Ox = sections.items[1].body.getOoxml();
-      await context.sync();
-      const sec1State = extractExistingCoverStateFromSec0(sec1Ox.value);
 
-      if (!sec1State.hasNonCoverContent && sec1State.hasAnyCover && sections.items.length >= 3) {
-        // Section 1 = Cover 1, Section 2 = Cover 2, Section 3+ = Thesis! Replace Sec 1 & Sec 2 individually!
-        if (spec.ly === 8) {
-          sections.items[0].body.insertOoxml(wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false), Word.InsertLocation.replace);
-          sections.items[1].body.insertOoxml(wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false), Word.InsertLocation.replace);
-        } else if (spec.ly === 7) {
-          sections.items[1].body.insertOoxml(wrapUmeCoverFlatOpc(buildUmePageBlockXml(7, false), spec, null, false), Word.InsertLocation.replace);
-        } else if (spec.ly === 6) {
-          sections.items[0].body.insertOoxml(wrapUmeCoverFlatOpc(buildUmePageBlockXml(6, false), spec, null, false), Word.InsertLocation.replace);
-        } else {
-          sections.items[0].body.insertOoxml(buildCoverBookWordOoxml(spec, false, false), Word.InsertLocation.replace);
-        }
+      if (split.isTwoPage) {
+        context.document.body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
         await context.sync();
+
+        context.document.body.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.end);
+        await context.sync();
+
+        sections.load("items");
+        await context.sync();
+
+        if (sections.items.length >= 2) {
+          try {
+            const h2 = sections.items[1].getHeader(Word.HeaderFooterType.primary);
+            const f2 = sections.items[1].getFooter(Word.HeaderFooterType.primary);
+            if (h2 && "linkToPrevious" in h2) h2.linkToPrevious = false;
+            if (f2 && "linkToPrevious" in f2) f2.linkToPrevious = false;
+            sections.items[0].getHeader(Word.HeaderFooterType.primary).clear();
+            sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
+            h2.clear();
+            f2.clear();
+            await context.sync();
+          } catch (e) { /* ignore header/footer unlink fallback */ }
+
+          sections.items[1].body.insertOoxml(split.p2Ooxml, Word.InsertLocation.replace);
+          await context.sync();
+        }
       } else {
-        // Section 1 = Cover only, Section 2+ = Thesis text
-        sections.items[0].body.insertOoxml(buildTargetCoverFlatOpc(spec, state, false, false), Word.InsertLocation.replace);
+        context.document.body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
         await context.sync();
       }
     } else {
-      // Section 1 has thesis text: insert Next-Page section break at top, unlink Sec 2 header/footer, insert Cover in Sec 1!
-      const topRange = context.document.body.getRange(Word.RangeLocation.start);
-      topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
-      await context.sync();
+      // Document ALREADY has thesis content -> ensure exact leading cover section(s) via native insertBreak(sectionNext), then fill each cover section individually!
+      let coverSecCount = 0;
+      if (!sec0State.hasNonCoverContent && sections.items.length >= 2) {
+        coverSecCount = 1;
+        if (sections.items.length >= 3) {
+          const sec1Ox = sections.items[1].body.getOoxml();
+          await context.sync();
+          const sec1State = extractExistingCoverStateFromSec0(sec1Ox.value);
+          if (!sec1State.hasNonCoverContent && sec1State.hasAnyCover) {
+            coverSecCount = 2;
+          }
+        }
+      }
+
+      const needSecs = split.isTwoPage ? 2 : 1;
+      while (coverSecCount < needSecs) {
+        const topRange = context.document.body.getRange(Word.RangeLocation.start);
+        topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
+        await context.sync();
+        coverSecCount++;
+      }
 
       sections.load("items");
       await context.sync();
 
+      // Unlink first thesis section header/footer from cover sections and keep cover headers/footers blank
       try {
-        if (sections.items.length >= 2) {
-          const f2 = sections.items[1].getFooter(Word.HeaderFooterType.primary);
-          const h2 = sections.items[1].getHeader(Word.HeaderFooterType.primary);
-          if (f2 && "linkToPrevious" in f2) f2.linkToPrevious = false;
-          if (h2 && "linkToPrevious" in h2) h2.linkToPrevious = false;
-          sections.items[0].getFooter(Word.HeaderFooterType.primary).clear();
-          sections.items[0].getHeader(Word.HeaderFooterType.primary).clear();
-          await context.sync();
+        if (sections.items.length > coverSecCount) {
+          const fTh = sections.items[coverSecCount].getFooter(Word.HeaderFooterType.primary);
+          const hTh = sections.items[coverSecCount].getHeader(Word.HeaderFooterType.primary);
+          if (fTh && "linkToPrevious" in fTh) fTh.linkToPrevious = false;
+          if (hTh && "linkToPrevious" in hTh) hTh.linkToPrevious = false;
         }
+        for (let ci = 0; ci < coverSecCount && ci < sections.items.length; ci++) {
+          if (ci > 0) {
+            const hc = sections.items[ci].getHeader(Word.HeaderFooterType.primary);
+            const fc = sections.items[ci].getFooter(Word.HeaderFooterType.primary);
+            if (hc && "linkToPrevious" in hc) hc.linkToPrevious = false;
+            if (fc && "linkToPrevious" in fc) fc.linkToPrevious = false;
+          }
+          sections.items[ci].getHeader(Word.HeaderFooterType.primary).clear();
+          sections.items[ci].getFooter(Word.HeaderFooterType.primary).clear();
+        }
+        await context.sync();
       } catch (secErr) { /* continue even if unlink unsupported */ }
 
-      sections.items[0].body.insertOoxml(buildTargetCoverFlatOpc(spec, state, false, false), Word.InsertLocation.replace);
-      await context.sync();
+      if (split.isTwoPage && sections.items.length >= 2) {
+        sections.items[0].body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
+        await context.sync();
+        sections.items[1].body.insertOoxml(split.p2Ooxml, Word.InsertLocation.replace);
+        await context.sync();
+      } else {
+        sections.items[0].body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
+        await context.sync();
+      }
     }
 
     // Re-confirm exact ISO A4 (210x297mm / 8.27x11.69in) across ALL sections after insertion!
@@ -2168,6 +2240,6 @@ ${slideRelsXml}</Relationships>`;
     buildCoverBookWordOoxml,
     insertSlideThemeMac,
     insertCoverBookMac,
-    _coverTest: { extractExistingCoverStateFromSec0, buildTargetCoverFlatOpc, COVER_BY_ID }
+    _coverTest: { extractExistingCoverStateFromSec0, buildTargetCoverFlatOpc, buildSplitCoverFlatOpcs, COVER_BY_ID }
   };
 })(window);
