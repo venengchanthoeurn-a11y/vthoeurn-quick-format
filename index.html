@@ -6,77 +6,92 @@
   <title>V-thoeurn (Quick Format) — ដំឡើងងាយស្រួល MacBook &amp; Windows</title>
   <style>
     * { box-sizing: border-box; }
-    body { font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 780px; margin: 28px auto; padding: 16px; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
+    body { font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; max-width: 840px; margin: 28px auto; padding: 16px; background: #f1f5f9; color: #0f172a; line-height: 1.55; }
     .hero { background: linear-gradient(135deg, #13315e, #1b4a8b); color: #fff; border-radius: 14px; padding: 22px 24px; margin-bottom: 18px; box-shadow: 0 6px 20px rgba(19, 49, 94, 0.2); }
     .hero h1 { margin: 0 0 6px; font-size: 22px; }
     .hero p { margin: 0; opacity: 0.92; font-size: 13.5px; }
     .badge { display: inline-block; background: rgba(255,255,255,0.2); padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-left: 6px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 16px; }
+    .badge-ok { background: #10b981; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; }
     .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid #dce3ee; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.05); }
     .card h2 { margin: 0 0 10px; font-size: 16px; color: #1b4a8b; }
-    .cmd-box { background: #0f172a; color: #e2e8f0; padding: 11px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; margin: 10px 0; }
-    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 10px 14px; font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; width: 100%; margin-top: 6px; }
+    .cmd-box { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 8px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11.5px; word-break: break-all; margin: 8px 0; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: none; border-radius: 8px; padding: 9px 14px; font-family: inherit; font-size: 12.5px; font-weight: 700; cursor: pointer; text-decoration: none; width: 100%; margin-top: 4px; }
     .btn-primary { background: #1b4a8b; color: #fff; }
     .btn-primary:hover { background: #14396b; }
     .btn-accent { background: #0e7c66; color: #fff; }
     .btn-accent:hover { background: #0a5e4d; }
+    .btn-dark { background: #334155; color: #fff; }
+    .btn-dark:hover { background: #1e293b; }
     .btn-outline { background: #eff4fb; color: #1b4a8b; border: 1px solid #c4d6ef; }
-    .steps { padding-left: 20px; margin: 10px 0; font-size: 13px; }
+    .steps { padding-left: 20px; margin: 10px 0; font-size: 12.5px; }
     .steps li { margin-bottom: 5px; }
+    .sub-lbl { font-size: 12px; font-weight: 700; color: #334155; margin: 10px 0 4px; }
     .meta { margin-top: 16px; font-size: 12px; color: #64748b; text-align: center; }
     .meta a { color: #1b4a8b; }
   </style>
 </head>
 <body>
   <div class="hero">
-    <h1>V-thoeurn (Quick Format) <span class="badge">v26</span></h1>
-    <p><strong>Format Thesis ស្វ័យប្រវត្តិ (Auto)</strong> • គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ <strong>១០០ ម៉ូដ</strong> • គម្រប Coverbook <strong>៧៣ ម៉ូដ</strong> (គម្រប UME Page 1 + Page 2) • Visual Pro <strong>២១២ ម៉ូដ</strong> • Auto-Update រហូត</p>
+    <h1>V-thoeurn (Quick Format) <span class="badge">v26</span> <span class="badge badge-ok">Offline 100% + Auto-Sync</span></h1>
+    <p><strong>Format Thesis ស្វ័យប្រវត្តិ (Auto)</strong> • ទម្រង់ផ្លូវការ UME (i..viii) • គម្រប Coverbook <strong>៧៣ ម៉ូដ</strong> • គំរូ Slide ហូល &amp; ក្បាច់ខ្មែរ <strong>១០០ ម៉ូដ</strong> • Visual Pro <strong>២១២ ម៉ូដ</strong></p>
   </div>
 
   <div class="grid">
     <div class="card">
-      <h2>🍎 ដំឡើងលើ MacBook (ងាយស្រួល ១០ វិនាទី)</h2>
-      <p style="font-size:12.5px;margin:0 0 8px;"><strong>វិធីទី ១ (ណែនាំ — មិនបាច់ទាញយក ZIP ទេ!)៖</strong></p>
+      <h2>🍎 ដំឡើងលើ MacBook (Offline 100% + Auto-Sync)</h2>
+      <div class="sub-lbl">វិធីទី ១ (Terminal ១ បន្ទាត់ — ណែនាំ)៖</div>
       <div class="cmd-box" id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh | bash</div>
-      <button class="btn btn-primary" id="copyBtn" onclick="copyMacCmd()">📋 Copy កូដដំឡើង MacBook</button>
+      <button class="btn btn-primary" id="copyMacBtn" onclick="copyText('macCmd','copyMacBtn','📋 Copy កូដដំឡើង MacBook')">📋 Copy កូដដំឡើង MacBook</button>
       <ol class="steps">
         <li>ចុច <strong>⌘ + Space</strong> វាយ <strong>Terminal</strong> រួចចុច <strong>Enter</strong></li>
-        <li>ចុច <strong>⌘ + V</strong> (Paste) រួចចុច <strong>Enter</strong> — ដំឡើងតែម្តងគត់</li>
-        <li>ក្នុង <strong>Word / PowerPoint</strong> (លើកដំបូងតែម្តង)៖ ចុច <strong>Add-ins</strong> លើ Home Tab (ឬ Insert → Add-ins → My Add-ins) → ចុច <strong>V-thoeurn (Quick Format)</strong> → នឹងលោតជាប់លើ Home Tab និង Auto-Update រហូត!</li>
+        <li>ចុច <strong>⌘ + V</strong> (Paste) រួចចុច <strong>Enter</strong> (បញ្ចូល Password ម៉ាស៊ីន ១ ដង សម្រាប់ម៉ូដ Offline)</li>
+        <li>បើក <strong>Word / PowerPoint</strong> → បិទ Wi-Fi ក៏ប្រើបាន ១០០% ហើយ Auto-Sync ស្វ័យប្រវត្តិពេលមានអ៊ីនធឺណិត!</li>
       </ol>
       <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
-      <p style="font-size:12.5px;margin:0 0 6px;"><strong>វិធីទី ២ (ទាញយក ZIP ដូច Windows)៖</strong></p>
+      <div class="sub-lbl">វិធីទី ២ (ទាញយក ZIP)៖</div>
       <a class="btn btn-outline" href="./VthoeurnQuickFormatMac.zip">⬇️ ទាញយក VthoeurnQuickFormatMac.zip</a>
-      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដង (ឬ Right-Click → Open) លើ <code>Install-Mac.command</code></p>
+      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដងលើ <code>Install-Mac.command</code></p>
     </div>
 
     <div class="card">
-      <h2>🪟 ដំឡើងលើ Windows (Word &amp; PowerPoint)</h2>
-      <p style="font-size:12.5px;margin:0 0 10px;">ដំឡើងម្តងបានទាំង Microsoft Word និង PowerPoint ព្រមទាំង Auto-Update ស្វ័យប្រវត្តិ៖</p>
-      <a class="btn btn-accent" href="./VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
+      <h2>🪟 ដំឡើងលើ Windows (Offline 100% + Auto-Update)</h2>
+      <div class="sub-lbl">វិធីទី ១ — Windows PowerShell / Terminal (មានស្រាប់លើ Windows)៖</div>
+      <div class="cmd-box" id="winPsCmd">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex</div>
+      <button class="btn btn-accent" id="copyWinPsBtn" onclick="copyText('winPsCmd','copyWinPsBtn','📋 Copy កូដ PowerShell (Windows)')">📋 Copy កូដ PowerShell (Windows)</button>
+
+      <div class="sub-lbl">វិធីទី ២ — Git Bash / Bash on Windows៖</div>
+      <div class="cmd-box" id="winBashCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash</div>
+      <button class="btn btn-dark" id="copyWinBashBtn" onclick="copyText('winBashCmd','copyWinBashBtn','📋 Copy កូដ Bash (Git Bash)')">📋 Copy កូដ Bash (Git Bash)</button>
+
       <ol class="steps">
-        <li>ពន្លាឯកសារ <strong>VthoeurnQuickFormatWindows.zip</strong></li>
-        <li>ចុចពីរដងលើ <strong>Install-Vthoeurn-Windows.bat</strong></li>
+        <li>បើក <strong>Windows Terminal / PowerShell</strong> (ឬ <strong>Git Bash</strong>)</li>
+        <li>Paste កូដខាងលើ រួចចុច <strong>Enter</strong> (មិនត្រូវការសិទ្ធិ Admin ទេ)</li>
         <li>បើក <strong>Word</strong> ឬ <strong>PowerPoint</strong> → ចុច Tab <strong>V-thoeurn (Quick Format)</strong></li>
       </ol>
+      <hr style="border:none;border-top:1px solid #e2e8f0;margin:12px 0;" />
+      <div class="sub-lbl">វិធីទី ៣ (ទាញយក ZIP)៖</div>
+      <a class="btn btn-outline" href="./VthoeurnQuickFormatWindows.zip">⬇️ ទាញយក VthoeurnQuickFormatWindows.zip</a>
+      <p style="font-size:11.5px;color:#64748b;margin:6px 0 0;">ពន្លា ZIP រួចចុចពីរដងលើ <code>Install-Vthoeurn-Windows.bat</code></p>
     </div>
   </div>
 
   <div class="meta">
     Version <code>v26</code> •
     <a href="./version.json">version.json</a> •
-    <a href="./mac/manifest.xml">Mac manifest.xml</a> •
-    <a href="./win/QuickFormatWordAddin_v26.dll">Word DLL</a> •
-    <a href="./win/VthoeurnPptAddin_v26.dll">PowerPoint DLL</a>
+    <a href="./mac/manifest-offline.xml">Mac Offline Manifest</a> •
+    <a href="./win/install-win.ps1">install-win.ps1</a> •
+    <a href="./win/install-win.sh">install-win.sh</a> •
+    <a href="./win/QuickFormatWordAddin_v26.dll">Word DLL</a>
   </div>
 
   <script>
-    function copyMacCmd() {
-      var txt = document.getElementById("macCmd").textContent;
+    function copyText(elId, btnId, origLabel) {
+      var txt = document.getElementById(elId).textContent;
       navigator.clipboard.writeText(txt).then(function () {
-        var b = document.getElementById("copyBtn");
+        var b = document.getElementById(btnId);
         b.textContent = "✓ បាន Copy រួចរាល់! សូម Paste ក្នុង Terminal";
-        setTimeout(function () { b.textContent = "📋 Copy កូដដំឡើង MacBook"; }, 3000);
+        setTimeout(function () { b.textContent = origLabel; }, 3000);
       });
     }
   </script>

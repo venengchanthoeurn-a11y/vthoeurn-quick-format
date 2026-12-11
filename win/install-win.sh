@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# V-thoeurn (Quick Format) — Windows Installer via Git Bash / MSYS2 / WSL
+# Usage: curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash
+
+set -euo pipefail
+
+PS_URL="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1"
+PS_BIN=""
+
+if command -v powershell.exe >/dev/null 2>&1; then
+  PS_BIN="powershell.exe"
+elif [ -x "/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe" ]; then
+  PS_BIN="/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+elif [ -x "/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe" ]; then
+  PS_BIN="/mnt/c/Windows/System32/WindowsPowerShell/v1.0/powershell.exe"
+else
+  echo "ERROR: powershell.exe not found. Please run this command inside Windows (Git Bash / PowerShell / WSL)."
+  exit 1
+fi
+
+TMP_PS1="$(mktemp "${TMPDIR:-/tmp}/vthoeurn-install-win.XXXXXX.ps1")"
+trap 'rm -f "$TMP_PS1" 2>/dev/null || true' EXIT
+
+echo "• Downloading Windows PowerShell installer..."
+curl -fsSL "$PS_URL?t=$(date +%s)" -o "$TMP_PS1"
+
+WIN_PS1="$TMP_PS1"
+if command -v cygpath >/dev/null 2>&1; then
+  WIN_PS1="$(cygpath -w "$TMP_PS1")"
+elif command -v wslpath >/dev/null 2>&1; then
+  WIN_PS1="$(wslpath -w "$TMP_PS1")"
+fi
+
+"$PS_BIN" -NoProfile -ExecutionPolicy Bypass -File "$WIN_PS1"
