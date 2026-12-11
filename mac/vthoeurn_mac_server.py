@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-V-thoeurn (Quick Format) — MacBook Local Offline HTTPS Server & Auto-Sync Engine
+E.C.THOEURN-Q-FORMAT — MacBook Local Offline HTTPS Server & Auto-Sync Engine
 Runs strictly on 127.0.0.1:47821 (loopback only) via macOS LaunchAgent.
 - 100% Offline Ready: serves taskpane, templates, logos & bundled Microsoft office.js locally.
 - Auto-Sync: when online, checks GitHub Pages version.json on startup, every 30 min, or on /api/sync,

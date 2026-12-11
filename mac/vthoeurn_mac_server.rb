@@ -1,5 +1,5 @@
 #!/usr/bin/ruby
-# V-thoeurn (Quick Format) — Zero-Dependency macOS Ruby Fallback Local HTTPS Server & Auto-Sync
+# E.C.THOEURN-Q-FORMAT — Zero-Dependency macOS Ruby Fallback Local HTTPS Server & Auto-Sync
 # Uses ONLY macOS built-in /usr/bin/ruby (socket + openssl + json + curl) so it works on brand-new Macs without Xcode CLT.
 
 require 'socket'

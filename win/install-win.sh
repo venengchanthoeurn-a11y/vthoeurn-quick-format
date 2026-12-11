@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V-thoeurn (Quick Format) — Windows Installer via Git Bash / MSYS2 / WSL
+# E.C.THOEURN-Q-FORMAT — Windows Installer via Git Bash / MSYS2 / WSL
 # Usage: curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash
 
 set -euo pipefail

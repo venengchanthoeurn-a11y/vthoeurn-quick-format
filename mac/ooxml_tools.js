@@ -853,7 +853,7 @@
           </w:p>
           <w:sdt>
             <w:sdtPr>
-              <w:alias w:val="V-thoeurn TOC"/>
+              <w:alias w:val="E.C.THOEURN-Q-FORMAT TOC"/>
               <w:tag w:val="VTHOEURN_TOC"/>
               <w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj>
             </w:sdtPr>
@@ -2555,7 +2555,7 @@
 
   function buildThesisTocSdtXml(entries, pageNumMode, resolvedPageMap) {
     const rows = buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap);
-    return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:alias w:val="មាតិកា (V-thoeurn Auto TOC)"/><w:tag w:val="VTHOEURN_THESIS_TOC"/></w:sdtPr><w:sdtContent>${rows}</w:sdtContent></w:sdt>`;
+    return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:alias w:val="មាតិកា (E.C.THOEURN-Q-FORMAT Auto TOC)"/><w:tag w:val="VTHOEURN_THESIS_TOC"/></w:sdtPr><w:sdtContent>${rows}</w:sdtContent></w:sdt>`;
   }
 
   function buildThesisTocFlatOpc(entries, pageNumMode, resolvedPageMap) {

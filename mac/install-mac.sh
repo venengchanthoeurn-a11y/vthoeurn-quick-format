@@ -1,6 +1,6 @@
 #!/bin/bash
 
-# V-thoeurn (Quick Format) — MacBook Offline + Auto-Sync One-Time Installer
+# E.C.THOEURN-Q-FORMAT — MacBook Offline + Auto-Sync One-Time Installer
 # Works 100% OFFLINE via local HTTPS LaunchAgent (https://localhost:47821) + Auto-Syncs from GitHub Pages whenever online!
 # Pass --cloud to install Cloud-only mode (zero password prompt, requires Internet).
 
@@ -32,7 +32,7 @@ if [ "${1:-}" = "--cloud" ]; then
 fi
 
 echo "============================================================"
-echo "  V-thoeurn (Quick Format) — MacBook Installer (v26)"
+echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v27)"
 echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""
@@ -126,7 +126,7 @@ x509_extensions = v3_req
 
 [dn]
 CN = localhost
-O = V-thoeurn Quick Format Local
+O = E.C.THOEURN-Q-FORMAT Local
 
 [v3_req]
 basicConstraints = critical, CA:TRUE
@@ -278,7 +278,7 @@ install_into_wef() {
   if mkdir -p "$wef_dir" 2>/dev/null && cp -f "$TMP_MANIFEST" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
     chmod 644 "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
     xattr -c "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
-    echo "✓ បានដំឡើង V-thoeurn Add-in ចូល Microsoft $app_name ជោគជ័យ!"
+    echo "✓ បានដំឡើង E.C.THOEURN-Q-FORMAT Add-in ចូល Microsoft $app_name ជោគជ័យ!"
     INSTALLED_COUNT=$((INSTALLED_COUNT + 1))
   else
     if [ -d "$container_dir" ]; then
@@ -302,20 +302,20 @@ echo ""
 if [ "$INSTALLED_COUNT" -gt 0 ]; then
   echo "============================================================"
   if [ "$OFFLINE_READY" -eq 1 ]; then
-    echo "🎉 ដំឡើង V-thoeurn Mac Offline + Auto-Sync ជោគជ័យ ១០០%!"
+    echo "🎉 ដំឡើង E.C.THOEURN-Q-FORMAT Mac Offline + Auto-Sync ជោគជ័យ ១០០%!"
     echo "   • បិទ Wi-Fi ក៏នៅតែប្រើបានពេញលេញ (100% Offline Ready)"
     echo "   • ពេលមានអ៊ីនធឺណិត វា Auto-Sync ទាញយក Update ថ្មីស្វ័យប្រវត្តិ"
   else
-    echo "🎉 ដំឡើង V-thoeurn (Quick Format) ជោគជ័យ ១០០%!"
+    echo "🎉 ដំឡើង E.C.THOEURN-Q-FORMAT ជោគជ័យ ១០០%!"
   fi
   echo "   • សូមបើក Microsoft Word ឬ PowerPoint ឡើងវិញ"
-  echo "   • ចុចប៊ូតុង «V-thoeurn» នៅលើផ្ទាំង Home ឬ Insert -> My Add-ins"
+  echo "   • ចុចប៊ូតុង «E.C.THOEURN-Q-FORMAT» នៅលើផ្ទាំង Home ឬ Insert -> My Add-ins"
   echo "============================================================"
   if command -v osascript >/dev/null 2>&1; then
     if [ "$OFFLINE_READY" -eq 1 ]; then
-      osascript -e 'display dialog "ដំឡើង V-thoeurn (Mac Offline + Auto-Sync v26) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "V-thoeurn Quick Format" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT (Mac Offline + Auto-Sync v27) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     else
-      osascript -e 'display dialog "ដំឡើង V-thoeurn (Quick Format) ជោគជ័យ!\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "V-thoeurn Quick Format" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT ជោគជ័យ!\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     fi
   fi
 else

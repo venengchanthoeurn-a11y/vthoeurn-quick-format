@@ -1,4 +1,4 @@
-﻿# V-thoeurn (Quick Format) — Windows 1-Line Terminal Installer (PowerShell / Git Bash)
+﻿# E.C.THOEURN-Q-FORMAT — Windows 1-Line Terminal Installer (PowerShell / Git Bash)
 # Usage (PowerShell): irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex
 # Usage (Git Bash):   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash
 # Installs latest Word & PowerPoint Add-ins into %LOCALAPPDATA%\VthoeurnQuickFormat (No Admin required, 100% Offline Ready!)
@@ -12,7 +12,7 @@ $installDir = Join-Path $env:LOCALAPPDATA "VthoeurnQuickFormat"
 New-Item -Path $installDir -ItemType Directory -Force | Out-Null
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  V-thoeurn (Quick Format) — Windows Terminal Installer" -ForegroundColor Cyan
+Write-Host "  E.C.THOEURN-Q-FORMAT — Windows Terminal Installer" -ForegroundColor Cyan
 Write-Host "  Word & PowerPoint • Offline 100% + Auto-Update (No Admin)" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -20,7 +20,7 @@ Write-Host ""
 $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 Write-Host "[1/3] Fetching latest version metadata from GitHub Pages..." -ForegroundColor Yellow
 $meta = Invoke-RestMethod -Uri "$remoteBase/version.json?t=$ts" -TimeoutSec 25
-$ver = if ($meta.version) { $meta.version } else { 26 }
+$ver = if ($meta.version) { $meta.version } else { 27 }
 $wordDllName = if ($meta.wordDll) { $meta.wordDll } else { "QuickFormatWordAddin_v$ver.dll" }
 $wordUrl     = if ($meta.wordUrl) { $meta.wordUrl } else { "$remoteBase/win/$wordDllName" }
 $wordSha     = if ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }
@@ -151,12 +151,12 @@ function Register-ComAddin {
 $wordDllPath = Download-AddinDll -Url $wordUrl -FileName $wordDllName -ExpectedSha $wordSha -Label "Word Add-in"
 $pptDllPath  = Download-AddinDll -Url $pptUrl  -FileName $pptDllName  -ExpectedSha $pptSha  -Label "PowerPoint Add-in"
 
-Register-ComAddin -DllPath $wordDllPath -Clsid "{7A4E9C21-5F8B-4D3A-9E12-6C3B8A9F4D10}" -ProgId "QuickFormatWordAddin.Connect" -OfficeAppName "Word" -Description "V-thoeurn (Quick Format) Add-in for Microsoft Word" -FriendlyName "V-thoeurn (Quick Format)"
-Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA05E21}" -ProgId "VthoeurnPptAddin.Connect" -OfficeAppName "PowerPoint" -Description "V-thoeurn (Quick Format) Add-in for Microsoft PowerPoint" -FriendlyName "V-thoeurn (Quick Format)"
+Register-ComAddin -DllPath $wordDllPath -Clsid "{7A4E9C21-5F8B-4D3A-9E12-6C3B8A9F4D10}" -ProgId "QuickFormatWordAddin.Connect" -OfficeAppName "Word" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft Word" -FriendlyName "E.C.THOEURN-Q-FORMAT"
+Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA05E21}" -ProgId "VthoeurnPptAddin.Connect" -OfficeAppName "PowerPoint" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft PowerPoint" -FriendlyName "E.C.THOEURN-Q-FORMAT"
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host "  V-thoeurn (Quick Format) v$ver installed successfully!" -ForegroundColor Green
+Write-Host "  E.C.THOEURN-Q-FORMAT v$ver installed successfully!" -ForegroundColor Green
 Write-Host "  Install folder: $installDir" -ForegroundColor Green
 Write-Host "  Offline Ready:  100% (No Internet required to run)" -ForegroundColor Green
 Write-Host "  Please close and reopen Microsoft Word & PowerPoint." -ForegroundColor Green
