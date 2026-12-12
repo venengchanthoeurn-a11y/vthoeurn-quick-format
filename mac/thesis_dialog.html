@@ -6,17 +6,15 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Format Thesis, Auto Slide &amp; PDF → DOCX — E.C.THOEURN-Q-FORMAT (v33)</title>
+  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT (v34)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=33"><\/script>');
-        document.write('<script src="ppt_mac.js?v=33"><\/script>');
-      } else if (window.location.search.indexOf("mode=pdf2docx") !== -1) {
-        document.write('<script src="khmer_templates.js?v=33"><\/script>');
+        document.write('<script src="khmer_templates.js?v=34"><\/script>');
+        document.write('<script src="ppt_mac.js?v=34"><\/script>');
       }
     })();
   </script>
@@ -493,7 +491,7 @@
         <h1 class="dlg-title">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (Auto)</h1>
         <p class="dlg-sub">E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt</p>
       </div>
-      <span class="dlg-ver-pill">v33 AUTO</span>
+      <span class="dlg-ver-pill">v34 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -610,7 +608,7 @@
         <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
         <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
       </div>
-      <span class="dlg-ver-pill">v33 AUTO</span>
+      <span class="dlg-ver-pill">v34 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -726,61 +724,9 @@
     </footer>
   </div>
 
-  <!-- ==================== PDF TO DOCX MODE (?mode=pdf2docx) ==================== -->
-  <div class="dlg-shell" id="pdf2DocxShell" style="display:none;">
-    <header class="dlg-hdr">
-      <img src="assets/icon-80.png" class="dlg-avatar" alt="E.C.THOEURN" />
-      <div class="dlg-hdr-txt">
-        <h1 class="dlg-title">PDF → Word (.docx) — បម្លែងកម្រិតខ្ពស់រក្សាទ្រង់ទ្រាយដើម</h1>
-        <p class="dlg-sub">រក្សាទំព័រ តារាង រូបភាព ពណ៌ដើម ១០០% • ជួសជុលអក្ខរាវិរុទ្ធខ្មែរ ស្រៈ ជើងអក្សរ &amp; បិទបន្ទាត់ក្រហម</p>
-      </div>
-      <span class="dlg-ver-pill" style="background:#b91c1c;border-color:#fca5a5;">v33 PRO</span>
-    </header>
-
-    <main class="dlg-body">
-      <section class="card">
-        <div id="pdfDropZone" style="border:2px dashed #2563eb;border-radius:10px;padding:20px 14px;text-align:center;background:#f8fbff;cursor:pointer;">
-          <div id="pdfDropTitle" style="font-weight:700;font-size:13px;color:#0d2348;margin-bottom:4px;">ទម្លាក់ឯកសារ PDF ចូលទីនេះ (Drag &amp; Drop) ឬចុចដើម្បីជ្រើសរើសឯកសារ</div>
-          <div style="font-size:11px;color:#64748b;margin-bottom:10px;">គាំទ្រ PDF អក្សរខ្មែរ-អង់គ្លេស, សារណា, តារាង និងរូបភាព — ប្រើបានទាំងក្នុង Word &amp; PowerPoint (Offline 100%)</div>
-          <input type="file" id="pdfFileInput" accept="application/pdf,.pdf" style="display:none;" />
-          <button type="button" id="pdfBrowseBtn" class="as-btn-mini as-btn-blue" style="padding:7px 16px;font-size:11.5px;">ជ្រើសរើសឯកសារ PDF...</button>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="checks">
-          <label class="chk-row"><input type="checkbox" id="pdfChkKh" checked /> <span style="color:#0e7c66;font-weight:600;">ជួសជុលអក្ខរាវិរុទ្ធខ្មែរស្វ័យប្រវត្តិ (ស្រៈ េ/ែ/ៃ/ោ/ៅ/ើ/ៀ/ឿ, ជើង ្រ និងលំដាប់ Unicode ត្រឹមត្រូវ ១០០%)</span></label>
-          <label class="chk-row"><input type="checkbox" id="pdfChkFont" checked /> <span>រក្សាទ្រង់ទ្រាយដើម (ទំហំ ពណ៌ តារាង រូបភាព) &amp; កែ Font ខ្មែរទៅ Khmer OS Siemreap / Muol Light</span></label>
-          <label class="chk-row"><input type="checkbox" id="pdfChkNoProof" checked /> <span>បិទបន្ទាត់ក្រហម spellcheck លើអក្សរខ្មែរ ១០០%</span></label>
-          <label class="chk-row"><input type="checkbox" id="pdfChkLine" checked /> <span>ភ្ជាប់បន្ទាត់ដាច់ៗពី PDF ឲ្យស្អាត (រក្សាតារាង និងចំណងជើងដើម)</span></label>
-        </div>
-      </section>
-
-      <section class="card">
-        <div class="as-live">
-          <span class="as-dot"></span>
-          <span id="pdfLiveStatus">រួចរាល់ — សូមទម្លាក់ ឬជ្រើសរើសឯកសារ PDF ដើម្បីចាប់ផ្តើមបម្លែង</span>
-        </div>
-        <div id="pdfErrBox" class="as-err"></div>
-      </section>
-    </main>
-
-    <footer class="dlg-ftr">
-      <div class="ftr-actions">
-        <button type="button" id="pdfBtnCancel" class="btn btn-cancel">បិទ</button>
-      </div>
-      <div class="ftr-actions">
-        <button type="button" id="pdfBtnDownload" class="btn" style="background:linear-gradient(135deg,#1b4a8b,#153a72);color:#fff;">បម្លែង &amp; ទាញយក (.docx)</button>
-        <button type="button" id="pdfBtnInsertWord" class="btn btn-apply">បម្លែង &amp; បញ្ចូលក្នុង Word ផ្ទាល់</button>
-      </div>
-    </footer>
-  </div>
-
   <script>
     (function () {
       const IS_AUTOSLIDE = window.location.search.indexOf("mode=autoslide") !== -1;
-      const IS_PDF2DOCX = window.location.search.indexOf("mode=pdf2docx") !== -1;
-      const IS_PPT_HOST = window.location.search.indexOf("host=ppt") !== -1;
 
       function sendToParent(payload) {
         const msg = JSON.stringify(payload);
@@ -794,104 +740,10 @@
         }
       }
 
-      if (IS_PDF2DOCX) {
-        document.getElementById("thesisShell").style.display = "none";
-        document.getElementById("pdf2DocxShell").style.display = "flex";
-        document.title = "PDF → Word (.docx) — E.C.THOEURN-Q-FORMAT (v33)";
-        if (IS_PPT_HOST) {
-          const insBtn = document.getElementById("pdfBtnInsertWord");
-          if (insBtn) insBtn.style.display = "none";
-        }
-        let selectedPdfBytes = null;
-        let selectedPdfName = "document.pdf";
-        const $ = (id) => document.getElementById(id);
-        function showPdfErr(m) { const e = $("pdfErrBox"); e.textContent = m || ""; e.classList.toggle("show", !!m); }
-
-        function loadPdfFile(file) {
-          if (!file) return;
-          if (!/\.pdf$/i.test(file.name) && file.type !== "application/pdf") {
-            showPdfErr("សូមជ្រើសរើស ឬទម្លាក់ឯកសារប្រភេទ .pdf តែប៉ុណ្ណោះ!");
-            return;
-          }
-          selectedPdfName = file.name;
-          const r = new FileReader();
-          r.onload = (ev) => {
-            selectedPdfBytes = new Uint8Array(ev.target.result);
-            $("pdfDropTitle").textContent = "បានជ្រើស៖ " + file.name + " (" + Math.max(1, Math.round(selectedPdfBytes.length / 1024)) + " KB)";
-            $("pdfLiveStatus").textContent = "រួចរាល់សម្រាប់បម្លែង! សូមចុច «បម្លែង & ទាញយក (.docx)» ឬ «បញ្ចូលក្នុង Word ផ្ទាល់»";
-            showPdfErr("");
-          };
-          r.readAsArrayBuffer(file);
-        }
-
-        async function runConvert(insertIntoWord) {
-          if (!selectedPdfBytes || !selectedPdfBytes.length) {
-            showPdfErr("សូមទម្លាក់ ឬជ្រើសរើសឯកសារ PDF ជាមុនសិន!");
-            return;
-          }
-          if (!window.VthoeurnPdfToDocxMac || typeof window.VthoeurnPdfToDocxMac.convertPdfBytesToDocx !== "function") {
-            showPdfErr("កំពុងផ្ទុក Engine បម្លែង PDF... សូមចុចម្តងទៀត!");
-            return;
-          }
-          $("pdfBtnDownload").disabled = true;
-          $("pdfBtnInsertWord").disabled = true;
-          $("pdfLiveStatus").textContent = "កំពុងវិភាគ PDF ជួសជុលអក្ខរាវិរុទ្ធខ្មែរ និងរៀបចំទ្រង់ទ្រាយ Word (.docx)...";
-          showPdfErr("");
-          try {
-            const res = await window.VthoeurnPdfToDocxMac.convertPdfBytesToDocx(selectedPdfBytes, {
-              repairKhmerUnicode: !!$("pdfChkKh").checked,
-              fixKhmerFonts: !!$("pdfChkFont").checked,
-              disableRedUnderlines: !!$("pdfChkNoProof").checked,
-              fixBrokenLineBreaks: !!$("pdfChkLine").checked
-            });
-            const summary = "បានបម្លែង PDF → Word (.docx) ជោគជ័យ ១០០%! (" + res.pageCount + " ទំព័រ • តារាង " + res.tableCount + " • រូបភាព " + res.imageCount + ")";
-            $("pdfLiveStatus").textContent = summary;
-
-            const outName = selectedPdfName.replace(/\.pdf$/i, "") + "_converted.docx";
-            if (!insertIntoWord) {
-              const blob = new Blob([res.docxBytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
-              const url = URL.createObjectURL(blob);
-              const a = document.createElement("a");
-              a.href = url; a.download = outName;
-              document.body.appendChild(a); a.click(); document.body.removeChild(a);
-              setTimeout(() => URL.revokeObjectURL(url), 4000);
-              sendToParent({ action: "pdfDone", summary });
-            } else {
-              sendToParent({ action: "insertPdfDocx", docxBase64: res.docxBase64, summary });
-            }
-          } catch (err) {
-            showPdfErr("កំហុសបម្លែង PDF៖ " + (err && err.message ? err.message : String(err)));
-          } finally {
-            $("pdfBtnDownload").disabled = false;
-            $("pdfBtnInsertWord").disabled = false;
-          }
-        }
-
-        function initPdfDlg() {
-          $("pdfBrowseBtn").onclick = (ev) => { ev.stopPropagation(); $("pdfFileInput").click(); };
-          $("pdfDropZone").onclick = () => $("pdfFileInput").click();
-          $("pdfFileInput").onchange = (ev) => { if (ev.target.files[0]) loadPdfFile(ev.target.files[0]); ev.target.value = ""; };
-          $("pdfDropZone").addEventListener("dragover", (ev) => { ev.preventDefault(); $("pdfDropZone").style.background = "#eff6ff"; });
-          $("pdfDropZone").addEventListener("dragleave", () => { $("pdfDropZone").style.background = "#f8fbff"; });
-          $("pdfDropZone").addEventListener("drop", (ev) => {
-            ev.preventDefault(); $("pdfDropZone").style.background = "#f8fbff";
-            const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
-            if (f) loadPdfFile(f);
-          });
-          $("pdfBtnCancel").onclick = () => sendToParent({ action: "cancel" });
-          $("pdfBtnDownload").onclick = () => runConvert(false);
-          $("pdfBtnInsertWord").onclick = () => runConvert(true);
-        }
-
-        if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(initPdfDlg);
-        else document.addEventListener("DOMContentLoaded", initPdfDlg);
-        return;
-      }
-
       if (IS_AUTOSLIDE) {
         document.getElementById("thesisShell").style.display = "none";
         document.getElementById("autoSlideShell").style.display = "flex";
-        document.title = "Auto Slide Design — E.C.THOEURN-Q-FORMAT (v32)";
+        document.title = "Auto Slide Design — E.C.THOEURN-Q-FORMAT (v34)";
 
         let logoL = { dataUrl: "", w: 0, h: 0 };
         let logoR = { dataUrl: "", w: 0, h: 0 };

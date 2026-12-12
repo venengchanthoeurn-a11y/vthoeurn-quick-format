@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 33;
+  const CURRENT_MAC_VERSION = 34;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -1126,62 +1126,6 @@
 
   let activeThesisDialog = null;
   let activeAutoSlideDialog = null;
-  let activePdfDialog = null;
-
-  async function openPdfToDocxModal() {
-    if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
-      try {
-        const hostParam = isPowerPoint() ? "ppt" : "word";
-        const dlgUrl = new URL("thesis_dialog.html?mode=pdf2docx&host=" + hostParam + "&v=" + CURRENT_MAC_VERSION, window.location.href).href;
-        if (activePdfDialog) {
-          try { activePdfDialog.close(); } catch (e) { /* ignore */ }
-          activePdfDialog = null;
-        }
-        Office.context.ui.displayDialogAsync(dlgUrl, { height: 78, width: 58, displayInIframe: false }, (asyncResult) => {
-          if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
-            setStatus("មិនអាចបើកផ្ទាំង PDF → DOCX បានទេ សូមចុច Reload ↻!", "error");
-            return;
-          }
-          const dlg = asyncResult.value;
-          activePdfDialog = dlg;
-          dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
-            try {
-              const payload = JSON.parse(arg.message || "{}");
-              if (payload.action === "cancel") {
-                try { dlg.close(); } catch (e) { /* ignore */ }
-                activePdfDialog = null;
-                return;
-              }
-              if (payload.action === "insertPdfDocx" && payload.docxBase64) {
-                try { dlg.close(); } catch (e) { /* ignore */ }
-                activePdfDialog = null;
-                if (!isPowerPoint() && typeof Word !== "undefined" && typeof Word.run === "function") {
-                  setStatus(t("កំពុងបញ្ចូលឯកសារ .docx ដែលបានបម្លែងចូលក្នុង Word...", "Inserting converted DOCX into Word..."), "busy");
-                  await Word.run(async (context) => {
-                    context.document.body.insertFileFromBase64(payload.docxBase64, Word.InsertLocation.replace);
-                    await context.sync();
-                  });
-                  setStatus(payload.summary || "បានបម្លែង PDF ទៅ Word (.docx) និងបញ្ចូលក្នុង Word ជោគជ័យ ១០០%!", "ok");
-                } else {
-                  setStatus(payload.summary || "បានបម្លែង និងទាញយកឯកសារ Word (.docx) ជោគជ័យ ១០០%!", "ok");
-                }
-                return;
-              }
-              if (payload.action === "pdfDone" && payload.summary) {
-                setStatus(payload.summary, "ok");
-              }
-            } catch (err) {
-              setStatus("កំហុស PDF → DOCX៖ " + (err && err.message ? err.message : String(err)), "error");
-            }
-          });
-          dlg.addEventHandler(Office.EventType.DialogEventReceived, () => { activePdfDialog = null; });
-        });
-        return;
-      } catch (e) {
-        setStatus("កំហុសបើកផ្ទាំង PDF → DOCX៖ " + e.message, "error");
-      }
-    }
-  }
 
   async function runAutoSlideGenerate(opts) {
     if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.generateAutoSlidesMac !== "function") {
@@ -2121,10 +2065,6 @@
         }
         if (action === "autoSlideUpdTemplate") {
           await runAutoSlideQuickUpdate(true);
-          return;
-        }
-        if (action === "pdfToDocx") {
-          await openPdfToDocxModal();
           return;
         }
         let msg = null;
