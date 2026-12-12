@@ -194,29 +194,39 @@
     .hero-stats {
       position: relative;
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
-      margin-top: 18px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-top: 20px;
     }
     .stat-box {
-      background: rgba(255, 255, 255, 0.10);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      border-radius: 13px;
-      padding: 11px 13px;
-      backdrop-filter: blur(8px);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.06) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.19);
+      border-radius: 15px;
+      padding: 13px 15px;
+      backdrop-filter: blur(10px);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform 0.18s ease, background 0.18s ease, border-color 0.18s ease;
+    }
+    .stat-box:hover {
+      transform: translateY(-2px);
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.09) 100%);
+      border-color: rgba(253, 224, 71, 0.45);
     }
     .stat-num {
-      font-size: 14px;
-      font-weight: 700;
+      font-size: 13.8px;
+      font-weight: 800;
       color: #fde047;
       display: flex;
       align-items: center;
-      gap: 7px;
-      margin-bottom: 2px;
+      gap: 8px;
+      line-height: 1.3;
     }
     .stat-lbl {
       font-size: 12px;
-      color: rgba(241, 245, 249, 0.88);
+      line-height: 1.52;
+      color: rgba(241, 245, 249, 0.92);
     }
 
     /* ===== SECTION HEADINGS ===== */
@@ -654,11 +664,6 @@
       font-size: 12px;
       color: var(--subtle);
     }
-    .footer-links {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-    }
     .footer a {
       color: var(--navy-800);
       text-decoration: none;
@@ -759,7 +764,7 @@
           <div>
             <div class="brand-title-row">
               <h1>E.C.THOEURN-Q-FORMAT</h1>
-              <span class="pill pill-ver" id="heroVerBadge">v32</span>
+              <span class="pill pill-ver" id="heroVerBadge">v33</span>
               <button type="button" class="pill pill-live is-online" id="heroNetPill" onclick="probeSiteNetwork(true)" title="ស្ថានភាពអ៊ីនធឺណិតផ្ទាល់ (ចុចដើម្បីពិនិត្យឡើងវិញ)">
                 <span class="live-dot"></span>
                 <span id="heroNetText">Online</span>
@@ -769,8 +774,8 @@
                 Auto-Sync
               </span>
             </div>
-            <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook ៧៦ ម៉ូដ និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Add-in for automated Khmer/English thesis formatting, Executive AI Auto Slide Design, 76 school Coverbooks, 100 Khmer Hol slides &amp; 212 visuals — 100% Offline Ready on MacBook &amp; Windows.">
-              កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint សម្រាប់រៀបចំសារណា ឯកសារខ្មែរ-អង់គ្លេស គម្រប Coverbook ៧៦ ម៉ូដ និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ ក្នុងតែ ១ ចុច — ប្រើបានទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!
+            <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា ឯកសារផ្លូវការ បម្លែង PDF ទៅ Word មិនខូចអក្សរខ្មែរ គម្រប Coverbook ៧៦ ម៉ូដ និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Add-in for automated academic &amp; official document formatting, Khmer-safe PDF to DOCX conversion, Executive AI Auto Slide Design, 76 professional Coverbooks &amp; 100 Khmer slide decks — 100% Offline Ready on MacBook &amp; Windows.">
+              កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា ឯកសារផ្លូវការ បម្លែង PDF ទៅ Word មិនខូចអក្សរខ្មែរ គម្រប Coverbook ៧៦ ម៉ូដ និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!
             </p>
             <div class="hero-office-bar">
               <span class="office-chip"><img src="./assets/logo-word.svg" alt="Microsoft Word" /> Microsoft Word</span>
@@ -797,47 +802,47 @@
             <img class="logo-inline" src="./assets/logo-word.svg" alt="Microsoft Word" />
             Format Thesis Auto
           </span>
-          <span class="stat-lbl" data-km="A4 • គម្លាត 18pt ស្អាត • UME i..viii • មាតិកាខ្មែរ" data-en="ISO A4 • 18pt Spacing • Front Matter i..viii • TOC">A4 • គម្លាត 18pt ស្អាត • UME i..viii • មាតិកាខ្មែរ</span>
+          <span class="stat-lbl" data-km="រៀបចំសារណា របាយការណ៍ &amp; ឯកសារផ្លូវការខ្នាត A4 ស្វ័យប្រវត្តិ គម្លាតបន្ទាត់ស្អាត មាតិកា និងលេខទំព័រស្តង់ដារក្នុង ១ ចុច" data-en="Auto ISO A4 formatting for theses, reports &amp; official docs with crisp spacing, standard TOC &amp; automatic page numbering">រៀបចំសារណា របាយការណ៍ &amp; ឯកសារផ្លូវការខ្នាត A4 ស្វ័យប្រវត្តិ គម្លាតបន្ទាត់ស្អាត មាតិកា និងលេខទំព័រស្តង់ដារក្នុង ១ ចុច</span>
         </div>
         <div class="stat-box">
           <span class="stat-num">
             <img class="logo-inline" src="./assets/logo-powerpoint.svg" alt="Microsoft PowerPoint" />
-            Auto Slide AI (v32)
+            Auto Slide AI
           </span>
-          <span class="stat-lbl" data-km="ក្បាល Executive + Logo ២ • 1-Click Update ទម្រង់ &amp; គម្រូ" data-en="Executive Cover + Dual Logo • 1-Click Layout &amp; Template Update">ក្បាល Executive + Logo ២ • 1-Click Update ទម្រង់ &amp; គម្រូ</span>
+          <span class="stat-lbl" data-km="បម្លែងអត្ថបទទៅជាស្លាយ Executive ស្វ័យប្រវត្តិ + Logo ២ • ចុច Update ទម្រង់ និងពណ៌ថ្មីបានរហូតដោយមិនបាច់វាយសាថ្មី" data-en="Transform text into Executive slides with dual logos • 1-Click endless Layout &amp; Color Theme regeneration">បម្លែងអត្ថបទទៅជាស្លាយ Executive ស្វ័យប្រវត្តិ + Logo ២ • ចុច Update ទម្រង់ និងពណ៌ថ្មីបានរហូតដោយមិនបាច់វាយសាថ្មី</span>
         </div>
         <div class="stat-box">
           <span class="stat-num">
-            <img class="logo-inline" src="./mac/assets/ume_logo.png" alt="UME Official Logo" style="border-radius:50%;" />
+            <img class="logo-inline" src="./assets/logo-coverbook.svg" alt="Coverbook Official Logo" />
             76 Coverbooks &amp; 100 Slides
           </span>
-          <span class="stat-lbl" data-km="គម្រប UME អនុបណ្ឌិត &amp; បរិញ្ញាបត្រ ២ ទំព័រ" data-en="Master &amp; Bachelor 2-Page UME Covers + 100 Decks">គម្រប UME អនុបណ្ឌិត &amp; បរិញ្ញាបត្រ ២ ទំព័រ</span>
+          <span class="stat-lbl" data-km="បណ្តុំគម្របសៀវភៅ សារណា &amp; របាយការណ៍ ៧៦ ម៉ូដ ២ ទំព័រដាច់គ្នាស្អាត រួមជាមួយគំរូស្លាយហូល &amp; ក្បាច់ខ្មែរ ១០០ ម៉ូដ" data-en="76 professional 2-page coverbooks for theses, reports &amp; proposals plus 100 Khmer Hol &amp; Kbach slide decks">បណ្តុំគម្របសៀវភៅ សារណា &amp; របាយការណ៍ ៧៦ ម៉ូដ ២ ទំព័រដាច់គ្នាស្អាត រួមជាមួយគំរូស្លាយហូល &amp; ក្បាច់ខ្មែរ ១០០ ម៉ូដ</span>
         </div>
         <div class="stat-box">
           <span class="stat-num">
-            <img class="logo-inline" src="./assets/logo-excel.svg" alt="Microsoft Excel" />
-            212 Visual Pro (+Excel)
+            <img class="logo-inline" src="./assets/logo-pdf.svg" alt="PDF to DOCX Official Logo" />
+            PDF → DOCX &amp; Visual Pro
           </span>
-          <span class="stat-lbl" data-km="Chart (+Excel) • Math AI • Smart Justify" data-en="Charts (+Excel) • Math AI • Smart Justify">Chart (+Excel) • Math AI • Smart Justify</span>
+          <span class="stat-lbl" data-km="បម្លែង PDF ខ្មែរទៅ Word មិនខូចទ្រង់ទ្រាយ ឬអក្ខរាវិរុទ្ធ • ក្រាហ្វិក 212 ម៉ូដ (+Excel) • គណិត AI &amp; Smart Justify" data-en="Khmer-safe PDF to DOCX preserving original layout 100% • 212 Visual Pro (+Excel) • Math AI &amp; Smart Justify">បម្លែង PDF ខ្មែរទៅ Word មិនខូចទ្រង់ទ្រាយ ឬអក្ខរាវិរុទ្ធ • ក្រាហ្វិក 212 ម៉ូដ (+Excel) • គណិត AI &amp; Smart Justify</span>
         </div>
       </div>
     </header>
 
-    <!-- ==================== WHAT'S NEW IN V32 ==================== -->
-    <section class="whats-new-bar" aria-label="What is new in v32">
-      <span class="wn-badge" data-km="កំណែថ្មី v32" data-en="NEW IN v32">កំណែថ្មី v32</span>
+    <!-- ==================== WHAT'S NEW IN V33 ==================== -->
+    <section class="whats-new-bar" aria-label="What is new in v33">
+      <span class="wn-badge" data-km="កំណែថ្មី v33" data-en="NEW IN v33">កំណែថ្មី v33</span>
       <div class="wn-list">
         <span class="wn-item">
-          <img class="ico-sm" src="./assets/logo-powerpoint.svg" alt="PowerPoint" />
-          <span data-km="ចុច «Update ទម្រង់ស្លាយ» ម្តងហើយម្តងទៀតដោយស្វ័យប្រវត្តិ (មិនបាច់បំពេញសាថ្មី!) ទាល់តែត្រូវចិត្ត" data-en="1-Click Re-Generate Slide Layouts endlessly without re-entering text or logos">ចុច «Update ទម្រង់ស្លាយ» ម្តងហើយម្តងទៀតដោយស្វ័យប្រវត្តិ (មិនបាច់បំពេញសាថ្មី!) ទាល់តែត្រូវចិត្ត</span>
+          <img class="ico-sm" src="./assets/logo-pdf.svg" alt="PDF to DOCX" />
+          <span data-km="ថ្មី! បម្លែង PDF ទៅ Word (.docx) ក្នុង Word &amp; PowerPoint — រក្សាទ្រង់ទ្រាយដើម តារាង រូបភាព និងអក្ខរាវិរុទ្ធខ្មែរ ១០០%" data-en="NEW! High-fidelity PDF to Word (.docx) in Word &amp; PowerPoint — 100% accurate Khmer Unicode spelling, tables &amp; original layout">ថ្មី! បម្លែង PDF ទៅ Word (.docx) ក្នុង Word &amp; PowerPoint — រក្សាទ្រង់ទ្រាយដើម តារាង រូបភាព និងអក្ខរាវិរុទ្ធខ្មែរ ១០០%</span>
         </span>
         <span class="wn-item">
           <img class="ico-sm" src="./assets/logo-powerpoint.svg" alt="PowerPoint" />
-          <span data-km="ចុច «Update គម្រូ/ពណ៌ស្លាយ» ប្តូរគម្រូ Executive &amp; ពណ៌ថ្មីម្តងហើយម្តងទៀត (Win &amp; Mac)" data-en="1-Click Re-Generate Executive Templates &amp; Colors endlessly (Win &amp; Mac)">ចុច «Update គម្រូ/ពណ៌ស្លាយ» ប្តូរគម្រូ Executive &amp; ពណ៌ថ្មីម្តងហើយម្តងទៀត (Win &amp; Mac)</span>
+          <span data-km="Auto Slide AI — ចុច «Update ទម្រង់» ឬ «Update គម្រូ/ពណ៌» ឡើងវិញបានរហូតទាល់តែត្រូវចិត្ត (ទាំង Windows &amp; MacBook)" data-en="Auto Slide AI — 1-Click endless Layout &amp; Template regeneration without re-entering text (Windows &amp; MacBook)">Auto Slide AI — ចុច «Update ទម្រង់» ឬ «Update គម្រូ/ពណ៌» ឡើងវិញបានរហូតទាល់តែត្រូវចិត្ត (ទាំង Windows &amp; MacBook)</span>
         </span>
         <span class="wn-item">
           <img class="ico-sm" src="./assets/logo-word.svg" alt="Word" />
-          <span data-km="Format Thesis 18pt ស្អាត + រក្សា Header/Footer &amp; លេខរ៉ូមាំង i..viii ១០០% ពេលបញ្ចូល Coverbook" data-en="Crisp 18pt Format Thesis + Preserves Header/Footer &amp; Roman i..viii after Coverbook">Format Thesis 18pt ស្អាត + រក្សា Header/Footer &amp; លេខរ៉ូមាំង i..viii ១០០% ពេលបញ្ចូល Coverbook</span>
+          <span data-km="Format Thesis &amp; Coverbook ស្តង់ដារ A4 — គម្លាត 18pt ស្មើស្អាត រក្សា Header/Footer និងលេខទំព័រ ១០០%" data-en="Standard ISO A4 Format Thesis &amp; Coverbooks — crisp 18pt line spacing with 100% preserved Header/Footer &amp; numbering">Format Thesis &amp; Coverbook ស្តង់ដារ A4 — គម្លាត 18pt ស្មើស្អាត រក្សា Header/Footer និងលេខទំព័រ ១០០%</span>
         </span>
       </div>
     </section>
@@ -932,8 +937,8 @@
 
         <div class="note-box info">
           <img class="logo-inline" src="./assets/logo-apple.svg" alt="Apple macOS" style="margin-top:2px;" />
-          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v32 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v32 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
-            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v32 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v33 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v33 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
+            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v33 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
           </span>
         </div>
       </article>
@@ -1065,34 +1070,34 @@
 
     <section class="feat-grid">
       <div class="feat-card">
+        <div class="feat-ico"><img src="./assets/logo-pdf.svg" alt="PDF to DOCX Official Logo" /></div>
+        <h4 data-km="បម្លែង PDF ទៅ Word (.docx) (ថ្មី v33!)" data-en="Khmer-Safe PDF to Word (.docx) (New v33!)">បម្លែង PDF ទៅ Word (.docx) (ថ្មី v33!)</h4>
+        <p data-km="ទម្លាក់ឯកសារ PDF ចូលក្នុង Word ឬ PowerPoint ដើម្បីបម្លែងទៅជា Word (.docx) កម្រិតខ្ពស់ — រក្សាទ្រង់ទ្រាយដើម តារាង រូបភាព ពណ៌ និងអក្ខរាវិរុទ្ធខ្មែរ ១០០% មិនខូចជើង ឬលោតអក្សររញ៉េរញ៉ៃឡើយ។" data-en="Drag and drop any PDF in Word or PowerPoint to convert into editable DOCX — preserves original layout, tables, images, colors &amp; 100% accurate Khmer Unicode spelling without broken subscripts.">ទម្លាក់ឯកសារ PDF ចូលក្នុង Word ឬ PowerPoint ដើម្បីបម្លែងទៅជា Word (.docx) កម្រិតខ្ពស់ — រក្សាទ្រង់ទ្រាយដើម តារាង រូបភាព ពណ៌ និងអក្ខរាវិរុទ្ធខ្មែរ ១០០% មិនខូចជើង ឬលោតអក្សររញ៉េរញ៉ៃឡើយ។</p>
+      </div>
+      <div class="feat-card">
         <div class="feat-ico"><img src="./assets/logo-word.svg" alt="Microsoft Word" /></div>
-        <h4 data-km="Format Thesis ស្វ័យប្រវត្តិ (១ ចុច • v32)" data-en="1-Click Auto Format Thesis (v32)">Format Thesis ស្វ័យប្រវត្តិ (១ ចុច • v32)</h4>
-        <p data-km="កំណត់ក្រដាស ISO A4 តែម៉្យាង, គម្លាតបន្ទាត់ 18pt ស្អាតស្មើ, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។" data-en="Enforces ISO A4 across all sections, crisp 18pt line spacing, standard thesis typography, 4 official UME front-matter templates (i..viii), configurable Header/Footer lines &amp; Khmer/Arabic/Roman numbering.">កំណត់ក្រដាស ISO A4 តែម៉្យាង, គម្លាតបន្ទាត់ 18pt ស្អាតស្មើ, ទំហំអក្សរតាមស្តង់ដារ (14/13/12/11/10/9pt), ទម្រង់ផ្លូវការ ៤ ទំព័រ (i..viii), បន្ទាត់ Header/Footer និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។</p>
+        <h4 data-km="Format Thesis &amp; ឯកសារស្វ័យប្រវត្តិ" data-en="1-Click Auto Format Thesis &amp; Docs">Format Thesis &amp; ឯកសារស្វ័យប្រវត្តិ</h4>
+        <p data-km="កំណត់ក្រដាស ISO A4 តែម៉្យាង, គម្លាតបន្ទាត់ 18pt ស្អាតស្មើ, ទំហំអក្សរតាមស្តង់ដារសិក្សា (14/13/12/11/10/9pt), ទម្រង់ទំព័រដំបូង (i..viii), បន្ទាត់ Header/Footer និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។" data-en="Enforces ISO A4 across all sections, crisp 18pt line spacing, academic typography, structured front matter (i..viii), configurable Header/Footer lines &amp; Khmer/Arabic/Roman numbering.">កំណត់ក្រដាស ISO A4 តែម៉្យាង, គម្លាតបន្ទាត់ 18pt ស្អាតស្មើ, ទំហំអក្សរតាមស្តង់ដារសិក្សា (14/13/12/11/10/9pt), ទម្រង់ទំព័រដំបូង (i..viii), បន្ទាត់ Header/Footer និងលេខទំព័រខ្មែរ/អារ៉ាប/រ៉ូមាំង។</p>
       </div>
       <div class="feat-card">
         <div class="feat-ico"><img src="./assets/logo-powerpoint.svg" alt="Microsoft PowerPoint" /></div>
-        <h4 data-km="Auto Slide AI &amp; 1-Click Update (ថ្មី v32!)" data-en="Auto Slide AI &amp; 1-Click Update (New v32!)">Auto Slide AI &amp; 1-Click Update (ថ្មី v32!)</h4>
-        <p data-km="រចនាក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ &amp; ប្តូរពណ៌តាមអត្ថន័យ! បើមិនទាន់ត្រូវចិត្ត អាចចុច «Update ទម្រង់ស្លាយ» ឬ «Update គម្រូ/ពណ៌» ម្តងហើយម្តងទៀតដោយមិនបាច់បំពេញសាថ្មីឡើយ។" data-en="Designs Executive slides with dual logos &amp; adaptive colors! Not satisfied yet? Click Update Layout or Update Template repeatedly with 1 click — zero re-typing required.">រចនាក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ &amp; ប្តូរពណ៌តាមអត្ថន័យ! បើមិនទាន់ត្រូវចិត្ត អាចចុច «Update ទម្រង់ស្លាយ» ឬ «Update គម្រូ/ពណ៌» ម្តងហើយម្តងទៀតដោយមិនបាច់បំពេញសាថ្មីឡើយ។</p>
+        <h4 data-km="Auto Slide AI &amp; 1-Click Update" data-en="Auto Slide AI &amp; 1-Click Update">Auto Slide AI &amp; 1-Click Update</h4>
+        <p data-km="រចនាក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ និងប្តូរពណ៌តាមអត្ថន័យ! បើមិនទាន់ត្រូវចិត្ត អាចចុច «Update ទម្រង់ស្លាយ» ឬ «Update គម្រូ/ពណ៌» ម្តងហើយម្តងទៀតដោយមិនបាច់បំពេញសាថ្មីឡើយ។" data-en="Designs Executive slides with dual logos &amp; adaptive colors! Click Update Layout or Update Template repeatedly with 1 click — zero re-typing required.">រចនាក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ និងប្តូរពណ៌តាមអត្ថន័យ! បើមិនទាន់ត្រូវចិត្ត អាចចុច «Update ទម្រង់ស្លាយ» ឬ «Update គម្រូ/ពណ៌» ម្តងហើយម្តងទៀតដោយមិនបាច់បំពេញសាថ្មីឡើយ។</p>
       </div>
       <div class="feat-card">
-        <div class="feat-ico"><img src="./mac/assets/ume_logo.png" alt="UME Official Emblem" style="border-radius:50%;" /></div>
-        <h4 data-km="គម្រប Coverbook សាលា ៧៦ ម៉ូដ" data-en="76 School Coverbook Templates">គម្រប Coverbook សាលា ៧៦ ម៉ូដ</h4>
-        <p data-km="រួមមានគម្របផ្លូវការ UME អនុបណ្ឌិត &amp; បរិញ្ញាបត្រ ២ ទំព័រដាច់គ្នាស្អាត មិនជាន់គ្នា ហើយរក្សា Header/Footer &amp; លេខរ៉ូមាំង i..viii ១០០% ពេលបញ្ចូល។" data-en="Includes official 2-page UME Master &amp; Bachelor covers cleanly separated on Page 1 &amp; Page 2 while preserving 100% of Thesis Header/Footer &amp; Roman i..viii numbering.">រួមមានគម្របផ្លូវការ UME អនុបណ្ឌិត &amp; បរិញ្ញាបត្រ ២ ទំព័រដាច់គ្នាស្អាត មិនជាន់គ្នា ហើយរក្សា Header/Footer &amp; លេខរ៉ូមាំង i..viii ១០០% ពេលបញ្ចូល។</p>
-      </div>
-      <div class="feat-card">
-        <div class="feat-ico"><img src="./assets/logo-word.svg" alt="Microsoft Word" /></div>
-        <h4 data-km="មាតិកាខ្មែរ • Smart Justify &amp; Math AI" data-en="Khmer TOC • Smart Justify &amp; Math AI">មាតិកាខ្មែរ • Smart Justify &amp; Math AI</h4>
-        <p data-km="បង្កើតមាតិកាលេខខ្មែរស្វ័យប្រវត្តិ, កាត់ពាក្យខ្មែរតម្រឹមសងខាងគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។" data-en="Auto Khmer TOC, even Khmer word-segmented justification, removes ChatGPT/Gemini shading &amp; red underlines, and converts AI math into native Word equations.">បង្កើតមាតិកាលេខខ្មែរស្វ័យប្រវត្តិ, កាត់ពាក្យខ្មែរតម្រឹមសងខាងគ្មានគម្លាតធំ, លុបផ្ទៃប្រផេះ &amp; បន្ទាត់ក្រហមពី ChatGPT/Gemini, និងបម្លែងរូបមន្តគណិត AI ទៅជា Equation ពិត។</p>
+        <div class="feat-ico"><img src="./assets/logo-coverbook.svg" alt="Coverbook Official Logo" /></div>
+        <h4 data-km="គម្របសៀវភៅ &amp; ឯកសារ Coverbook (៧៦ ម៉ូដ)" data-en="76 Professional Coverbook Templates">គម្របសៀវភៅ &amp; ឯកសារ Coverbook (៧៦ ម៉ូដ)</h4>
+        <p data-km="បណ្តុំគម្របផ្លូវការ ៧៦ ម៉ូដ សម្រាប់សារណាបរិញ្ញាបត្រ អនុបណ្ឌិត របាយការណ៍ស្រាវជ្រាវ និងឯកសារស្ថាប័ន — បែងចែក ២ ទំព័រដាច់គ្នាស្អាត មិនជាន់គ្នា និងរក្សា Header/Footer &amp; លេខរ៉ូមាំង ១០០%។" data-en="76 official coverbook templates for Bachelor &amp; Master theses, research reports &amp; institutional proposals — cleanly separated 2-page covers preserving 100% of Header/Footer &amp; Roman numbering.">បណ្តុំគម្របផ្លូវការ ៧៦ ម៉ូដ សម្រាប់សារណាបរិញ្ញាបត្រ អនុបណ្ឌិត របាយការណ៍ស្រាវជ្រាវ និងឯកសារស្ថាប័ន — បែងចែក ២ ទំព័រដាច់គ្នាស្អាត មិនជាន់គ្នា និងរក្សា Header/Footer &amp; លេខរ៉ូមាំង ១០០%។</p>
       </div>
       <div class="feat-card">
         <div class="feat-ico"><img src="./assets/logo-excel.svg" alt="Microsoft Excel" /></div>
-        <h4 data-km="១០០ គំរូ Slide ហូល &amp; 212 Visual Pro" data-en="100 Khmer Slides &amp; 212 Visual Pro (+Excel)">១០០ គំរូ Slide ហូល &amp; 212 Visual Pro</h4>
-        <p data-km="បង្កើតឈុត Slide ហូល &amp; ក្បាច់ខ្មែរ ៤៦ ទំព័រក្នុង ១ ចុច រួមជាមួយក្រាហ្វិក Chart ភ្ជាប់ Excel ពិត តារាង Diagram និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។" data-en="Generates complete 46-slide Khmer Hol &amp; Kbach decks in 1 click plus live Excel-linked Charts, Diagrams, and fully editable native PowerPoint shapes.">បង្កើតឈុត Slide ហូល &amp; ក្បាច់ខ្មែរ ៤៦ ទំព័រក្នុង ១ ចុច រួមជាមួយក្រាហ្វិក Chart ភ្ជាប់ Excel ពិត តារាង Diagram និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។</p>
+        <h4 data-km="១០០ គំរូ Slide ហូល &amp; 212 Visual Pro (+Excel)" data-en="100 Khmer Slides &amp; 212 Visual Pro (+Excel)">១០០ គំរូ Slide ហូល &amp; 212 Visual Pro (+Excel)</h4>
+        <p data-km="បង្កើតឈុត Slide ហូល &amp; ក្បាច់ខ្មែរ ៤៦ ទំព័រក្នុង ១ ចុច រួមជាមួយក្រាហ្វិក Chart ភ្ជាប់ Excel ផ្ទាល់ តារាង Diagram និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។" data-en="Generates complete 46-slide Khmer Hol &amp; Kbach decks in 1 click plus live Excel-linked Charts, Diagrams, and fully editable native PowerPoint shapes.">បង្កើតឈុត Slide ហូល &amp; ក្បាច់ខ្មែរ ៤៦ ទំព័រក្នុង ១ ចុច រួមជាមួយក្រាហ្វិក Chart ភ្ជាប់ Excel ផ្ទាល់ តារាង Diagram និង Shape ដែលអាចកែសម្រួលបានគ្រប់ចំណុច។</p>
       </div>
       <div class="feat-card">
         <div class="feat-ico"><img src="./mac/assets/icon-80.png" alt="E.C.THOEURN Official Logo" style="border-radius:6px;" /></div>
-        <h4 data-km="Offline 100% &amp; Auto-Update (Win &amp; Mac)" data-en="100% Offline &amp; Auto-Sync (Win &amp; Mac)">Offline 100% &amp; Auto-Update (Win &amp; Mac)</h4>
-        <p data-km="ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ចាប់ស្ថានភាព Online/Offline ស្វ័យប្រវត្តិ ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធទាញយក Update ថ្មីភ្លាមៗ។" data-en="Works completely offline on both Windows and MacBook with live Online/Offline detection, and automatically pulls the latest updates from GitHub Pages when online.">ធ្វើការបានដោយគ្មានអ៊ីនធឺណិតទាំង Windows និង MacBook ចាប់ស្ថានភាព Online/Offline ស្វ័យប្រវត្តិ ហើយពេលភ្ជាប់អ៊ីនធឺណិតវិញ ប្រព័ន្ធទាញយក Update ថ្មីភ្លាមៗ។</p>
+        <h4 data-km="មាតិកាខ្មែរ • Smart Justify • Offline 100%" data-en="Khmer TOC • Smart Justify • 100% Offline">មាតិកាខ្មែរ • Smart Justify • Offline 100%</h4>
+        <p data-km="មាតិកាលេខខ្មែរស្វ័យប្រវត្តិ តម្រឹមសងខាងគ្មានគម្លាតធំ សម្អាតអត្ថបទ AI និងរូបមន្តគណិត — ប្រើបាន ១០០% ដោយគ្មានអ៊ីនធឺណិត ព្រមទាំង Auto-Update ស្វ័យប្រវត្តិទាំង Windows &amp; MacBook។" data-en="Auto Khmer TOC, even word-segmented justification, AI cleanup &amp; Math equations — works 100% offline with automatic background updates on both Windows &amp; MacBook.">មាតិកាលេខខ្មែរស្វ័យប្រវត្តិ តម្រឹមសងខាងគ្មានគម្លាតធំ សម្អាតអត្ថបទ AI និងរូបមន្តគណិត — ប្រើបាន ១០០% ដោយគ្មានអ៊ីនធឺណិត ព្រមទាំង Auto-Update ស្វ័យប្រវត្តិទាំង Windows &amp; MacBook។</p>
       </div>
     </section>
 
@@ -1128,18 +1133,9 @@
     </section>
 
     <!-- ==================== FOOTER ==================== -->
-    <footer class="footer">
+    <footer class="footer" style="justify-content:center; text-align:center;">
       <div>
-        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v32</span> <span id="footerDate"></span>
-      </div>
-      <div class="footer-links">
-        <a href="./version.json">version.json</a>
-        <a href="./mac/install-mac.sh">install-mac.sh</a>
-        <a href="./mac/manifest-offline.xml">Mac Offline XML</a>
-        <a href="./win/install-win.ps1">install-win.ps1</a>
-        <a href="./win/install-win.sh">install-win.sh</a>
-        <a href="./win/QuickFormatWordAddin_v32.dll">Word DLL</a>
-        <a href="./win/VthoeurnPptAddin_v32.dll">PowerPoint DLL</a>
+        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v33</span> <span id="footerDate"></span> • <span data-km="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)" data-en="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)">Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)</span>
       </div>
     </footer>
   </div>
@@ -1240,7 +1236,7 @@
         .then(r => {
           const ok = !!(r && r.ok);
           renderSiteNetPill(ok);
-          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v32)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
+          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v33)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
           return ok ? r.json() : null;
         })
         .then(d => {

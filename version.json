@@ -1,12 +1,12 @@
 {
-    "version":  32,
-    "macVersion":  "32.0.0.0",
-    "updatedAt":  "2026-12-12T13:58:12Z",
-    "wordDll":  "QuickFormatWordAddin_v32.dll",
-    "wordUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v32.dll",
-    "wordSha256":  "ea62347fc60d3ac95b60bc5c75e82a84426b8ce940dd80afeac3865c33b29a48",
-    "pptDll":  "VthoeurnPptAddin_v32.dll",
-    "pptUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v32.dll",
-    "pptSha256":  "837113978ee22cb3ce6af69af3c3dacbd831281f9a45429e95ffcba4bf79230c",
-    "notes":  "v32: 1-Click Auto Slide Re-Generate / Update Layout \u0026 Update Template endlessly without re-entering text or logos (Windows Ribbon + Live Dialog \u0026 MacBook Taskpane + Floating Dialog), Full Input/Logo Persistence, Ribbon Update (v32) label + canonical CLR assembly names, 100% Official Company Logos across Website."
+  "version": 33,
+  "macVersion": "33.0.0.0",
+  "updatedAt": "2026-12-12T14:59:17Z",
+  "wordDll": "QuickFormatWordAddin_v33.dll",
+  "wordUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v33.dll",
+  "wordSha256": "7265e84f3ae9a52712a9c142708c365ca86253d77708c5e2cb53adde212af6a1",
+  "pptDll": "VthoeurnPptAddin_v33.dll",
+  "pptUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v33.dll",
+  "pptSha256": "d15b3288c076c8dc41fa487ec097eb5350248f3178a044026762ab78cf36bf41",
+  "notes": "v33: High-fidelity Khmer-safe PDF to Word (.docx) converter in both Word & PowerPoint (Windows + MacBook, 100% accurate Khmer Unicode + original layout/tables/images); redesigned official GitHub website with Coverbook & PDF official logos and polished copy."
 }
