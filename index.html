@@ -759,7 +759,7 @@
           <div>
             <div class="brand-title-row">
               <h1>E.C.THOEURN-Q-FORMAT</h1>
-              <span class="pill pill-ver" id="heroVerBadge">v29</span>
+              <span class="pill pill-ver" id="heroVerBadge">v30</span>
               <button type="button" class="pill pill-live is-online" id="heroNetPill" onclick="probeSiteNetwork(true)" title="ស្ថានភាពអ៊ីនធឺណិតផ្ទាល់ (ចុចដើម្បីពិនិត្យឡើងវិញ)">
                 <span class="live-dot"></span>
                 <span id="heroNetText">Online</span>
@@ -821,21 +821,21 @@
       </div>
     </header>
 
-    <!-- ==================== WHAT'S NEW IN V28 ==================== -->
-    <section class="whats-new-bar" aria-label="What is new in v29">
-      <span class="wn-badge" data-km="កំណែថ្មី v29" data-en="NEW IN v29">កំណែថ្មី v29</span>
+    <!-- ==================== WHAT'S NEW IN V30 ==================== -->
+    <section class="whats-new-bar" aria-label="What is new in v30">
+      <span class="wn-badge" data-km="កំណែថ្មី v30" data-en="NEW IN v30">កំណែថ្មី v30</span>
       <div class="wn-list">
         <span class="wn-item">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span data-km="ចាប់សញ្ញា Online / Offline ស្វ័យប្រវត្តិ (Real-Time)" data-en="Real-Time Online / Offline Auto-Detection">ចាប់សញ្ញា Online / Offline ស្វ័យប្រវត្តិ (Real-Time)</span>
+          <span data-km="បង្កើតស្លាយស្វ័យប្រវត្តិ (Auto Slide Design + Logo + Flowchart/KPI/Timeline)" data-en="AI Auto Slide Generator (Logo + 100 Templates + Flowchart/KPI/Timeline)">បង្កើតស្លាយស្វ័យប្រវត្តិ (Auto Slide Design + Logo + Flowchart/KPI/Timeline)</span>
         </span>
         <span class="wn-item">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span data-km="គម្របសារណា UME បរិញ្ញាបត្រ ២ ទំព័រ (Bachelor: ត្នោត + ស) &amp; អនុបណ្ឌិត" data-en="New UME Bachelor 2-Page Coverbook (Brown + White) &amp; Master Set">គម្របសារណា UME បរិញ្ញាបត្រ ២ ទំព័រ (Bachelor: ត្នោត + ស) &amp; អនុបណ្ឌិត</span>
+          <span data-km="ជួសជុលគម្លាតបន្ទាត់ Format Thesis (Line Spacing) ស្អាតស្មើទាំង Windows &amp; Mac" data-en="Fixed Format Thesis Khmer Line Spacing on both Windows &amp; Mac">ជួសជុលគម្លាតបន្ទាត់ Format Thesis (Line Spacing) ស្អាតស្មើទាំង Windows &amp; Mac</span>
         </span>
         <span class="wn-item">
           <svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-          <span data-km="ផ្ទាំង Format Thesis UI ថ្មី + Live Preview (Windows &amp; Mac)" data-en="Redesigned Format Thesis UI + Live Preview (Windows &amp; Mac)">ផ្ទាំង Format Thesis UI ថ្មី + Live Preview (Windows &amp; Mac)</span>
+          <span data-km="រក្សា Header Top &amp; Footer Bottom ១០០% ពេលបញ្ចូល Coverbook លើ Mac" data-en="Preserves Format Thesis Header &amp; Footer when inserting Coverbooks on Mac">រក្សា Header Top &amp; Footer Bottom ១០០% ពេលបញ្ចូល Coverbook លើ Mac</span>
         </span>
       </div>
     </section>
@@ -1142,7 +1142,7 @@
     <!-- ==================== FOOTER ==================== -->
     <footer class="footer">
       <div>
-        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v29</span> <span id="footerDate"></span>
+        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v30</span> <span id="footerDate"></span>
       </div>
       <div class="footer-links">
         <a href="./version.json">version.json</a>
@@ -1150,7 +1150,8 @@
         <a href="./mac/manifest-offline.xml">Mac Offline XML</a>
         <a href="./win/install-win.ps1">install-win.ps1</a>
         <a href="./win/install-win.sh">install-win.sh</a>
-        <a href="./win/QuickFormatWordAddin_v29.dll">Word DLL</a>
+        <a href="./win/QuickFormatWordAddin_v30.dll">Word DLL</a>
+        <a href="./win/VthoeurnPptAddin_v30.dll">PowerPoint DLL</a>
       </div>
     </footer>
   </div>
@@ -1251,7 +1252,7 @@
         .then(r => {
           const ok = !!(r && r.ok);
           renderSiteNetPill(ok);
-          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v29)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
+          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v30)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
           return ok ? r.json() : null;
         })
         .then(d => {

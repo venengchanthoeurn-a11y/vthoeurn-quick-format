@@ -18,9 +18,9 @@ STATE_FILE = File.join(WWW_DIR, '.sync_state.json')
 REMOTE_BASE = 'https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format'
 
 SYNC_FILES = %w[
-  taskpane.html thesis_dialog.html taskpane.js taskpane.css icons.js lang.js
+  taskpane.html thesis_dialog.html slide_dialog.html taskpane.js taskpane.css icons.js lang.js
   chart_editor.js ooxml_tools.js math_omml.js visual_templates.js visual_catalog.js
-  kbach_textures.js ume_logos.js khmer_templates.js ppt_mac.js
+  kbach_textures.js ume_logos.js khmer_templates.js auto_slide_mac.js ppt_mac.js
   assets/icon-16.png assets/icon-32.png assets/icon-80.png
 ]
 
@@ -37,7 +37,7 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 29, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 30, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
 
 def detect_disk_version
   tp = File.join(WWW_DIR, 'taskpane.js')
@@ -56,7 +56,7 @@ begin
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
     sv = st['version'].to_i
-    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 29)
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 30)
     $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError

@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 29;
+  const CURRENT_MAC_VERSION = 30;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -276,8 +276,8 @@
 
   async function primeFreshAssetsForVersion(ver) {
     const assets = [
-      "taskpane.html", "thesis_dialog.html", "taskpane.css", "taskpane.js",
-      "ooxml_tools.js", "khmer_templates.js", "ume_logos.js", "lang.js",
+      "taskpane.html", "thesis_dialog.html", "slide_dialog.html", "taskpane.css", "taskpane.js",
+      "ooxml_tools.js", "khmer_templates.js", "auto_slide_mac.js", "ume_logos.js", "lang.js",
       "icons.js", "visual_catalog.js", "visual_templates.js", "ppt_mac.js"
     ];
     const jobs = assets.map(f => {
@@ -600,6 +600,106 @@
     const applyFsDoc = document.getElementById("applyFontSyncDoc");
     if (applyFsSel) applyFsSel.addEventListener("click", () => runKhmerEnFontSync(false));
     if (applyFsDoc) applyFsDoc.addEventListener("click", () => runKhmerEnFontSync(true));
+
+    // Inline Auto Slide Modal bindings (fallback when Office dialog isn't available)
+    const asModal = document.getElementById("autoSlideModal");
+    const closeAs = () => { if (asModal) asModal.classList.add("hidden"); };
+    const closeAsX = document.getElementById("closeAutoSlideModal");
+    const cancelAsBtn = document.getElementById("cancelAutoSlideBtn");
+    const applyAsBtn = document.getElementById("applyAutoSlideBtn");
+    const inAsLogoFile = document.getElementById("inAsLogoFile");
+    const inAsLogoPrev = document.getElementById("inAsLogoPreview");
+    const inAsClearLogo = document.getElementById("inAsClearLogo");
+    const inAsContent = document.getElementById("inAsContent");
+    const inAsTheme = document.getElementById("inAsTheme");
+    const inAsLive = document.getElementById("inAsLive");
+    let inlineAsLogo = { dataUrl: "", w: 0, h: 0 };
+
+    if (closeAsX) closeAsX.addEventListener("click", closeAs);
+    if (cancelAsBtn) cancelAsBtn.addEventListener("click", closeAs);
+    if (asModal) asModal.addEventListener("click", (e) => { if (e.target === asModal) closeAs(); });
+
+    const refreshInlineAsPreview = () => {
+      if (!inAsLive || !inAsContent) return;
+      const raw = (inAsContent.value || "").trim();
+      if (!raw) { inAsLive.textContent = "រង់ចាំអត្ថបទ..."; return; }
+      if (window.VthoeurnAutoSlideMac && typeof window.VthoeurnAutoSlideMac.analyzeAndPlan === "function") {
+        const pl = window.VthoeurnAutoSlideMac.analyzeAndPlan({
+          rawText: raw,
+          title: (document.getElementById("inAsTitle") || {}).value || "",
+          themeChoice: (inAsTheme || {}).value || "auto",
+          includeCover: !!(document.getElementById("inAsCov") || {}).checked,
+          includeAgenda: !!(document.getElementById("inAsAg") || {}).checked,
+          includeSummary: !!(document.getElementById("inAsSum") || {}).checked,
+          smartDiagrams: !!(document.getElementById("inAsDiag") || {}).checked
+        });
+        inAsLive.textContent = `វិភាគ៖ ${pl.domainLabelKh} • ${pl.themeSpec.label} • ${pl.estimatedTotalSlides} ស្លាយ`;
+      }
+    };
+    if (inAsContent) inAsContent.addEventListener("input", refreshInlineAsPreview);
+    if (inAsTheme) inAsTheme.addEventListener("change", refreshInlineAsPreview);
+
+    if (inAsLogoFile) {
+      inAsLogoFile.addEventListener("change", (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        const r = new FileReader();
+        r.onload = (ev) => {
+          const img = new Image();
+          img.onload = () => {
+            const maxD = 420;
+            let w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+            if (w > maxD || h > maxD) { const sc = Math.min(maxD / w, maxD / h); w = Math.round(w * sc); h = Math.round(h * sc); }
+            const c = document.createElement("canvas");
+            c.width = w; c.height = h;
+            c.getContext("2d").drawImage(img, 0, 0, w, h);
+            inlineAsLogo = { dataUrl: c.toDataURL("image/png"), w, h };
+            if (inAsLogoPrev) { inAsLogoPrev.src = inlineAsLogo.dataUrl; inAsLogoPrev.style.display = "block"; }
+          };
+          img.src = ev.target.result;
+        };
+        r.readAsDataURL(f);
+      });
+    }
+    if (inAsClearLogo) {
+      inAsClearLogo.addEventListener("click", () => {
+        inlineAsLogo = { dataUrl: "", w: 0, h: 0 };
+        if (inAsLogoFile) inAsLogoFile.value = "";
+        if (inAsLogoPrev) { inAsLogoPrev.removeAttribute("src"); inAsLogoPrev.style.display = "none"; }
+      });
+    }
+    if (applyAsBtn) {
+      applyAsBtn.addEventListener("click", async () => {
+        const raw = (inAsContent ? inAsContent.value : "").trim();
+        if (!raw) {
+          setStatus("សូម Copy/Paste អត្ថបទចូលប្រអប់ជាមុនសិន!", "error");
+          return;
+        }
+        applyAsBtn.disabled = true;
+        try {
+          await runAutoSlideGenerate({
+            rawText: raw,
+            title: (document.getElementById("inAsTitle") || {}).value || "",
+            subtitle: (document.getElementById("inAsSub") || {}).value || "",
+            organization: (document.getElementById("inAsOrg") || {}).value || "",
+            presenter: (document.getElementById("inAsPres") || {}).value || "",
+            dateText: (document.getElementById("inAsDate") || {}).value || "",
+            themeChoice: (inAsTheme || {}).value || "auto",
+            logoDataUrl: inlineAsLogo.dataUrl,
+            logoWidth: inlineAsLogo.w,
+            logoHeight: inlineAsLogo.h,
+            includeCover: !!(document.getElementById("inAsCov") || {}).checked,
+            includeAgenda: !!(document.getElementById("inAsAg") || {}).checked,
+            includeSummary: !!(document.getElementById("inAsSum") || {}).checked,
+            smartDiagrams: !!(document.getElementById("inAsDiag") || {}).checked,
+            clearExisting: !!(document.getElementById("inAsClr") || {}).checked
+          });
+          closeAs();
+        } finally {
+          applyAsBtn.disabled = false;
+        }
+      });
+    }
   }
 
   async function getTargetRange(context, fullDocument) {
@@ -1007,6 +1107,86 @@
   }
 
   let activeThesisDialog = null;
+  let activeAutoSlideDialog = null;
+
+  async function runAutoSlideGenerate(opts) {
+    if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.generateAutoSlidesMac !== "function") {
+      setStatus("កំហុស៖ មិនទាន់ផ្ទុក Auto Slide Engine ទេ សូមចុច Reload ↻!", "error");
+      return;
+    }
+    setStatus(t("កំពុងវិភាគអត្ថន័យ និងរចនាស្លាយស្វ័យប្រវត្តិ (SmartArt / Flowchart / KPI)...", "Analyzing text & designing slides automatically..."), "busy");
+    try {
+      const msg = await window.VthoeurnAutoSlideMac.generateAutoSlidesMac(opts);
+      setStatus(msg, "ok");
+    } catch (err) {
+      setStatus("កំហុស Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
+    }
+  }
+
+  async function openAutoSlideModal() {
+    if (!isPowerPoint()) {
+      setStatus(t("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ", "Auto Slide Design is only available in Microsoft PowerPoint"), "error");
+      return;
+    }
+
+    const openInlineFallback = () => {
+      const modal = document.getElementById("autoSlideModal");
+      if (modal) modal.classList.remove("hidden");
+    };
+
+    // Launch real centered macOS floating dialog window (identical UX to Windows!) when slide_dialog.html is available
+    if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
+      try {
+        const dlgUrl = new URL("slide_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
+        // Quick local availability check so upgraded v29 localhost servers seamlessly fall back to inline modal without 404!
+        let dlgReachable = true;
+        try {
+          const chk = await fetchWithTimeout(dlgUrl, 1500);
+          if (!chk || !chk.ok) dlgReachable = false;
+        } catch (e) {
+          dlgReachable = false;
+        }
+        if (!dlgReachable) {
+          openInlineFallback();
+          return;
+        }
+
+        if (activeAutoSlideDialog) {
+          try { activeAutoSlideDialog.close(); } catch (e) { /* ignore */ }
+          activeAutoSlideDialog = null;
+        }
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 86, width: 56, displayInIframe: false }, (asyncResult) => {
+          if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
+            openInlineFallback();
+            return;
+          }
+          const dlg = asyncResult.value;
+          activeAutoSlideDialog = dlg;
+          dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
+            try { dlg.close(); } catch (e) { /* ignore */ }
+            activeAutoSlideDialog = null;
+            try {
+              const payload = JSON.parse(arg.message || "{}");
+              if (payload.action === "generate" && payload.opts) {
+                await runAutoSlideGenerate(payload.opts);
+              }
+            } catch (err) {
+              setStatus("កំហុស Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
+            }
+          });
+          dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
+            activeAutoSlideDialog = null;
+          });
+        });
+        return;
+      } catch (e) {
+        openInlineFallback();
+        return;
+      }
+    }
+
+    openInlineFallback();
+  }
 
   function openThesisModal() {
     if (isPowerPoint()) {
@@ -1205,6 +1385,22 @@
         const botLinePt = (opts.bottomLineSizePt !== undefined) ? Number(opts.bottomLineSizePt) : 1.0;
         const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec, topLinePt);
         const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, frontSec, mainMinSec, botLinePt);
+
+        try {
+          const savedHf = {
+            topLeft: opts.topLeft,
+            topRight: opts.topRight,
+            bottomLeft: opts.bottomLeft,
+            bottomRight: opts.bottomRight,
+            pageNumMode: opts.pageNumMode,
+            topLineSizePt: topLinePt,
+            bottomLineSizePt: botLinePt,
+            frontSec,
+            mainMinSec
+          };
+          window.__vthoeurnLastThesisHf = savedHf;
+          localStorage.setItem("vthoeurn_last_thesis_hf", JSON.stringify(savedHf));
+        } catch (e) { /* ignore storage quota */ }
 
         for (let s = 0; s < secCount; s++) {
           sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
@@ -1808,6 +2004,10 @@
       }
 
       if (isPowerPoint()) {
+        if (action === "autoSlideGen") {
+          await openAutoSlideModal();
+          return;
+        }
         let msg = null;
         switch (action) {
           case "char-0.1": msg = await VthoeurnPptMac.runCharSpacing(-0.1, null); break;

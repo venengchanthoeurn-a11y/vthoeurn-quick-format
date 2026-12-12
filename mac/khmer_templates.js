@@ -2237,9 +2237,36 @@ ${slideRelsXml}</Relationships>`;
         await context.sync();
       }
     } else {
-      // Document ALREADY has thesis content -> ensure exact leading cover section(s) via native insertBreak(sectionNext), then fill each cover section individually!
+      // Document ALREADY has thesis content -> snapshot existing Header/Footer BEFORE touching cover sections!
+      const origSecCount = sections.items.length;
+      let savedHdrOx = "";
+      let savedFtrOx = "";
+      let hasExistingThesisHf = false;
+      try {
+        const lastSec = sections.items[Math.max(0, origSecCount - 1)];
+        const hdrRes = lastSec.getHeader(Word.HeaderFooterType.primary).getOoxml();
+        const ftrRes = lastSec.getFooter(Word.HeaderFooterType.primary).getOoxml();
+        await context.sync();
+        savedHdrOx = (hdrRes && hdrRes.value) ? hdrRes.value : "";
+        savedFtrOx = (ftrRes && ftrRes.value) ? ftrRes.value : "";
+        const oxTools = global.VthoeurnOoxml;
+        if (oxTools && typeof oxTools.hasThesisHeaderFooterInOoxml === "function") {
+          hasExistingThesisHf = oxTools.hasThesisHeaderFooterInOoxml(savedHdrOx) || oxTools.hasThesisHeaderFooterInOoxml(savedFtrOx);
+        } else {
+          hasExistingThesisHf = (savedHdrOx.indexOf("SECTION") !== -1 || savedFtrOx.indexOf("SECTION") !== -1 || savedHdrOx.indexOf("<w:tbl") !== -1 || savedFtrOx.indexOf("<w:tbl") !== -1);
+        }
+      } catch (hfReadErr) { /* ignore */ }
+
+      // Detect leading cover section(s) cleanly (including placeholder text cover created by Format Thesis!)
       let coverSecCount = 0;
-      if (!sec0State.hasNonCoverContent && sections.items.length >= 2) {
+      const isPlaceholderCoverSec = (ox) => {
+        if (!ox) return false;
+        const plain = ox.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        if (plain.length === 0) return true;
+        const hasFmOrCh = /គណៈកម្មការពិនិត្យវាយតំលៃ|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|មាតិកា|ជំពូកទី/.test(plain);
+        return !hasFmOrCh && plain.length < 360 && /សាកលវិទ្យាល័យ|សារណា|ប្រធានបទ|គ្រប់គ្រង|និស្សិត/.test(plain);
+      };
+      if (sections.items.length >= 2 && (!sec0State.hasNonCoverContent || isPlaceholderCoverSec(sec0Ox.value))) {
         coverSecCount = 1;
         if (sections.items.length >= 3) {
           const sec1Ox = sections.items[1].body.getOoxml();
@@ -2252,36 +2279,17 @@ ${slideRelsXml}</Relationships>`;
       }
 
       const needSecs = split.isTwoPage ? 2 : 1;
+      let addedSecs = 0;
       while (coverSecCount < needSecs) {
         const topRange = context.document.body.getRange(Word.RangeLocation.start);
         topRange.insertBreak(Word.BreakType.sectionNext, Word.InsertLocation.before);
         await context.sync();
         coverSecCount++;
+        addedSecs++;
       }
 
       sections.load("items");
       await context.sync();
-
-      // Unlink first thesis section header/footer from cover sections and keep cover headers/footers blank
-      try {
-        if (sections.items.length > coverSecCount) {
-          const fTh = sections.items[coverSecCount].getFooter(Word.HeaderFooterType.primary);
-          const hTh = sections.items[coverSecCount].getHeader(Word.HeaderFooterType.primary);
-          if (fTh && "linkToPrevious" in fTh) fTh.linkToPrevious = false;
-          if (hTh && "linkToPrevious" in hTh) hTh.linkToPrevious = false;
-        }
-        for (let ci = 0; ci < coverSecCount && ci < sections.items.length; ci++) {
-          if (ci > 0) {
-            const hc = sections.items[ci].getHeader(Word.HeaderFooterType.primary);
-            const fc = sections.items[ci].getFooter(Word.HeaderFooterType.primary);
-            if (hc && "linkToPrevious" in hc) hc.linkToPrevious = false;
-            if (fc && "linkToPrevious" in fc) fc.linkToPrevious = false;
-          }
-          sections.items[ci].getHeader(Word.HeaderFooterType.primary).clear();
-          sections.items[ci].getFooter(Word.HeaderFooterType.primary).clear();
-        }
-        await context.sync();
-      } catch (secErr) { /* continue even if unlink unsupported */ }
 
       if (split.isTwoPage && sections.items.length >= 2) {
         sections.items[0].body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
@@ -2291,6 +2299,57 @@ ${slideRelsXml}</Relationships>`;
       } else {
         sections.items[0].body.insertOoxml(split.p1Ooxml, Word.InsertLocation.replace);
         await context.sync();
+      }
+
+      // CRITICAL MAC FIX (v30): NEVER .clear() shared Primary Header/Footer when Format Thesis Header/Footer exists!
+      // Instead, detect exact post-insert Front Matter & Main Body section numbers and re-target SECTION-conditional Header Top & Footer Bottom cleanly!
+      if (hasExistingThesisHf) {
+        try {
+          let newFrontSec = 0;
+          let newMainMinSec = 0;
+          const totalSecs = sections.items.length;
+          for (let s = coverSecCount; s < totalSecs; s++) {
+            const sbRes = sections.items[s].body.getOoxml();
+            await context.sync();
+            const txt = String((sbRes && sbRes.value) || "").replace(/<[^>]+>/g, " ");
+            if (!newFrontSec && /គណៈកម្មការពិនិត្យវាយតំលៃ|សេចក្តីអំណះអំណាង|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|បញ្ជីអក្សរកាត់|មាតិកា/.test(txt)) {
+              newFrontSec = s + 1; // 1-based Word SECTION number
+            } else if (!newMainMinSec && (/ជំពូកទី|CHAPTER\s+1|សេចក្តីផ្តើម/.test(txt) || (newFrontSec > 0 && (s + 1) > newFrontSec))) {
+              newMainMinSec = s + 1;
+            }
+          }
+          if (!newMainMinSec) {
+            newMainMinSec = newFrontSec > 0 ? Math.min(totalSecs, newFrontSec + 1) : Math.min(totalSecs, coverSecCount + 1);
+          }
+
+          const oxTools = global.VthoeurnOoxml;
+          let targetHdrOx = savedHdrOx;
+          let targetFtrOx = savedFtrOx;
+
+          // If saved header/footer came from Format Thesis, re-target exact SECTION numbers (or rebuild cleanly from saved Thesis options)
+          let savedOpts = global.__vthoeurnLastThesisHf || null;
+          if (!savedOpts) {
+            try { savedOpts = JSON.parse(localStorage.getItem("vthoeurn_last_thesis_hf") || "null"); } catch (e) { /* ignore */ }
+          }
+
+          if (oxTools && savedHdrOx.indexOf("SECTION") !== -1 && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
+            targetHdrOx = oxTools.retargetThesisHeaderFooterOoxml(savedHdrOx, newFrontSec, newMainMinSec, addedSecs);
+          } else if (oxTools && savedOpts && typeof oxTools.buildThesisSectionAwareHeaderOoxml === "function") {
+            targetHdrOx = oxTools.buildThesisSectionAwareHeaderOoxml(savedOpts.topLeft, savedOpts.topRight, newMainMinSec, savedOpts.topLineSizePt);
+          }
+
+          if (oxTools && savedFtrOx.indexOf("SECTION") !== -1 && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
+            targetFtrOx = oxTools.retargetThesisHeaderFooterOoxml(savedFtrOx, newFrontSec, newMainMinSec, addedSecs);
+          } else if (oxTools && savedOpts && typeof oxTools.buildThesisSectionAwareFooterOoxml === "function") {
+            targetFtrOx = oxTools.buildThesisSectionAwareFooterOoxml(savedOpts.bottomLeft, savedOpts.bottomRight, savedOpts.pageNumMode, newFrontSec, newMainMinSec, savedOpts.bottomLineSizePt);
+          }
+
+          for (let s = 0; s < totalSecs; s++) {
+            if (targetHdrOx) sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(targetHdrOx, Word.InsertLocation.replace);
+            if (targetFtrOx) sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(targetFtrOx, Word.InsertLocation.replace);
+          }
+          await context.sync();
+        } catch (restoreErr) { /* best effort preserve */ }
       }
     }
 
@@ -2334,6 +2393,8 @@ ${slideRelsXml}</Relationships>`;
   global.VthoeurnKhmerTemplates = {
     SLIDE_THEMES,
     COVER_BOOKS,
+    renderSlideBgJpegBytes,
+    insertPptxBase64Safe,
     buildKhmerSlideTemplatePptxBase64,
     buildCoverBookWordOoxml,
     insertSlideThemeMac,

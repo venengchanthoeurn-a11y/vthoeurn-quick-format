@@ -20,7 +20,7 @@ Write-Host ""
 $ts = [DateTimeOffset]::UtcNow.ToUnixTimeSeconds()
 Write-Host "[1/3] Fetching latest version metadata from GitHub Pages..." -ForegroundColor Yellow
 $meta = Invoke-RestMethod -Uri "$remoteBase/version.json?t=$ts" -TimeoutSec 25
-$ver = if ($meta.version) { $meta.version } else { 29 }
+$ver = if ($meta.version) { $meta.version } else { 30 }
 $wordDllName = if ($meta.wordDll) { $meta.wordDll } else { "QuickFormatWordAddin_v$ver.dll" }
 $wordUrl     = if ($meta.wordUrl) { $meta.wordUrl } else { "$remoteBase/win/$wordDllName" }
 $wordSha     = if ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }

@@ -32,7 +32,7 @@ if [ "${1:-}" = "--cloud" ]; then
 fi
 
 echo "============================================================"
-echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v29)"
+echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v30)"
 echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""
@@ -64,10 +64,10 @@ if [ "$MODE" = "offline" ]; then
   mkdir -p "$WWW_DIR/assets" "$WWW_DIR/officejs/en-us" "$WWW_DIR/officejs/telemetry" "$CERT_DIR" "$LAUNCH_DIR"
 
   CORE_FILES=(
-    "taskpane.html" "thesis_dialog.html" "taskpane.js" "taskpane.css"
+    "taskpane.html" "thesis_dialog.html" "slide_dialog.html" "taskpane.js" "taskpane.css"
     "icons.js" "lang.js" "chart_editor.js" "ooxml_tools.js" "math_omml.js"
     "visual_templates.js" "visual_catalog.js" "kbach_textures.js"
-    "ume_logos.js" "khmer_templates.js" "ppt_mac.js"
+    "ume_logos.js" "khmer_templates.js" "auto_slide_mac.js" "ppt_mac.js"
     "assets/icon-16.png" "assets/icon-32.png" "assets/icon-80.png"
     "officejs/office.js" "officejs/microsoftajax.js"
     "officejs/o15apptofilemappingtable.js"
@@ -109,7 +109,7 @@ if [ "$MODE" = "offline" ]; then
     if curl -fsSL --max-time 8 "$REMOTE_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
       :
     elif [ ! -f "$WWW_DIR/.sync_state.json" ]; then
-      printf '{"version":26,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
+      printf '{"version":30,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
     fi
 
     # 2b. Generate 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)

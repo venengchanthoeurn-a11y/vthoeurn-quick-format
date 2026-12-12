@@ -2303,10 +2303,16 @@
     if (opts && opts.pageBreakBefore) pPr.appendChild(doc.createElementNS(W_NS, "w:pageBreakBefore"));
 
     const sp = doc.createElementNS(W_NS, "w:spacing");
+    const isHeadFont = (fontName === THESIS_KHMER_HEAD);
     sp.setAttributeNS(W_NS, "w:before", String(opts && opts.before != null ? opts.before : 0));
-    sp.setAttributeNS(W_NS, "w:after", String(opts && opts.after != null ? opts.after : 80));
-    sp.setAttributeNS(W_NS, "w:line", "276");
-    sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+    sp.setAttributeNS(W_NS, "w:after", String(opts && opts.after != null ? opts.after : 40));
+    if (isHeadFont) {
+      sp.setAttributeNS(W_NS, "w:line", "240");
+      sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+    } else {
+      sp.setAttributeNS(W_NS, "w:line", "400"); // Exact 20pt — crisp, compact Khmer OS Siemreap 11pt baseline
+      sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+    }
     pPr.appendChild(sp);
 
     if (opts && (opts.leftIndent || opts.firstLine || opts.hanging)) {
@@ -2448,10 +2454,16 @@
     if (cfg.pageBreakBefore) pPr.appendChild(doc.createElementNS(W_NS, "w:pageBreakBefore"));
 
     const sp = doc.createElementNS(W_NS, "w:spacing");
+    const isHeadingPara = (cfg.outlineLvl != null && cfg.outlineLvl < 9) || !!cfg.keepNext;
     sp.setAttributeNS(W_NS, "w:before", String(cfg.before || 0));
-    sp.setAttributeNS(W_NS, "w:after", String(cfg.after != null ? cfg.after : 80));
-    sp.setAttributeNS(W_NS, "w:line", "276");
-    sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+    sp.setAttributeNS(W_NS, "w:after", String(cfg.after != null ? cfg.after : 40));
+    if (isHeadingPara) {
+      sp.setAttributeNS(W_NS, "w:line", "240");
+      sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+    } else {
+      sp.setAttributeNS(W_NS, "w:line", "400"); // Exact 20pt — eliminates giant vertical line gaps on Khmer OS Siemreap
+      sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+    }
     pPr.appendChild(sp);
 
     const ind = doc.createElementNS(W_NS, "w:ind");
@@ -2500,7 +2512,7 @@
 
     let rows = `<w:p><w:pPr>` +
       `<w:tabs><w:tab w:val="right" w:pos="9071"/></w:tabs>` +
-      `<w:spacing w:before="40" w:after="100" w:line="276" w:lineRule="auto"/>` +
+      `<w:spacing w:before="20" w:after="60" w:line="240" w:lineRule="auto"/>` +
       `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
       `<w:outlineLvl w:val="9"/></w:pPr>` +
       `<w:r>${hdrRPr}<w:t>ចំណងជើង</w:t></w:r>` +
@@ -2543,7 +2555,7 @@
       }
 
       rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs>` +
-        `<w:spacing w:before="${spBefore}" w:after="30" w:line="276" w:lineRule="auto"/>` +
+        `<w:spacing w:before="${spBefore}" w:after="20" w:line="380" w:lineRule="exact"/>` +
         `<w:ind w:left="${indent}" w:right="0" w:firstLine="0"/>` +
         `<w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
@@ -2596,10 +2608,11 @@
   function buildFmParaXml(runsXml, jc, opts) {
     const o = opts || {};
     const before = o.before != null ? o.before : 0;
-    const after = o.after != null ? o.after : 80;
-    const line = o.line != null ? o.line : 276;
+    const after = o.after != null ? o.after : 40;
+    const line = o.line != null ? o.line : 400;
+    const lineRule = o.lineRule || (line >= 340 ? "exact" : "auto");
     const indXml = o.firstLine ? `<w:ind w:firstLine="${o.firstLine}"/>` : `<w:ind w:left="0" w:right="0" w:firstLine="0"/>`;
-    return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}" w:line="${line}" w:lineRule="auto"/>${indXml}<w:jc w:val="${jc || "both"}"/><w:outlineLvl w:val="9"/></w:pPr>${runsXml}</w:p>`;
+    return `<w:p><w:pPr><w:spacing w:before="${before}" w:after="${after}" w:line="${line}" w:lineRule="${lineRule}"/>${indXml}<w:jc w:val="${jc || "both"}"/><w:outlineLvl w:val="9"/></w:pPr>${runsXml}</w:p>`;
   }
 
   function buildOfficialFrontMatterBodyXml(fmIdx) {
@@ -3677,6 +3690,36 @@
     }
   }
 
+  function hasThesisHeaderFooterInOoxml(oxml) {
+    if (!oxml || typeof oxml !== "string") return false;
+    if (oxml.indexOf("SECTION") !== -1 || oxml.indexOf("PAGE") !== -1) return true;
+    if (oxml.indexOf("<w:tbl") !== -1) return true;
+    const stripped = oxml
+      .replace(/<[^>]+>/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
+    return stripped.length > 0;
+  }
+
+  function retargetThesisHeaderFooterOoxml(oxml, newFrontSec, newMainMinSec, delta) {
+    if (!oxml || typeof oxml !== "string") return oxml;
+    const d = Number(delta) || 0;
+    let out = oxml;
+    // Update `>= N "` (Main Body threshold) cleanly
+    out = out.replace(/(&gt;=\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
+      const n = parseInt(numStr, 10) || 1;
+      const next = (newMainMinSec && newMainMinSec >= 1) ? newMainMinSec : Math.max(1, n + d);
+      return p1 + String(next) + p3;
+    });
+    // Update `= N "` (Front Matter Roman section threshold) cleanly — strictly after SECTION field, never touching PAGE comparisons
+    out = out.replace(/(SECTION[\s\S]{0,420}?<w:instrText[^>]*>\s*=\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
+      const n = parseInt(numStr, 10) || 1;
+      const next = (newFrontSec && newFrontSec >= 1) ? newFrontSec : Math.max(1, n + d);
+      return p1 + String(next) + p3;
+    });
+    return out;
+  }
+
   global.VthoeurnOoxml = {
     repairKhmerPdfText,
     cleanAITextString,
@@ -3698,6 +3741,8 @@
     buildThesisFooterOoxml,
     buildThesisSectionAwareHeaderOoxml,
     buildThesisSectionAwareFooterOoxml,
+    hasThesisHeaderFooterInOoxml,
+    retargetThesisHeaderFooterOoxml,
     buildThesisTocFlatOpc,
     buildSimplePageNumFooterOoxml,
     formatThesisInOoxml,
