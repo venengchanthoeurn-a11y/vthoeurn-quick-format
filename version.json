@@ -1,12 +1,12 @@
 {
     "version":  32,
     "macVersion":  "32.0.0.0",
-    "updatedAt":  "2026-12-12T13:40:17Z",
+    "updatedAt":  "2026-12-12T13:53:16Z",
     "wordDll":  "QuickFormatWordAddin_v32.dll",
     "wordUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v32.dll",
-    "wordSha256":  "257733dc47140a95b9d0786871f0a84d21423b4aaf3d11eb6f3a210ddf44ed1d",
+    "wordSha256":  "a2f2cf5bfec075889fb54a1d1aef302ae87f1e2bce1c3797ff7374da1a018a1f",
     "pptDll":  "VthoeurnPptAddin_v32.dll",
     "pptUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v32.dll",
-    "pptSha256":  "963ddd3d5e2fdffb95fd6eaca4b5ec92977f2405e92524def20fd4d2a23bdc65",
-    "notes":  "v32: 1-Click Auto Slide Re-Generate / Update Layout \u0026 Update Template endlessly without re-entering text or logos (Windows Ribbon + Live Dialog \u0026 MacBook Taskpane + Floating Dialog), Full Input/Logo Persistence, 100% Official Company Logos across Website."
+    "pptSha256":  "0ed7336687c96e70ea2d7d397853e468e8884bae810979ec5d0e56c22df6272a",
+    "notes":  "v32: 1-Click Auto Slide Re-Generate / Update Layout \u0026 Update Template endlessly without re-entering text or logos (Windows Ribbon + Live Dialog \u0026 MacBook Taskpane + Floating Dialog), Full Input/Logo Persistence, Ribbon Update (v32) label fix, 100% Official Company Logos across Website."
 }
