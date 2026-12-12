@@ -2457,11 +2457,13 @@
     const isHeadingPara = (cfg.outlineLvl != null && cfg.outlineLvl < 9) || !!cfg.keepNext;
     sp.setAttributeNS(W_NS, "w:before", String(cfg.before || 0));
     sp.setAttributeNS(W_NS, "w:after", String(cfg.after != null ? cfg.after : 40));
+    sp.setAttributeNS(W_NS, "w:beforeAutospacing", "0");
+    sp.setAttributeNS(W_NS, "w:afterAutospacing", "0");
     if (isHeadingPara) {
-      sp.setAttributeNS(W_NS, "w:line", "240");
-      sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+      sp.setAttributeNS(W_NS, "w:line", "420"); // Exact 21pt — crisp Muol Light headings without giant 32pt auto expansion
+      sp.setAttributeNS(W_NS, "w:lineRule", "exact");
     } else {
-      sp.setAttributeNS(W_NS, "w:line", "400"); // Exact 20pt — eliminates giant vertical line gaps on Khmer OS Siemreap
+      sp.setAttributeNS(W_NS, "w:line", "360"); // Exact 18pt — clean academic Khmer OS Siemreap 11pt density (zero giant gaps!)
       sp.setAttributeNS(W_NS, "w:lineRule", "exact");
     }
     pPr.appendChild(sp);
@@ -3272,6 +3274,15 @@
               zInd.setAttributeNS(W_NS, "w:right", "0");
               zInd.setAttributeNS(W_NS, "w:firstLine", "0");
               spPr.appendChild(zInd);
+              if (stId === "Normal") {
+                removeDirectChild(spPr, W_NS, "spacing");
+                const zSp = doc.createElementNS(W_NS, "w:spacing");
+                zSp.setAttributeNS(W_NS, "w:before", "0");
+                zSp.setAttributeNS(W_NS, "w:after", "40");
+                zSp.setAttributeNS(W_NS, "w:line", "360");
+                zSp.setAttributeNS(W_NS, "w:lineRule", "exact");
+                spPr.appendChild(zSp);
+              }
             } else if (stId === "FootnoteText") {
               const srPr = ensureChild(doc, st, W_NS, "rPr", false);
               removeDirectChild(srPr, W_NS, "rFonts");
@@ -3506,22 +3517,22 @@
         continue;
       }
 
-      // 4e. References body (10pt Siemreap + hanging indent 1.27cm)
+      // 4e. References body (10pt Siemreap + hanging indent 1.27cm + crisp 18pt line spacing)
       if (inReferences) {
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, 20, true); // 10pt
-          applyThesisPPr(doc, p, { jc: "both", before: 0, after: 80, leftIndent: 720, hanging: 720, outlineLvl: 9 });
+          applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, leftIndent: 720, hanging: 720, outlineLvl: 9 });
         }
         stats.refs++;
         if (endsSection) curSec++;
         continue;
       }
 
-      // 4f. Body Content (11pt Siemreap + Smart Justify + Khmer segmentation)
+      // 4f. Body Content (11pt Siemreap + Smart Justify + Khmer segmentation + crisp 18pt Exact line spacing)
       if (o.applyTypography) {
         applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, 22, false); // 11pt
         const isList = RX_THESIS_LIST.test(txt);
-        applyThesisPPr(doc, p, { jc: "both", before: 0, after: 80, firstLine: isList ? 0 : 567, outlineLvl: 9 });
+        applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, firstLine: isList ? 0 : 567, outlineLvl: 9 });
         const tNodes = Array.from(p.getElementsByTagNameNS(W_NS, "t"));
         for (const tn of tNodes) {
           if (tn.textContent && containsKhmer(tn.textContent) && !isInsideMath(tn)) {
@@ -3694,25 +3705,66 @@
     if (!oxml || typeof oxml !== "string") return false;
     if (oxml.indexOf("SECTION") !== -1 || oxml.indexOf("PAGE") !== -1) return true;
     if (oxml.indexOf("<w:tbl") !== -1) return true;
-    const stripped = oxml
-      .replace(/<[^>]+>/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    return stripped.length > 0;
+    // Also detect split <w:instrText> runs by concatenating tags with ZERO inserted spaces
+    const compact = oxml.replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim();
+    if (/SECTION|PAGE|សាកលវិទ្យាល័យ|និស្សិត|ឯកទេស/.test(compact)) return true;
+    return compact.length > 0;
+  }
+
+  function extractThesisHfTextsFromOoxml(hdrOx, ftrOx) {
+    const out = { topLeft: "", topRight: "", bottomLeft: "", bottomRight: "", pageNumMode: "khmer" };
+    const getCellTexts = (ox) => {
+      if (!ox || typeof ox !== "string") return [];
+      try {
+        if (typeof DOMParser !== "undefined") {
+          const d = new DOMParser().parseFromString(ox.replace(/^\uFEFF/, ""), "application/xml");
+          const tcs = Array.from(d.getElementsByTagNameNS(W_NS, "tc"));
+          return tcs.map((tc) =>
+            Array.from(tc.getElementsByTagNameNS(W_NS, "t"))
+              .map((t) => t.textContent || "")
+              .join("")
+              .replace(/\u00A0+/g, " ")
+              .trim()
+          );
+        }
+      } catch (e) { /* regex fallback below */ }
+      const matches = ox.match(/<w:tc\b[\s\S]*?<\/w:tc>/g) || [];
+      return matches.map((tcXml) => {
+        const ts = tcXml.match(/<w:t\b[^>]*>([\s\S]*?)<\/w:t>/g) || [];
+        return ts.map((x) => x.replace(/<[^>]+>/g, "")).join("").replace(/\u00A0+/g, " ").trim();
+      });
+    };
+    const hCells = getCellTexts(hdrOx);
+    if (hCells.length >= 2) {
+      out.topLeft = hCells[0].replace(/^1\s*/, "").trim();
+      out.topRight = hCells[1].replace(/^1\s*/, "").trim();
+    }
+    const fCells = getCellTexts(ftrOx);
+    if (fCells.length >= 3) {
+      out.bottomLeft = fCells[0].replace(/^1\s*/, "").trim();
+      out.bottomRight = fCells[2].replace(/^1\s*/, "").trim();
+    }
+    if (ftrOx && typeof ftrOx === "string") {
+      const compactInstr = ftrOx.replace(/<[^>]+>/g, "");
+      if (compactInstr.indexOf("MOD(") !== -1 || compactInstr.indexOf("១") !== -1) out.pageNumMode = "khmer";
+      else if (compactInstr.indexOf("\\* Arabic") !== -1) out.pageNumMode = "arabic";
+      else if (compactInstr.indexOf("\\* roman") !== -1) out.pageNumMode = "roman";
+    }
+    return out;
   }
 
   function retargetThesisHeaderFooterOoxml(oxml, newFrontSec, newMainMinSec, delta) {
     if (!oxml || typeof oxml !== "string") return oxml;
     const d = Number(delta) || 0;
     let out = oxml;
-    // Update `>= N "` (Main Body threshold) cleanly
-    out = out.replace(/(&gt;=\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
+    // Update `>= N "` (Main Body threshold) cleanly (both &gt;= and raw >=)
+    out = out.replace(/((?:&gt;=|>=)\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
       const n = parseInt(numStr, 10) || 1;
       const next = (newMainMinSec && newMainMinSec >= 1) ? newMainMinSec : Math.max(1, n + d);
       return p1 + String(next) + p3;
     });
-    // Update `= N "` (Front Matter Roman section threshold) cleanly — strictly after SECTION field, never touching PAGE comparisons
-    out = out.replace(/(SECTION[\s\S]{0,420}?<w:instrText[^>]*>\s*=\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
+    // Update `= N "` (Front Matter Roman section threshold) cleanly — allow arbitrary rPr XML length between SECTION and `= N "`!
+    out = out.replace(/(SECTION[\s\S]{0,1600}?<w:instrText[^>]*>\s*=\s*)(\d+)(\s*")/g, (m, p1, numStr, p3) => {
       const n = parseInt(numStr, 10) || 1;
       const next = (newFrontSec && newFrontSec >= 1) ? newFrontSec : Math.max(1, n + d);
       return p1 + String(next) + p3;
@@ -3742,6 +3794,7 @@
     buildThesisSectionAwareHeaderOoxml,
     buildThesisSectionAwareFooterOoxml,
     hasThesisHeaderFooterInOoxml,
+    extractThesisHfTextsFromOoxml,
     retargetThesisHeaderFooterOoxml,
     buildThesisTocFlatOpc,
     buildSimplePageNumFooterOoxml,

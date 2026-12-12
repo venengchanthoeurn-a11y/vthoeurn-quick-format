@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>30.0.0.0</Version>
+  <Version>31.0.0.0</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
-  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v30: AI Auto Slide Design, Auto Format Thesis, 100 Khmer Slides, 76 Coverbooks &amp; 212 Visuals." />
+  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v31: Executive AI Auto Slide Design (Dual Logo + Adaptive Color), Format Thesis, 100 Khmer Slides &amp; 76 Coverbooks." />
   <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />

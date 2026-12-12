@@ -66,7 +66,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 30,
+    "version": 31,
     "updatedAt": "",
     "lastSyncOk": False,
     "lastSyncTime": 0,
@@ -113,7 +113,7 @@ def load_sync_state():
                 data = json.load(f)
                 if isinstance(data, dict):
                     st_ver = int(data.get("version", 0) or 0)
-                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 30)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 31)
                     if disk_ver == 0 or st_ver == disk_ver:
                         SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
     except Exception:

@@ -14,19 +14,19 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="math_omml.js?v=30"></script>
-  <script src="ooxml_tools.js?v=30"></script>
-  <script src="visual_templates.js?v=30"></script>
-  <script src="visual_catalog.js?v=30"></script>
-  <script src="ppt_mac.js?v=30"></script>
-  <script src="icons.js?v=30"></script>
-  <script src="lang.js?v=30"></script>
-  <script src="chart_editor.js?v=30"></script>
-  <script src="kbach_textures.js?v=30"></script>
-  <script src="ume_logos.js?v=30"></script>
-  <script src="khmer_templates.js?v=30"></script>
-  <script src="auto_slide_mac.js?v=30"></script>
-  <link rel="stylesheet" href="taskpane.css?v=30" />
+  <script src="math_omml.js?v=31"></script>
+  <script src="ooxml_tools.js?v=31"></script>
+  <script src="visual_templates.js?v=31"></script>
+  <script src="visual_catalog.js?v=31"></script>
+  <script src="ppt_mac.js?v=31"></script>
+  <script src="icons.js?v=31"></script>
+  <script src="lang.js?v=31"></script>
+  <script src="chart_editor.js?v=31"></script>
+  <script src="kbach_textures.js?v=31"></script>
+  <script src="ume_logos.js?v=31"></script>
+  <script src="khmer_templates.js?v=31"></script>
+  <script src="auto_slide_mac.js?v=31"></script>
+  <link rel="stylesheet" href="taskpane.css?v=31" />
 </head>
 <body data-host="unknown" data-net="checking">
   <header class="app-header">
@@ -35,13 +35,13 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1 data-i18n="brandName">អ.ច.ធឿន</h1>
-          <span id="hostBadge" class="host-badge">Mac v30</span>
+          <span id="hostBadge" class="host-badge">Mac v31</span>
           <button type="button" id="netStatusPill" class="net-pill net-checking" title="ស្ថានភាពអ៊ីនធឺណិត (ចុចដើម្បីពិនិត្យឡើងវិញ)">
             <span class="net-dot"></span>
             <span id="netStatusText">...</span>
           </button>
         </div>
-        <p class="subtitle" data-i18n="subtitle">E.C.THOEURN-Q-FORMAT • MacBook (v30)</p>
+        <p class="subtitle" data-i18n="subtitle">E.C.THOEURN-Q-FORMAT • MacBook (v31)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
     </div>
@@ -460,61 +460,76 @@
     </div>
   </div>
 
-  <!-- Auto Slide Generator Inline Modal (Fallback for MacBook PowerPoint) -->
+  <!-- Auto Slide Generator Inline Modal (Fallback for MacBook PowerPoint — strictly scrollable with sticky Generate button!) -->
   <div id="autoSlideModal" class="chart-modal hidden" role="dialog" aria-modal="true" aria-labelledby="autoSlideModalTitle">
     <div class="chart-modal-box thesis-modal-box">
       <div class="chart-modal-hdr thesis-modal-hdr">
         <div class="thesis-hdr-brand">
           <img src="assets/icon-80.png" class="thesis-hdr-avatar" alt="E.C.THOEURN" />
           <div>
-            <h3 id="autoSlideModalTitle">Auto Slide Design (v30)</h3>
-            <p class="thesis-hdr-sub">Paste ឬទម្លាក់អត្ថបទ + Logo → ផ្គូផ្គងគម្រូ ១០០ ម៉ូដ ឬ Design ថ្មី</p>
+            <h3 id="autoSlideModalTitle">Auto Slide Design (v31)</h3>
+            <p class="thesis-hdr-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ</p>
           </div>
         </div>
         <button type="button" id="closeAutoSlideModal" class="chart-modal-x" title="Close">✕</button>
       </div>
-      <div class="chart-modal-body">
+      <div class="chart-modal-body" style="flex:1;min-height:0;overflow-y:auto;">
         <div class="thesis-group-card">
-          <div class="thesis-group-title">ព័ត៌មានក្បាលស្លាយដំបូង &amp; Logo</div>
+          <div class="thesis-group-title">ព័ត៌មានក្បាលស្លាយ Executive &amp; Logo ឆ្វេង/ស្តាំ</div>
           <div class="form-field">
-            <label for="inAsTitle">ប្រធានបទ / ចំណងជើងស្លាយ (ទុកទទេ=ចាប់ស្វ័យប្រវត្តិ):</label>
-            <input id="inAsTitle" class="xl-title-inp" type="text" placeholder="ឧ. យុទ្ធសាស្ត្រគ្រប់គ្រងអាជីវកម្មឌីជីថល" />
-          </div>
-          <div class="form-field">
-            <label for="inAsSub">ចំណងជើងរង (Subtitle):</label>
-            <input id="inAsSub" class="xl-title-inp" type="text" placeholder="ឧ. របាយការណ៍សង្ខេប" />
-          </div>
-          <div class="form-field">
-            <label for="inAsOrg">ស្ថាប័ន / សាកលវិទ្យាល័យ:</label>
+            <label for="inAsOrg">ស្ថាប័ន / សាកលវិទ្យាល័យ (ខ្មែរ):</label>
             <input id="inAsOrg" class="xl-title-inp" type="text" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
           </div>
           <div class="form-field">
-            <label for="inAsPres">អ្នកធ្វើបទបង្ហាញ &amp; ឆ្នាំ:</label>
-            <div style="display:flex;gap:6px;">
-              <input id="inAsPres" class="xl-title-inp" type="text" placeholder="ឈ្មោះអ្នកបង្ហាញ" style="flex:1;" />
-              <input id="inAsDate" class="xl-title-inp" type="text" value="2026" style="width:74px;" />
+            <label for="inAsOrgEn">ឈ្មោះស្ថាប័ន (English):</label>
+            <input id="inAsOrgEn" class="xl-title-inp" type="text" value="UNIVERSITY OF MANAGEMENT AND ECONOMICS" />
+          </div>
+          <div class="form-field">
+            <label for="inAsTitle">ប្រធានបទ / ចំណងជើងស្លាយ (ទុកទទេ=ស្វ័យប្រវត្តិ):</label>
+            <input id="inAsTitle" class="xl-title-inp" type="text" placeholder="ឧ. មាត្រា ១៧–២១ នៃរដ្ឋធម្មនុញ្ញកម្ពុជា..." />
+          </div>
+          <div class="form-field">
+            <label for="inAsSub">ចំណងជើងរង (Subtitle):</label>
+            <input id="inAsSub" class="xl-title-inp" type="text" placeholder="ឧ. កិច្ចការស្រាវជ្រាវ៖ ការប្រៀបធៀបច្បាប់..." />
+          </div>
+          <div class="form-field">
+            <label>និស្សិត &amp; កម្រិតសិក្សា:</label>
+            <div style="display:flex;gap:5px;">
+              <input id="inAsPres" class="xl-title-inp" type="text" placeholder="ឈ្មោះនិស្សិត" style="flex:1;" />
+              <input id="inAsDeg" class="xl-title-inp" type="text" value="បរិញ្ញាបត្រជាន់ខ្ពស់" style="flex:1;" />
             </div>
           </div>
           <div class="form-field">
-            <label for="inAsTheme">រចនាបទគម្រូ (100 ម៉ូដ):</label>
+            <label>បង្រៀនដោយ &amp; ជំនាញ:</label>
+            <div style="display:flex;gap:5px;">
+              <input id="inAsProf" class="xl-title-inp" type="text" placeholder="ឈ្មោះសាស្ត្រាចារ្យ" style="flex:1;" />
+              <input id="inAsMajor" class="xl-title-inp" type="text" placeholder="ជំនាញ/នាយកដ្ឋាន" style="flex:1;" />
+            </div>
+          </div>
+          <div class="form-field">
+            <label for="inAsTheme">ពណ៌ &amp; គម្រូ (100 ម៉ូដ):</label>
             <select id="inAsTheme" class="xl-title-inp">
-              <option value="auto">ស្វ័យប្រវត្តិ — វិភាគអត្ថន័យ ១០០ ម៉ូដ ឬ Design ថ្មី (Auto)</option>
-              <option value="admin">១. រដ្ឋបាល &amp; ច្បាប់ (ក្រហមមាស)</option>
-              <option value="econ">២. សេដ្ឋកិច្ច &amp; អាជីវកម្ម (ខៀវរាជវង្ស)</option>
-              <option value="acad">៣. សិក្សា &amp; ស្រាវជ្រាវ (បៃតងមរកត)</option>
-              <option value="tech">៤. បច្ចេកវិទ្យា &amp; ឌីជីថល (ស្វាយ/ខៀវទំនើប)</option>
-              <option value="royal">៥. ហូលប្រពៃណី &amp; ពិសេស</option>
-              <option value="kbach">៦. ក្បាច់ខ្មែរពិតប្រាកដ</option>
+              <option value="auto">ស្វ័យប្រវត្តិ — ប្តូរពណ៌តាមអត្ថន័យស្លាយ (Auto)</option>
+              <option value="admin">១. រដ្ឋបាល &amp; ច្បាប់ (ក្រហមឈាមជ្រូក-មាស)</option>
+              <option value="econ">២. សេដ្ឋកិច្ច &amp; អាជីវកម្ម (ខៀវរាជវង្ស-មាស)</option>
+              <option value="acad">៣. សិក្សា &amp; ស្រាវជ្រាវ (បៃតងមរកត-មាស)</option>
+              <option value="tech">៤. បច្ចេកវិទ្យា &amp; ឌីជីថល (ស្វាយខៀវទំនើប)</option>
+              <option value="royal">៥. វប្បធម៌ &amp; បេតិកភណ្ឌ (មាសអង្គរ)</option>
+              <option value="kbach">៦. ក្បាច់ខ្មែរពិតប្រាកដ (Kbach)</option>
               <option value="custom">៧. រចនាទំនើបថ្មី (Custom Executive)</option>
             </select>
           </div>
-          <div class="form-field" style="margin-top:6px;">
-            <label>រូប Logo (PNG/JPG):</label>
-            <div style="display:flex;align-items:center;gap:6px;">
-              <input id="inAsLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:11px;" />
-              <button type="button" id="inAsClearLogo" class="btn btn-secondary" style="padding:4px 8px;font-size:11px;">លុប</button>
+          <div class="form-field" style="margin-top:5px;">
+            <label>Logo ឆ្វេង (សាលា) &amp; Logo ស្តាំ (ក្រសួង):</label>
+            <div style="display:flex;gap:5px;align-items:center;">
+              <input id="inAsLogoFile" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:10.5px;min-width:0;" title="Logo ឆ្វេង" />
+              <input id="inAsLogoRFile" type="file" accept="image/png,image/jpeg,image/webp" style="flex:1;font-size:10.5px;min-width:0;" title="Logo ស្តាំ" />
+              <button type="button" id="inAsClearLogo" class="btn btn-secondary" style="padding:4px 7px;font-size:10.5px;flex-shrink:0;">លុប</button>
             </div>
-            <img id="inAsLogoPreview" alt="Logo" style="display:none;max-height:48px;margin-top:4px;border-radius:4px;border:1px solid #cbd5e1;" />
+            <div style="display:flex;gap:8px;margin-top:4px;align-items:center;">
+              <img id="inAsLogoPreview" alt="Logo Left" style="display:none;max-height:46px;max-width:48%;width:auto;height:auto;object-fit:contain;border-radius:4px;border:1px solid #cbd5e1;" />
+              <img id="inAsLogoRPreview" alt="Logo Right" style="display:none;max-height:46px;max-width:48%;width:auto;height:auto;object-fit:contain;border-radius:4px;border:1px solid #cbd5e1;" />
+            </div>
           </div>
         </div>
 
@@ -522,18 +537,18 @@
           <label class="th-chk"><input type="checkbox" id="inAsCov" checked /> <span>ស្លាយគម្រប (Cover)</span></label>
           <label class="th-chk"><input type="checkbox" id="inAsAg" checked /> <span>ស្លាយមាតិកា (Agenda)</span></label>
           <label class="th-chk"><input type="checkbox" id="inAsSum" checked /> <span>ស្លាយអរគុណ (Thank You)</span></label>
-          <label class="th-chk"><input type="checkbox" id="inAsDiag" checked /> <span>SmartArt / Flowchart / Timeline / KPI / Matrix 2×2 ស្វ័យប្រវត្តិ</span></label>
+          <label class="th-chk"><input type="checkbox" id="inAsDiag" checked /> <span>SmartArt / មាត្រាច្បាប់ / Flowchart / KPI / Compare</span></label>
           <label class="th-chk"><input type="checkbox" id="inAsClr" /> <span>ជំនួសស្លាយចាស់</span></label>
         </div>
 
         <div class="thesis-group-card">
           <div class="thesis-group-title">Copy / Paste ឬទម្លាក់អត្ថបទចូលទីនេះ (មិនបាត់អត្ថន័យ ១០០%)</div>
-          <textarea id="inAsContent" style="width:100%;min-height:115px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;font-family:inherit;font-size:11.5px;" placeholder="Paste ឬទម្លាក់អត្ថបទនៅទីនេះ..."></textarea>
+          <textarea id="inAsContent" style="width:100%;min-height:105px;padding:7px;border:1px solid #cbd5e1;border-radius:7px;font-family:inherit;font-size:11.5px;" placeholder="Paste ឬទម្លាក់អត្ថបទនៅទីនេះ..."></textarea>
           <div id="inAsLive" style="margin-top:5px;font-size:10.5px;color:#0d2348;font-weight:600;">រង់ចាំអត្ថបទ...</div>
         </div>
       </div>
-      <div class="chart-modal-ftr">
-        <button type="button" id="applyAutoSlideBtn" class="btn btn-accent">បង្កើតស្លាយស្វ័យប្រវត្តិ (Generate)</button>
+      <div class="chart-modal-ftr" style="flex-shrink:0;">
+        <button type="button" id="applyAutoSlideBtn" class="btn btn-accent">បង្កើត &amp; រចនាស្លាយស្វ័យប្រវត្តិ (Generate)</button>
         <button type="button" id="cancelAutoSlideBtn" class="btn btn-secondary">បិទ</button>
       </div>
     </div>
@@ -541,10 +556,10 @@
 
   <footer class="status-dock" role="status" aria-live="polite">
     <span id="statusDot" class="status-dot"></span>
-    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v30)</div>
+    <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v31)</div>
   </footer>
 
-  <script src="taskpane.js?v=30"></script>
+  <script src="taskpane.js?v=31"></script>
 </body>
 </html>
 

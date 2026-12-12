@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Auto Slide Design — E.C.THOEURN-Q-FORMAT (v30)</title>
+  <title>Auto Slide Design — E.C.THOEURN-Q-FORMAT (v31)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
@@ -14,363 +14,109 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_templates.js?v=30"></script>
-  <script src="auto_slide_mac.js?v=30"></script>
+  <script src="khmer_templates.js?v=31"></script>
+  <script src="ppt_mac.js?v=31"></script>
+  <script src="auto_slide_mac.js?v=31"></script>
   <style>
     :root {
-      --navy: #0d2348;
-      --navy-mid: #163b72;
-      --blue: #1b4a8b;
-      --teal: #0e7c66;
-      --teal-lt: #10b981;
-      --gold: #d4a72c;
-      --gold-lt: #fde047;
-      --bg: #f1f5f9;
-      --card: #ffffff;
-      --border: #d7e2f0;
-      --text: #0f172a;
-      --muted: #64748b;
+      --navy: #0d2348; --navy-mid: #163b72; --blue: #1b4a8b;
+      --teal: #0e7c66; --teal-lt: #10b981; --gold: #d4a72c; --gold-lt: #fde047;
+      --bg: #f1f5f9; --card: #ffffff; --border: #d7e2f0; --text: #0f172a; --muted: #64748b;
     }
     * { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0; height: 100%; overflow: hidden;
+      background: var(--bg); color: var(--text);
       font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-      font-size: 12.2px;
-      line-height: 1.45;
-      -webkit-font-smoothing: antialiased;
+      font-size: 12px; line-height: 1.42; -webkit-font-smoothing: antialiased;
     }
-    .dlg-shell {
-      display: flex;
-      flex-direction: column;
-      min-height: 100vh;
-    }
+    .dlg-shell { display: flex; flex-direction: column; height: 100vh; }
     .dlg-hdr {
-      position: relative;
-      overflow: hidden;
+      flex-shrink: 0;
       background: linear-gradient(125deg, var(--navy) 0%, var(--navy-mid) 54%, #12486c 100%);
-      color: #ffffff;
-      padding: 12px 16px;
-      border-bottom: 3px solid var(--gold);
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      box-shadow: 0 4px 16px rgba(13, 35, 72, 0.24);
+      color: #fff; padding: 11px 16px; border-bottom: 3px solid var(--gold);
+      display: flex; align-items: center; gap: 12px;
     }
-    .dlg-avatar {
-      width: 42px;
-      height: 42px;
-      border-radius: 50%;
-      border: 2px solid var(--gold-lt);
-      object-fit: cover;
-      flex-shrink: 0;
-      background: #1b4a8b;
-    }
+    .dlg-avatar { width: 40px; height: 40px; border-radius: 50%; border: 2px solid var(--gold-lt); object-fit: cover; flex-shrink: 0; }
     .dlg-hdr-txt { flex: 1; min-width: 0; }
-    .dlg-title {
-      margin: 0;
-      font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", -apple-system, sans-serif;
-      font-size: 13.6px;
-      font-weight: 700;
-      color: var(--gold-lt);
-      line-height: 1.35;
-    }
-    .dlg-sub {
-      margin: 2px 0 0;
-      font-size: 10.4px;
-      color: #dbeafe;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-    .dlg-ver-pill {
-      flex-shrink: 0;
-      padding: 4px 11px;
-      border-radius: 999px;
-      background: linear-gradient(135deg, #0e947a, #0d7a64);
-      border: 1px solid rgba(110, 231, 183, 0.65);
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
-      font-size: 10.2px;
-      font-weight: 700;
-      letter-spacing: 0.4px;
-    }
-    .dlg-body {
-      flex: 1;
-      padding: 11px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-      overflow-y: auto;
-    }
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.045);
-    }
-    .card-title-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin: 0 0 8px;
-    }
-    .card-title {
-      font-size: 11.4px;
-      font-weight: 700;
-      color: var(--navy);
-      margin: 0;
-      display: flex;
-      align-items: center;
-      gap: 7px;
-    }
-    .accent-bar {
-      width: 4px;
-      height: 14px;
-      border-radius: 99px;
-      flex-shrink: 0;
-    }
+    .dlg-title { margin: 0; font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", sans-serif; font-size: 13.4px; color: var(--gold-lt); }
+    .dlg-sub { margin: 2px 0 0; font-size: 10.3px; color: #dbeafe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dlg-ver-pill { flex-shrink: 0; padding: 4px 11px; border-radius: 999px; background: #0e947a; border: 1px solid rgba(110,231,183,.65); color: #fff; font-size: 10.2px; font-weight: 700; }
+
+    .dlg-body { flex: 1; min-height: 0; overflow-y: auto; padding: 10px 14px; display: flex; flex-direction: column; gap: 9px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px; box-shadow: 0 1px 4px rgba(15,23,42,.04); }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0 0 7px; }
+    .card-title { font-size: 11.2px; font-weight: 700; color: var(--navy); margin: 0; display: flex; align-items: center; gap: 7px; }
+    .accent-bar { width: 4px; height: 14px; border-radius: 99px; flex-shrink: 0; }
     .accent-blue { background: var(--blue); }
     .accent-teal { background: var(--teal); }
-    .meta-layout {
-      display: grid;
-      grid-template-columns: 1fr 154px;
-      gap: 10px;
-      align-items: start;
+
+    .meta-layout { display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: start; }
+    @media (max-width: 580px) { .meta-layout { grid-template-columns: 1fr; } }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 8px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 7px; margin-top: 6px; }
+    @media (max-width: 520px) { .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .field { display: flex; flex-direction: column; gap: 2px; }
+    .field label { font-size: 10px; font-weight: 600; color: #334155; }
+    .field input[type="text"], .field select {
+      width: 100%; padding: 5px 7px; border: 1.2px solid #cbd5e1; border-radius: 6px;
+      font-family: inherit; font-size: 11.2px; color: var(--text); background: #f8fafc;
     }
-    @media (max-width: 540px) {
-      .meta-layout { grid-template-columns: 1fr; }
-    }
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 7px 9px;
-    }
-    .grid-3 {
-      display: grid;
-      grid-template-columns: 1.4fr 1fr 0.65fr;
-      gap: 7px 9px;
-      margin-top: 7px;
-    }
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 2.5px;
-    }
-    .field label {
-      font-size: 10.2px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .field input[type="text"],
-    .field select {
-      width: 100%;
-      padding: 5.5px 8px;
-      border: 1.2px solid #cbd5e1;
-      border-radius: 7px;
-      font-family: inherit;
-      font-size: 11.4px;
-      color: var(--text);
-      background: #f8fafc;
-    }
-    .field input[type="text"]:focus,
-    .field select:focus,
-    .content-area:focus {
-      outline: none;
-      border-color: var(--blue);
-      background: #ffffff;
-      box-shadow: 0 0 0 3px rgba(27, 74, 139, 0.14);
-    }
-    .theme-row {
-      margin-top: 7px;
-      display: grid;
-      grid-template-columns: 122px 1fr;
-      align-items: center;
-      gap: 8px;
-    }
-    .theme-row label {
-      font-size: 10.4px;
-      font-weight: 600;
-      color: #334155;
-    }
-    .logo-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
+    .field input:focus, .field select:focus, .content-area:focus { outline: none; border-color: var(--blue); background: #fff; box-shadow: 0 0 0 2.5px rgba(27,74,139,.14); }
+    .theme-row { margin-top: 7px; display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 8px; }
+    .theme-row label { font-size: 10.2px; font-weight: 600; color: #334155; }
+
+    .dual-logo-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .dual-logo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .logo-slot { display: flex; flex-direction: column; gap: 4px; }
     .logo-preview {
-      height: 86px;
-      border: 1.4px dashed #94a3b8;
-      border-radius: 8px;
-      background: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 4px;
-      cursor: pointer;
-      overflow: hidden;
-      padding: 6px;
-      text-align: center;
-      color: var(--muted);
-      font-size: 10px;
-      transition: border-color 0.15s, background 0.15s;
+      height: 70px; border: 1.4px dashed #94a3b8; border-radius: 8px; background: #f8fafc;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; overflow: hidden; padding: 4px; text-align: center; color: var(--muted); font-size: 9.6px;
     }
-    .logo-preview:hover, .logo-preview.drag-over {
-      border-color: var(--blue);
-      background: #eff6ff;
-    }
-    .logo-preview img {
-      max-width: 100%;
-      max-height: 72px;
-      object-fit: contain;
-      display: none;
-    }
+    .logo-preview:hover { border-color: var(--blue); background: #eff6ff; }
+    .logo-preview img { max-width: 100%; max-height: 60px; width: auto; height: auto; object-fit: contain; display: none; }
     .logo-preview.has-img img { display: block; }
     .logo-preview.has-img .logo-empty { display: none; }
-    .logo-btns {
-      display: grid;
-      grid-template-columns: 1fr 44px;
-      gap: 5px;
-    }
-    .btn-mini {
-      border: 0;
-      border-radius: 6px;
-      padding: 5px 8px;
-      font-family: inherit;
-      font-size: 10.6px;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .btn-mini-blue { background: var(--blue); color: #ffffff; }
-    .btn-mini-blue:hover { background: var(--navy); }
-    .btn-mini-gray { background: #e2e8f0; color: #334155; }
-    .btn-mini-gray:hover { background: #cbd5e1; }
-    .btn-mini-soft {
-      background: #eef4fc;
-      color: var(--blue);
-      border: 1px solid #bfdbfe;
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-    }
-    .btn-mini-soft:hover { background: #dbeafe; }
+    .btn-mini { border: 0; border-radius: 6px; padding: 4.5px 7px; font-family: inherit; font-size: 10.2px; font-weight: 600; cursor: pointer; }
+    .btn-mini-blue { background: var(--blue); color: #fff; }
+    .btn-mini-teal { background: var(--teal); color: #fff; }
+    .btn-mini-gray { background: #e2e8f0; color: #334155; width: 100%; }
+    .btn-mini-soft { background: #eef4fc; color: var(--blue); border: 1px solid #bfdbfe; display: inline-flex; align-items: center; gap: 5px; }
 
-    .opts-grid {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px 14px;
-      align-items: center;
-    }
-    .chk-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11px;
-      color: #1e293b;
-      cursor: pointer;
-      user-select: none;
-    }
+    .opts-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .chk-item { display: inline-flex; align-items: center; gap: 5px; font-size: 10.8px; color: #1e293b; cursor: pointer; user-select: none; }
     .chk-item input { accent-color: var(--teal); width: 14px; height: 14px; margin: 0; }
-    .chk-smart {
-      margin-top: 6px;
-      padding-top: 6px;
-      border-top: 1px solid #eef2f7;
-      color: var(--teal);
-      font-weight: 600;
-    }
+    .chk-smart { margin-top: 5px; padding-top: 5px; border-top: 1px solid #eef2f7; }
+
     .content-area {
-      width: 100%;
-      min-height: 165px;
-      resize: vertical;
-      padding: 8px 10px;
-      border: 1.2px solid #cbd5e1;
-      border-radius: 8px;
-      background: #fafcff;
-      font-family: inherit;
-      font-size: 11.8px;
-      line-height: 1.5;
-      color: var(--text);
-    }
-    .content-area.drag-over {
-      border-color: var(--teal);
-      background: #ecfdf5;
+      width: 100%; min-height: 142px; resize: vertical; padding: 8px 10px;
+      border: 1.2px solid #cbd5e1; border-radius: 8px; background: #fafcff;
+      font-family: inherit; font-size: 11.6px; line-height: 1.48; color: var(--text);
     }
     .live-bar {
-      margin-top: 7px;
-      padding: 6px 10px;
-      border-radius: 7px;
-      background: #f1f5f9;
-      border: 1px solid #e2e8f0;
-      color: var(--navy);
-      font-size: 10.8px;
-      font-weight: 600;
-      display: flex;
-      align-items: center;
-      gap: 7px;
+      margin-top: 6px; padding: 5.5px 10px; border-radius: 7px; background: #f1f5f9; border: 1px solid #e2e8f0;
+      color: var(--navy); font-size: 10.6px; font-weight: 600; display: flex; align-items: center; gap: 7px;
     }
-    .live-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--teal-lt);
-      flex-shrink: 0;
-    }
-    .dlg-ftr {
-      background: #ffffff;
-      border-top: 1px solid var(--border);
-      padding: 10px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-    .ftr-note {
-      font-size: 10.4px;
-      color: var(--muted);
-    }
-    .ftr-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-    .btn {
-      border-radius: 8px;
-      padding: 7.5px 15px;
-      font-family: inherit;
-      font-size: 11.8px;
-      font-weight: 700;
-      cursor: pointer;
-      border: 1px solid transparent;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-    .btn-cancel {
-      background: #f1f5f9;
-      border-color: #cbd5e1;
-      color: #334155;
-    }
-    .btn-cancel:hover { background: #e2e8f0; }
-    .btn-gen {
-      background: linear-gradient(135deg, #0e7c66, #0b6855);
-      color: #ffffff;
-      box-shadow: 0 3px 10px rgba(14, 124, 102, 0.28);
-    }
-    .btn-gen:hover { filter: brightness(1.06); }
-    .btn-gen:disabled { opacity: 0.55; cursor: not-allowed; }
-    .err-msg {
-      color: #b91c1c;
-      font-size: 11px;
-      font-weight: 600;
-      margin-top: 5px;
-      display: none;
-    }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-lt); flex-shrink: 0; }
+    .err-msg { color: #b91c1c; font-size: 10.8px; font-weight: 600; margin-top: 4px; display: none; }
     .err-msg.show { display: block; }
+
+    /* ALWAYS STICKY FOOTER — GENERATE BUTTON CAN NEVER BE CUT OFF! */
+    .dlg-ftr {
+      flex-shrink: 0;
+      background: #fff; border-top: 1px solid var(--border);
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ftr-note { font-size: 10.2px; color: var(--muted); }
+    .ftr-actions { display: flex; align-items: center; gap: 8px; }
+    .btn {
+      border-radius: 8px; padding: 7.5px 15px; font-family: inherit; font-size: 11.6px; font-weight: 700;
+      cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .btn-cancel { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .btn-gen { background: linear-gradient(135deg, #0e7c66, #0b6855); color: #fff; box-shadow: 0 3px 10px rgba(14,124,102,.28); }
+    .btn-gen:disabled { opacity: .55; cursor: not-allowed; }
   </style>
 </head>
 <body>
@@ -379,76 +125,83 @@
       <img src="assets/icon-80.png" class="dlg-avatar" alt="E.C.THOEURN" />
       <div class="dlg-hdr-txt">
         <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
-        <p class="dlg-sub">Paste ឬទម្លាក់អត្ថបទ + Logo → ផ្គូផ្គងគម្រូ ១០០ ម៉ូដ ឬ Design ថ្មី • Flowchart • Timeline • KPI • Matrix</p>
+        <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
       </div>
-      <span class="dlg-ver-pill">v30 AUTO</span>
+      <span class="dlg-ver-pill">v31 AUTO</span>
     </header>
 
     <main class="dlg-body">
-      <!-- CARD 1: COVER METADATA + LOGO -->
       <section class="card">
         <div class="card-title-row">
-          <h2 class="card-title"><span class="accent-bar accent-blue"></span>ព័ត៌មានក្បាលស្លាយដំបូង &amp; រូបនិមិត្តសញ្ញា (Title Slide &amp; Logo)</h2>
+          <h2 class="card-title"><span class="accent-bar accent-blue"></span>ព័ត៌មានក្បាលស្លាយ Executive &amp; រូបនិមិត្តសញ្ញា (Logo ឆ្វេង / Logo ស្តាំ)</h2>
         </div>
         <div class="meta-layout">
           <div>
             <div class="grid-2">
               <div class="field">
-                <label for="asTitle">ប្រធានបទ / ចំណងជើងស្លាយ (ទុកទទេ=ចាប់ស្វ័យប្រវត្តិ)</label>
-                <input type="text" id="asTitle" placeholder="ឧ. យុទ្ធសាស្ត្រគ្រប់គ្រងអាជីវកម្មឌីជីថល" />
-              </div>
-              <div class="field">
-                <label for="asSub">ចំណងជើងរង / មុខវិជ្ជា (Subtitle)</label>
-                <input type="text" id="asSub" placeholder="ឧ. របាយការណ៍សង្ខេប និងផែនការសកម្មភាព" />
-              </div>
-            </div>
-            <div class="grid-3">
-              <div class="field">
-                <label for="asOrg">ស្ថាប័ន / សាកលវិទ្យាល័យ (Organization)</label>
+                <label for="asOrg">ស្ថាប័ន / សាកលវិទ្យាល័យ (ខ្មែរ)</label>
                 <input type="text" id="asOrg" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
               </div>
               <div class="field">
-                <label for="asPres">អ្នកធ្វើបទបង្ហាញ (Presenter)</label>
-                <input type="text" id="asPres" placeholder="ឈ្មោះ ឬក្រុមនិស្សិត" />
-              </div>
-              <div class="field">
-                <label for="asDate">ឆ្នាំ / កាលបរិច្ឆេទ</label>
-                <input type="text" id="asDate" value="2026" />
+                <label for="asOrgEn">ឈ្មោះស្ថាប័ន (English — Uppercase)</label>
+                <input type="text" id="asOrgEn" value="UNIVERSITY OF MANAGEMENT AND ECONOMICS" />
               </div>
             </div>
+            <div class="grid-2" style="margin-top:6px;">
+              <div class="field">
+                <label for="asTitle">ប្រធានបទ / ចំណងជើងស្លាយ (ទុកទទេ=ស្វ័យប្រវត្តិ)</label>
+                <input type="text" id="asTitle" placeholder="ឧ. មាត្រា ១៧–២១ នៃរដ្ឋធម្មនុញ្ញកម្ពុជា..." />
+              </div>
+              <div class="field">
+                <label for="asSub">ចំណងជើងរង / ប្រភេទកិច្ចការ (Subtitle)</label>
+                <input type="text" id="asSub" placeholder="ឧ. កិច្ចការស្រាវជ្រាវ៖ ការប្រៀបធៀបច្បាប់..." />
+              </div>
+            </div>
+            <div class="grid-4">
+              <div class="field"><label for="asPres">និស្សិត / អ្នកបង្ហាញ</label><input type="text" id="asPres" placeholder="ឈ្មោះនិស្សិត" /></div>
+              <div class="field"><label for="asDeg">កម្រិតសិក្សា / ក្រុម</label><input type="text" id="asDeg" value="បរិញ្ញាបត្រជាន់ខ្ពស់" /></div>
+              <div class="field"><label for="asProf">បង្រៀនដោយ / សាស្ត្រាចារ្យ</label><input type="text" id="asProf" placeholder="ឈ្មោះសាស្ត្រាចារ្យ" /></div>
+              <div class="field"><label for="asMajor">ជំនាញ / នាយកដ្ឋាន</label><input type="text" id="asMajor" placeholder="ឧ. រដ្ឋបាលសាធារណៈ" /></div>
+            </div>
             <div class="theme-row">
-              <label for="asTheme">រចនាបទគម្រូ (100 ម៉ូដ)</label>
+              <label for="asTheme">ពណ៌ &amp; គម្រូ (100 ម៉ូដ)</label>
               <select id="asTheme">
-                <option value="auto">ស្វ័យប្រវត្តិ — វិភាគអត្ថន័យផ្គូផ្គងគម្រូ ១០០ ម៉ូដ ឬ Design ថ្មី (Auto)</option>
-                <option value="admin">១. រដ្ឋបាល &amp; ច្បាប់ (Admin &amp; Law — ក្រហមមាស)</option>
-                <option value="econ">២. សេដ្ឋកិច្ច &amp; អាជីវកម្ម (Economics &amp; Business — ខៀវរាជវង្ស)</option>
-                <option value="acad">៣. សិក្សា &amp; ស្រាវជ្រាវ (Academic &amp; Research — បៃតងមរកត)</option>
-                <option value="tech">៤. បច្ចេកវិទ្យា &amp; ឌីជីថល (Tech &amp; AI — ខៀវស្វាយទំនើប)</option>
-                <option value="royal">៥. ហូលប្រពៃណី &amp; ពិសេស (Royal Heritage)</option>
+                <option value="auto">ស្វ័យប្រវត្តិ — ប្តូរពណ៌តាមអត្ថន័យស្លាយ (100 ម៉ូដ / Design ថ្មី)</option>
+                <option value="admin">១. រដ្ឋបាល &amp; ច្បាប់ (ក្រហមឈាមជ្រូក-មាស)</option>
+                <option value="econ">២. សេដ្ឋកិច្ច &amp; អាជីវកម្ម (ខៀវរាជវង្ស-មាស)</option>
+                <option value="acad">៣. សិក្សា &amp; ស្រាវជ្រាវ (បៃតងមរកត-មាស)</option>
+                <option value="tech">៤. បច្ចេកវិទ្យា &amp; ឌីជីថល (ស្វាយខៀវទំនើប-មាស)</option>
+                <option value="royal">៥. វប្បធម៌ &amp; បេតិកភណ្ឌ (មាសអង្គរ-សំរិទ្ធ)</option>
                 <option value="kbach">៦. ក្បាច់ខ្មែរពិតប្រាកដ (Authentic Khmer Kbach)</option>
                 <option value="custom">៧. រចនាទំនើបថ្មីស្អាត (Custom Modern Executive)</option>
               </select>
             </div>
           </div>
 
-          <div class="logo-box">
-            <div class="logo-preview" id="logoDropZone" title="ចុច ឬទម្លាក់រូប Logo (PNG/JPG)">
-              <img id="logoImgPreview" alt="Logo Preview" />
-              <div class="logo-empty">
-                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
-                <div>រូប Logo (PNG/JPG)</div>
+          <div class="dual-logo-wrap">
+            <div class="dual-logo-grid">
+              <div class="logo-slot">
+                <div class="logo-preview" id="logoDropL" title="ចុចបញ្ចូល Logo ឆ្វេង">
+                  <img id="logoImgL" alt="Logo Left" />
+                  <div class="logo-empty">Logo ឆ្វេង<br/>(សាលា)</div>
+                </div>
+                <input type="file" id="logoFileL" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <button type="button" id="btnPickL" class="btn-mini btn-mini-blue">បញ្ចូល...</button>
+              </div>
+              <div class="logo-slot">
+                <div class="logo-preview" id="logoDropR" title="ចុចបញ្ចូល Logo ស្តាំ">
+                  <img id="logoImgR" alt="Logo Right" />
+                  <div class="logo-empty">Logo ស្តាំ<br/>(ក្រសួង)</div>
+                </div>
+                <input type="file" id="logoFileR" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <button type="button" id="btnPickR" class="btn-mini btn-mini-teal">បញ្ចូល...</button>
               </div>
             </div>
-            <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/webp" style="display:none" />
-            <div class="logo-btns">
-              <button type="button" id="btnPickLogo" class="btn-mini btn-mini-blue">បញ្ចូល Logo...</button>
-              <button type="button" id="btnClearLogo" class="btn-mini btn-mini-gray">លុប</button>
-            </div>
+            <button type="button" id="btnClearLogos" class="btn-mini btn-mini-gray">លុបរូប Logo ទាំងអស់</button>
           </div>
         </div>
       </section>
 
-      <!-- CARD 2: SMART OPTIONS -->
       <section class="card">
         <div class="opts-grid">
           <label class="chk-item"><input type="checkbox" id="chkCov" checked /> ស្លាយគម្រប (Cover Slide)</label>
@@ -459,24 +212,20 @@
         <div class="chk-smart">
           <label class="chk-item" style="color:var(--teal);font-weight:600;">
             <input type="checkbox" id="chkDiag" checked />
-            រចនា SmartArt / Flowchart / Timeline / KPI / Matrix 2×2 / Comparison &amp; Vector Icons ស្វ័យប្រវត្តិ តាមអត្ថន័យ
+            រចនា SmartArt / មាត្រាច្បាប់ / Flowchart / Timeline / KPI / Matrix 2×2 / Comparison ស្វ័យប្រវត្តិ តាមអត្ថន័យ
           </label>
         </div>
       </section>
 
-      <!-- CARD 3: CONTENT PASTE / DRAG-DROP + LIVE ANALYZER -->
       <section class="card">
         <div class="card-title-row">
           <h2 class="card-title"><span class="accent-bar accent-teal"></span>Copy / Paste ឬទម្លាក់ឯកសារអត្ថបទ (.txt/.md) ចូលទីនេះ (មិនបាត់អត្ថន័យ ១០០%)</h2>
-          <button type="button" id="btnPasteClip" class="btn-mini btn-mini-soft">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/></svg>
-            Paste ពី Clipboard
-          </button>
+          <button type="button" id="btnPasteClip" class="btn-mini btn-mini-soft">Paste ពី Clipboard</button>
         </div>
-        <textarea id="asContent" class="content-area" placeholder="សូម Copy/Paste អត្ថបទប្រធានបទ មេរៀន របាយការណ៍ ឬទម្លាក់ឯកសារ .txt / .md ចូលទីនេះ...&#10;&#10;ឧទាហរណ៍៖&#10;១. សេចក្តីផ្តើម&#10;- ចំណុចសំខាន់ទី ១...&#10;- ចំណុចសំខាន់ទី ២..."></textarea>
+        <textarea id="asContent" class="content-area" placeholder="សូម Copy/Paste អត្ថបទប្រធានបទ មាត្រាច្បាប់ មេរៀន របាយការណ៍ ឬទម្លាក់ឯកសារ .txt/.md ចូលទីនេះ..."></textarea>
         <div class="live-bar">
           <span class="live-dot"></span>
-          <span id="livePreviewText">រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគគម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ</span>
+          <span id="livePreviewText">រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគពណ៌ គម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ</span>
         </div>
         <div id="errBox" class="err-msg"></div>
       </section>
@@ -486,10 +235,7 @@
       <span class="ftr-note">កែអក្សរ Shape &amp; ពណ៌បាន ១០០% ក្នុង PowerPoint</span>
       <div class="ftr-actions">
         <button type="button" id="btnCancel" class="btn btn-cancel">បោះបង់</button>
-        <button type="button" id="btnGenerate" class="btn btn-gen">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-          បង្កើត &amp; រចនាស្លាយស្វ័យប្រវត្តិ (Generate)
-        </button>
+        <button type="button" id="btnGenerate" class="btn btn-gen">បង្កើត &amp; រចនាស្លាយស្វ័យប្រវត្តិ (Generate)</button>
       </div>
     </footer>
   </div>
@@ -497,151 +243,102 @@
   <script>
     (function () {
       "use strict";
-      let logoDataUrl = "";
-      let logoWidth = 0;
-      let logoHeight = 0;
-
+      let logoL = { dataUrl: "", w: 0, h: 0 };
+      let logoR = { dataUrl: "", w: 0, h: 0 };
       const $ = (id) => document.getElementById(id);
-      const elTitle = $("asTitle");
-      const elSub = $("asSub");
-      const elOrg = $("asOrg");
-      const elPres = $("asPres");
-      const elDate = $("asDate");
-      const elTheme = $("asTheme");
-      const elContent = $("asContent");
-      const elCov = $("chkCov");
-      const elAg = $("chkAg");
-      const elSum = $("chkSum");
-      const elClr = $("chkClr");
-      const elDiag = $("chkDiag");
-      const elLive = $("livePreviewText");
-      const elErr = $("errBox");
-      const elLogoDrop = $("logoDropZone");
-      const elLogoImg = $("logoImgPreview");
-      const elLogoFile = $("logoFileInput");
 
-      function showErr(msg) {
-        elErr.textContent = msg || "";
-        elErr.classList.toggle("show", !!msg);
-      }
+      function showErr(msg) { const e = $("errBox"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
 
       function gatherOpts() {
         return {
-          rawText: elContent.value || "",
-          title: elTitle.value || "",
-          subtitle: elSub.value || "",
-          organization: elOrg.value || "",
-          presenter: elPres.value || "",
-          dateText: elDate.value || "",
-          themeChoice: elTheme.value || "auto",
-          logoDataUrl: logoDataUrl,
-          logoWidth: logoWidth,
-          logoHeight: logoHeight,
-          includeCover: !!elCov.checked,
-          includeAgenda: !!elAg.checked,
-          includeSummary: !!elSum.checked,
-          clearExisting: !!elClr.checked,
-          smartDiagrams: !!elDiag.checked
+          rawText: $("asContent").value || "",
+          title: $("asTitle").value || "",
+          subtitle: $("asSub").value || "",
+          organization: $("asOrg").value || "",
+          organizationEn: $("asOrgEn").value || "",
+          presenter: $("asPres").value || "",
+          degree: $("asDeg").value || "",
+          professor: $("asProf").value || "",
+          major: $("asMajor").value || "",
+          dateText: String(new Date().getFullYear()),
+          themeChoice: $("asTheme").value || "auto",
+          logoDataUrl: logoL.dataUrl, logoWidth: logoL.w, logoHeight: logoL.h,
+          logoRightDataUrl: logoR.dataUrl, logoRightWidth: logoR.w, logoRightHeight: logoR.h,
+          includeCover: !!$("chkCov").checked, includeAgenda: !!$("chkAg").checked,
+          includeSummary: !!$("chkSum").checked, clearExisting: !!$("chkClr").checked, smartDiagrams: !!$("chkDiag").checked
         };
       }
 
       function updateLivePreview() {
-        const raw = (elContent.value || "").trim();
-        if (!raw) {
-          elLive.textContent = "រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគគម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ";
-          return;
-        }
+        const raw = ($("asContent").value || "").trim();
+        if (!raw) { $("livePreviewText").textContent = "រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគពណ៌ គម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ"; return; }
         if (window.VthoeurnAutoSlideMac && typeof window.VthoeurnAutoSlideMac.analyzeAndPlan === "function") {
           const pl = window.VthoeurnAutoSlideMac.analyzeAndPlan(gatherOpts());
-          elLive.textContent = `វិភាគអត្ថន័យ៖ ${pl.domainLabelKh}  •  គម្រូ៖ ${pl.themeSpec.label}  •  បង្កើតសរុប៖ ${pl.estimatedTotalSlides} ស្លាយ`;
+          $("livePreviewText").textContent = `វិភាគអត្ថន័យ៖ ${pl.domainLabelKh}  •  គម្រូ៖ ${pl.themeSpec.label}  •  បង្កើតសរុប៖ ${pl.estimatedTotalSlides} ស្លាយ`;
         }
       }
 
-      function loadLogoFile(file) {
+      function loadLogo(file, isRight) {
         if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
-        const reader = new FileReader();
-        reader.onload = function (ev) {
-          const srcUrl = ev.target.result;
+        const r = new FileReader();
+        r.onload = (ev) => {
           const img = new Image();
-          img.onload = function () {
-            // Downscale gracefully to <= 420px PNG so Office.js messageParent stays super fast & crisp!
-            const maxDim = 420;
-            let w = img.naturalWidth || img.width || 256;
-            let h = img.naturalHeight || img.height || 256;
-            if (w > maxDim || h > maxDim) {
-              const sc = Math.min(maxDim / w, maxDim / h);
-              w = Math.max(1, Math.round(w * sc));
-              h = Math.max(1, Math.round(h * sc));
-            }
+          img.onload = () => {
+            const maxD = 360;
+            let w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+            if (w > maxD || h > maxD) { const sc = Math.min(maxD / w, maxD / h); w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc)); }
             const c = document.createElement("canvas");
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            logoDataUrl = c.toDataURL("image/png");
-            logoWidth = w;
-            logoHeight = h;
-            elLogoImg.src = logoDataUrl;
-            elLogoDrop.classList.add("has-img");
+            const obj = { dataUrl: c.toDataURL("image/png"), w, h };
+            if (isRight) { logoR = obj; $("logoImgR").src = obj.dataUrl; $("logoDropR").classList.add("has-img"); }
+            else { logoL = obj; $("logoImgL").src = obj.dataUrl; $("logoDropL").classList.add("has-img"); }
           };
-          img.src = srcUrl;
+          img.src = ev.target.result;
         };
-        reader.readAsDataURL(file);
+        r.readAsDataURL(file);
       }
 
-      $("btnPickLogo").addEventListener("click", () => elLogoFile.click());
-      elLogoDrop.addEventListener("click", () => elLogoFile.click());
-      elLogoFile.addEventListener("change", (e) => {
-        if (e.target.files && e.target.files[0]) loadLogoFile(e.target.files[0]);
-        e.target.value = "";
-      });
-      $("btnClearLogo").addEventListener("click", () => {
-        logoDataUrl = ""; logoWidth = 0; logoHeight = 0;
-        elLogoImg.removeAttribute("src");
-        elLogoDrop.classList.remove("has-img");
-      });
+      $("btnPickL").onclick = () => $("logoFileL").click();
+      $("logoDropL").onclick = () => $("logoFileL").click();
+      $("logoFileL").onchange = (e) => { if (e.target.files[0]) loadLogo(e.target.files[0], false); e.target.value = ""; };
 
-      elLogoDrop.addEventListener("dragover", (e) => { e.preventDefault(); elLogoDrop.classList.add("drag-over"); });
-      elLogoDrop.addEventListener("dragleave", () => elLogoDrop.classList.remove("drag-over"));
-      elLogoDrop.addEventListener("drop", (e) => {
-        e.preventDefault();
-        elLogoDrop.classList.remove("drag-over");
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          loadLogoFile(e.dataTransfer.files[0]);
-        }
-      });
+      $("btnPickR").onclick = () => $("logoFileR").click();
+      $("logoDropR").onclick = () => $("logoFileR").click();
+      $("logoFileR").onchange = (e) => { if (e.target.files[0]) loadLogo(e.target.files[0], true); e.target.value = ""; };
 
-      // Content drag & drop (.txt/.md or plain text) + clipboard paste
-      elContent.addEventListener("dragover", (e) => { e.preventDefault(); elContent.classList.add("drag-over"); });
-      elContent.addEventListener("dragleave", () => elContent.classList.remove("drag-over"));
-      elContent.addEventListener("drop", (e) => {
-        e.preventDefault();
-        elContent.classList.remove("drag-over");
-        if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
-          const r = new FileReader();
-          r.onload = (ev) => { elContent.value = String(ev.target.result || ""); updateLivePreview(); };
-          r.readAsText(e.dataTransfer.files[0], "UTF-8");
-          return;
-        }
-        const txt = e.dataTransfer && e.dataTransfer.getData("text/plain");
-        if (txt) { elContent.value = txt; updateLivePreview(); }
-      });
+      $("btnClearLogos").onclick = () => {
+        logoL = { dataUrl: "", w: 0, h: 0 }; logoR = { dataUrl: "", w: 0, h: 0 };
+        $("logoImgL").removeAttribute("src"); $("logoDropL").classList.remove("has-img");
+        $("logoImgR").removeAttribute("src"); $("logoDropR").classList.remove("has-img");
+      };
 
-      $("btnPasteClip").addEventListener("click", async () => {
+      $("btnPasteClip").onclick = async () => {
         try {
           if (navigator.clipboard && navigator.clipboard.readText) {
             const txt = await navigator.clipboard.readText();
-            if (txt) { elContent.value = txt; updateLivePreview(); showErr(""); return; }
+            if (txt) { $("asContent").value = txt; updateLivePreview(); showErr(""); return; }
           }
-          elContent.focus();
-          showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!");
-        } catch (e) {
-          elContent.focus();
-          showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!");
+          $("asContent").focus(); showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!");
+        } catch (e) { $("asContent").focus(); showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!"); }
+      };
+
+      const ta = $("asContent");
+      ta.addEventListener("dragover", (ev) => { ev.preventDefault(); ta.style.borderColor = "#0e7c66"; });
+      ta.addEventListener("dragleave", () => { ta.style.borderColor = ""; });
+      ta.addEventListener("drop", (ev) => {
+        ev.preventDefault(); ta.style.borderColor = "";
+        const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+        if (f && (f.type.indexOf("text") === 0 || /\.(txt|md|csv)$/i.test(f.name))) {
+          const r = new FileReader();
+          r.onload = (e) => { ta.value = String(e.target.result || ""); updateLivePreview(); showErr(""); };
+          r.readAsText(f, "utf-8");
         }
       });
 
-      [elContent, elTitle, elTheme, elCov, elAg, elSum, elDiag].forEach((el) => {
-        el.addEventListener("input", updateLivePreview);
-        el.addEventListener("change", updateLivePreview);
+      ["asContent", "asTitle", "asSub", "asTheme", "chkCov", "chkAg", "chkSum", "chkDiag"].forEach((id) => {
+        $(id).addEventListener("input", updateLivePreview);
+        $(id).addEventListener("change", updateLivePreview);
       });
 
       function sendToParent(payload) {
@@ -653,24 +350,17 @@
         }
       }
 
-      $("btnCancel").addEventListener("click", () => sendToParent({ action: "cancel" }));
-      $("btnGenerate").addEventListener("click", () => {
+      $("btnCancel").onclick = () => sendToParent({ action: "cancel" });
+      $("btnGenerate").onclick = () => {
         const opts = gatherOpts();
-        if (!opts.rawText.trim()) {
-          showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!");
-          elContent.focus();
-          return;
-        }
+        if (!opts.rawText.trim()) { showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!"); return; }
         showErr("");
         $("btnGenerate").disabled = true;
         sendToParent({ action: "generate", opts });
-      });
+      };
 
-      if (typeof Office !== "undefined" && typeof Office.onReady === "function") {
-        Office.onReady(() => updateLivePreview());
-      } else {
-        updateLivePreview();
-      }
+      if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(() => updateLivePreview());
+      else updateLivePreview();
     })();
   </script>
 </body>

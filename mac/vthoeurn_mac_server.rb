@@ -37,7 +37,7 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 30, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 31, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
 
 def detect_disk_version
   tp = File.join(WWW_DIR, 'taskpane.js')
@@ -56,7 +56,7 @@ begin
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
     sv = st['version'].to_i
-    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 30)
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 31)
     $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError

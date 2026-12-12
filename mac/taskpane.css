@@ -943,7 +943,8 @@ body[data-host="powerpoint"] .host-badge {
 .chart-modal.hidden {
   display: none !important;
 }
-.chart-modal-card {
+.chart-modal-card,
+.chart-modal-box {
   width: 100%;
   max-width: 440px;
   max-height: 92vh;
@@ -955,6 +956,7 @@ body[data-host="powerpoint"] .host-badge {
   overflow: hidden;
 }
 .chart-modal-hdr {
+  flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;

@@ -6,12 +6,16 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Format Thesis — E.C.THOEURN-Q-FORMAT (v30)</title>
+  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT (v31)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
+      if (window.location.search.indexOf("mode=autoslide") !== -1) {
+        document.write('<script src="khmer_templates.js?v=31"><\/script>');
+        document.write('<script src="ppt_mac.js?v=31"><\/script>');
+      }
     })();
   </script>
   <style>
@@ -35,6 +39,8 @@
     html, body {
       margin: 0;
       padding: 0;
+      height: 100%;
+      overflow: hidden;
       background: var(--bg);
       color: var(--text);
       font-family: "Khmer OS Siemreap", -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
@@ -45,8 +51,43 @@
     .dlg-shell {
       display: flex;
       flex-direction: column;
-      min-height: 100vh;
+      height: 100vh;
     }
+    .dlg-hdr { flex-shrink: 0; }
+    .dlg-body { min-height: 0; }
+    .dlg-ftr { flex-shrink: 0; }
+    /* Auto Slide Mode extras */
+    .as-meta-layout { display: grid; grid-template-columns: 1fr 180px; gap: 10px; align-items: start; }
+    @media (max-width: 580px) { .as-meta-layout { grid-template-columns: 1fr; } }
+    .as-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 7px; margin-top: 6px; }
+    @media (max-width: 520px) { .as-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .as-theme-row { margin-top: 7px; display: grid; grid-template-columns: 118px 1fr; align-items: center; gap: 8px; }
+    .as-theme-row label { font-size: 10.2px; font-weight: 600; color: #334155; }
+    .as-theme-row select, #autoSlideShell select { width: 100%; padding: 5px 7px; border: 1.2px solid #cbd5e1; border-radius: 6px; font-family: inherit; font-size: 11.2px; color: var(--text); background: #f8fafc; }
+    .as-dual-logo-wrap { display: flex; flex-direction: column; gap: 6px; }
+    .as-dual-logo-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .as-logo-slot { display: flex; flex-direction: column; gap: 4px; }
+    .as-logo-preview { height: 70px; border: 1.4px dashed #94a3b8; border-radius: 8px; background: #f8fafc; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; overflow: hidden; padding: 4px; text-align: center; color: var(--muted); font-size: 9.6px; }
+    .as-logo-preview:hover { border-color: var(--blue); background: #eff6ff; }
+    .as-logo-preview img { max-width: 100%; max-height: 60px; width: auto; height: auto; object-fit: contain; display: none; }
+    .as-logo-preview.has-img img { display: block; }
+    .as-logo-preview.has-img .as-logo-empty { display: none; }
+    .as-btn-mini { border: 0; border-radius: 6px; padding: 4.5px 7px; font-family: inherit; font-size: 10.2px; font-weight: 600; cursor: pointer; }
+    .as-btn-blue { background: var(--blue); color: #fff; }
+    .as-btn-teal { background: var(--teal); color: #fff; }
+    .as-btn-gray { background: #e2e8f0; color: #334155; width: 100%; }
+    .as-btn-soft { background: #eef4fc; color: var(--blue); border: 1px solid #bfdbfe; }
+    .as-card-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 7px; }
+    .as-opts-grid { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; }
+    .as-chk { display: inline-flex; align-items: center; gap: 5px; font-size: 10.8px; color: #1e293b; cursor: pointer; user-select: none; }
+    .as-chk input { accent-color: var(--teal); width: 14px; height: 14px; margin: 0; }
+    .as-chk-smart { margin-top: 5px; padding-top: 5px; border-top: 1px solid #eef2f7; }
+    .as-area { width: 100%; min-height: 142px; resize: vertical; padding: 8px 10px; border: 1.2px solid #cbd5e1; border-radius: 8px; background: #fafcff; font-family: inherit; font-size: 11.6px; line-height: 1.48; color: var(--text); }
+    .as-area:focus { outline: none; border-color: var(--blue); background: #fff; box-shadow: 0 0 0 2.5px rgba(27,74,139,.14); }
+    .as-live { margin-top: 6px; padding: 5.5px 10px; border-radius: 7px; background: #f1f5f9; border: 1px solid #e2e8f0; color: var(--navy); font-size: 10.6px; font-weight: 600; display: flex; align-items: center; gap: 7px; }
+    .as-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-lt); flex-shrink: 0; }
+    .as-err { color: #b91c1c; font-size: 10.8px; font-weight: 600; margin-top: 4px; display: none; }
+    .as-err.show { display: block; }
 
     /* ==================== HEADER BANNER ==================== */
     .dlg-hdr {
@@ -443,14 +484,14 @@
   </style>
 </head>
 <body>
-  <div class="dlg-shell">
+  <div class="dlg-shell" id="thesisShell">
     <header class="dlg-hdr">
       <img src="assets/icon-80.png" alt="E.C.THOEURN-Q-FORMAT" class="dlg-avatar" />
       <div class="dlg-hdr-txt">
         <h1 class="dlg-title">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (Auto)</h1>
         <p class="dlg-sub">E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt</p>
       </div>
-      <span class="dlg-ver-pill">v30 AUTO</span>
+      <span class="dlg-ver-pill">v31 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -559,8 +600,263 @@
     </footer>
   </div>
 
+  <!-- ==================== AUTO SLIDE MODE (?mode=autoslide) ==================== -->
+  <div class="dlg-shell" id="autoSlideShell" style="display:none;">
+    <header class="dlg-hdr">
+      <img src="assets/icon-80.png" class="dlg-avatar" alt="E.C.THOEURN" />
+      <div class="dlg-hdr-txt">
+        <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
+        <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
+      </div>
+      <span class="dlg-ver-pill">v31 AUTO</span>
+    </header>
+
+    <main class="dlg-body">
+      <section class="card">
+        <div class="as-card-row">
+          <h2 class="card-title" style="margin:0;"><span class="accent-bar accent-blue"></span><span>ព័ត៌មានក្បាលស្លាយ Executive &amp; រូបនិមិត្តសញ្ញា (Logo ឆ្វេង / Logo ស្តាំ)</span></h2>
+        </div>
+        <div class="as-meta-layout">
+          <div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="asOrg">ស្ថាប័ន / សាកលវិទ្យាល័យ (ខ្មែរ)</label>
+                <input type="text" id="asOrg" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
+              </div>
+              <div class="field">
+                <label for="asOrgEn">ឈ្មោះស្ថាប័ន (English — Uppercase)</label>
+                <input type="text" id="asOrgEn" value="UNIVERSITY OF MANAGEMENT AND ECONOMICS" />
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:6px;">
+              <div class="field">
+                <label for="asTitle">ប្រធានបទ / ចំណងជើងស្លាយ (ទុកទទេ=ស្វ័យប្រវត្តិ)</label>
+                <input type="text" id="asTitle" placeholder="ឧ. មាត្រា ១៧–២១ នៃរដ្ឋធម្មនុញ្ញកម្ពុជា..." />
+              </div>
+              <div class="field">
+                <label for="asSub">ចំណងជើងរង / ប្រភេទកិច្ចការ (Subtitle)</label>
+                <input type="text" id="asSub" placeholder="ឧ. កិច្ចការស្រាវជ្រាវ៖ ការប្រៀបធៀបច្បាប់..." />
+              </div>
+            </div>
+            <div class="as-grid-4">
+              <div class="field"><label for="asPres">និស្សិត / អ្នកបង្ហាញ</label><input type="text" id="asPres" placeholder="ឈ្មោះនិស្សិត" /></div>
+              <div class="field"><label for="asDeg">កម្រិតសិក្សា / ក្រុម</label><input type="text" id="asDeg" value="បរិញ្ញាបត្រជាន់ខ្ពស់" /></div>
+              <div class="field"><label for="asProf">បង្រៀនដោយ / សាស្ត្រាចារ្យ</label><input type="text" id="asProf" placeholder="ឈ្មោះសាស្ត្រាចារ្យ" /></div>
+              <div class="field"><label for="asMajor">ជំនាញ / នាយកដ្ឋាន</label><input type="text" id="asMajor" placeholder="ឧ. រដ្ឋបាលសាធារណៈ" /></div>
+            </div>
+            <div class="as-theme-row">
+              <label for="asTheme">ពណ៌ &amp; គម្រូ (100 ម៉ូដ)</label>
+              <select id="asTheme">
+                <option value="auto">ស្វ័យប្រវត្តិ — ប្តូរពណ៌តាមអត្ថន័យស្លាយ (100 ម៉ូដ / Design ថ្មី)</option>
+                <option value="admin">១. រដ្ឋបាល &amp; ច្បាប់ (ក្រហមឈាមជ្រូក-មាស)</option>
+                <option value="econ">២. សេដ្ឋកិច្ច &amp; អាជីវកម្ម (ខៀវរាជវង្ស-មាស)</option>
+                <option value="acad">៣. សិក្សា &amp; ស្រាវជ្រាវ (បៃតងមរកត-មាស)</option>
+                <option value="tech">៤. បច្ចេកវិទ្យា &amp; ឌីជីថល (ស្វាយខៀវទំនើប-មាស)</option>
+                <option value="royal">៥. វប្បធម៌ &amp; បេតិកភណ្ឌ (មាសអង្គរ-សំរិទ្ធ)</option>
+                <option value="kbach">៦. ក្បាច់ខ្មែរពិតប្រាកដ (Authentic Khmer Kbach)</option>
+                <option value="custom">៧. រចនាទំនើបថ្មីស្អាត (Custom Modern Executive)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="as-dual-logo-wrap">
+            <div class="as-dual-logo-grid">
+              <div class="as-logo-slot">
+                <div class="as-logo-preview" id="asLogoDropL" title="ចុចបញ្ចូល Logo ឆ្វេង">
+                  <img id="asLogoImgL" alt="Logo Left" />
+                  <div class="as-logo-empty">Logo ឆ្វេង<br/>(សាលា)</div>
+                </div>
+                <input type="file" id="asLogoFileL" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <button type="button" id="asBtnPickL" class="as-btn-mini as-btn-blue">បញ្ចូល...</button>
+              </div>
+              <div class="as-logo-slot">
+                <div class="as-logo-preview" id="asLogoDropR" title="ចុចបញ្ចូល Logo ស្តាំ">
+                  <img id="asLogoImgR" alt="Logo Right" />
+                  <div class="as-logo-empty">Logo ស្តាំ<br/>(ក្រសួង)</div>
+                </div>
+                <input type="file" id="asLogoFileR" accept="image/png,image/jpeg,image/webp" style="display:none" />
+                <button type="button" id="asBtnPickR" class="as-btn-mini as-btn-teal">បញ្ចូល...</button>
+              </div>
+            </div>
+            <button type="button" id="asBtnClearLogos" class="as-btn-mini as-btn-gray">លុបរូប Logo ទាំងអស់</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="as-opts-grid">
+          <label class="as-chk"><input type="checkbox" id="asChkCov" checked /> ស្លាយគម្រប (Cover Slide)</label>
+          <label class="as-chk"><input type="checkbox" id="asChkAg" checked /> ស្លាយមាតិកា (Agenda)</label>
+          <label class="as-chk"><input type="checkbox" id="asChkSum" checked /> ស្លាយអរគុណ (Thank You)</label>
+          <label class="as-chk"><input type="checkbox" id="asChkClr" /> ជំនួសស្លាយចាស់</label>
+        </div>
+        <div class="as-chk-smart">
+          <label class="as-chk" style="color:var(--teal);font-weight:600;">
+            <input type="checkbox" id="asChkDiag" checked />
+            រចនា SmartArt / មាត្រាច្បាប់ / Flowchart / Timeline / KPI / Matrix 2×2 / Comparison ស្វ័យប្រវត្តិ តាមអត្ថន័យ
+          </label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="as-card-row">
+          <h2 class="card-title" style="margin:0;"><span class="accent-bar accent-teal"></span><span>Copy / Paste ឬទម្លាក់ឯកសារអត្ថបទ (.txt/.md) ចូលទីនេះ (មិនបាត់អត្ថន័យ ១០០%)</span></h2>
+          <button type="button" id="asBtnPaste" class="as-btn-mini as-btn-soft">Paste ពី Clipboard</button>
+        </div>
+        <textarea id="asContent" class="as-area" placeholder="សូម Copy/Paste អត្ថបទប្រធានបទ មាត្រាច្បាប់ មេរៀន របាយការណ៍ ឬទម្លាក់ឯកសារ .txt/.md ចូលទីនេះ..."></textarea>
+        <div class="as-live">
+          <span class="as-dot"></span>
+          <span id="asLiveText">រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគពណ៌ គម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ</span>
+        </div>
+        <div id="asErrBox" class="as-err"></div>
+      </section>
+    </main>
+
+    <footer class="dlg-ftr">
+      <span class="ftr-hint">កែអក្សរ Shape &amp; ពណ៌បាន ១០០% ក្នុង PowerPoint</span>
+      <div class="ftr-actions">
+        <button type="button" id="asBtnCancel" class="btn btn-cancel">បោះបង់</button>
+        <button type="button" id="asBtnGen" class="btn btn-apply">បង្កើត &amp; រចនាស្លាយស្វ័យប្រវត្តិ (Generate)</button>
+      </div>
+    </footer>
+  </div>
+
   <script>
     (function () {
+      const IS_AUTOSLIDE = window.location.search.indexOf("mode=autoslide") !== -1;
+
+      function sendToParent(payload) {
+        const msg = JSON.stringify(payload);
+        if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.messageParent === "function") {
+          Office.context.ui.messageParent(msg);
+        } else if (window.opener) {
+          window.opener.postMessage(msg, "*");
+          window.close();
+        } else if (window.parent && window.parent !== window) {
+          window.parent.postMessage(msg, "*");
+        }
+      }
+
+      if (IS_AUTOSLIDE) {
+        document.getElementById("thesisShell").style.display = "none";
+        document.getElementById("autoSlideShell").style.display = "flex";
+        document.title = "Auto Slide Design — E.C.THOEURN-Q-FORMAT (v31)";
+
+        let logoL = { dataUrl: "", w: 0, h: 0 };
+        let logoR = { dataUrl: "", w: 0, h: 0 };
+        const $ = (id) => document.getElementById(id);
+
+        function showErr(msg) { const e = $("asErrBox"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
+
+        function gatherOpts() {
+          return {
+            rawText: $("asContent").value || "",
+            title: $("asTitle").value || "",
+            subtitle: $("asSub").value || "",
+            organization: $("asOrg").value || "",
+            organizationEn: $("asOrgEn").value || "",
+            presenter: $("asPres").value || "",
+            degree: $("asDeg").value || "",
+            professor: $("asProf").value || "",
+            major: $("asMajor").value || "",
+            dateText: String(new Date().getFullYear()),
+            themeChoice: $("asTheme").value || "auto",
+            logoDataUrl: logoL.dataUrl, logoWidth: logoL.w, logoHeight: logoL.h,
+            logoRightDataUrl: logoR.dataUrl, logoRightWidth: logoR.w, logoRightHeight: logoR.h,
+            includeCover: !!$("asChkCov").checked, includeAgenda: !!$("asChkAg").checked,
+            includeSummary: !!$("asChkSum").checked, clearExisting: !!$("asChkClr").checked, smartDiagrams: !!$("asChkDiag").checked
+          };
+        }
+
+        function updateLivePreview() {
+          const raw = ($("asContent").value || "").trim();
+          if (!raw) { $("asLiveText").textContent = "រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគពណ៌ គម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ"; return; }
+          if (window.VthoeurnAutoSlideMac && typeof window.VthoeurnAutoSlideMac.analyzeAndPlan === "function") {
+            const pl = window.VthoeurnAutoSlideMac.analyzeAndPlan(gatherOpts());
+            $("asLiveText").textContent = "វិភាគអត្ថន័យ៖ " + pl.domainLabelKh + "  •  គម្រូ៖ " + pl.themeSpec.label + "  •  បង្កើតសរុប៖ " + pl.estimatedTotalSlides + " ស្លាយ";
+          }
+        }
+
+        function loadLogo(file, isRight) {
+          if (!file || !file.type || file.type.indexOf("image/") !== 0) return;
+          const r = new FileReader();
+          r.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxD = 360;
+              let w = img.naturalWidth || 256, h = img.naturalHeight || 256;
+              if (w > maxD || h > maxD) { const sc = Math.min(maxD / w, maxD / h); w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc)); }
+              const c = document.createElement("canvas");
+              c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              const obj = { dataUrl: c.toDataURL("image/png"), w, h };
+              if (isRight) { logoR = obj; $("asLogoImgR").src = obj.dataUrl; $("asLogoDropR").classList.add("has-img"); }
+              else { logoL = obj; $("asLogoImgL").src = obj.dataUrl; $("asLogoDropL").classList.add("has-img"); }
+            };
+            img.src = ev.target.result;
+          };
+          r.readAsDataURL(file);
+        }
+
+        function initAutoSlide() {
+          $("asBtnPickL").onclick = () => $("asLogoFileL").click();
+          $("asLogoDropL").onclick = () => $("asLogoFileL").click();
+          $("asLogoFileL").onchange = (e) => { if (e.target.files[0]) loadLogo(e.target.files[0], false); e.target.value = ""; };
+
+          $("asBtnPickR").onclick = () => $("asLogoFileR").click();
+          $("asLogoDropR").onclick = () => $("asLogoFileR").click();
+          $("asLogoFileR").onchange = (e) => { if (e.target.files[0]) loadLogo(e.target.files[0], true); e.target.value = ""; };
+
+          $("asBtnClearLogos").onclick = () => {
+            logoL = { dataUrl: "", w: 0, h: 0 }; logoR = { dataUrl: "", w: 0, h: 0 };
+            $("asLogoImgL").removeAttribute("src"); $("asLogoDropL").classList.remove("has-img");
+            $("asLogoImgR").removeAttribute("src"); $("asLogoDropR").classList.remove("has-img");
+          };
+
+          $("asBtnPaste").onclick = async () => {
+            try {
+              if (navigator.clipboard && navigator.clipboard.readText) {
+                const txt = await navigator.clipboard.readText();
+                if (txt) { $("asContent").value = txt; updateLivePreview(); showErr(""); return; }
+              }
+              $("asContent").focus(); showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!");
+            } catch (e) { $("asContent").focus(); showErr("សូមចុច Cmd+V ក្នុងប្រអប់អត្ថបទដើម្បី Paste!"); }
+          };
+
+          const ta = $("asContent");
+          ta.addEventListener("dragover", (ev) => { ev.preventDefault(); ta.style.borderColor = "#0e7c66"; });
+          ta.addEventListener("dragleave", () => { ta.style.borderColor = ""; });
+          ta.addEventListener("drop", (ev) => {
+            ev.preventDefault(); ta.style.borderColor = "";
+            const f = ev.dataTransfer && ev.dataTransfer.files && ev.dataTransfer.files[0];
+            if (f && (f.type.indexOf("text") === 0 || /\.(txt|md|csv)$/i.test(f.name))) {
+              const r = new FileReader();
+              r.onload = (e) => { ta.value = String(e.target.result || ""); updateLivePreview(); showErr(""); };
+              r.readAsText(f, "utf-8");
+            }
+          });
+
+          ["asContent", "asTitle", "asSub", "asTheme", "asChkCov", "asChkAg", "asChkSum", "asChkDiag"].forEach((id) => {
+            $(id).addEventListener("input", updateLivePreview);
+            $(id).addEventListener("change", updateLivePreview);
+          });
+
+          $("asBtnCancel").onclick = () => sendToParent({ action: "cancel" });
+          $("asBtnGen").onclick = () => {
+            const opts = gatherOpts();
+            if (!opts.rawText.trim()) { showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!"); return; }
+            showErr("");
+            $("asBtnGen").disabled = true;
+            sendToParent({ action: "generate", opts });
+          };
+          updateLivePreview();
+        }
+
+        if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(initAutoSlide);
+        else document.addEventListener("DOMContentLoaded", initAutoSlide);
+        return;
+      }
+
       let selectedMode = "khmer";
       let topLinePt = 1;
       let botLinePt = 1;
@@ -609,16 +905,6 @@
           updatePreview();
         });
       });
-
-      function sendToParent(payload) {
-        const msg = JSON.stringify(payload);
-        if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.messageParent === "function") {
-          Office.context.ui.messageParent(msg);
-        } else if (window.opener) {
-          window.opener.postMessage(msg, "*");
-          window.close();
-        }
-      }
 
       function init() {
         document.getElementById("btnCancel").addEventListener("click", () => sendToParent({ action: "cancel" }));

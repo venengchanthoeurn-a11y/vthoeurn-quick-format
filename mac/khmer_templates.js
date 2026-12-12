@@ -2257,11 +2257,32 @@ ${slideRelsXml}</Relationships>`;
         }
       } catch (hfReadErr) { /* ignore */ }
 
+      // Helper: extract clean paragraph-joined text from section OOXML WITHOUT splitting Khmer words across <w:t> runs!
+      const extractSectionPlainText = (ox) => {
+        if (!ox || typeof ox !== "string") return "";
+        try {
+          const d = new DOMParser().parseFromString(ox.replace(/^\uFEFF/, ""), "application/xml");
+          const W_NS_L = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+          const ps = Array.from(d.getElementsByTagNameNS(W_NS_L, "p"));
+          if (ps.length > 0) {
+            return ps.map((p) => Array.from(p.getElementsByTagNameNS(W_NS_L, "t")).map((t) => t.textContent || "").join("")).join("\n");
+          }
+        } catch (e) { /* regex fallback */ }
+        const pMatches = ox.match(/<w:p\b[\s\S]*?<\/w:p>/g) || [];
+        if (pMatches.length > 0) {
+          return pMatches.map((pm) => {
+            const ts = pm.match(/<w:t\b[^>]*>([\s\S]*?)<\/w:t>/g) || [];
+            return ts.map((x) => x.replace(/<[^>]+>/g, "")).join("");
+          }).join("\n");
+        }
+        return ox.replace(/<[^>]+>/g, "");
+      };
+
       // Detect leading cover section(s) cleanly (including placeholder text cover created by Format Thesis!)
       let coverSecCount = 0;
       const isPlaceholderCoverSec = (ox) => {
         if (!ox) return false;
-        const plain = ox.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+        const plain = extractSectionPlainText(ox).replace(/\s+/g, " ").trim();
         if (plain.length === 0) return true;
         const hasFmOrCh = /គណៈកម្មការពិនិត្យវាយតំលៃ|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|មាតិកា|ជំពូកទី/.test(plain);
         return !hasFmOrCh && plain.length < 360 && /សាកលវិទ្យាល័យ|សារណា|ប្រធានបទ|គ្រប់គ្រង|និស្សិត/.test(plain);
@@ -2301,9 +2322,13 @@ ${slideRelsXml}</Relationships>`;
         await context.sync();
       }
 
-      // CRITICAL MAC FIX (v30): NEVER .clear() shared Primary Header/Footer when Format Thesis Header/Footer exists!
-      // Instead, detect exact post-insert Front Matter & Main Body section numbers and re-target SECTION-conditional Header Top & Footer Bottom cleanly!
-      if (hasExistingThesisHf) {
+      // CRITICAL MAC FIX (v31): ALWAYS detect exact post-insert Front Matter (i..viii) & Main Body section numbers using DOM <w:t> concatenation (ZERO split-word misses!),
+      // and ALWAYS rebuild FRESH SECTION-aware Header Top & Footer Bottom so Front Matter Roman (i..viii) AND Main Header/Footer NEVER vanish!
+      let savedOpts = global.__vthoeurnLastThesisHf || null;
+      if (!savedOpts) {
+        try { savedOpts = JSON.parse(localStorage.getItem("vthoeurn_last_thesis_hf") || "null"); } catch (e) { /* ignore */ }
+      }
+      if (hasExistingThesisHf || savedOpts) {
         try {
           let newFrontSec = 0;
           let newMainMinSec = 0;
@@ -2311,44 +2336,82 @@ ${slideRelsXml}</Relationships>`;
           for (let s = coverSecCount; s < totalSecs; s++) {
             const sbRes = sections.items[s].body.getOoxml();
             await context.sync();
-            const txt = String((sbRes && sbRes.value) || "").replace(/<[^>]+>/g, " ");
-            if (!newFrontSec && /គណៈកម្មការពិនិត្យវាយតំលៃ|សេចក្តីអំណះអំណាង|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|បញ្ជីអក្សរកាត់|មាតិកា/.test(txt)) {
+            const txt = extractSectionPlainText((sbRes && sbRes.value) || "");
+            if (!newFrontSec && /គណៈកម្មការពិនិត្យ|វាយតំលៃ|សេចក្តីអំណះអំណាង|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|បញ្ជីអក្សរកាត់|អារម្ភកថា|មាតិកា/.test(txt)) {
               newFrontSec = s + 1; // 1-based Word SECTION number
             } else if (!newMainMinSec && (/ជំពូកទី|CHAPTER\s+1|សេចក្តីផ្តើម/.test(txt) || (newFrontSec > 0 && (s + 1) > newFrontSec))) {
               newMainMinSec = s + 1;
             }
+          }
+          if (!newFrontSec && totalSecs >= coverSecCount + 2) {
+            // Standard 3-part Thesis (Cover(s) + Front Matter + Main Body): section right after covers is Front Matter!
+            newFrontSec = coverSecCount + 1;
           }
           if (!newMainMinSec) {
             newMainMinSec = newFrontSec > 0 ? Math.min(totalSecs, newFrontSec + 1) : Math.min(totalSecs, coverSecCount + 1);
           }
 
           const oxTools = global.VthoeurnOoxml;
+          const extracted = (oxTools && typeof oxTools.extractThesisHfTextsFromOoxml === "function")
+            ? oxTools.extractThesisHfTextsFromOoxml(savedHdrOx, savedFtrOx)
+            : { topLeft: "", topRight: "", bottomLeft: "", bottomRight: "", pageNumMode: "khmer" };
+
+          const topLeft = (savedOpts && savedOpts.topLeft) || extracted.topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
+          const topRight = (savedOpts && savedOpts.topRight) || extracted.topRight || "(ប្រធានបទ)";
+          const bottomLeft = (savedOpts && savedOpts.bottomLeft) || extracted.bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....";
+          const bottomRight = (savedOpts && savedOpts.bottomRight) || extracted.bottomRight || "ឯកទេស..........";
+          const pageNumMode = (savedOpts && savedOpts.pageNumMode) || extracted.pageNumMode || "khmer";
+          const topLineSizePt = (savedOpts && savedOpts.topLineSizePt !== undefined) ? Number(savedOpts.topLineSizePt) : 1.0;
+          const bottomLineSizePt = (savedOpts && savedOpts.bottomLineSizePt !== undefined) ? Number(savedOpts.bottomLineSizePt) : 1.0;
+
           let targetHdrOx = savedHdrOx;
           let targetFtrOx = savedFtrOx;
 
-          // If saved header/footer came from Format Thesis, re-target exact SECTION numbers (or rebuild cleanly from saved Thesis options)
-          let savedOpts = global.__vthoeurnLastThesisHf || null;
-          if (!savedOpts) {
-            try { savedOpts = JSON.parse(localStorage.getItem("vthoeurn_last_thesis_hf") || "null"); } catch (e) { /* ignore */ }
-          }
-
-          if (oxTools && savedHdrOx.indexOf("SECTION") !== -1 && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
+          // PRIORITY #1: Fresh clean SECTION-aware Header & Footer rebuild (avoids dirty round-tripped Mac Word rels & stale field caches!)
+          if (oxTools && typeof oxTools.buildThesisSectionAwareHeaderOoxml === "function") {
+            targetHdrOx = oxTools.buildThesisSectionAwareHeaderOoxml(topLeft, topRight, newMainMinSec, topLineSizePt);
+          } else if (oxTools && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
             targetHdrOx = oxTools.retargetThesisHeaderFooterOoxml(savedHdrOx, newFrontSec, newMainMinSec, addedSecs);
-          } else if (oxTools && savedOpts && typeof oxTools.buildThesisSectionAwareHeaderOoxml === "function") {
-            targetHdrOx = oxTools.buildThesisSectionAwareHeaderOoxml(savedOpts.topLeft, savedOpts.topRight, newMainMinSec, savedOpts.topLineSizePt);
           }
 
-          if (oxTools && savedFtrOx.indexOf("SECTION") !== -1 && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
+          if (oxTools && typeof oxTools.buildThesisSectionAwareFooterOoxml === "function") {
+            targetFtrOx = oxTools.buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, newFrontSec, newMainMinSec, bottomLineSizePt);
+          } else if (oxTools && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
             targetFtrOx = oxTools.retargetThesisHeaderFooterOoxml(savedFtrOx, newFrontSec, newMainMinSec, addedSecs);
-          } else if (oxTools && savedOpts && typeof oxTools.buildThesisSectionAwareFooterOoxml === "function") {
-            targetFtrOx = oxTools.buildThesisSectionAwareFooterOoxml(savedOpts.bottomLeft, savedOpts.bottomRight, savedOpts.pageNumMode, newFrontSec, newMainMinSec, savedOpts.bottomLineSizePt);
           }
+
+          // Persist updated section indices so subsequent Coverbook switches stay 100% synced!
+          try {
+            const updatedHf = { topLeft, topRight, bottomLeft, bottomRight, pageNumMode, topLineSizePt, bottomLineSizePt, frontSec: newFrontSec, mainMinSec: newMainMinSec };
+            global.__vthoeurnLastThesisHf = updatedHf;
+            localStorage.setItem("vthoeurn_last_thesis_hf", JSON.stringify(updatedHf));
+          } catch (e) { /* ignore */ }
 
           for (let s = 0; s < totalSecs; s++) {
-            if (targetHdrOx) sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(targetHdrOx, Word.InsertLocation.replace);
-            if (targetFtrOx) sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(targetFtrOx, Word.InsertLocation.replace);
+            const hdrObj = sections.items[s].getHeader(Word.HeaderFooterType.primary);
+            const ftrObj = sections.items[s].getFooter(Word.HeaderFooterType.primary);
+            if (targetHdrOx) hdrObj.insertOoxml(targetHdrOx, Word.InsertLocation.replace);
+            if (targetFtrOx) ftrObj.insertOoxml(targetFtrOx, Word.InsertLocation.replace);
           }
           await context.sync();
+
+          // Force-refresh fields inside Headers & Footers so Mac Word IMMEDIATELY renders Roman i..viii & Main Header/Footer!
+          try {
+            for (let s = 0; s < totalSecs; s++) {
+              const hFlds = sections.items[s].getHeader(Word.HeaderFooterType.primary).fields;
+              const fFlds = sections.items[s].getFooter(Word.HeaderFooterType.primary).fields;
+              if (hFlds && typeof hFlds.load === "function") hFlds.load("items");
+              if (fFlds && typeof fFlds.load === "function") fFlds.load("items");
+            }
+            await context.sync();
+            for (let s = 0; s < totalSecs; s++) {
+              const hItems = (sections.items[s].getHeader(Word.HeaderFooterType.primary).fields || {}).items || [];
+              const fItems = (sections.items[s].getFooter(Word.HeaderFooterType.primary).fields || {}).items || [];
+              for (const fl of hItems) { if (typeof fl.updateResult === "function") fl.updateResult(); }
+              for (const fl of fItems) { if (typeof fl.updateResult === "function") fl.updateResult(); }
+            }
+            await context.sync();
+          } catch (updErr) { /* older WordApi auto-updates via w:updateFields */ }
         } catch (restoreErr) { /* best effort preserve */ }
       }
     }

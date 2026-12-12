@@ -1,12 +1,12 @@
 {
-    "version": 30,
-    "wordDll": "QuickFormatWordAddin_v30.dll",
-    "wordUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v30.dll",
-    "wordSha256": "6dd1818ad45a529dc31ea5d3502acfb490db9a72746f2ad9c6dddf8a3d0cd644",
-    "pptDll": "VthoeurnPptAddin_v30.dll",
-    "pptUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v30.dll",
-    "pptSha256": "59e458d90810a5628b2dd9e6b9e6f73dc383d8d8a90ab9b7d406793252912417",
-    "macVersion": "30.0.0.0",
-    "macManifestUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/manifest.xml",
-    "updatedAt": "2026-12-12T11:38:59Z"
+    "version":  31,
+    "macVersion":  "31.0.0.0",
+    "updatedAt":  "2026-12-12T13:07:50Z",
+    "wordDll":  "QuickFormatWordAddin_v31.dll",
+    "wordUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v31.dll",
+    "wordSha256":  "c862dc9eda40f3c4c2c38c01223e39e66df0d12d7133b87264a6c37a77105833",
+    "pptDll":  "VthoeurnPptAddin_v31.dll",
+    "pptUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v31.dll",
+    "pptSha256":  "b494179f7136e914113a03a0617b1893aae76dac13625768eb0a5d5c4182ee0a",
+    "notes":  "v31: Executive Dual-Logo Slide Cover + Adaptive Topic Colors, MacBook Floating Auto Slide Dialog (no clipping), Upgraded 8-Layout Semantic Slide Engine (Articles/VS/Flowchart/Timeline/KPI/Matrix), Fixed Coverbook Preserving Header/Footer \u0026 Roman i..viii, Crisp 18pt Exact Format Thesis Line Spacing (Win \u0026 Mac), Official Logos on GitHub Pages."
 }

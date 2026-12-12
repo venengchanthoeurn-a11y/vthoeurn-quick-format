@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 30;
+  const CURRENT_MAC_VERSION = 31;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -609,11 +609,14 @@
     const applyAsBtn = document.getElementById("applyAutoSlideBtn");
     const inAsLogoFile = document.getElementById("inAsLogoFile");
     const inAsLogoPrev = document.getElementById("inAsLogoPreview");
+    const inAsLogoRFile = document.getElementById("inAsLogoRFile");
+    const inAsLogoRPrev = document.getElementById("inAsLogoRPreview");
     const inAsClearLogo = document.getElementById("inAsClearLogo");
     const inAsContent = document.getElementById("inAsContent");
     const inAsTheme = document.getElementById("inAsTheme");
     const inAsLive = document.getElementById("inAsLive");
     let inlineAsLogo = { dataUrl: "", w: 0, h: 0 };
+    let inlineAsLogoR = { dataUrl: "", w: 0, h: 0 };
 
     if (closeAsX) closeAsX.addEventListener("click", closeAs);
     if (cancelAsBtn) cancelAsBtn.addEventListener("click", closeAs);
@@ -639,33 +642,41 @@
     if (inAsContent) inAsContent.addEventListener("input", refreshInlineAsPreview);
     if (inAsTheme) inAsTheme.addEventListener("change", refreshInlineAsPreview);
 
-    if (inAsLogoFile) {
-      inAsLogoFile.addEventListener("change", (e) => {
+    const bindInlineLogoFile = (inp, prevEl, isRight) => {
+      if (!inp) return;
+      inp.addEventListener("change", (e) => {
         const f = e.target.files && e.target.files[0];
         if (!f) return;
         const r = new FileReader();
         r.onload = (ev) => {
           const img = new Image();
           img.onload = () => {
-            const maxD = 420;
+            const maxD = 360;
             let w = img.naturalWidth || 256, h = img.naturalHeight || 256;
             if (w > maxD || h > maxD) { const sc = Math.min(maxD / w, maxD / h); w = Math.round(w * sc); h = Math.round(h * sc); }
             const c = document.createElement("canvas");
             c.width = w; c.height = h;
             c.getContext("2d").drawImage(img, 0, 0, w, h);
-            inlineAsLogo = { dataUrl: c.toDataURL("image/png"), w, h };
-            if (inAsLogoPrev) { inAsLogoPrev.src = inlineAsLogo.dataUrl; inAsLogoPrev.style.display = "block"; }
+            const obj = { dataUrl: c.toDataURL("image/png"), w, h };
+            if (isRight) inlineAsLogoR = obj; else inlineAsLogo = obj;
+            if (prevEl) { prevEl.src = obj.dataUrl; prevEl.style.display = "block"; }
           };
           img.src = ev.target.result;
         };
         r.readAsDataURL(f);
       });
-    }
+    };
+    bindInlineLogoFile(inAsLogoFile, inAsLogoPrev, false);
+    bindInlineLogoFile(inAsLogoRFile, inAsLogoRPrev, true);
+
     if (inAsClearLogo) {
       inAsClearLogo.addEventListener("click", () => {
         inlineAsLogo = { dataUrl: "", w: 0, h: 0 };
+        inlineAsLogoR = { dataUrl: "", w: 0, h: 0 };
         if (inAsLogoFile) inAsLogoFile.value = "";
+        if (inAsLogoRFile) inAsLogoRFile.value = "";
         if (inAsLogoPrev) { inAsLogoPrev.removeAttribute("src"); inAsLogoPrev.style.display = "none"; }
+        if (inAsLogoRPrev) { inAsLogoRPrev.removeAttribute("src"); inAsLogoRPrev.style.display = "none"; }
       });
     }
     if (applyAsBtn) {
@@ -682,12 +693,19 @@
             title: (document.getElementById("inAsTitle") || {}).value || "",
             subtitle: (document.getElementById("inAsSub") || {}).value || "",
             organization: (document.getElementById("inAsOrg") || {}).value || "",
+            organizationEn: (document.getElementById("inAsOrgEn") || {}).value || "",
             presenter: (document.getElementById("inAsPres") || {}).value || "",
-            dateText: (document.getElementById("inAsDate") || {}).value || "",
+            degree: (document.getElementById("inAsDeg") || {}).value || "",
+            professor: (document.getElementById("inAsProf") || {}).value || "",
+            major: (document.getElementById("inAsMajor") || {}).value || "",
+            dateText: String(new Date().getFullYear()),
             themeChoice: (inAsTheme || {}).value || "auto",
             logoDataUrl: inlineAsLogo.dataUrl,
             logoWidth: inlineAsLogo.w,
             logoHeight: inlineAsLogo.h,
+            logoRightDataUrl: inlineAsLogoR.dataUrl,
+            logoRightWidth: inlineAsLogoR.w,
+            logoRightHeight: inlineAsLogoR.h,
             includeCover: !!(document.getElementById("inAsCov") || {}).checked,
             includeAgenda: !!(document.getElementById("inAsAg") || {}).checked,
             includeSummary: !!(document.getElementById("inAsSum") || {}).checked,
@@ -1134,11 +1152,11 @@
       if (modal) modal.classList.remove("hidden");
     };
 
-    // Launch real centered macOS floating dialog window (identical UX to Windows!) when slide_dialog.html is available
+    // Launch real centered macOS floating dialog window (identical UX to Windows!)
+    // Tries slide_dialog.html first; if an existing v28/v29 local server hasn't added slide_dialog.html yet, opens thesis_dialog.html?mode=autoslide (ALREADY synced on every MacBook!)
     if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
       try {
-        const dlgUrl = new URL("slide_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
-        // Quick local availability check so upgraded v29 localhost servers seamlessly fall back to inline modal without 404!
+        let dlgUrl = new URL("slide_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
         let dlgReachable = true;
         try {
           const chk = await fetchWithTimeout(dlgUrl, 1500);
@@ -1147,15 +1165,14 @@
           dlgReachable = false;
         }
         if (!dlgReachable) {
-          openInlineFallback();
-          return;
+          dlgUrl = new URL("thesis_dialog.html?mode=autoslide&v=" + CURRENT_MAC_VERSION, window.location.href).href;
         }
 
         if (activeAutoSlideDialog) {
           try { activeAutoSlideDialog.close(); } catch (e) { /* ignore */ }
           activeAutoSlideDialog = null;
         }
-        Office.context.ui.displayDialogAsync(dlgUrl, { height: 86, width: 56, displayInIframe: false }, (asyncResult) => {
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 88, width: 64, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
             openInlineFallback();
             return;
