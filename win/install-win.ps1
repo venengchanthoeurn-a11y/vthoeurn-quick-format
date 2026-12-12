@@ -62,11 +62,12 @@ function Download-AddinDll {
         Move-Item -Path $tmpPath -Destination $targetPath -Force -ErrorAction Stop
         return $targetPath
     } catch {
-        # Target DLL currently locked by an open Word/PowerPoint window -> stage under unique name so registration still succeeds!
-        $stem = [System.IO.Path]::GetFileNameWithoutExtension($FileName)
-        $altPath = Join-Path $installDir ("{0}_{1}.dll" -f $stem, $ts)
+        # Target DLL currently locked by an open Word/PowerPoint window -> stage inside unique subfolder keeping EXACT canonical filename so CLR AssemblyName matches 100%!
+        $stageSub = Join-Path $installDir ("stage_" + $ts)
+        New-Item -Path $stageSub -ItemType Directory -Force | Out-Null
+        $altPath = Join-Path $stageSub $FileName
         Move-Item -Path $tmpPath -Destination $altPath -Force
-        Write-Host "  -> $Label is currently open; staged new build to $(Split-Path -Leaf $altPath) (activates on restart)." -ForegroundColor DarkYellow
+        Write-Host "  -> $Label is currently open; staged new build to stage_$ts\$FileName (activates on restart)." -ForegroundColor DarkYellow
         return $altPath
     }
 }
