@@ -66,7 +66,13 @@
     ];
   }
 
-  function detectDomainAndTheme(fullText, themeChoice) {
+  const CURATED_TEMPLATE_CYCLE = [
+    "st_01", "st_16", "st_31", "st_46", "st_61", "st_77",
+    "st_06", "st_21", "st_36", "st_51", "st_66", "st_82",
+    "st_11", "st_26", "st_41", "st_90"
+  ];
+
+  function detectDomainAndTheme(fullText, themeChoice, templateVariant) {
     const choice = String(themeChoice || "auto").trim().toLowerCase();
     const low = String(fullText || "").toLowerCase();
 
@@ -103,6 +109,36 @@
     if (sAcad > bestScore) { bestScore = sAcad; domainKey = "acad"; domainKh = "សិក្សា & ស្រាវជ្រាវ"; domainEn = "Academic & Research"; }
     if (sTech > bestScore) { bestScore = sTech; domainKey = "tech"; domainKh = "បច្ចេកវិទ្យា & ឌីជីថល"; domainEn = "Technology & Digital"; }
     if (sRoyal > bestScore) { bestScore = sRoyal; domainKey = "royal"; domainKh = "វប្បធម៌ & បេតិកភណ្ឌ"; domainEn = "Culture & Heritage"; }
+
+    const tv = Math.max(0, parseInt(templateVariant || 0, 10) || 0);
+    if (tv > 0) {
+      let baseSlot = 1;
+      if (domainKey === "admin" || choice === "admin") baseSlot = 0;
+      else if (domainKey === "econ" || choice === "econ") baseSlot = 1;
+      else if (domainKey === "acad" || choice === "acad") baseSlot = 2;
+      else if (domainKey === "tech" || choice === "tech") baseSlot = 3;
+      else if (domainKey === "royal" || choice === "royal") baseSlot = 4;
+      else if (choice === "kbach") baseSlot = 5;
+
+      const totalSlots = CURATED_TEMPLATE_CYCLE.length + 1;
+      const slot = (baseSlot + tv) % totalSlots;
+      if (slot === CURATED_TEMPLATE_CYCLE.length) {
+        return { domainKey, domainKh, domainEn, isCustom: true, spec: buildCustomModernTheme() };
+      }
+      const catalog = getCatalogThemes();
+      const targetId = CURATED_TEMPLATE_CYCLE[slot];
+      const chosen = catalog.find((t) => t.id === targetId) || catalog[slot % catalog.length] || buildCustomModernTheme();
+      const dk = stripHash(chosen.dk, "102A54");
+      const dk2 = stripHash(chosen.dk2, "091A36");
+      const acc = stripHash(chosen.acc, "D4A024");
+      const acc2 = stripHash(chosen.acc2 || (chosen.cat === "admin" ? "1B6B5A" : "0E7C66"), "0E7C66");
+      const titleLt = stripHash(chosen.titleLt || chosen.dk, "102A54");
+      const spec = Object.assign({}, chosen, {
+        acc2: "#" + acc2,
+        pal5: (chosen.pal5 && chosen.pal5.length >= 4) ? chosen.pal5 : [dk2, dk, acc, acc2, titleLt]
+      });
+      return { domainKey, domainKh, domainEn, isCustom: false, spec };
+    }
 
     if (choice === "custom") {
       return { domainKey, domainKh, domainEn, isCustom: true, spec: buildCustomModernTheme() };
@@ -281,8 +317,36 @@
     return { detectedTitle, sections: paginated };
   }
 
-  function classifySlideVisual(sec, idx, prev, allowSmart) {
+  function classifySlideVisual(sec, idx, prev, allowSmart, layoutVariant) {
     if (!allowSmart) return "split_narrative";
+    const baseKind = classifySlideVisualBase(sec, idx, prev);
+    const lv = Math.max(0, parseInt(layoutVariant || 0, 10) || 0);
+    if (lv <= 0) return baseKind;
+
+    const n = sec.points.length;
+    const pool = [baseKind];
+    const addOpt = (k) => { if (pool.indexOf(k) === -1) pool.push(k); };
+    if (n >= 2 && n <= 4) {
+      addOpt("icon_cards");
+      addOpt("split_narrative");
+      addOpt("process_flow");
+      addOpt("article_clauses");
+      addOpt("comparison_2col");
+      if (n >= 3) addOpt("matrix_2x2");
+      addOpt("timeline");
+      addOpt("kpi_dashboard");
+    } else if (n >= 2) {
+      addOpt("comparison_2col");
+      addOpt("split_narrative");
+    } else {
+      addOpt("split_narrative");
+    }
+    let pick = pool[(lv + idx) % pool.length];
+    if (prev && pick === prev && pool.length > 1) pick = pool[(lv + idx + 1) % pool.length];
+    return pick;
+  }
+
+  function classifySlideVisualBase(sec, idx, prev) {
     const all = (sec.heading + " " + sec.points.join(" ")).toLowerCase();
     const n = sec.points.length;
 
@@ -356,12 +420,14 @@
     const parsed = parseSectionsSmart(o.rawText || "");
     const title = (o.title || "").trim() || parsed.detectedTitle || "បទបង្ហាញប្រធានបទ";
     const fullText = title + " " + (o.subtitle || "") + " " + (o.rawText || "");
-    const det = detectDomainAndTheme(fullText, o.themeChoice || "auto");
+    const layoutVariant = Math.max(0, parseInt(o.layoutVariant || 0, 10) || 0);
+    const templateVariant = Math.max(0, parseInt(o.templateVariant || 0, 10) || 0);
+    const det = detectDomainAndTheme(fullText, o.themeChoice || "auto", templateVariant);
     const allowSmart = o.smartDiagrams !== false;
 
     let prev = null;
     for (let i = 0; i < parsed.sections.length; i++) {
-      const v = classifySlideVisual(parsed.sections[i], i, prev, allowSmart);
+      const v = classifySlideVisual(parsed.sections[i], i, prev, allowSmart, layoutVariant);
       parsed.sections[i].visual = v;
       parsed.sections[i].visualBadge = badgeForVisual(v);
       parsed.sections[i].keyTakeaway = buildSlideTakeaway(parsed.sections[i]);
@@ -383,7 +449,9 @@
       isCustomDesign: det.isCustom,
       themeSpec: det.spec,
       sections: parsed.sections,
-      estimatedTotalSlides: total
+      estimatedTotalSlides: total,
+      layoutVariant,
+      templateVariant
     };
   }
 
@@ -578,16 +646,29 @@ ${rels}</Relationships>`
       });
     }
 
+    const layoutStyleMode = (plan.layoutVariant || 0) % 3;
+
     function drawHeaderFooterChrome(nextId, title, badgeTxt, curPage) {
       let sh = "";
-      sh += pShapeXml(nextId(), "AS_HDR_BAR", "rect", 0, 0, W, 66, dk, 98, null, 0);
-      sh += pShapeXml(nextId(), "AS_HDR_ACC", "rect", 0, 66, W, 3.5, acc, 100, null, 0);
-
-      sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 30, 17, 114, 30, acc, 100, null, 0, 0.45);
-      sh += pTextBoxXml(nextId(), "AS_BADGE_T", 30, 17, 114, 30, badgeTxt, bodyFont, 10, dk, "ctr", true, "ctr", 0);
-
-      const maxTitleW = logoL ? (W - 230) : (W - 180);
-      sh += pTextBoxXml(nextId(), "AS_TITLE", 156, 10, maxTitleW, 46, title, headFont, autoFitBodySize(title, 19.5, 14, 44), whiteHex, "l", false, "ctr", 0);
+      if (layoutStyleMode === 1) {
+        sh += pShapeXml(nextId(), "AS_HDR_BAR", "rect", 0, 0, W, 68, whiteHex, 96, null, 0);
+        sh += pShapeXml(nextId(), "AS_HDR_PIL", "rect", 0, 0, 10, 68, dk, 100, null, 0);
+        sh += pShapeXml(nextId(), "AS_HDR_ACC", "rect", 0, 67, W, 2.5, acc, 100, null, 0);
+        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 28, 18, 114, 30, dk, 100, null, 0, 0.45);
+        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 28, 18, 114, 30, badgeTxt, bodyFont, 10, accSoft, "ctr", true, "ctr", 0);
+        const maxTitleW = logoL ? (W - 230) : (W - 180);
+        sh += pTextBoxXml(nextId(), "AS_TITLE", 154, 11, maxTitleW, 46, title, headFont, autoFitBodySize(title, 19.5, 14, 44), titleLt, "l", false, "ctr", 0);
+      } else {
+        sh += pShapeXml(nextId(), "AS_HDR_BAR", "rect", 0, 0, W, 66, dk, 98, null, 0);
+        sh += pShapeXml(nextId(), "AS_HDR_ACC", "rect", 0, 66, W, 3.5, acc, 100, null, 0);
+        if (layoutStyleMode === 2) {
+          sh += pShapeXml(nextId(), "AS_HDR_TOP", "rect", 0, 0, W, 4, acc, 100, null, 0);
+        }
+        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 30, 17, 114, 30, acc, 100, null, 0, 0.45);
+        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 30, 17, 114, 30, badgeTxt, bodyFont, 10, dk, "ctr", true, "ctr", 0);
+        const maxTitleW = logoL ? (W - 230) : (W - 180);
+        sh += pTextBoxXml(nextId(), "AS_TITLE", 156, 10, maxTitleW, 46, title, headFont, autoFitBodySize(title, 19.5, 14, 44), whiteHex, "l", false, "ctr", 0);
+      }
 
       if (logoL) {
         sh += pLogoInBadgeXml(nextId, "AS_ML_BG", "AS_MINI_LOGO", "rId3", logoL, W - 66, 9, 48, acc, "", dk);
@@ -608,8 +689,20 @@ ${rels}</Relationships>`
       const nextId = () => sid++;
       let sh = "";
 
-      // Subtle translucent right decorative arc
-      sh += pShapeXml(nextId(), "AS_COV_ARC", "ellipse", W * 0.66, -95, 450, 450, whiteHex, 7, null, 0);
+      if (layoutStyleMode === 0) {
+        // Classic Executive Right Arc
+        sh += pShapeXml(nextId(), "AS_COV_ARC", "ellipse", W * 0.66, -95, 450, 450, whiteHex, 7, null, 0);
+      } else if (layoutStyleMode === 1) {
+        // Royal Gold Outer Frame + Balanced Orbs
+        sh += pShapeXml(nextId(), "AS_COV_FRM", "roundRect", 16, 14, W - 32, H - 28, whiteHex, 4, acc, 1.5, 0.03);
+        sh += pShapeXml(nextId(), "AS_COV_ORB1", "ellipse", -110, H - 230, 340, 340, acc, 12, null, 0);
+        sh += pShapeXml(nextId(), "AS_COV_ORB2", "ellipse", W - 230, -120, 340, 340, whiteHex, 8, null, 0);
+      } else {
+        // Executive Double Gold Bars + Center Right Glow
+        sh += pShapeXml(nextId(), "AS_COV_TOPB", "rect", 0, 0, W, 8, acc, 100, null, 0);
+        sh += pShapeXml(nextId(), "AS_COV_BOTB", "rect", 0, H - 8, W, 8, acc, 100, null, 0);
+        sh += pShapeXml(nextId(), "AS_COV_ORB3", "ellipse", W * 0.52, -140, 520, 520, acc, 10, null, 0);
+      }
 
       // Left & Right Circular Logo Badges
       sh += pLogoInBadgeXml(nextId, "AS_COV_BL", "AS_COV_LOGO_L", logoL ? "rId3" : null, logoL, 46, 26, 124, acc, logoL ? "" : "\u2605", dk);
@@ -1039,7 +1132,9 @@ ${slideRelsXml}</Relationships>`;
       domainLabelKh: plan.domainLabelKh,
       matchedTemplateLabel: plan.themeSpec.label,
       isCustomDesign: plan.isCustomDesign,
-      layoutSummary: layoutSummaryList.join(", ")
+      layoutSummary: layoutSummaryList.join(", "),
+      layoutVariant: plan.layoutVariant,
+      templateVariant: plan.templateVariant
     };
   }
 
@@ -1104,14 +1199,51 @@ ${slideRelsXml}</Relationships>`;
     return btoa(bin);
   }
 
+  const STORAGE_KEY = "vthoeurn_last_autoslide_v32";
+  let lastOptsCache = null;
+
+  function saveLastAutoSlideOpts(o) {
+    if (!o || !String(o.rawText || "").trim()) return;
+    lastOptsCache = Object.assign({}, o);
+    try {
+      if (typeof localStorage !== "undefined") {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(lastOptsCache));
+      }
+    } catch (e) {
+      // If logos exceed localStorage quota, still persist all text/settings cleanly!
+      try {
+        const slim = Object.assign({}, lastOptsCache, { logoDataUrl: "", logoRightDataUrl: "" });
+        if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(slim));
+      } catch (e2) { /* ignore */ }
+    }
+  }
+
+  function loadLastAutoSlideOpts() {
+    if (lastOptsCache && String(lastOptsCache.rawText || "").trim()) return Object.assign({}, lastOptsCache);
+    try {
+      if (typeof localStorage !== "undefined") {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && String(parsed.rawText || "").trim()) {
+            lastOptsCache = parsed;
+            return Object.assign({}, parsed);
+          }
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return null;
+  }
+
   async function generateAutoSlidesMac(opts) {
     if (typeof PowerPoint === "undefined" || typeof PowerPoint.run !== "function") {
       throw new Error("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ!");
     }
-    const o = opts || {};
+    const o = Object.assign({}, opts || {});
     if (!String(o.rawText || "").trim()) {
       throw new Error("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!");
     }
+    saveLastAutoSlideOpts(o);
 
     const previewPlan = analyzeAndPlan(o);
     if (previewPlan.themeSpec && previewPlan.themeSpec.tex > 0 && global.VthoeurnKbachTextures && global.VthoeurnKbachTextures.ensureTextureLoaded) {
@@ -1143,10 +1275,22 @@ ${slideRelsXml}</Relationships>`;
       });
     }
 
-    return `បានបង្កើត & រចនាស្លាយស្វ័យប្រវត្តិ ${built.totalSlides} ស្លាយជោគជ័យ! (${built.domainLabelKh} • ${built.matchedTemplateLabel} • ${built.layoutSummary})`;
+    return `បានបង្កើត & រចនាស្លាយស្វ័យប្រវត្តិ ${built.totalSlides} ស្លាយ! (Layout #${built.layoutVariant} • Tpl #${built.templateVariant} • ${built.matchedTemplateLabel} • ${built.layoutSummary})`;
   }
 
-  const api = { analyzeAndPlan, buildAutoSlideDeckPptxBase64, generateAutoSlidesMac };
+  async function updateLastAutoSlidesMac(cycleTemplate) {
+    const last = loadLastAutoSlideOpts();
+    if (!last || !String(last.rawText || "").trim()) {
+      throw new Error("សូមបង្កើតស្លាយស្វ័យប្រវត្តិម្តងជាមុនសិន រួចអាចចុច Update បានរហូត!");
+    }
+    if (cycleTemplate) last.templateVariant = (parseInt(last.templateVariant || 0, 10) || 0) + 1;
+    else last.layoutVariant = (parseInt(last.layoutVariant || 0, 10) || 0) + 1;
+    last.clearExisting = true;
+    saveLastAutoSlideOpts(last);
+    return await generateAutoSlidesMac(last);
+  }
+
+  const api = { analyzeAndPlan, buildAutoSlideDeckPptxBase64, generateAutoSlidesMac, updateLastAutoSlidesMac, saveLastAutoSlideOpts, loadLastAutoSlideOpts };
   global.VthoeurnAutoSlideMac = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

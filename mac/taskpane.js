@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 31;
+  const CURRENT_MAC_VERSION = 32;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -1141,6 +1141,33 @@
     }
   }
 
+  async function runAutoSlideQuickUpdate(cycleTemplate) {
+    if (!isPowerPoint()) {
+      setStatus(t("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ", "Auto Slide Design is only available in Microsoft PowerPoint"), "error");
+      return;
+    }
+    if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.updateLastAutoSlidesMac !== "function") {
+      setStatus("កំហុស៖ មិនទាន់ផ្ទុក Auto Slide Engine ទេ សូមចុច Reload ↻!", "error");
+      return;
+    }
+    const saved = typeof window.VthoeurnAutoSlideMac.loadLastAutoSlideOpts === "function"
+      ? window.VthoeurnAutoSlideMac.loadLastAutoSlideOpts() : null;
+    if (!saved || !String(saved.rawText || "").trim()) {
+      await openAutoSlideModal();
+      return;
+    }
+    setStatus(t(
+      cycleTemplate ? "កំពុង Update គម្រូ & ពណ៌ស្លាយថ្មីស្វ័យប្រវត្តិ..." : "កំពុង Update ទម្រង់ស្លាយថ្មីស្វ័យប្រវត្តិ...",
+      cycleTemplate ? "Updating to next executive slide template..." : "Updating to next executive slide layout..."
+    ), "busy");
+    try {
+      const msg = await window.VthoeurnAutoSlideMac.updateLastAutoSlidesMac(!!cycleTemplate);
+      setStatus(msg, "ok");
+    } catch (err) {
+      setStatus("កំហុស Update Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
+    }
+  }
+
   async function openAutoSlideModal() {
     if (!isPowerPoint()) {
       setStatus(t("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ", "Auto Slide Design is only available in Microsoft PowerPoint"), "error");
@@ -1180,14 +1207,21 @@
           const dlg = asyncResult.value;
           activeAutoSlideDialog = dlg;
           dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
-            try { dlg.close(); } catch (e) { /* ignore */ }
-            activeAutoSlideDialog = null;
             try {
               const payload = JSON.parse(arg.message || "{}");
+              if ((payload.action === "updateLayout" || payload.action === "updateTemplate") && payload.opts) {
+                // Keep floating dialog open so user can keep clicking Update until 100% satisfied!
+                await runAutoSlideGenerate(payload.opts);
+                return;
+              }
+              try { dlg.close(); } catch (e) { /* ignore */ }
+              activeAutoSlideDialog = null;
               if (payload.action === "generate" && payload.opts) {
                 await runAutoSlideGenerate(payload.opts);
               }
             } catch (err) {
+              try { dlg.close(); } catch (e) { /* ignore */ }
+              activeAutoSlideDialog = null;
               setStatus("កំហុស Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
             }
           });
@@ -2023,6 +2057,14 @@
       if (isPowerPoint()) {
         if (action === "autoSlideGen") {
           await openAutoSlideModal();
+          return;
+        }
+        if (action === "autoSlideUpdLayout") {
+          await runAutoSlideQuickUpdate(false);
+          return;
+        }
+        if (action === "autoSlideUpdTemplate") {
+          await runAutoSlideQuickUpdate(true);
           return;
         }
         let msg = null;

@@ -1,4 +1,4 @@
-﻿/* global window, localStorage */
+/* global window, localStorage */
 (function (global) {
   "use strict";
 
@@ -12,9 +12,9 @@
   const DICT = {
     // Header & Tabs
     brandName: { kh: "អ.ច.ធឿន", en: "E.C.THOEURN" },
-    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v31)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v31)" },
+    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v32)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v32)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v31)", en: "Ready to use (v31)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v32)", en: "Ready to use (v32)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },

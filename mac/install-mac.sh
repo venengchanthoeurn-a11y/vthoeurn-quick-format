@@ -32,7 +32,7 @@ if [ "${1:-}" = "--cloud" ]; then
 fi
 
 echo "============================================================"
-echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v31)"
+echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v32)"
 echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""

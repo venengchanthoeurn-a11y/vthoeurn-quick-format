@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Auto Slide Design — E.C.THOEURN-Q-FORMAT (v31)</title>
+  <title>Auto Slide Design — E.C.THOEURN-Q-FORMAT (v32)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
@@ -14,9 +14,9 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_templates.js?v=31"></script>
-  <script src="ppt_mac.js?v=31"></script>
-  <script src="auto_slide_mac.js?v=31"></script>
+  <script src="khmer_templates.js?v=32"></script>
+  <script src="ppt_mac.js?v=32"></script>
+  <script src="auto_slide_mac.js?v=32"></script>
   <style>
     :root {
       --navy: #0d2348; --navy-mid: #163b72; --blue: #1b4a8b;
@@ -115,6 +115,8 @@
       cursor: pointer; border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
     }
     .btn-cancel { background: #f1f5f9; border-color: #cbd5e1; color: #334155; }
+    .btn-upd-l { background: linear-gradient(135deg, #1b4a8b, #153a72); color: #fff; }
+    .btn-upd-t { background: linear-gradient(135deg, #b45309, #92400e); color: #fff; }
     .btn-gen { background: linear-gradient(135deg, #0e7c66, #0b6855); color: #fff; box-shadow: 0 3px 10px rgba(14,124,102,.28); }
     .btn-gen:disabled { opacity: .55; cursor: not-allowed; }
   </style>
@@ -127,7 +129,7 @@
         <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
         <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
       </div>
-      <span class="dlg-ver-pill">v31 AUTO</span>
+      <span class="dlg-ver-pill">v32 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -232,10 +234,13 @@
     </main>
 
     <footer class="dlg-ftr">
-      <span class="ftr-note">កែអក្សរ Shape &amp; ពណ៌បាន ១០០% ក្នុង PowerPoint</span>
       <div class="ftr-actions">
-        <button type="button" id="btnCancel" class="btn btn-cancel">បោះបង់</button>
-        <button type="button" id="btnGenerate" class="btn btn-gen">បង្កើត &amp; រចនាស្លាយស្វ័យប្រវត្តិ (Generate)</button>
+        <button type="button" id="btnUpdLayout" class="btn btn-upd-l">↻ Update ទម្រង់ថ្មី</button>
+        <button type="button" id="btnUpdTpl" class="btn btn-upd-t">↻ Update គម្រូ/ពណ៌ថ្មី</button>
+      </div>
+      <div class="ftr-actions">
+        <button type="button" id="btnCancel" class="btn btn-cancel">បិទ</button>
+        <button type="button" id="btnGenerate" class="btn btn-gen">បង្កើត &amp; រចនាស្លាយ (Generate)</button>
       </div>
     </footer>
   </div>
@@ -245,11 +250,41 @@
       "use strict";
       let logoL = { dataUrl: "", w: 0, h: 0 };
       let logoR = { dataUrl: "", w: 0, h: 0 };
+      let curLayoutVar = 0;
+      let curTemplateVar = 0;
+      const STORAGE_KEY = "vthoeurn_last_autoslide_v32";
       const $ = (id) => document.getElementById(id);
 
       function showErr(msg) { const e = $("errBox"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
 
-      function gatherOpts() {
+      function restoreSaved() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const s = JSON.parse(raw);
+          if (!s) return;
+          if (s.organization) $("asOrg").value = s.organization;
+          if (s.organizationEn) $("asOrgEn").value = s.organizationEn;
+          if (s.title) $("asTitle").value = s.title;
+          if (s.subtitle) $("asSub").value = s.subtitle;
+          if (s.presenter) $("asPres").value = s.presenter;
+          if (s.degree) $("asDeg").value = s.degree;
+          if (s.professor) $("asProf").value = s.professor;
+          if (s.major) $("asMajor").value = s.major;
+          if (s.themeChoice) $("asTheme").value = s.themeChoice;
+          if (s.rawText) $("asContent").value = s.rawText;
+          if (typeof s.includeCover === "boolean") $("chkCov").checked = s.includeCover;
+          if (typeof s.includeAgenda === "boolean") $("chkAg").checked = s.includeAgenda;
+          if (typeof s.includeSummary === "boolean") $("chkSum").checked = s.includeSummary;
+          if (typeof s.smartDiagrams === "boolean") $("chkDiag").checked = s.smartDiagrams;
+          curLayoutVar = parseInt(s.layoutVariant || 0, 10) || 0;
+          curTemplateVar = parseInt(s.templateVariant || 0, 10) || 0;
+          if (s.logoDataUrl) { logoL = { dataUrl: s.logoDataUrl, w: s.logoWidth || 256, h: s.logoHeight || 256 }; $("logoImgL").src = logoL.dataUrl; $("logoDropL").classList.add("has-img"); }
+          if (s.logoRightDataUrl) { logoR = { dataUrl: s.logoRightDataUrl, w: s.logoRightWidth || 256, h: s.logoRightHeight || 256 }; $("logoImgR").src = logoR.dataUrl; $("logoDropR").classList.add("has-img"); }
+        } catch (e) {}
+      }
+
+      function gatherOpts(forceReplace) {
         return {
           rawText: $("asContent").value || "",
           title: $("asTitle").value || "",
@@ -265,7 +300,8 @@
           logoDataUrl: logoL.dataUrl, logoWidth: logoL.w, logoHeight: logoL.h,
           logoRightDataUrl: logoR.dataUrl, logoRightWidth: logoR.w, logoRightHeight: logoR.h,
           includeCover: !!$("chkCov").checked, includeAgenda: !!$("chkAg").checked,
-          includeSummary: !!$("chkSum").checked, clearExisting: !!$("chkClr").checked, smartDiagrams: !!$("chkDiag").checked
+          includeSummary: !!$("chkSum").checked, clearExisting: forceReplace ? true : !!$("chkClr").checked, smartDiagrams: !!$("chkDiag").checked,
+          layoutVariant: curLayoutVar, templateVariant: curTemplateVar
         };
       }
 
@@ -273,8 +309,8 @@
         const raw = ($("asContent").value || "").trim();
         if (!raw) { $("livePreviewText").textContent = "រង់ចាំអត្ថបទ... សូម Paste ឬទម្លាក់អត្ថបទដើម្បីមើលការវិភាគពណ៌ គម្រូ និងចំនួនស្លាយស្វ័យប្រវត្តិ"; return; }
         if (window.VthoeurnAutoSlideMac && typeof window.VthoeurnAutoSlideMac.analyzeAndPlan === "function") {
-          const pl = window.VthoeurnAutoSlideMac.analyzeAndPlan(gatherOpts());
-          $("livePreviewText").textContent = `វិភាគអត្ថន័យ៖ ${pl.domainLabelKh}  •  គម្រូ៖ ${pl.themeSpec.label}  •  បង្កើតសរុប៖ ${pl.estimatedTotalSlides} ស្លាយ`;
+          const pl = window.VthoeurnAutoSlideMac.analyzeAndPlan(gatherOpts(false));
+          $("livePreviewText").textContent = `វិភាគ៖ ${pl.domainLabelKh} • គម្រូ៖ ${pl.themeSpec.label} • ${pl.estimatedTotalSlides} ស្លាយ (Layout #${curLayoutVar} | Tpl #${curTemplateVar})`;
         }
       }
 
@@ -351,16 +387,36 @@
       }
 
       $("btnCancel").onclick = () => sendToParent({ action: "cancel" });
+      $("btnUpdLayout").onclick = () => {
+        if (!($("asContent").value || "").trim()) { showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!"); return; }
+        curLayoutVar++;
+        const opts = gatherOpts(true);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(opts)); } catch (e) {}
+        showErr("");
+        updateLivePreview();
+        sendToParent({ action: "updateLayout", opts });
+      };
+      $("btnUpdTpl").onclick = () => {
+        if (!($("asContent").value || "").trim()) { showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!"); return; }
+        curTemplateVar++;
+        const opts = gatherOpts(true);
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(opts)); } catch (e) {}
+        showErr("");
+        updateLivePreview();
+        sendToParent({ action: "updateTemplate", opts });
+      };
       $("btnGenerate").onclick = () => {
-        const opts = gatherOpts();
+        const opts = gatherOpts(false);
         if (!opts.rawText.trim()) { showErr("សូម Copy/Paste ឬទម្លាក់អត្ថបទចូលប្រអប់ខ្លឹមសារជាមុនសិន!"); return; }
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(opts)); } catch (e) {}
         showErr("");
         $("btnGenerate").disabled = true;
         sendToParent({ action: "generate", opts });
       };
 
-      if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(() => updateLivePreview());
-      else updateLivePreview();
+      function boot() { restoreSaved(); updateLivePreview(); }
+      if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(boot);
+      else boot();
     })();
   </script>
 </body>
