@@ -231,7 +231,9 @@ def sync_office_manifests_best_effort(ts):
             return False
         home = os.path.expanduser("~")
         targets = [
+            os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
             os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
+            os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
             os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
         ]
         updated_any = False

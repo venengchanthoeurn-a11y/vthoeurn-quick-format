@@ -150,7 +150,10 @@ EOF
         echo ""
         echo "🔐 សូមបញ្ចូល Password របស់ MacBook ១ ដង ដើម្បីអនុញ្ញាតម៉ូដ Offline 100%:"
         echo "   (ពេលវាយ Password វានឹងមិនបង្ហាញតួអក្សរទេ — វាយរួចចុច Enter)"
-        if sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$CERT_FILE" 2>/dev/null; then
+        if [ -r /dev/tty ] && sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$CERT_FILE" </dev/tty 2>/dev/null; then
+          CERT_TRUSTED=1
+          echo "✓ ២. បានអនុញ្ញាត Local HTTPS Certificate ក្នុង System Keychain ជោគជ័យ!"
+        elif sudo -n security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain "$CERT_FILE" 2>/dev/null; then
           CERT_TRUSTED=1
           echo "✓ ២. បានអនុញ្ញាត Local HTTPS Certificate ក្នុង System Keychain ជោគជ័យ!"
         elif security add-trusted-cert -r trustRoot -k "$HOME/Library/Keychains/login.keychain-db" "$CERT_FILE" 2>/dev/null; then
@@ -168,11 +171,14 @@ EOF
 #!/bin/bash
 export VTHOEURN_HOME="$HOME/Library/Application Support/VthoeurnQuickFormat"
 export VTHOEURN_PORT="47821"
-for PY in /opt/homebrew/bin/python3 /usr/local/bin/python3 /usr/bin/python3; do
+for PY in /opt/homebrew/bin/python3 /usr/local/bin/python3; do
   if [ -x "$PY" ] && "$PY" -c "import ssl, http.server" >/dev/null 2>&1; then
     exec "$PY" "$VTHOEURN_HOME/vthoeurn_mac_server.py"
   fi
 done
+if xcode-select -p >/dev/null 2>&1 && [ -x /usr/bin/python3 ] && /usr/bin/python3 -c "import ssl, http.server" >/dev/null 2>&1; then
+  exec /usr/bin/python3 "$VTHOEURN_HOME/vthoeurn_mac_server.py"
+fi
 exec /usr/bin/ruby "$VTHOEURN_HOME/vthoeurn_mac_server.rb"
 EOF
       chmod +x "$APP_HOME/start-server.sh"
@@ -292,6 +298,9 @@ install_into_wef() {
 
 install_into_wef "Word" "$WORD_WEF" "$WORD_CONTAINER"
 install_into_wef "PowerPoint" "$PPT_WEF" "$PPT_CONTAINER"
+if [ -d "$PPT_CONTAINER_ALT/Data" ] && [ "$PPT_CONTAINER_ALT" != "$PPT_CONTAINER" ]; then
+  install_into_wef "PowerPoint (Alt)" "$PPT_CONTAINER_ALT/Data/Documents/wef" "$PPT_CONTAINER_ALT"
+fi
 
 # Clear stale Office Add-in WKWebView caches so Mac Word loads the brand-new Offline manifest immediately!
 rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" 2>/dev/null || true

@@ -70,7 +70,9 @@ def sync_office_manifests_best_effort(ts)
   return false unless data.include?('<OfficeApp') && data.include?('7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10')
   updated = false
   [
+    File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Word', 'Data', 'Documents', 'wef', 'vthoeurn-quick-format.xml'),
     File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Word', 'Data', 'Documents', 'wef', 'VthoeurnQuickFormat.xml'),
+    File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Powerpoint', 'Data', 'Documents', 'wef', 'vthoeurn-quick-format.xml'),
     File.join(Dir.home, 'Library', 'Containers', 'com.microsoft.Powerpoint', 'Data', 'Documents', 'wef', 'VthoeurnQuickFormat.xml')
   ].each do |tpath|
     begin
