@@ -911,6 +911,112 @@
     @media (max-width: 860px) {
       .cmd-pane.active { grid-template-columns: 1fr; }
     }
+
+    /* ===== IPAD / ANDROID TABLET & MOBILE PWA CARD ===== */
+    .pwa-card {
+      margin-top: 20px;
+      position: relative;
+      background: linear-gradient(135deg, #ffffff 0%, #f0fdfa 58%, #eff6ff 100%);
+      border: 1.8px solid #99f6e4;
+      border-radius: var(--radius-lg);
+      padding: 22px 24px;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .pwa-card:hover {
+      transform: translateY(-2px);
+      border-color: #0d9488;
+      box-shadow: 0 16px 36px rgba(13, 148, 136, 0.14);
+    }
+    .pwa-card.recommended {
+      border-color: #0d9488;
+      box-shadow: 0 14px 36px rgba(13, 148, 136, 0.2);
+    }
+    .pwa-card .rec-ribbon {
+      background: linear-gradient(135deg, #0d9488, #0f766e);
+      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.35);
+    }
+    .pwa-card.recommended .rec-ribbon { display: inline-flex; align-items: center; gap: 5px; }
+    .pwa-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .pwa-brand-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .pwa-ico-pair {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: #ffffff;
+      border: 1px solid #ccfbf1;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+      flex-shrink: 0;
+    }
+    .pwa-ico-pair img { width: 24px; height: 24px; object-fit: contain; }
+    .btn-pwa-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 12px 22px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0d2348 0%, #0d9488 100%);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(13, 148, 136, 0.3);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn-pwa-launch:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 24px rgba(13, 148, 136, 0.4);
+    }
+    .btn-pwa-launch img { width: 20px; height: 20px; border-radius: 50%; object-fit: cover; border: 1.5px solid #fde68a; }
+    .pwa-cols {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+    .pwa-mini-box {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid #dbeafe;
+      border-radius: 13px;
+      padding: 13px 15px;
+    }
+    .pwa-mini-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--navy-900);
+      margin-bottom: 7px;
+    }
+    .pwa-mini-hdr img { width: 18px; height: 18px; object-fit: contain; flex-shrink: 0; }
+    .pwa-mini-box p, .pwa-mini-box ol {
+      margin: 0;
+      font-size: 12.2px;
+      color: var(--muted);
+      line-height: 1.58;
+    }
+    .pwa-mini-box ol { padding-left: 18px; }
+    @media (max-width: 900px) {
+      .pwa-cols { grid-template-columns: 1fr; }
+      .btn-pwa-launch { width: 100%; }
+    }
   </style>
 </head>
 <body>
@@ -923,7 +1029,7 @@
           <div>
             <div class="brand-title-row">
               <h1>E.C.THOEURN-Q-FORMAT</h1>
-              <span class="pill pill-ver" id="heroVerBadge">v36</span>
+              <span class="pill pill-ver" id="heroVerBadge">v37</span>
               <button type="button" class="pill pill-live is-online" id="heroNetPill" onclick="probeSiteNetwork(true)" title="ស្ថានភាពអ៊ីនធឺណិតផ្ទាល់ (ចុចដើម្បីពិនិត្យឡើងវិញ)">
                 <span class="live-dot"></span>
                 <span id="heroNetText">Online</span>
@@ -933,8 +1039,8 @@
                 Auto-Sync
               </span>
             </div>
-            <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា (UME &amp; សាកលវិទ្យាល័យវេស្ទើន WU) ឯកសារផ្លូវការ គម្រប Coverbook ៧៧ ម៉ូដ ក្រាហ្វិក 212 Visual Pro និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Add-in for automated academic thesis formatting (UME &amp; Western University WU), Executive AI Auto Slide Design, 77 professional Coverbooks, 100 Khmer slide decks &amp; 212 visuals — 100% Offline Ready on MacBook &amp; Windows.">
-              កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា (UME &amp; សាកលវិទ្យាល័យវេស្ទើន WU) ឯកសារផ្លូវការ គម្រប Coverbook ៧៧ ម៉ូដ ក្រាហ្វិក 212 Visual Pro និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook និង Windows ទោះគ្មានអ៊ីនធឺណិត!
+            <p class="hero-sub" data-km="កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា (UME &amp; សាកលវិទ្យាល័យវេស្ទើន WU) ឯកសារផ្លូវការ គម្រប Coverbook ៧៧ ម៉ូដ ក្រាហ្វិក 212 Visual Pro និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook, Windows, iPad &amp; Android Tablet ទោះគ្មានអ៊ីនធឺណិត!" data-en="All-in-one Microsoft Word &amp; PowerPoint Suite for academic thesis formatting (UME &amp; Western University WU), Executive AI Auto Slide Design, 77 Coverbooks, 100 Khmer slide decks &amp; 212 visuals — 100% Offline Ready on MacBook, Windows, iPad &amp; Android Tablet.">
+              កម្មវិធីជំនួយ Microsoft Word &amp; PowerPoint ពេញលេញ សម្រាប់រៀបចំសារណា (UME &amp; សាកលវិទ្យាល័យវេស្ទើន WU) ឯកសារផ្លូវការ គម្រប Coverbook ៧៧ ម៉ូដ ក្រាហ្វិក 212 Visual Pro និងបង្កើតស្លាយ Executive AI ស្វ័យប្រវត្តិ — ប្រើបាន ១០០% ទាំង MacBook, Windows, iPad &amp; Android Tablet ទោះគ្មានអ៊ីនធឺណិត!
             </p>
             <div class="hero-office-bar">
               <span class="office-chip"><img src="./assets/logo-word.svg" alt="Microsoft Word" /> Microsoft Word</span>
@@ -943,9 +1049,11 @@
               <span class="office-sep"></span>
               <span class="office-chip"><img src="./assets/logo-excel.svg" alt="Microsoft Excel" /> Microsoft Excel</span>
               <span class="office-sep"></span>
-              <span class="office-chip"><img src="./assets/logo-apple.svg" alt="Apple macOS" /> macOS</span>
+              <span class="office-chip"><img src="./assets/logo-apple.svg" alt="Apple macOS &amp; iPadOS" /> macOS &amp; iPad</span>
               <span class="office-sep"></span>
               <span class="office-chip"><img src="./assets/logo-windows.png" alt="Microsoft Windows" /> Windows</span>
+              <span class="office-sep"></span>
+              <span class="office-chip"><img src="./assets/logo-android.svg" alt="Android Tablet &amp; Mobile" /> Android App</span>
             </div>
           </div>
         </div>
@@ -990,21 +1098,21 @@
       </div>
     </header>
 
-    <!-- ==================== WHAT'S NEW IN V36 ==================== -->
-    <section class="whats-new-bar" aria-label="What is new in v36">
-      <span class="wn-badge" data-km="កំណែថ្មី v36" data-en="NEW IN v36">កំណែថ្មី v36</span>
+    <!-- ==================== WHAT'S NEW IN V37 ==================== -->
+    <section class="whats-new-bar" aria-label="What is new in v37">
+      <span class="wn-badge" data-km="កំណែថ្មី v37" data-en="NEW IN v37">កំណែថ្មី v37</span>
       <div class="wn-list">
         <span class="wn-item">
+          <img class="ico-sm" src="./assets/logo-android.svg" alt="iPad &amp; Android PWA" />
+          <span data-km="ថ្មី! Web App (PWA) សម្រាប់ iPad, Android Tablet &amp; ទូរស័ព្ទ (Add to Home Screen • Offline 100% • ទាញយក .docx &amp; .pptx ភ្លាមៗ!)" data-en="New! Offline Web App (PWA) for iPad, Android Tablet &amp; Mobile (Add to Home Screen • Instant .docx &amp; .pptx export!)">ថ្មី! Web App (PWA) សម្រាប់ iPad, Android Tablet &amp; ទូរស័ព្ទ (Add to Home Screen • Offline 100% • ទាញយក .docx &amp; .pptx ភ្លាមៗ!)</span>
+        </span>
+        <span class="wn-item">
           <img class="ico-sm" src="./assets/logo-word.svg" alt="Word" />
-          <span data-km="ថ្មី! Format Thesis សាកលវិទ្យាល័យវេស្ទើន (Western University — WU) ពេញលេញពី Coverbook ដល់ Print A4 (Win &amp; Mac)" data-en="New! Official Western University (WU) Format Thesis preset &amp; WU Coverbook from Cover to Print A4 (Win &amp; Mac)">ថ្មី! Format Thesis សាកលវិទ្យាល័យវេស្ទើន (Western University — WU) ពេញលេញពី Coverbook ដល់ Print A4 (Win &amp; Mac)</span>
+          <span data-km="Format Thesis សាកលវិទ្យាល័យ UME &amp; វេស្ទើន (WU) • 77 Coverbooks • Auto Slide AI • 100 Slides ហូលខ្មែរ • 212 Visual Pro" data-en="UME &amp; Western University (WU) Format Thesis • 77 Coverbooks • Auto Slide AI • 100 Khmer Slides • 212 Visual Pro">Format Thesis សាកលវិទ្យាល័យ UME &amp; វេស្ទើន (WU) • 77 Coverbooks • Auto Slide AI • 100 Slides ហូលខ្មែរ • 212 Visual Pro</span>
         </span>
         <span class="wn-item">
-          <img class="ico-sm" src="./assets/logo-terminal.svg" alt="Terminal" />
-          <span data-km="បន្ថែមឈុតកូដ Terminal ត្រួតពិនិត្យ &amp; ជួសជុលប្រព័ន្ធ Windows (12) និង macOS (10) ផ្លូវការ ១ ចុច Copy" data-en="Expanded Official Windows (12) &amp; macOS (10) Terminal diagnostic &amp; system repair commands">បន្ថែមឈុតកូដ Terminal ត្រួតពិនិត្យ &amp; ជួសជុលប្រព័ន្ធ Windows (12) និង macOS (10) ផ្លូវការ ១ ចុច Copy</span>
-        </span>
-        <span class="wn-item">
-          <img class="ico-sm" src="./assets/logo-windows.png" alt="Windows" />
-          <span data-km="បង្ហាញជំនាន់ Windows / macOS ផ្ទាល់ក្បែរ Update (v36) • Auto Slide AI • Coverbook ៧៧ ម៉ូដ" data-en="Live Windows &amp; macOS version badge beside Update (v36) • Auto Slide AI • 77 Coverbooks">បង្ហាញជំនាន់ Windows / macOS ផ្ទាល់ក្បែរ Update (v36) • Auto Slide AI • Coverbook ៧៧ ម៉ូដ</span>
+          <img class="ico-sm" src="./assets/logo-windows.png" alt="Windows &amp; Mac" />
+          <span data-km="ប្រព័ន្ធ Auto-Update ស្វ័យប្រវត្តិគ្រប់ម៉ាស៊ីន (Windows PC, MacBook, iPad &amp; Android Tablet) ព្រមទាំងកូដ Check &amp; Fix ១ បន្ទាត់" data-en="Automatic Auto-Update across Windows PC, MacBook, iPad &amp; Android Tablet plus 1-line Check &amp; Unconditional Fix">ប្រព័ន្ធ Auto-Update ស្វ័យប្រវត្តិគ្រប់ម៉ាស៊ីន (Windows PC, MacBook, iPad &amp; Android Tablet) ព្រមទាំងកូដ Check &amp; Fix ១ បន្ទាត់</span>
         </span>
       </div>
     </section>
@@ -1099,8 +1207,8 @@
 
         <div class="note-box info">
           <img class="logo-inline" src="./assets/logo-apple.svg" alt="Apple macOS" style="margin-top:2px;" />
-          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v36 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v36 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
-            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v36 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v37 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v37 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
+            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v37 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
           </span>
         </div>
       </article>
@@ -1220,6 +1328,72 @@
         </div>
       </article>
     </section>
+
+    <!-- ===== IPAD / ANDROID TABLET & MOBILE WEB APP (PWA) CARD ===== -->
+    <article class="pwa-card" id="cardPwa">
+      <span class="rec-ribbon">
+        <img src="./assets/logo-android.svg" alt="Tablet &amp; Mobile" style="width:13px;height:13px;object-fit:contain;filter:brightness(0) invert(1);" />
+        <span data-km="ណែនាំសម្រាប់ iPad / Tablet / ទូរស័ព្ទរបស់អ្នក" data-en="Recommended for your iPad / Tablet / Phone">ណែនាំសម្រាប់ iPad / Tablet / ទូរស័ព្ទរបស់អ្នក</span>
+      </span>
+      <div class="pwa-top">
+        <div class="pwa-brand-left">
+          <div class="pwa-ico-pair">
+            <img src="./assets/logo-apple.svg" alt="Apple iPad &amp; iPhone" />
+            <img src="./assets/logo-android.svg" alt="Android Tablet &amp; Mobile" />
+          </div>
+          <div>
+            <h3 style="margin:0;font-size:17.5px;color:var(--navy-900);" data-km="iPad, Android Tablet &amp; ទូរស័ព្ទ — Web App (PWA) Offline 100%" data-en="iPad, Android Tablet &amp; Mobile — 100% Offline Web App (PWA)">iPad, Android Tablet &amp; ទូរស័ព្ទ — Web App (PWA) Offline 100%</h3>
+            <div class="os-meta" data-km="ដំឡើងជា Icon លើអេក្រង់ (Add to Home Screen) • មានគ្រប់មុខងារដូចកុំព្យូទ័រ • ទាញយក .docx &amp; .pptx បើកក្នុង Word / PowerPoint ភ្លាមៗ!" data-en="Install to Home Screen like a native app • Full desktop features • Export .docx &amp; .pptx straight into Word &amp; PowerPoint!">ដំឡើងជា Icon លើអេក្រង់ (Add to Home Screen) • មានគ្រប់មុខងារដូចកុំព្យូទ័រ • ទាញយក .docx &amp; .pptx បើកក្នុង Word / PowerPoint ភ្លាមៗ!</div>
+          </div>
+        </div>
+        <a class="btn-pwa-launch" href="./app/">
+          <img src="./mac/assets/icon-80.png" alt="E.C.THOEURN" />
+          <span data-km="បើកកម្មវិធី Web App (PWA) ឥឡូវនេះ →" data-en="Launch Web App (PWA) Now →">បើកកម្មវិធី Web App (PWA) ឥឡូវនេះ →</span>
+        </a>
+      </div>
+
+      <div class="pwa-cols">
+        <div class="pwa-mini-box">
+          <div class="pwa-mini-hdr">
+            <img src="./assets/logo-word.svg" alt="Word" />
+            <img src="./assets/logo-powerpoint.svg" alt="PowerPoint" />
+            <span data-km="មុខងារពេញលេញលើ Tablet" data-en="Full Desktop Features on Tablet">មុខងារពេញលេញលើ Tablet</span>
+          </div>
+          <p data-km="• <strong>Format Thesis (UME &amp; WU)</strong> + <strong>77 Coverbooks</strong> + <strong>Clean AI / Justify / Math AI</strong> + <strong>212 Visual Pro (+Excel)</strong> → ទាញយក <code>.docx</code> បើកក្នុង Word ភ្លាមៗ!<br>• <strong>Auto Slide AI</strong> + <strong>100 គំរូ Slide ហូលខ្មែរ (46 ទំព័រ)</strong> → ទាញយក <code>.pptx</code> បើកក្នុង PowerPoint ភ្លាមៗ!" data-en="• <strong>Format Thesis (UME &amp; WU)</strong> + <strong>77 Coverbooks</strong> + <strong>Clean AI / Math AI</strong> + <strong>212 Visual Pro</strong> → export <code>.docx</code> for Word.<br>• <strong>Auto Slide AI</strong> + <strong>100 Khmer Slides (46p)</strong> → export <code>.pptx</code> for PowerPoint.">• <strong>Format Thesis (UME &amp; WU)</strong> + <strong>77 Coverbooks</strong> + <strong>Clean AI / Justify / Math AI</strong> + <strong>212 Visual Pro (+Excel)</strong> → ទាញយក <code>.docx</code> បើកក្នុង Word ភ្លាមៗ!<br>• <strong>Auto Slide AI</strong> + <strong>100 គំរូ Slide ហូលខ្មែរ (46 ទំព័រ)</strong> → ទាញយក <code>.pptx</code> បើកក្នុង PowerPoint ភ្លាមៗ!</p>
+        </div>
+
+        <div class="pwa-mini-box">
+          <div class="pwa-mini-hdr">
+            <img src="./assets/logo-apple.svg" alt="iPad &amp; iPhone" />
+            <span data-km="ដំឡើងលើ iPad &amp; iPhone (Safari)" data-en="Install on iPad &amp; iPhone (Safari)">ដំឡើងលើ iPad &amp; iPhone (Safari)</span>
+          </div>
+          <ol>
+            <li data-km="ចុចប៊ូតុង <strong>បើកកម្មវិធី Web App (PWA)</strong> ខាងលើក្នុង Safari។" data-en="Tap <strong>Launch Web App (PWA)</strong> above in Safari.">ចុចប៊ូតុង <strong>បើកកម្មវិធី Web App (PWA)</strong> ខាងលើក្នុង Safari។</li>
+            <li data-km="ចុចប៊ូតុង <strong>Share</strong> (ប្រអប់ព្រួញឡើងលើ)។" data-en="Tap the <strong>Share</strong> button in the Safari toolbar.">ចុចប៊ូតុង <strong>Share</strong> (ប្រអប់ព្រួញឡើងលើ)។</li>
+            <li data-km="ចុច <strong>Add to Home Screen</strong> → <strong>Add</strong> — ប្រើបាន Offline 100%!" data-en="Tap <strong>Add to Home Screen</strong> → <strong>Add</strong> — works 100% Offline!">ចុច <strong>Add to Home Screen</strong> → <strong>Add</strong> — ប្រើបាន Offline 100%!</li>
+          </ol>
+        </div>
+
+        <div class="pwa-mini-box">
+          <div class="pwa-mini-hdr">
+            <img src="./assets/logo-android.svg" alt="Android Tablet" />
+            <span data-km="ដំឡើងលើ Android Tablet &amp; ទូរស័ព្ទ" data-en="Install on Android Tablet &amp; Phone">ដំឡើងលើ Android Tablet &amp; ទូរស័ព្ទ</span>
+          </div>
+          <ol>
+            <li data-km="ចុចប៊ូតុង <strong>បើកកម្មវិធី Web App (PWA)</strong> ខាងលើក្នុង Chrome។" data-en="Tap <strong>Launch Web App (PWA)</strong> above in Chrome.">ចុចប៊ូតុង <strong>បើកកម្មវិធី Web App (PWA)</strong> ខាងលើក្នុង Chrome។</li>
+            <li data-km="ចុចប៊ូតុង <strong>ដំឡើងលើអេក្រង់ (App)</strong> ឬម៉ឺនុយ <strong>⋮</strong> ខាងលើស្ដាំ។" data-en="Tap <strong>Install App</strong> or the top-right <strong>⋮</strong> menu.">ចុចប៊ូតុង <strong>ដំឡើងលើអេក្រង់ (App)</strong> ឬម៉ឺនុយ <strong>⋮</strong> ខាងលើស្ដាំ។</li>
+            <li data-km="ជ្រើស <strong>Install app</strong> → <strong>Install</strong> — លោត Icon លើអេក្រង់ &amp; Auto-Update!" data-en="Choose <strong>Install app</strong> → <strong>Install</strong> — native icon &amp; Auto-Update!">ជ្រើស <strong>Install app</strong> → <strong>Install</strong> — លោត Icon លើអេក្រង់ &amp; Auto-Update!</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="note-box ok" style="margin-top:0;">
+        <img class="logo-inline" src="./assets/logo-coverbook.svg" alt="Offline PWA" style="margin-top:2px;" />
+        <span data-km="<strong>គុណសម្បត្តិ Web App (PWA)៖</strong> មិនបាច់រង់ចាំ App Store / Microsoft អនុម័ត, ប្រើបានទាំង iPad + Android Tablet + iPhone, ដំឡើង ១ ចុច, ប្រើបាន Offline 100% និង <strong>Auto-Update ស្វ័យប្រវត្តិ</strong> ពេលមាន Version ថ្មី!" data-en="<strong>Why PWA:</strong> Zero App Store waiting, runs on iPad + Android Tablet + iPhone, 1-tap Home Screen install, 100% Offline caching &amp; automatic updates!">
+          <strong>គុណសម្បត្តិ Web App (PWA)៖</strong> មិនបាច់រង់ចាំ App Store / Microsoft អនុម័ត, ប្រើបានទាំង iPad + Android Tablet + iPhone, ដំឡើង ១ ចុច, ប្រើបាន Offline 100% និង <strong>Auto-Update ស្វ័យប្រវត្តិ</strong> ពេលមាន Version ថ្មី!
+        </span>
+      </div>
+    </article>
 
     <!-- ==================== KEY FEATURES ==================== -->
     <div class="sec-hdr">
@@ -1560,7 +1734,7 @@
     <!-- ==================== FOOTER ==================== -->
     <footer class="footer" style="justify-content:center; text-align:center;">
       <div>
-        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v36</span> <span id="footerDate"></span> • <span data-km="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)" data-en="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)">Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)</span>
+        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v37</span> <span id="footerDate"></span> • <span data-km="Microsoft Word &amp; PowerPoint Suite (MacBook, Windows, iPad &amp; Android)" data-en="Microsoft Word &amp; PowerPoint Suite (MacBook, Windows, iPad &amp; Android)">Microsoft Word &amp; PowerPoint Suite (MacBook, Windows, iPad &amp; Android)</span>
       </div>
     </footer>
   </div>
@@ -1641,7 +1815,12 @@
     (function detectOs() {
       const ua = (navigator.userAgent || "").toLowerCase();
       const plat = (navigator.platform || "").toLowerCase();
-      if (plat.includes("mac") || ua.includes("macintosh")) {
+      const isIpad = ua.includes("ipad") || (plat.includes("mac") && navigator.maxTouchPoints > 1);
+      const isMobileOrTablet = isIpad || ua.includes("iphone") || ua.includes("android");
+      if (isMobileOrTablet) {
+        const pwa = document.getElementById("cardPwa");
+        if (pwa) pwa.classList.add("recommended");
+      } else if (plat.includes("mac") || ua.includes("macintosh")) {
         document.getElementById("cardMac").classList.add("recommended");
         switchCmdTab("mac", document.getElementById("cmdTabMac"));
       } else if (plat.includes("win") || ua.includes("windows")) {
@@ -1671,7 +1850,7 @@
         .then(r => {
           const ok = !!(r && r.ok);
           renderSiteNetPill(ok);
-          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v36)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
+          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v37)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
           return ok ? r.json() : null;
         })
         .then(d => {
