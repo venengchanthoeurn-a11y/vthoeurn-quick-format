@@ -1,12 +1,12 @@
 {
-  "version": 34,
-  "macVersion": "34.0.0.0",
-  "updatedAt": "2026-12-12T15:12:53Z",
-  "wordDll": "QuickFormatWordAddin_v34.dll",
-  "wordUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v34.dll",
-  "wordSha256": "c31d78609885b50ba69a58391f43ff58afcb8dfe50df077f51325e027ae7e7ab",
-  "pptDll": "VthoeurnPptAddin_v34.dll",
-  "pptUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v34.dll",
-  "pptSha256": "f72978101b703e15bebcd1c5490933aa8b706e1c72a9cb0c804dcafeedf27676",
-  "notes": "v34: Temporarily removed PDF to DOCX button from Word & PowerPoint (Windows & MacBook) while keeping all v32 Auto Slide 1-Click Update, Format Thesis A4 18pt, 76 Coverbooks & redesigned official GitHub website."
+  "version": 35,
+  "macVersion": "35.0.0.0",
+  "updatedAt": "2026-12-15T07:17:05Z",
+  "wordDll": "QuickFormatWordAddin_v35.dll",
+  "wordUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v35.dll",
+  "wordSha256": "fa3547506f405cdf51985a74c4ffb12a0505f5ddd53ecf57da1844fb054209c4",
+  "pptDll": "VthoeurnPptAddin_v35.dll",
+  "pptUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v35.dll",
+  "pptSha256": "c887408be879acbf4512085d1dea40a0b11b05ba7a3a28542744d9788bedc070",
+  "notes": "v35: Live Windows & macOS OS version badge right beside Update (v35) in Word & PowerPoint (with clickable full Device & System Info popup), plus essential Windows & macOS Terminal Quick-Commands Toolkit on the official website."
 }

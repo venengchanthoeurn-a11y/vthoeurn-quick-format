@@ -44,7 +44,7 @@ $ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSecon
 function New-WebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/34")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/35")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -105,7 +105,7 @@ try {
 }
 $meta = Parse-JsonText -JsonText $metaJson
 
-$ver = if ($meta.version) { $meta.version } else { 34 }
+$ver = if ($meta.version) { $meta.version } else { 35 }
 $wordDllName = if ($meta.wordDll) { [string]$meta.wordDll } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $wordUrl     = if ($meta.wordUrl) { [string]$meta.wordUrl } else { $remoteBase + "/win/" + $wordDllName }
 $wordSha     = if ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }

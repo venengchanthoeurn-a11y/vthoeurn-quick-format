@@ -1,8 +1,8 @@
-﻿/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons, VthoeurnVisualCatalog, VthoeurnPptMac */
+/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons, VthoeurnVisualCatalog, VthoeurnPptMac */
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 34;
+  const CURRENT_MAC_VERSION = 35;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -119,6 +119,30 @@
     }
     if (lastKnownOnline !== null) {
       updateNetworkPill(lastKnownOnline, false);
+    }
+    updateDeviceOsBadge();
+  }
+
+  function updateDeviceOsBadge() {
+    const el = document.getElementById("osBadge");
+    if (!el) return;
+    try {
+      const ua = navigator.userAgent || "";
+      const m = ua.match(/Mac OS X (\d+[._]\d+(?:[._]\d+)?)/i);
+      if (m) {
+        const ver = m[1].replace(/_/g, ".");
+        el.textContent = "macOS " + ver.split(".").slice(0, 2).join(".");
+      } else if (/Windows NT 10\.0/i.test(ua)) {
+        el.textContent = "Win 10/11";
+      }
+    } catch (e) { /* ignore */ }
+    if (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1") {
+      fetch("/api/health?t=" + Date.now(), { cache: "no-store" })
+        .then((r) => (r && r.ok ? r.json() : null))
+        .then((d) => {
+          if (d && d.osLabel && el) el.textContent = d.osLabel;
+        })
+        .catch(() => {});
     }
   }
 

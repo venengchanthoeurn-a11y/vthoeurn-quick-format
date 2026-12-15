@@ -37,7 +37,14 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 34, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 35, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+MAC_OS_LABEL = begin
+  v = `/usr/bin/sw_vers -productVersion 2>/dev/null`.to_s.strip
+  m = `/usr/bin/uname -m 2>/dev/null`.to_s.strip
+  v.empty? ? 'macOS' : "macOS #{v}#{m.empty? ? '' : " (#{m})"}"
+rescue StandardError
+  'macOS'
+end
 
 def detect_disk_version
   tp = File.join(WWW_DIR, 'taskpane.js')
@@ -56,7 +63,7 @@ begin
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
     sv = st['version'].to_i
-    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 34)
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 35)
     $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError
@@ -212,7 +219,7 @@ loop do
         path_only = URI.decode_www_form_component(path_only || '/')
 
         if path_only == '/api/health'
-          body = JSON.generate($sync_status.merge('ok' => true, 'mode' => 'offline'))
+          body = JSON.generate($sync_status.merge('ok' => true, 'mode' => 'offline', 'osLabel' => MAC_OS_LABEL))
           send_resp(io, 200, 'OK', 'application/json; charset=utf-8', body, head_only)
         elsif path_only == '/api/netcheck'
           online_now = check_internet_fast

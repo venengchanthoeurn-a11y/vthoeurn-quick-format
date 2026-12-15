@@ -12,6 +12,7 @@ import http.server
 import json
 import mimetypes
 import os
+import platform
 import posixpath
 import re
 import shutil
@@ -66,7 +67,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 34,
+    "version": 35,
     "updatedAt": "",
     "lastSyncOk": False,
     "lastSyncTime": 0,
@@ -113,7 +114,7 @@ def load_sync_state():
                 data = json.load(f)
                 if isinstance(data, dict):
                     st_ver = int(data.get("version", 0) or 0)
-                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 34)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 35)
                     if disk_ver == 0 or st_ver == disk_ver:
                         SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
     except Exception:
@@ -154,7 +155,7 @@ def _curl_fetch_bytes(url, timeout=12):
             "-H",
             "Pragma: no-cache",
             "-A",
-            "ECThoeurnQFormatMac-OfflineSync/34",
+            "ECThoeurnQFormatMac-OfflineSync/35",
             url,
         ],
         stdout=subprocess.PIPE,
@@ -175,7 +176,7 @@ def fetch_bytes(url, timeout=10):
     req = urllib.request.Request(
         url,
         headers={
-            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/34",
+            "User-Agent": "ECThoeurnQFormatMac-OfflineSync/35",
             "Cache-Control": "no-cache",
             "Pragma": "no-cache",
         },
@@ -434,6 +435,13 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
         req_path = urllib.parse.unquote(parsed.path or "/")
 
         if req_path == "/api/health":
+            mac_v = ""
+            try:
+                mac_v = platform.mac_ver()[0] or ""
+            except Exception:
+                mac_v = ""
+            arch = platform.machine() or ""
+            os_lbl = ("macOS " + mac_v + (" (" + arch + ")" if arch else "")) if mac_v else "macOS"
             self._send_json(
                 200,
                 {
@@ -443,6 +451,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     "updatedAt": SYNC_STATUS["updatedAt"],
                     "online": SYNC_STATUS["online"],
                     "lastSyncOk": SYNC_STATUS["lastSyncOk"],
+                    "osLabel": os_lbl,
                 },
             )
             return

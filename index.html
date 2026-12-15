@@ -752,6 +752,111 @@
       font-weight: 600;
     }
     .wn-item svg { width: 14px; height: 14px; stroke: #0e7c66; flex-shrink: 0; }
+
+    /* ===== TERMINAL QUICK COMMANDS TOOLKIT ===== */
+    .cmd-shell {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .cmd-tabs {
+      display: inline-flex;
+      gap: 6px;
+      background: #f1f5f9;
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+    }
+    .cmd-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      border: none;
+      background: transparent;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 8px 16px;
+      border-radius: 9px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .cmd-tab img { width: 16px; height: 16px; object-fit: contain; }
+    .cmd-tab.active {
+      background: #fff;
+      color: var(--navy-900);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.10);
+    }
+    .cmd-pane { display: none; }
+    .cmd-pane.active { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px; }
+    .cmd-card {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .cmd-card:hover {
+      border-color: #93c5fd;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.08);
+    }
+    .cmd-card-hdr {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cmd-card-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--navy-900);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cmd-card-title img { width: 15px; height: 15px; object-fit: contain; flex-shrink: 0; }
+    .cmd-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      flex-shrink: 0;
+    }
+    .cmd-tag.admin { background: #fef3c7; color: #92400e; }
+    .cmd-card-desc {
+      font-size: 11.8px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .cmd-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #0b1220;
+      border: 1px solid #1e293b;
+      border-radius: 9px;
+      padding: 8px 10px;
+    }
+    .cmd-line code {
+      flex: 1;
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.2px;
+      color: #e2e8f0;
+      word-break: break-all;
+      line-height: 1.45;
+      user-select: all;
+    }
+    @media (max-width: 860px) {
+      .cmd-pane.active { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body>
@@ -764,7 +869,7 @@
           <div>
             <div class="brand-title-row">
               <h1>E.C.THOEURN-Q-FORMAT</h1>
-              <span class="pill pill-ver" id="heroVerBadge">v34</span>
+              <span class="pill pill-ver" id="heroVerBadge">v35</span>
               <button type="button" class="pill pill-live is-online" id="heroNetPill" onclick="probeSiteNetwork(true)" title="ស្ថានភាពអ៊ីនធឺណិតផ្ទាល់ (ចុចដើម្បីពិនិត្យឡើងវិញ)">
                 <span class="live-dot"></span>
                 <span id="heroNetText">Online</span>
@@ -828,21 +933,21 @@
       </div>
     </header>
 
-    <!-- ==================== WHAT'S NEW IN V34 ==================== -->
-    <section class="whats-new-bar" aria-label="What is new in v34">
-      <span class="wn-badge" data-km="កំណែថ្មី v34" data-en="NEW IN v34">កំណែថ្មី v34</span>
+    <!-- ==================== WHAT'S NEW IN V35 ==================== -->
+    <section class="whats-new-bar" aria-label="What is new in v35">
+      <span class="wn-badge" data-km="កំណែថ្មី v35" data-en="NEW IN v35">កំណែថ្មី v35</span>
       <div class="wn-list">
         <span class="wn-item">
+          <img class="ico-sm" src="./assets/logo-windows.png" alt="Windows" />
+          <span data-km="បង្ហាញជំនាន់ Windows / macOS របស់ម៉ាស៊ីនផ្ទាល់នៅក្បែរ Update (v35) ទាំងក្នុង Word &amp; PowerPoint" data-en="Live Windows &amp; macOS version display right beside Update (v35) in Word &amp; PowerPoint">បង្ហាញជំនាន់ Windows / macOS របស់ម៉ាស៊ីនផ្ទាល់នៅក្បែរ Update (v35) ទាំងក្នុង Word &amp; PowerPoint</span>
+        </span>
+        <span class="wn-item">
+          <img class="ico-sm" src="./assets/logo-terminal.svg" alt="Terminal" />
+          <span data-km="បន្ថែមឈុតកូដ Terminal ពិនិត្យជំនាន់ Windows/macOS, ប្រព័ន្ធ, Office &amp; ជួសជុលម៉ាស៊ីន ១ ចុច Copy" data-en="New Windows &amp; macOS Terminal Quick-Commands Toolkit for OS, Office &amp; system diagnostics">បន្ថែមឈុតកូដ Terminal ពិនិត្យជំនាន់ Windows/macOS, ប្រព័ន្ធ, Office &amp; ជួសជុលម៉ាស៊ីន ១ ចុច Copy</span>
+        </span>
+        <span class="wn-item">
           <img class="ico-sm" src="./assets/logo-powerpoint.svg" alt="PowerPoint" />
-          <span data-km="Auto Slide AI — ចុច «Update ទម្រង់» ឬ «Update គម្រូ/ពណ៌» ឡើងវិញបានរហូតទាល់តែត្រូវចិត្ត (ទាំង Windows &amp; MacBook)" data-en="Auto Slide AI — 1-Click endless Layout &amp; Template regeneration without re-entering text (Windows &amp; MacBook)">Auto Slide AI — ចុច «Update ទម្រង់» ឬ «Update គម្រូ/ពណ៌» ឡើងវិញបានរហូតទាល់តែត្រូវចិត្ត (ទាំង Windows &amp; MacBook)</span>
-        </span>
-        <span class="wn-item">
-          <img class="ico-sm" src="./assets/logo-word.svg" alt="Word" />
-          <span data-km="Format Thesis &amp; Coverbook ស្តង់ដារ A4 — គម្លាត 18pt ស្មើស្អាត រក្សា Header/Footer និងលេខទំព័រ ១០០%" data-en="Standard ISO A4 Format Thesis &amp; Coverbooks — crisp 18pt line spacing with 100% preserved Header/Footer &amp; numbering">Format Thesis &amp; Coverbook ស្តង់ដារ A4 — គម្លាត 18pt ស្មើស្អាត រក្សា Header/Footer និងលេខទំព័រ ១០០%</span>
-        </span>
-        <span class="wn-item">
-          <img class="ico-sm" src="./assets/logo-coverbook.svg" alt="Coverbook" />
-          <span data-km="គម្របសៀវភៅ Coverbook ៧៦ ម៉ូដ ២ ទំព័រដាច់គ្នា + ក្រាហ្វិក 212 Visual Pro (+Excel) ប្រើបាន Offline 100%" data-en="76 Professional 2-Page Coverbooks + 212 Visual Pro (+Excel) — 100% Offline &amp; Auto-Sync">គម្របសៀវភៅ Coverbook ៧៦ ម៉ូដ ២ ទំព័រដាច់គ្នា + ក្រាហ្វិក 212 Visual Pro (+Excel) ប្រើបាន Offline 100%</span>
+          <span data-km="Auto Slide AI 1-Click Update • Format Thesis A4 18pt • Coverbook ៧៦ ម៉ូដ (Win 7–11 &amp; MacBook)" data-en="Auto Slide AI 1-Click Update • ISO A4 18pt Thesis • 76 Coverbooks (Win 7–11 &amp; MacBook)">Auto Slide AI 1-Click Update • Format Thesis A4 18pt • Coverbook ៧៦ ម៉ូដ (Win 7–11 &amp; MacBook)</span>
         </span>
       </div>
     </section>
@@ -937,8 +1042,8 @@
 
         <div class="note-box info">
           <img class="logo-inline" src="./assets/logo-apple.svg" alt="Apple macOS" style="margin-top:2px;" />
-          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v34 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v34 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
-            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v34 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
+          <span data-km="<strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v35 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។" data-en="<strong>Offline + Auto-Sync:</strong> Works 100% with Wi-Fi off (shows <code>Word v35 • Online / Offline</code>) and automatically syncs updates whenever online (or click <strong>↻</strong>).">
+            <strong>Offline + Auto-Sync៖</strong> បិទ Wi-Fi ក៏នៅតែប្រើបាន ១០០% (បង្ហាញ <code>Word v35 • Online / Offline</code>) ហើយរៀងរាល់ពេលមានអ៊ីនធឺណិត វាទាញយក Update ថ្មីដោយស្វ័យប្រវត្តិ (ឬចុចប៊ូតុង <strong>↻</strong> ក្នុងផ្ទាំង Add-in)។
           </span>
         </div>
       </article>
@@ -1101,6 +1206,160 @@
       </div>
     </section>
 
+    <!-- ==================== TERMINAL QUICK-COMMANDS TOOLKIT ==================== -->
+    <div class="sec-hdr">
+      <h2>
+        <img src="./assets/logo-terminal.svg" alt="Terminal Commands" style="width:26px;height:26px;object-fit:contain;" />
+        <span data-km="ឈុតកូដ Terminal សំខាន់ៗ (Windows &amp; MacBook)" data-en="Essential Terminal Commands Toolkit (Windows &amp; MacBook)">ឈុតកូដ Terminal សំខាន់ៗ (Windows &amp; MacBook)</span>
+      </h2>
+      <p data-km="ពិនិត្យជំនាន់ Windows/macOS, លក្ខណៈម៉ាស៊ីន, Office, បណ្តាញ &amp; ជួសជុលប្រព័ន្ធ — ចុច Copy រួច Paste ក្នុង Terminal" data-en="Check Windows/macOS version, specs, Office info, network &amp; system repair — 1-click copy for Terminal">ពិនិត្យជំនាន់ Windows/macOS, លក្ខណៈម៉ាស៊ីន, Office, បណ្តាញ &amp; ជួសជុលប្រព័ន្ធ — ចុច Copy រួច Paste ក្នុង Terminal</p>
+    </div>
+
+    <section class="cmd-shell">
+      <div class="cmd-tabs" role="tablist">
+        <button type="button" class="cmd-tab active" id="cmdTabWin" onclick="switchCmdTab('win', this)">
+          <img src="./assets/logo-windows.png" alt="Windows" />
+          <span data-km="Windows (PowerShell / CMD)" data-en="Windows (PowerShell / CMD)">Windows (PowerShell / CMD)</span>
+        </button>
+        <button type="button" class="cmd-tab" id="cmdTabMac" onclick="switchCmdTab('mac', this)">
+          <img src="./assets/logo-apple.svg" alt="macOS" />
+          <span data-km="MacBook (macOS Terminal)" data-en="MacBook (macOS Terminal)">MacBook (macOS Terminal)</span>
+        </button>
+      </div>
+
+      <!-- Windows Commands -->
+      <div class="cmd-pane active" id="cmd-pane-win">
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-windows.png" alt="Windows" /><span data-km="១. ពិនិត្យជំនាន់ Windows &amp; Build" data-en="1. Check Windows Version &amp; Build">១. ពិនិត្យជំនាន់ Windows &amp; Build</span></span>
+            <span class="cmd-tag">PowerShell</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បង្ហាញឈ្មោះជំនាន់ Windows (11/10/8/7), DisplayVersion (24H2/23H2), Build និង 64-bit/32-bit។" data-en="Displays Windows edition, feature release (24H2/23H2), build number &amp; OS architecture.">បង្ហាញឈ្មោះជំនាន់ Windows (11/10/8/7), DisplayVersion (24H2/23H2), Build និង 64-bit/32-bit។</p>
+          <div class="cmd-line"><code id="cmdWinVer">Get-ComputerInfo | Select-Object WindowsProductName, OsDisplayVersion, OsBuildNumber, OsArchitecture</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinVer', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-windows.png" alt="Windows" /><span data-km="២. ពិនិត្យស្ថានភាព License Windows ផ្លូវការ" data-en="2. Check Official Windows License Status">២. ពិនិត្យស្ថានភាព License Windows ផ្លូវការ</span></span>
+            <span class="cmd-tag">CMD / PS</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ប្រើឧបករណ៍ផ្លូវការរបស់ Microsoft ដើម្បីពិនិត្យថា Windows មាន License អចិន្ត្រៃយ៍ ឬផុតកំណត់ថ្ងៃណា។" data-en="Built-in Microsoft tool to check whether Windows is permanently activated or expiration date.">ប្រើឧបករណ៍ផ្លូវការរបស់ Microsoft ដើម្បីពិនិត្យថា Windows មាន License អចិន្ត្រៃយ៍ ឬផុតកំណត់ថ្ងៃណា។</p>
+          <div class="cmd-line"><code id="cmdWinLic">slmgr /xpr</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinLic', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-powershell.svg" alt="PowerShell" /><span data-km="៣. ពិនិត្យលក្ខណៈម៉ាស៊ីន (OS, Model, RAM)" data-en="3. Check Hardware Specs (OS, Model, RAM)">៣. ពិនិត្យលក្ខណៈម៉ាស៊ីន (OS, Model, RAM)</span></span>
+            <span class="cmd-tag">CMD / PS</span>
+          </div>
+          <p class="cmd-card-desc" data-km="មើលព័ត៌មានសង្ខេបអំពីម៉ូដែលកុំព្យូទ័រ ជំនាន់ OS និងទំហំ RAM សរុបយ៉ាងរហ័ស។" data-en="Quickly displays OS name/version, PC model and total physical RAM.">មើលព័ត៌មានសង្ខេបអំពីម៉ូដែលកុំព្យូទ័រ ជំនាន់ OS និងទំហំ RAM សរុបយ៉ាងរហ័ស។</p>
+          <div class="cmd-line"><code id="cmdWinSpec">systeminfo | findstr /B /C:"OS Name" /C:"OS Version" /C:"System Model" /C:"Total Physical Memory"</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinSpec', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-word.svg" alt="Office" /><span data-km="៤. ពិនិត្យជំនាន់ Microsoft Office (32/64-bit)" data-en="4. Check Microsoft Office Version (32/64-bit)">៤. ពិនិត្យជំនាន់ Microsoft Office (32/64-bit)</span></span>
+            <span class="cmd-tag">PowerShell</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បង្ហាញជំនាន់ Office, ប្រភេទ 32-bit ឬ 64-bit និងកញ្ចប់កម្មវិធីដែលបានដំឡើង។" data-en="Shows installed Office version, 32-bit vs 64-bit platform &amp; product suite.">បង្ហាញជំនាន់ Office, ប្រភេទ 32-bit ឬ 64-bit និងកញ្ចប់កម្មវិធីដែលបានដំឡើង។</p>
+          <div class="cmd-line"><code id="cmdWinOffice">Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Office\ClickToRun\Configuration" | Select-Object VersionToReport, Platform, ProductReleaseIds</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinOffice', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-powershell.svg" alt="Repair" /><span data-km="៥. ជួសជុលឯកសារប្រព័ន្ធ Windows ខូច" data-en="5. Repair Corrupted Windows System Files">៥. ជួសជុលឯកសារប្រព័ន្ធ Windows ខូច</span></span>
+            <span class="cmd-tag admin">Admin</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ស្កេន និងជួសជុលឯកសារប្រព័ន្ធ Windows ដែលខូច ឬគាំង (ត្រូវបើក Terminal ជា Administrator)។" data-en="Scans and repairs damaged Windows system files automatically (Run as Administrator).">ស្កេន និងជួសជុលឯកសារប្រព័ន្ធ Windows ដែលខូច ឬគាំង (ត្រូវបើក Terminal ជា Administrator)។</p>
+          <div class="cmd-line"><code id="cmdWinSfc">DISM /Online /Cleanup-Image /RestoreHealth; sfc /scannow</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinSfc', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-terminal.svg" alt="Network" /><span data-km="៦. សម្អាត DNS &amp; ពិនិត្យអ៊ីនធឺណិត" data-en="6. Flush DNS &amp; Test Internet Connection">៦. សម្អាត DNS &amp; ពិនិត្យអ៊ីនធឺណិត</span></span>
+            <span class="cmd-tag">CMD / PS</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ដោះស្រាយបញ្ហាបើកវេបសាយមិនចេញ ឬអ៊ីនធឺណិតយឺត រួចបង្ហាញ IP និងតេស្ត Ping។" data-en="Clears stale DNS cache, displays local IPv4 address &amp; tests connectivity.">ដោះស្រាយបញ្ហាបើកវេបសាយមិនចេញ ឬអ៊ីនធឺណិតយឺត រួចបង្ហាញ IP និងតេស្ត Ping។</p>
+          <div class="cmd-line"><code id="cmdWinNet">ipconfig /flushdns; ipconfig | findstr IPv4; ping -n 4 8.8.8.8</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinNet', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-powershell.svg" alt="Clean" /><span data-km="៧. សម្អាត Temp Files បង្កើនល្បឿនម៉ាស៊ីន" data-en="7. Clean Temporary Files Safely">៧. សម្អាត Temp Files បង្កើនល្បឿនម៉ាស៊ីន</span></span>
+            <span class="cmd-tag">PowerShell</span>
+          </div>
+          <p class="cmd-card-desc" data-km="លុបឯកសារសំរាមបណ្តោះអាសន្នក្នុង %TEMP% ដោយសុវត្ថិភាព ដើម្បីទំនេរទំហំផ្ទុក។" data-en="Safely clears temporary cache files in %TEMP% to free disk space.">លុបឯកសារសំរាមបណ្តោះអាសន្នក្នុង %TEMP% ដោយសុវត្ថិភាព ដើម្បីទំនេរទំហំផ្ទុក។</p>
+          <div class="cmd-line"><code id="cmdWinTemp">Remove-Item "$env:TEMP\*" -Recurse -Force -ErrorAction SilentlyContinue; Write-Host "Temp cleaned!"</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinTemp', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Add-in" style="border-radius:4px;" /><span data-km="៨. ពិនិត្យស្ថានភាព Add-in E.C.THOEURN" data-en="8. Verify E.C.THOEURN Add-in Status">៨. ពិនិត្យស្ថានភាព Add-in E.C.THOEURN</span></span>
+            <span class="cmd-tag">PowerShell</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ផ្ទៀងផ្ទាត់ថា Word &amp; PowerPoint Add-in មាន LoadBehavior = 3 (ដំណើរការស្វ័យប្រវត្តិ)។" data-en="Verifies both Word &amp; PowerPoint Add-ins have LoadBehavior = 3 (auto-load).">ផ្ទៀងផ្ទាត់ថា Word &amp; PowerPoint Add-in មាន LoadBehavior = 3 (ដំណើរការស្វ័យប្រវត្តិ)។</p>
+          <div class="cmd-line"><code id="cmdWinAddin">Get-ItemProperty "HKCU:\Software\Microsoft\Office\Word\Addins\QuickFormatWordAddin.Connect","HKCU:\Software\Microsoft\Office\PowerPoint\Addins\VthoeurnPptAddin.Connect" | Select-Object FriendlyName, LoadBehavior</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinAddin', this)">Copy</button></div>
+        </article>
+      </div>
+
+      <!-- macOS Commands -->
+      <div class="cmd-pane" id="cmd-pane-mac">
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-apple.svg" alt="macOS" /><span data-km="១. ពិនិត្យជំនាន់ macOS, Chip &amp; RAM" data-en="1. Check macOS Version, Chip &amp; RAM">១. ពិនិត្យជំនាន់ macOS, Chip &amp; RAM</span></span>
+            <span class="cmd-tag">Terminal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បង្ហាញជំនាន់ macOS, ប្រភេទឈីប (Apple Silicon M1–M4 ឬ Intel), ម៉ូដែល និងទំហំ RAM។" data-en="Displays macOS version, architecture (arm64/x86_64), model name &amp; memory.">បង្ហាញជំនាន់ macOS, ប្រភេទឈីប (Apple Silicon M1–M4 ឬ Intel), ម៉ូដែល និងទំហំ RAM។</p>
+          <div class="cmd-line"><code id="cmdMacVer">sw_vers &amp;&amp; echo "Arch: $(uname -m)" &amp;&amp; system_profiler SPHardwareDataType | grep -E "Model Name|Chip|Memory"</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacVer', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-apple.svg" alt="Storage" /><span data-km="២. ពិនិត្យទំហំផ្ទុក Disk &amp; អង្គចងចាំ" data-en="2. Check Disk Storage &amp; Memory">២. ពិនិត្យទំហំផ្ទុក Disk &amp; អង្គចងចាំ</span></span>
+            <span class="cmd-tag">Terminal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="មើលទំហំទំនេរលើ SSD និងស្ថានភាពប្រើប្រាស់អង្គចងចាំ (RAM) របស់ MacBook។" data-en="Shows available SSD storage and live virtual memory statistics.">មើលទំហំទំនេរលើ SSD និងស្ថានភាពប្រើប្រាស់អង្គចងចាំ (RAM) របស់ MacBook។</p>
+          <div class="cmd-line"><code id="cmdMacDisk">df -h / &amp;&amp; vm_stat | head -n 6</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacDisk', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-apple.svg" alt="Battery" /><span data-km="៣. ពិនិត្យសុខភាពថ្ម &amp; Cycle Count" data-en="3. Check Battery Health &amp; Cycle Count">៣. ពិនិត្យសុខភាពថ្ម &amp; Cycle Count</span></span>
+            <span class="cmd-tag">Terminal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="មើលចំនួនដងសាកថ្ម (Cycle Count), ស្ថានភាពថ្ម (Normal/Service) និងភាគរយសុខភាពថ្ម។" data-en="Displays battery cycle count, health condition &amp; maximum capacity percentage.">មើលចំនួនដងសាកថ្ម (Cycle Count), ស្ថានភាពថ្ម (Normal/Service) និងភាគរយសុខភាពថ្ម។</p>
+          <div class="cmd-line"><code id="cmdMacBat">system_profiler SPPowerDataType | grep -E "Cycle Count|Condition|Maximum Capacity"</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacBat', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-terminal.svg" alt="DNS" /><span data-km="៤. សម្អាត DNS Cache លើ macOS" data-en="4. Flush macOS DNS Cache">៤. សម្អាត DNS Cache លើ macOS</span></span>
+            <span class="cmd-tag admin">sudo</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ដោះស្រាយបញ្ហាអ៊ីនធឺណិតជាប់គាំង ឬវេបសាយមិនទាន់ Update IP ថ្មីលើ MacBook។" data-en="Flushes macOS DNS cache and restarts mDNSResponder to resolve network hiccups.">ដោះស្រាយបញ្ហាអ៊ីនធឺណិតជាប់គាំង ឬវេបសាយមិនទាន់ Update IP ថ្មីលើ MacBook។</p>
+          <div class="cmd-line"><code id="cmdMacDns">sudo dscacheutil -flushcache; sudo killall -HUP mDNSResponder &amp;&amp; echo "DNS Flushed!"</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacDns', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-word.svg" alt="Office Mac" /><span data-km="៥. ពិនិត្យជំនាន់ Word &amp; PowerPoint លើ Mac" data-en="5. Check Microsoft Word &amp; PowerPoint Version">៥. ពិនិត្យជំនាន់ Word &amp; PowerPoint លើ Mac</span></span>
+            <span class="cmd-tag">Terminal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បង្ហាញលេខជំនាន់ Microsoft Word និង PowerPoint ដែលបានដំឡើងក្នុង Applications។" data-en="Prints installed Microsoft Word &amp; PowerPoint versions on macOS.">បង្ហាញលេខជំនាន់ Microsoft Word និង PowerPoint ដែលបានដំឡើងក្នុង Applications។</p>
+          <div class="cmd-line"><code id="cmdMacOffice">defaults read "/Applications/Microsoft Word.app/Contents/Info.plist" CFBundleShortVersionString; defaults read "/Applications/Microsoft PowerPoint.app/Contents/Info.plist" CFBundleShortVersionString</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacOffice', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Server" style="border-radius:4px;" /><span data-km="៦. ពិនិត្យស្ថានភាព Offline Server E.C.THOEURN" data-en="6. Check E.C.THOEURN Local Offline Server">៦. ពិនិត្យស្ថានភាព Offline Server E.C.THOEURN</span></span>
+            <span class="cmd-tag">Terminal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ពិនិត្យស្ថានភាព Local HTTPS Server (port 47821), ជំនាន់ Add-in និង macOS ផ្ទាល់។" data-en="Checks the local Offline HTTPS Server (port 47821), add-in version &amp; macOS label.">ពិនិត្យស្ថានភាព Local HTTPS Server (port 47821), ជំនាន់ Add-in និង macOS ផ្ទាល់។</p>
+          <div class="cmd-line"><code id="cmdMacSrv">curl -fsS https://localhost:47821/api/health; echo ""</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacSrv', this)">Copy</button></div>
+        </article>
+      </div>
+    </section>
+
     <!-- ==================== FAQ / QUICK HELP ==================== -->
     <div class="sec-hdr">
       <h2>
@@ -1135,7 +1394,7 @@
     <!-- ==================== FOOTER ==================== -->
     <footer class="footer" style="justify-content:center; text-align:center;">
       <div>
-        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v34</span> <span id="footerDate"></span> • <span data-km="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)" data-en="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)">Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)</span>
+        <strong>E.C.THOEURN-Q-FORMAT</strong> • <span id="footerVer">v35</span> <span id="footerDate"></span> • <span data-km="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)" data-en="Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)">Microsoft Word &amp; PowerPoint Add-in (MacBook &amp; Windows)</span>
       </div>
     </footer>
   </div>
@@ -1205,13 +1464,23 @@
       });
     }
 
+    function switchCmdTab(os, tabBtn) {
+      document.querySelectorAll(".cmd-tab").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".cmd-pane").forEach(p => p.classList.remove("active"));
+      if (tabBtn) tabBtn.classList.add("active");
+      const target = document.getElementById("cmd-pane-" + os);
+      if (target) target.classList.add("active");
+    }
+
     (function detectOs() {
       const ua = (navigator.userAgent || "").toLowerCase();
       const plat = (navigator.platform || "").toLowerCase();
       if (plat.includes("mac") || ua.includes("macintosh")) {
         document.getElementById("cardMac").classList.add("recommended");
+        switchCmdTab("mac", document.getElementById("cmdTabMac"));
       } else if (plat.includes("win") || ua.includes("windows")) {
         document.getElementById("cardWin").classList.add("recommended");
+        switchCmdTab("win", document.getElementById("cmdTabWin"));
       }
     })();
 
@@ -1236,7 +1505,7 @@
         .then(r => {
           const ok = !!(r && r.ok);
           renderSiteNetPill(ok);
-          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v34)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
+          if (manual && ok) showToast(currentLang === "en" ? "Online — Connected to GitHub Pages (v35)." : "Online — កំពុងភ្ជាប់អ៊ីនធឺណិតធម្មតា!");
           return ok ? r.json() : null;
         })
         .then(d => {
