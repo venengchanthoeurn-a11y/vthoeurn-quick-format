@@ -1286,6 +1286,24 @@
 
       <!-- Windows Commands -->
       <div class="cmd-pane active" id="cmd-pane-win">
+        <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Check Add-in" style="border-radius:4px;" /><span data-km="★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)" data-en="★ Diagnose Why Add-in Is Not Showing (Check)">★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)</span></span>
+            <span class="cmd-tag">Check</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ស្កេនគ្រប់ចំណុច៖ ឯកសារ DLL, SmartScreen Block, 64/32-bit Registry, LoadBehavior, DisabledItems និង Trust Center។" data-en="Scans DLL files, SmartScreen blocks, 64/32-bit registry, LoadBehavior, DisabledItems &amp; Trust Center.">ស្កេនគ្រប់ចំណុច៖ ឯកសារ DLL, SmartScreen Block, 64/32-bit Registry, LoadBehavior, DisabledItems និង Trust Center។</p>
+          <div class="cmd-line"><code id="cmdWinCheckAddin">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/check-win.ps1 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinCheckAddin', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card" style="border-color:#86efac;background:#f0fdf4;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Fix Add-in" style="border-radius:4px;" /><span data-km="★ ជួសជុលបង្ខំឱ្យ Add-in ចូល Word &amp; PowerPoint ភ្លាមៗ (Fix)" data-en="★ Unconditional Fix: Force Add-in Into Word &amp; PowerPoint">★ ជួសជុលបង្ខំឱ្យ Add-in ចូល Word &amp; PowerPoint ភ្លាមៗ (Fix)</span></span>
+            <span class="cmd-tag" style="background:#dcfce7;color:#166534;">Auto Fix</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ដោះសោ SmartScreen, លុប DisabledItems, បើក Trust Center, ចុះឈ្មោះ 64-bit + 32-bit Office, បង្ខំ LoadBehavior=3 &amp; តេស្ត COM ផ្ទាល់!" data-en="Unblocks SmartScreen, clears DisabledItems, unlocks Trust Center, registers 64+32-bit Office, sets LoadBehavior=3 &amp; verifies live COM!">ដោះសោ SmartScreen, លុប DisabledItems, បើក Trust Center, ចុះឈ្មោះ 64-bit + 32-bit Office, បង្ខំ LoadBehavior=3 &amp; តេស្ត COM ផ្ទាល់!</p>
+          <div class="cmd-line"><code id="cmdWinFixAddin">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinFixAddin', this)">Copy</button></div>
+        </article>
+
         <article class="cmd-card">
           <div class="cmd-card-hdr">
             <span class="cmd-card-title"><img src="./assets/logo-windows.png" alt="Windows" /><span data-km="១. ពិនិត្យជំនាន់ Windows &amp; Build" data-en="1. Check Windows Version &amp; Build">១. ពិនិត្យជំនាន់ Windows &amp; Build</span></span>
@@ -1397,6 +1415,24 @@
 
       <!-- macOS Commands -->
       <div class="cmd-pane" id="cmd-pane-mac">
+        <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Check Mac Add-in" style="border-radius:4px;" /><span data-km="★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)" data-en="★ Diagnose Why Add-in Is Not Showing (Mac Check)">★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)</span></span>
+            <span class="cmd-tag">Check</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ពិនិត្យ WEF Manifest ក្នុង Word &amp; PowerPoint, LaunchAgent, Certificate, Port 47821 និងសិទ្ធិ Full Disk Access លើ macOS។" data-en="Checks Word &amp; PowerPoint WEF manifests, LaunchAgent, TLS cert trust, port 47821 &amp; Full Disk Access.">ពិនិត្យ WEF Manifest ក្នុង Word &amp; PowerPoint, LaunchAgent, Certificate, Port 47821 និងសិទ្ធិ Full Disk Access លើ macOS។</p>
+          <div class="cmd-line"><code id="cmdMacCheckAddin">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacCheckAddin', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card" style="border-color:#86efac;background:#f0fdf4;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Fix Mac Add-in" style="border-radius:4px;" /><span data-km="★ ជួសជុលបង្ខំឱ្យ Add-in ចូល Word &amp; PowerPoint ភ្លាមៗ (Fix)" data-en="★ Unconditional Fix: Force Add-in Into Word &amp; PowerPoint">★ ជួសជុលបង្ខំឱ្យ Add-in ចូល Word &amp; PowerPoint ភ្លាមៗ (Fix)</span></span>
+            <span class="cmd-tag" style="background:#dcfce7;color:#166534;">Auto Fix</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បិទ Word/PPT ស្អាត, សម្អាត WebKit/WEF Cache, Restart Offline Server &amp; ដាក់ Manifest ចូលគ្រប់ Container ឡើងវិញភ្លាមៗ!" data-en="Quits Word/PPT cleanly, clears WebKit/WEF cache, restarts Offline Server &amp; reinstalls WEF manifests automatically!">បិទ Word/PPT ស្អាត, សម្អាត WebKit/WEF Cache, Restart Offline Server &amp; ដាក់ Manifest ចូលគ្រប់ Container ឡើងវិញភ្លាមៗ!</p>
+          <div class="cmd-line"><code id="cmdMacFixAddin">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacFixAddin', this)">Copy</button></div>
+        </article>
+
         <article class="cmd-card">
           <div class="cmd-card-hdr">
             <span class="cmd-card-title"><img src="./assets/logo-apple.svg" alt="macOS" /><span data-km="១. ពិនិត្យជំនាន់ macOS, Chip &amp; RAM" data-en="1. Check macOS Version, Chip &amp; RAM">១. ពិនិត្យជំនាន់ macOS, Chip &amp; RAM</span></span>

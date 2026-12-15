@@ -106,12 +106,12 @@ try {
 $meta = Parse-JsonText -JsonText $metaJson
 
 $ver = if ($meta.version) { $meta.version } else { 36 }
-$wordDllName = if ($meta.wordDll) { [string]$meta.wordDll } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
-$wordUrl     = if ($meta.wordUrl) { [string]$meta.wordUrl } else { $remoteBase + "/win/" + $wordDllName }
-$wordSha     = if ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }
-$pptDllName  = if ($meta.pptDll) { [string]$meta.pptDll } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
-$pptUrl      = if ($meta.pptUrl) { [string]$meta.pptUrl } else { $remoteBase + "/win/" + $pptDllName }
-$pptSha      = if ($meta.pptSha256) { [string]$meta.pptSha256 } else { "" }
+$wordDllName = if ($meta.wordDllName) { [string]$meta.wordDllName } elseif ($meta.wordDll) { [string]$meta.wordDll } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
+$wordUrl     = if ($meta.wordDllUrl) { [string]$meta.wordDllUrl } elseif ($meta.wordUrl) { [string]$meta.wordUrl } else { $remoteBase + "/win/" + $wordDllName }
+$wordSha     = if ($meta.wordDllSha256) { [string]$meta.wordDllSha256 } elseif ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }
+$pptDllName  = if ($meta.pptDllName) { [string]$meta.pptDllName } elseif ($meta.pptDll) { [string]$meta.pptDll } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
+$pptUrl      = if ($meta.pptDllUrl) { [string]$meta.pptDllUrl } elseif ($meta.pptUrl) { [string]$meta.pptUrl } else { $remoteBase + "/win/" + $pptDllName }
+$pptSha      = if ($meta.pptDllSha256) { [string]$meta.pptDllSha256 } elseif ($meta.pptSha256) { [string]$meta.pptSha256 } else { "" }
 
 Write-Host ("  -> Latest version: v" + $ver + " (updatedAt: " + $meta.updatedAt + ")") -ForegroundColor Green
 
@@ -196,77 +196,61 @@ function Register-ComAddin {
     Write-Host ("[3/3] Registering " + $OfficeAppName + " Add-in (" + $ProgId + ")...") -ForegroundColor Cyan
 
     $is64Os = [IntPtr]::Size -eq 8 -or -not [string]::IsNullOrEmpty($env:PROCESSOR_ARCHITEW6432) -or ($env:PROCESSOR_ARCHITECTURE -eq "AMD64")
-    $classRoots = @("HKCU:\Software\Classes")
-    if ($is64Os) { $classRoots += "HKCU:\Software\Classes\WOW6432Node" }
+    # Register using explicit 64-bit AND 32-bit RegistryViews + clear DisabledItems/AddinsData/Trust Center blocks
+    $views = @([Microsoft.Win32.RegistryView]::Registry32)
+    if ($is64Os) { $views = @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32) }
 
-    foreach ($root in $classRoots) {
-        $progIdKey = $root + "\" + $ProgId
-        New-Item -Path $progIdKey -Force | Out-Null
-        Set-ItemProperty -Path $progIdKey -Name "(Default)" -Value $ProgId
-        New-Item -Path ($progIdKey + "\CLSID") -Force | Out-Null
-        Set-ItemProperty -Path ($progIdKey + "\CLSID") -Name "(Default)" -Value $Clsid
+    foreach ($rv in $views) {
+        $hkcu = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $rv)
+        try {
+            $k = $hkcu.CreateSubKey("Software\Classes\" + $ProgId); $k.SetValue("", $ProgId); $k.Close()
+            $k = $hkcu.CreateSubKey("Software\Classes\" + $ProgId + "\CLSID"); $k.SetValue("", $Clsid); $k.Close()
+            $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid); $k.SetValue("", $ProgId); $k.Close()
+            foreach ($sp in @("Software\Classes\CLSID\" + $Clsid + "\InprocServer32", "Software\Classes\CLSID\" + $Clsid + "\InprocServer32\" + $asmVersion)) {
+                $ik = $hkcu.CreateSubKey($sp)
+                if ($sp -notlike ("*\" + $asmVersion)) { $ik.SetValue("", "mscoree.dll"); $ik.SetValue("ThreadingModel", "Both") }
+                $ik.SetValue("Class", $ProgId); $ik.SetValue("Assembly", $asmFullName); $ik.SetValue("RuntimeVersion", "v4.0.30319"); $ik.SetValue("CodeBase", $codeBase)
+                $ik.Close()
+            }
+            $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\ProgId"); $k.SetValue("", $ProgId); $k.Close()
+            $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}"); $k.Close()
 
-        $clsidKey = $root + "\CLSID\" + $Clsid
-        New-Item -Path $clsidKey -Force | Out-Null
-        Set-ItemProperty -Path $clsidKey -Name "(Default)" -Value $ProgId
+            $ak = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
+            $ak.SetValue("Description", $Description); $ak.SetValue("FriendlyName", $FriendlyName)
+            $ak.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $ak.Close()
 
-        $inprocKey = $clsidKey + "\InprocServer32"
-        New-Item -Path $inprocKey -Force | Out-Null
-        Set-ItemProperty -Path $inprocKey -Name "(Default)" -Value "mscoree.dll"
-        Set-ItemProperty -Path $inprocKey -Name "ThreadingModel" -Value "Both"
-        Set-ItemProperty -Path $inprocKey -Name "Class" -Value $ProgId
-        Set-ItemProperty -Path $inprocKey -Name "Assembly" -Value $asmFullName
-        Set-ItemProperty -Path $inprocKey -Name "RuntimeVersion" -Value "v4.0.30319"
-        Set-ItemProperty -Path $inprocKey -Name "CodeBase" -Value $codeBase
+            $ad = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $true)
+            if ($ad) { try { $ad.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord) } catch {}; $ad.Close() }
 
-        $inprocVerKey = $inprocKey + "\" + $asmVersion
-        New-Item -Path $inprocVerKey -Force | Out-Null
-        Set-ItemProperty -Path $inprocVerKey -Name "Class" -Value $ProgId
-        Set-ItemProperty -Path $inprocVerKey -Name "Assembly" -Value $asmFullName
-        Set-ItemProperty -Path $inprocVerKey -Name "RuntimeVersion" -Value "v4.0.30319"
-        Set-ItemProperty -Path $inprocVerKey -Name "CodeBase" -Value $codeBase
-
-        New-Item -Path ($clsidKey + "\ProgId") -Force | Out-Null
-        Set-ItemProperty -Path ($clsidKey + "\ProgId") -Name "(Default)" -Value $ProgId
-        New-Item -Path ($clsidKey + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}") -Force | Out-Null
-    }
-
-    # Register in BOTH native Office Addins and WOW6432Node (covers 64-bit & 32-bit Office 2010/2013/2016/2019/2021/2024/365)
-    $officeRoots = @("HKCU:\Software\Microsoft\Office")
-    if ($is64Os) { $officeRoots += "HKCU:\Software\WOW6432Node\Microsoft\Office" }
-
-    foreach ($oRoot in $officeRoots) {
-        $officeAddinKey = $oRoot + "\" + $OfficeAppName + "\Addins\" + $ProgId
-        New-Item -Path $officeAddinKey -Force | Out-Null
-        Set-ItemProperty -Path $officeAddinKey -Name "Description" -Value $Description
-        Set-ItemProperty -Path $officeAddinKey -Name "FriendlyName" -Value $FriendlyName
-        New-ItemProperty -Path $officeAddinKey -Name "LoadBehavior" -Value 3 -PropertyType DWord -Force | Out-Null
-    }
-
-    # Clear DisabledItems & CrashingAddinList and whitelist in DoNotDisableAddinList for Office 2010/2013/2016/2019/2021/2024/365
-    foreach ($officeVer in @("14.0", "15.0", "16.0")) {
-        $resBase = "HKCU:\Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Resiliency"
-        foreach ($sub in @("DisabledItems", "CrashingAddinList")) {
-            $dPath = $resBase + "\" + $sub
-            if (Test-Path $dPath) {
-                $props = Get-ItemProperty -Path $dPath -ErrorAction SilentlyContinue
-                if ($props) {
-                    foreach ($p in $props.PSObject.Properties) {
-                        if ($p.Value -is [byte[]]) {
-                            $txt = [System.Text.Encoding]::Unicode.GetString($p.Value) -replace "`0", ""
-                            if ($txt -match [regex]::Escape($ProgId) -or $txt -match "quickformat" -or $txt -match "vthoeurn") {
-                                Remove-ItemProperty -Path $dPath -Name $p.Name -ErrorAction SilentlyContinue
+            foreach ($officeVer in @("14.0", "15.0", "16.0")) {
+                $resBase = "Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Resiliency"
+                foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData")) {
+                    $rk = $hkcu.OpenSubKey($resBase + "\" + $sub, $true)
+                    if ($rk) {
+                        foreach ($vn in $rk.GetValueNames()) {
+                            $val = $rk.GetValue($vn)
+                            $txt = if ($val -is [byte[]]) { ([System.Text.Encoding]::Unicode.GetString($val) -replace "`0", "") } else { [string]$val }
+                            if ($vn -match "quickformat|vthoeurn|thoeurn" -or $txt -match "quickformat|vthoeurn|thoeurn|mscoree") {
+                                $rk.DeleteValue($vn, $false)
                             }
                         }
+                        $rk.Close()
                     }
                 }
+                try {
+                    $dn = $hkcu.CreateSubKey($resBase + "\DoNotDisableAddinList")
+                    $dn.SetValue($ProgId, 1, [Microsoft.Win32.RegistryValueKind]::DWord); $dn.Close()
+                } catch {}
+                try {
+                    $sec = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Security")
+                    if ($sec.GetValue("DisableAllAddins") -eq 1) { $sec.SetValue("DisableAllAddins", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                    if ($sec.GetValue("RequireAddinSig") -eq 1) { $sec.SetValue("RequireAddinSig", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                    $sec.Close()
+                } catch {}
             }
+        } finally {
+            $hkcu.Close()
         }
-        try {
-            $doNotDisable = $resBase + "\DoNotDisableAddinList"
-            New-Item -Path $doNotDisable -Force | Out-Null
-            New-ItemProperty -Path $doNotDisable -Name $ProgId -Value 1 -PropertyType DWord -Force | Out-Null
-        } catch {}
     }
 }
 
