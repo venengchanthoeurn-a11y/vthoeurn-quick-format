@@ -1713,6 +1713,7 @@
 
   const THESIS_KHMER_BODY = "Khmer OS Siemreap";
   const THESIS_KHMER_HEAD = "Khmer OS Muol Light";
+  const THESIS_EN_BODY = "Times New Roman";
   const THESIS_FRONT_TITLES = [
     "គណៈកម្មការពិនិត្យវាយតំលៃ",
     "សេចក្តីអំណះអំណាងរបស់និស្សិត",
@@ -1723,15 +1724,24 @@
     "បញ្ជីអក្សរកាត់",
     "មាតិកា"
   ];
+  const WU_FRONT_TITLES = [
+    "គណៈកម្មការពិនិត្យវាយតម្លៃ",
+    "សេចក្តីអំណះអំណាង",
+    "សេចក្តីថ្លែងអំណរគុណ",
+    "មូលសង្ខេប",
+    "មាតិកាតារាង និងរូបភាព",
+    "បញ្ជីអក្សរកាត់",
+    "មាតិកា"
+  ];
   const THESIS_TOC_FM_IDX = THESIS_FRONT_TITLES.length - 1;
   const THESIS_MAJOR_TITLES = [
     "គណៈកម្មការពិនិត្យវាយតំលៃ", "គណៈកម្មការពិនិត្យវាយតម្លៃ",
     "សេចក្តីអំណះអំណាងរបស់និស្សិត", "សេចក្តីអំណះអំណាងរបស់សាស្ត្រាចារ្យដឹកនាំ",
     "សេចក្តីអំណះអំណាង", "សេចក្តីថ្លែងអំណរគុណ",
-    "អារម្ភកថា", "មូលន័យសង្ខេប", "សង្ខេបប្រតិបត្តិ", "បញ្ជីអក្សរកាត់",
-    "បញ្ជីតារាង", "បញ្ជីរូបភាព", "មាតិកា", "សេចក្តីផ្តើម", "សេចក្តីសន្និដ្ឋាន",
-    "សេចក្តីសន្និដ្ឋាន និងអនុសាសន៍", "អនុសាសន៍", "សំណូមពរ", "ឯកសារយោង",
-    "បញ្ជីឯកសារយោង", "ឧបសម្ព័ន្ធ", "abstract", "acknowledgements",
+    "អារម្ភកថា", "មូលន័យសង្ខេប", "មូលសង្ខេប", "សង្ខេបប្រតិបត្តិ", "បញ្ជីអក្សរកាត់",
+    "មាតិកាតារាង និងរូបភាព", "បញ្ជីតារាង", "បញ្ជីរូបភាព", "មាតិកា", "សេចក្តីផ្តើម", "សេចក្តីសន្និដ្ឋាន",
+    "សេចក្តីសន្និដ្ឋាន និងអនុសាសន៍", "សេចក្តីសន្និដ្ឋាន និងសំណូមពរ", "អនុសាសន៍", "សំណូមពរ",
+    "គន្ថនិទ្ទេស", "ឯកសារយោង", "បញ្ជីឯកសារយោង", "ឧបសម្ព័ន្ធ", "abstract", "acknowledgements",
     "table of contents", "introduction", "conclusion", "recommendations",
     "references", "bibliography", "appendix"
   ];
@@ -1764,29 +1774,37 @@
       .toLowerCase();
   }
 
-  function classifyThesisMajor(text) {
+  function classifyThesisMajor(text, isWestern) {
     const key = normThesisKey(text);
     const out = { isMajor: false, fmIdx: -1, isToc: false, isRef: false, isApp: false };
     if (!key || key.length > 85) return out;
-    for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
-      const fk = normThesisKey(THESIS_FRONT_TITLES[i]);
+    const fmTitles = isWestern ? WU_FRONT_TITLES : THESIS_FRONT_TITLES;
+    const tocIdx = fmTitles.length - 1;
+    for (let i = 0; i < fmTitles.length; i++) {
+      const fk = normThesisKey(fmTitles[i]);
       if (key === fk || key.startsWith(fk + " ")) {
         out.isMajor = true;
         out.fmIdx = i;
-        if (i === THESIS_TOC_FM_IDX) out.isToc = true;
+        if (i === tocIdx) out.isToc = true;
         return out;
       }
     }
-    if (key === "សេចក្តីអំណះអំណាង" || (key.startsWith("សេចក្តីអំណះអំណាង") && key.indexOf("សាស្ត្រាចារ្យ") === -1)) {
-      out.isMajor = true; out.fmIdx = 1; return out;
-    }
-    if (key.startsWith("សេចក្តីអំណះអំណាង") && key.indexOf("សាស្ត្រាចារ្យ") !== -1) {
-      out.isMajor = true; out.fmIdx = 2; return out;
+    if (isWestern) {
+      if (key.startsWith("សេចក្តីអំណះអំណាង")) { out.isMajor = true; out.fmIdx = 1; return out; }
+      if (key === "មូលន័យសង្ខេប" || key === "abstract") { out.isMajor = true; out.fmIdx = 3; return out; }
+      if (key.startsWith("មាតិកាតារាង") || key === "បញ្ជីតារាង" || key === "បញ្ជីរូបភាព") { out.isMajor = true; out.fmIdx = 4; return out; }
+    } else {
+      if (key === "សេចក្តីអំណះអំណាង" || (key.startsWith("សេចក្តីអំណះអំណាង") && key.indexOf("សាស្ត្រាចារ្យ") === -1)) {
+        out.isMajor = true; out.fmIdx = 1; return out;
+      }
+      if (key.startsWith("សេចក្តីអំណះអំណាង") && key.indexOf("សាស្ត្រាចារ្យ") !== -1) {
+        out.isMajor = true; out.fmIdx = 2; return out;
+      }
     }
     if (key === "table of contents" || key === "មាតិកា") {
-      out.isMajor = true; out.fmIdx = THESIS_TOC_FM_IDX; out.isToc = true; return out;
+      out.isMajor = true; out.fmIdx = tocIdx; out.isToc = true; return out;
     }
-    if (key === "ឯកសារយោង" || key === "បញ្ជីឯកសារយោង" || key === "references" || key === "bibliography") {
+    if (key === "គន្ថនិទ្ទេស" || key === "ឯកសារយោង" || key === "បញ្ជីឯកសារយោង" || key === "references" || key === "bibliography") {
       out.isMajor = true; out.isRef = true; return out;
     }
     if (key === "ឧបសម្ព័ន្ធ" || key.startsWith("ឧបសម្ព័ន្ធ ") || key === "appendix" || key.startsWith("appendix ")) {
@@ -1906,10 +1924,11 @@
     return Math.min(12, Math.max(0.25, n));
   }
 
-  function makeThesisPureTextLineRunXml(linePt, colorHex) {
+  function makeThesisPureTextLineRunXml(linePt, colorHex, widthPt) {
     const ptVal = normalizeLineSizePt(linePt, 1.0);
     if (ptVal <= 0) return "";
     const col = String(colorHex || "334155").replace("#", "");
+    const targetPt = Number(widthPt) > 100 ? Number(widthPt) : 453.0;
     let uVal = "single";
     let szPt = 15;
     if (ptVal <= 0.55) { uVal = "single"; szPt = 8; }
@@ -1918,10 +1937,9 @@
     else if (ptVal <= 1.8) { uVal = "thick"; szPt = 11; }
     else if (ptVal <= 2.5) { uVal = "thick"; szPt = 16; }
     else { uVal = "thick"; szPt = 22; }
-    // Courier New advance width = 0.6 * szPt -> fill exact 16.0 cm (453.0 pt) with pure <w:t> NBSP + underline!
-    // 100% pure text run inside { IF { SECTION } >= minSec } -> works on EVERY Mac Word & Windows Word version!
-    const count = Math.max(1, Math.floor(452.5 / (0.6 * szPt)));
-    const wScale = Math.min(108, Math.max(100, Math.floor((453.0 / (count * 0.6 * szPt)) * 100)));
+    // Courier New advance width = 0.6 * szPt -> fill exact usable width (16.0 cm UME or 15.2 cm WU) with pure <w:t> NBSP + underline!
+    const count = Math.max(1, Math.floor((targetPt - 0.5) / (0.6 * szPt)));
+    const wScale = Math.min(108, Math.max(100, Math.floor((targetPt / (count * 0.6 * szPt)) * 100)));
     const sz2 = szPt * 2;
     const nbsp = "\u00A0".repeat(count);
     const lrPr = `<w:rPr><w:rFonts w:ascii="Courier New" w:hAnsi="Courier New" w:cs="Courier New"/>` +
@@ -1930,17 +1948,25 @@
     return `<w:r>${lrPr}<w:t xml:space="preserve">${nbsp}</w:t></w:r>`;
   }
 
-  function buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt) {
+  function buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt, isWestern) {
     const linePt = normalizeLineSizePt(topLineSizePt, 1.0);
     const bdrSz = linePt > 0 ? Math.max(2, Math.min(96, Math.round(linePt * 8))) : 0;
+    const colHex = isWestern ? "000000" : "334155";
     const bdrBottom = bdrSz > 0
-      ? `<w:bottom w:val="single" w:sz="${bdrSz}" w:space="0" w:color="334155"/>`
+      ? `<w:bottom w:val="single" w:sz="${bdrSz}" w:space="0" w:color="${colHex}"/>`
       : `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>`;
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const rPr = isWestern
+      ? buildThesisRPr(THESIS_KHMER_HEAD, 16, "000000", false)
+      : buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const tblW = isWestern ? 8618 : 9071;
+    const colL = isWestern ? 4309 : 4300;
+    const colR = tblW - colL;
+    const defL = isWestern ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
+    const defR = isWestern ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)";
     const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
     return `<w:tbl>` +
-      `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
+      `<w:tblPr><w:tblW w:w="${tblW}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
       `<w:tblBorders>` +
       `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
       `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
@@ -1951,31 +1977,57 @@
       `</w:tblBorders>` +
       `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="60" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar>` +
       `</w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="4300"/><w:gridCol w:w="4771"/></w:tblGrid>` +
+      `<w:tblGrid><w:gridCol w:w="${colL}"/><w:gridCol w:w="${colR}"/></w:tblGrid>` +
       `<w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4300" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
-      `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច")}</w:t></w:r></w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4771" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
-      `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topRight || "(ប្រធានបទ)")}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="${colL}" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:p>${pPrL}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topLeft || defL)}</w:t></w:r></w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="${colR}" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr>` +
+      `<w:p>${pPrR}<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(topRight || defR)}</w:t></w:r></w:p></w:tc>` +
       `</w:tr></w:tbl>`;
   }
 
-  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt) {
+  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern) {
     const linePt = normalizeLineSizePt(bottomLineSizePt, 1.0);
     const bdrSz = linePt > 0 ? Math.max(2, Math.min(96, Math.round(linePt * 8))) : 0;
+    const colHex = isWestern ? "000000" : "334155";
     const bdrTop = bdrSz > 0
-      ? `<w:top w:val="single" w:sz="${bdrSz}" w:space="0" w:color="334155"/>`
+      ? `<w:top w:val="single" w:sz="${bdrSz}" w:space="0" w:color="${colHex}"/>`
       : `<w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>`;
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const mode = String(pageNumMode || "khmer").toLowerCase();
+    const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pPrC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
+    const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
+
+    if (isWestern) {
+      const rPrKh = buildThesisRPr(THESIS_KHMER_HEAD, 16, "000000", false); // Khmer OS Muol Light 8pt
+      const rPrEn = buildThesisRPr(THESIS_EN_BODY, 18, "000000", false);    // Times New Roman 9pt
+      let pageRuns;
+      if (mode === "roman") pageRuns = buildSimpleFieldRuns(rPrEn, "PAGE \\* roman", "i");
+      else if (mode === "arabic") pageRuns = buildSimpleFieldRuns(rPrEn, "PAGE \\* Arabic", "1");
+      else pageRuns = buildKhmerDigitFieldRuns(rPrKh, "PAGE \\* Arabic", "១");
+      const pgPrefix = escXmlThesis((bottomRight || "ទំព័រ").trim() + " ");
+      return `<w:tbl>` +
+        `<w:tblPr><w:tblW w:w="8618" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
+        `<w:tblBorders>${bdrTop}` +
+        `<w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
+        `<w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
+        `<w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
+        `<w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>` +
+        `<w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>` +
+        `<w:tblCellMar><w:top w:w="60" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
+        `<w:tblGrid><w:gridCol w:w="5418"/><w:gridCol w:w="3200"/></w:tblGrid><w:tr>` +
+        `<w:tc><w:tcPr><w:tcW w:w="5418" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>` +
+        `<w:p>${pPrL}<w:r>${rPrKh}<w:t xml:space="preserve">${escXmlThesis(bottomLeft || "ជំនាញ ៖ ............................")}</w:t></w:r></w:p></w:tc>` +
+        `<w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr>` +
+        `<w:p>${pPrR}<w:r>${rPrKh}<w:t xml:space="preserve">${pgPrefix}</w:t></w:r>${pageRuns}</w:p></w:tc>` +
+        `</w:tr></w:tbl>`;
+    }
+
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     let pageRuns;
     if (mode === "roman") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
     else if (mode === "arabic") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
     else pageRuns = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
-
-    const pPrL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
-    const pPrC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
-    const pPrR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
 
     return `<w:tbl>` +
       `<w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>` +
@@ -2000,43 +2052,45 @@
       `</w:tr></w:tbl>`;
   }
 
-  function buildSimplePageNumInnerXml(pageNumMode) {
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+  function buildSimplePageNumInnerXml(pageNumMode, isWestern) {
+    const rPr = isWestern
+      ? buildThesisRPr(THESIS_EN_BODY, 22, "000000", false)
+      : buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     const mode = String(pageNumMode || "khmer").toLowerCase();
     let runs;
     if (mode === "roman" || mode === "lowerroman") runs = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
     else if (mode === "arabic" || mode === "decimal") runs = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
     else runs = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
-    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${runs}</w:p>`;
+    const jc = isWestern ? "right" : "center";
+    return `<w:p><w:pPr><w:spacing w:before="0" w:after="0"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${jc}"/></w:pPr>${runs}</w:p>`;
   }
 
-  function buildThesisHeaderOoxml(topLeft, topRight, topLineSizePt) {
-    return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt));
+  function buildThesisHeaderOoxml(topLeft, topRight, topLineSizePt, isWestern) {
+    return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt, isWestern));
   }
 
-  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt) {
-    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt));
+  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern) {
+    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern));
   }
 
-  function buildSimplePageNumFooterOoxml(pageNumMode) {
-    return wrapFlatOpcThesis(buildSimplePageNumInnerXml(pageNumMode));
+  function buildSimplePageNumFooterOoxml(pageNumMode, isWestern) {
+    return wrapFlatOpcThesis(buildSimplePageNumInnerXml(pageNumMode, isWestern));
   }
 
-  // SECTION-conditional 2-col Header & 3-col Footer OOXML for MacBook Word:
-  // - Uses fixed 16.0cm (9071 dxa) borderless tables + inline DrawingML solid vector bar (5760000 EMU × configurable pt size):
-  // - ZERO <w:tab/> anywhere -> Mac Word renders the horizontal line 100% razor-sharp at exact user-selected thickness!
-  // - Cover sections (< frontSec): completely blank!
-  // - Front Matter section (= frontSec): NO Header, NO Footer text, NO horizontal line, DEAD-CENTER Roman i..vii!
-  // - Main Body sections (>= mainMinSec): Flush Header + Top Line + Bottom Line + Flush Footer + DEAD-CENTER Khmer/Arabic/Roman 9pt!
-  function buildThesisSectionAwareHeaderOoxml(topLeft, topRight, mainMinSec, topLineSizePt) {
+  // SECTION-conditional 2-col Header & 2/3-col Footer OOXML for MacBook Word:
+  // - Supports BOTH UME (16.0cm = 9071 dxa, Siemreap 9pt, center Roman i..viii) AND Western University (15.2cm = 8618 dxa, Muol Light 8pt, right Roman Times New Roman 11pt, right `ទំព័រ N`)!
+  function buildThesisSectionAwareHeaderOoxml(topLeft, topRight, mainMinSec, topLineSizePt, isWestern) {
     const minSec = Math.max(1, Number(mainMinSec) || 3);
     const linePt = normalizeLineSizePt(topLineSizePt, 1.0);
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
-    const tl = escXmlThesis(topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច");
-    const tr = escXmlThesis(topRight || "(ប្រធានបទ)");
+    const colHex = isWestern ? "000000" : "334155";
+    const rPr = isWestern
+      ? buildThesisRPr(THESIS_KHMER_HEAD, 16, "000000", false)
+      : buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const tl = escXmlThesis(topLeft || (isWestern ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច"));
+    const tr = escXmlThesis(topRight || (isWestern ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)"));
 
     if (minSec <= 1) {
-      return buildThesisHeaderOoxml(topLeft, topRight, linePt);
+      return buildThesisHeaderOoxml(topLeft, topRight, linePt, isWestern);
     }
 
     const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
@@ -2048,35 +2102,91 @@
       `<w:r>${rPr}<w:instrText xml:space="preserve"> &gt;= ${minSec} "</w:instrText></w:r>${innerXml}` +
       `<w:r>${rPr}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
 
+    const tblW = isWestern ? 8618 : 9071;
+    const colL = isWestern ? 4309 : 4300;
+    const colR = tblW - colL;
+    const lineWidthPt = isWestern ? 430.5 : 453.0;
     const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
     const pBar = `<w:pPr><w:spacing w:before="0" w:after="20" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
     const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
 
-    const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
+    const tbl = `<w:tbl><w:tblPr><w:tblW w:w="${tblW}" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
       `<w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
-      `<w:tblGrid><w:gridCol w:w="4300"/><w:gridCol w:w="4771"/></w:tblGrid><w:tr>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4300" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pL}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tl}</w:t></w:r>`)}</w:p></w:tc>` +
-      `<w:tc><w:tcPr><w:tcW w:w="4771" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pR}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r>`)}</w:p></w:tc>` +
+      `<w:tblGrid><w:gridCol w:w="${colL}"/><w:gridCol w:w="${colR}"/></w:tblGrid><w:tr>` +
+      `<w:tc><w:tcPr><w:tcW w:w="${colL}" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pL}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tl}</w:t></w:r>`)}</w:p></w:tc>` +
+      `<w:tc><w:tcPr><w:tcW w:w="${colR}" w:type="dxa"/><w:vAlign w:val="bottom"/></w:tcPr><w:p>${pR}${wrapIf(`<w:r>${rPr}<w:t xml:space="preserve">${tr}</w:t></w:r>`)}</w:p></w:tc>` +
       `</w:tr></w:tbl>`;
     const barXml = linePt > 0
-      ? `<w:p>${pBar}${wrapIf(makeThesisPureTextLineRunXml(linePt, "334155"))}</w:p>`
+      ? `<w:p>${pBar}${wrapIf(makeThesisPureTextLineRunXml(linePt, colHex, lineWidthPt))}</w:p>`
       : "";
     return wrapFlatOpcThesis(tbl + barXml);
   }
 
-  function buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, frontSecOrBool, mainMinSec, bottomLineSizePt) {
+  function buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, frontSecOrBool, mainMinSec, bottomLineSizePt, isWestern) {
     const minSec = Math.max(1, Number(mainMinSec) || 3);
     const frontSec = typeof frontSecOrBool === "number" ? frontSecOrBool : (frontSecOrBool ? 2 : 0);
     const linePt = normalizeLineSizePt(bottomLineSizePt, 1.0);
-    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
-    const bl = escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
-    const br = escXmlThesis(bottomRight || "ឯកទេស..........");
     const mode = String(pageNumMode || "khmer").toLowerCase();
 
     if (minSec <= 1) {
-      return buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, linePt);
+      return buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, linePt, isWestern);
     }
+
+    const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const pC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
+    const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
+    const pBar = `<w:pPr><w:spacing w:before="0" w:after="40" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
+    const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
+
+    if (isWestern) {
+      const rPrKh = buildThesisRPr(THESIS_KHMER_HEAD, 16, "000000", false); // Khmer OS Muol Light 8pt
+      const rPrEn = buildThesisRPr(THESIS_EN_BODY, 18, "000000", false);    // Times New Roman 9pt
+      const rPrFm = buildThesisRPr(THESIS_EN_BODY, 22, "000000", false);    // Times New Roman 11pt (WU Front Matter i..viii)
+      const bl = escXmlThesis(bottomLeft || "ជំនាញ ៖ ............................");
+      const pgPrefix = escXmlThesis((bottomRight || "ទំព័រ").trim() + " ");
+
+      const b = `<w:r>${rPrKh}<w:fldChar w:fldCharType="begin"/></w:r>`;
+      const s = `<w:r>${rPrKh}<w:fldChar w:fldCharType="separate"/></w:r>`;
+      const e = `<w:r>${rPrKh}<w:fldChar w:fldCharType="end"/></w:r>`;
+      const secFld = `${b}<w:r>${rPrKh}<w:instrText xml:space="preserve"> SECTION </w:instrText></w:r>${s}<w:r>${rPrKh}<w:t>1</w:t></w:r>${e}`;
+      const wrapIfOp = (op, val, contentXml) =>
+        `${b}<w:r>${rPrKh}<w:instrText xml:space="preserve"> IF </w:instrText></w:r>${secFld}` +
+        `<w:r>${rPrKh}<w:instrText xml:space="preserve"> ${op} ${val} "</w:instrText></w:r>${contentXml}` +
+        `<w:r>${rPrKh}<w:instrText xml:space="preserve">" "" </w:instrText></w:r>${s}${e}`;
+
+      let rightRuns = "";
+      if (frontSec > 0 && frontSec < minSec) {
+        // WU Front Matter Section: RIGHT-ALIGNED Times New Roman 11pt lowercase Roman (i..viii), ZERO line!
+        rightRuns += wrapIfOp("=", frontSec, buildSimpleFieldRuns(rPrFm, "PAGE \\* roman", "i"));
+      }
+      rightRuns += wrapIfOp("&gt;=", minSec, `<w:r>${rPrKh}<w:t xml:space="preserve">${pgPrefix}</w:t></w:r>`);
+      if (mode === "khmer") {
+        rightRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPrKh, "PAGE \\* Arabic", "hundreds"));
+        rightRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPrKh, "PAGE \\* Arabic", "tens"));
+        rightRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPrKh, "PAGE \\* Arabic", "tensZero"));
+        rightRuns += wrapIfOp("&gt;=", minSec, buildKhmerDigitGroupRuns(rPrKh, "PAGE \\* Arabic", "ones", "១"));
+      } else if (mode === "roman") {
+        rightRuns += wrapIfOp("&gt;=", minSec, buildSimpleFieldRuns(rPrEn, "PAGE \\* roman", "i"));
+      } else {
+        rightRuns += wrapIfOp("&gt;=", minSec, buildSimpleFieldRuns(rPrEn, "PAGE \\* Arabic", "1"));
+      }
+
+      const barXml = linePt > 0
+        ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisPureTextLineRunXml(linePt, "000000", 430.5))}</w:p>`
+        : "";
+      const tbl = `<w:tbl><w:tblPr><w:tblW w:w="8618" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
+        `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
+        `<w:tblGrid><w:gridCol w:w="5418"/><w:gridCol w:w="3200"/></w:tblGrid><w:tr>` +
+        `<w:tc><w:tcPr><w:tcW w:w="5418" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr><w:p>${pL}${wrapIfOp("&gt;=", minSec, `<w:r>${rPrKh}<w:t xml:space="preserve">${bl}</w:t></w:r>`)}</w:p></w:tc>` +
+        `<w:tc><w:tcPr><w:tcW w:w="3200" w:type="dxa"/><w:vAlign w:val="top"/></w:tcPr><w:p>${pR}${rightRuns}</w:p></w:tc>` +
+        `</w:tr></w:tbl>`;
+      return wrapFlatOpcThesis(barXml + tbl);
+    }
+
+    const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
+    const bl = escXmlThesis(bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
+    const br = escXmlThesis(bottomRight || "ឯកទេស..........");
 
     const b = `<w:r>${rPr}<w:fldChar w:fldCharType="begin"/></w:r>`;
     const s = `<w:r>${rPr}<w:fldChar w:fldCharType="separate"/></w:r>`;
@@ -2106,14 +2216,8 @@
       centerRuns += wrapIfOp("&gt;=", minSec, buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1"));
     }
 
-    const pL = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
-    const pC = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>`;
-    const pR = `<w:pPr><w:spacing w:before="0" w:after="0" w:line="220" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/></w:pPr>`;
-    const pBar = `<w:pPr><w:spacing w:before="0" w:after="40" w:line="100" w:lineRule="exact"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>`;
-    const noBdr = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
-
     const barXml = linePt > 0
-      ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisPureTextLineRunXml(linePt, "334155"))}</w:p>`
+      ? `<w:p>${pBar}${wrapIfOp("&gt;=", minSec, makeThesisPureTextLineRunXml(linePt, "334155", 453.0))}</w:p>`
       : "";
     const tbl = `<w:tbl><w:tblPr><w:tblW w:w="9071" w:type="dxa"/><w:tblInd w:w="0" w:type="dxa"/><w:tblLayout w:type="fixed"/>${noBdr}` +
       `<w:tblCellMar><w:top w:w="40" w:type="dxa"/><w:left w:w="0" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/><w:right w:w="0" w:type="dxa"/></w:tblCellMar></w:tblPr>` +
@@ -2247,7 +2351,7 @@
     }
   }
 
-  function applyA4MarginsToSectPr(doc, sectPr, pgFmt, startAtOne) {
+  function applyA4MarginsToSectPr(doc, sectPr, pgFmt, startAtOne, isWestern) {
     removeDirectChild(sectPr, W_NS, "pgSz");
     removeDirectChild(sectPr, W_NS, "pgMar");
     removeDirectChild(sectPr, W_NS, "pgNumType");
@@ -2261,9 +2365,9 @@
 
     const pgMar = doc.createElementNS(W_NS, "w:pgMar");
     pgMar.setAttributeNS(W_NS, "w:top", "1417");
-    pgMar.setAttributeNS(W_NS, "w:right", "1134");
+    pgMar.setAttributeNS(W_NS, "w:right", isWestern ? "1417" : "1134");
     pgMar.setAttributeNS(W_NS, "w:bottom", "1417");
-    pgMar.setAttributeNS(W_NS, "w:left", "1701");
+    pgMar.setAttributeNS(W_NS, "w:left", isWestern ? "1871" : "1701");
     pgMar.setAttributeNS(W_NS, "w:header", "709");
     pgMar.setAttributeNS(W_NS, "w:footer", "709");
     pgMar.setAttributeNS(W_NS, "w:gutter", "0");
@@ -2340,7 +2444,7 @@
       const tp = doc.createElementNS(W_NS, "w:type");
       tp.setAttributeNS(W_NS, "w:val", "nextPage");
       spr.appendChild(tp);
-      applyA4MarginsToSectPr(doc, spr, opts.sectFmt || null, !!opts.sectStartOne);
+      applyA4MarginsToSectPr(doc, spr, opts.sectFmt || null, !!opts.sectStartOne, !!opts.isWestern);
       pPr.appendChild(spr);
     }
 
@@ -2374,7 +2478,9 @@
     return p;
   }
 
-  function applyThesisRunFormat(doc, p, fontName, halfPts, clearBold) {
+  function applyThesisRunFormat(doc, p, fontName, halfPts, clearBold, enFont, enHalfPts, clearUnderline) {
+    const asciiFont = enFont || fontName;
+    const asciiHalf = enHalfPts || halfPts;
     const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
     for (const r of runs) {
       if (isInsideMath(r)) continue;
@@ -2388,9 +2494,12 @@
         removeDirectChild(rPr, W_NS, "b");
         removeDirectChild(rPr, W_NS, "bCs");
       }
+      if (clearUnderline) {
+        removeDirectChild(rPr, W_NS, "u");
+      }
       const rFonts = doc.createElementNS(W_NS, "w:rFonts");
-      rFonts.setAttributeNS(W_NS, "w:ascii", fontName);
-      rFonts.setAttributeNS(W_NS, "w:hAnsi", fontName);
+      rFonts.setAttributeNS(W_NS, "w:ascii", asciiFont);
+      rFonts.setAttributeNS(W_NS, "w:hAnsi", asciiFont);
       rFonts.setAttributeNS(W_NS, "w:cs", fontName);
       rFonts.setAttributeNS(W_NS, "w:eastAsia", fontName);
       rPr.insertBefore(rFonts, rPr.firstChild);
@@ -2401,12 +2510,16 @@
         rPr.appendChild(b0);
         rPr.appendChild(bCs0);
       }
+      if (clearUnderline) {
+        const u0 = doc.createElementNS(W_NS, "w:u"); u0.setAttributeNS(W_NS, "w:val", "none");
+        rPr.appendChild(u0);
+      }
       const clr = doc.createElementNS(W_NS, "w:color");
       clr.setAttributeNS(W_NS, "w:val", "000000");
       rPr.appendChild(clr);
 
       const sz = doc.createElementNS(W_NS, "w:sz");
-      sz.setAttributeNS(W_NS, "w:val", String(halfPts));
+      sz.setAttributeNS(W_NS, "w:val", String(asciiHalf));
       const szCs = doc.createElementNS(W_NS, "w:szCs");
       szCs.setAttributeNS(W_NS, "w:val", String(halfPts));
       rPr.appendChild(sz);
@@ -2446,6 +2559,7 @@
     removeDirectChild(pPr, W_NS, "keepNext");
     removeDirectChild(pPr, W_NS, "pageBreakBefore");
     removeDirectChild(pPr, W_NS, "spacing");
+    removeDirectChild(pPr, W_NS, "contextualSpacing");
     removeDirectChild(pPr, W_NS, "ind");
     removeDirectChild(pPr, W_NS, "jc");
     removeDirectChild(pPr, W_NS, "outlineLvl");
@@ -2455,18 +2569,30 @@
 
     const sp = doc.createElementNS(W_NS, "w:spacing");
     const isHeadingPara = (cfg.outlineLvl != null && cfg.outlineLvl < 9) || !!cfg.keepNext;
-    sp.setAttributeNS(W_NS, "w:before", String(cfg.before || 0));
-    sp.setAttributeNS(W_NS, "w:after", String(cfg.after != null ? cfg.after : 40));
-    sp.setAttributeNS(W_NS, "w:beforeAutospacing", "0");
-    sp.setAttributeNS(W_NS, "w:afterAutospacing", "0");
-    if (isHeadingPara) {
-      sp.setAttributeNS(W_NS, "w:line", "420"); // Exact 21pt — crisp Muol Light headings without giant 32pt auto expansion
-      sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+    if (cfg.isWestern) {
+      // WU Official Point 4: Before 0pt, After 0pt, Line Spacing = Single, Don't add space between paragraphs of the same style!
+      sp.setAttributeNS(W_NS, "w:before", "0");
+      sp.setAttributeNS(W_NS, "w:after", "0");
+      sp.setAttributeNS(W_NS, "w:beforeAutospacing", "0");
+      sp.setAttributeNS(W_NS, "w:afterAutospacing", "0");
+      sp.setAttributeNS(W_NS, "w:line", "240");
+      sp.setAttributeNS(W_NS, "w:lineRule", "auto");
+      pPr.appendChild(sp);
+      pPr.appendChild(doc.createElementNS(W_NS, "w:contextualSpacing"));
     } else {
-      sp.setAttributeNS(W_NS, "w:line", "360"); // Exact 18pt — clean academic Khmer OS Siemreap 11pt density (zero giant gaps!)
-      sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+      sp.setAttributeNS(W_NS, "w:before", String(cfg.before || 0));
+      sp.setAttributeNS(W_NS, "w:after", String(cfg.after != null ? cfg.after : 40));
+      sp.setAttributeNS(W_NS, "w:beforeAutospacing", "0");
+      sp.setAttributeNS(W_NS, "w:afterAutospacing", "0");
+      if (isHeadingPara) {
+        sp.setAttributeNS(W_NS, "w:line", "420"); // Exact 21pt — crisp Muol Light headings without giant 32pt auto expansion
+        sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+      } else {
+        sp.setAttributeNS(W_NS, "w:line", "360"); // Exact 18pt — clean academic Khmer OS Siemreap 11pt density (zero giant gaps!)
+        sp.setAttributeNS(W_NS, "w:lineRule", "exact");
+      }
+      pPr.appendChild(sp);
     }
-    pPr.appendChild(sp);
 
     const ind = doc.createElementNS(W_NS, "w:ind");
     ind.setAttributeNS(W_NS, "w:left", String(cfg.leftIndent || 0));
@@ -2507,35 +2633,52 @@
     p.appendChild(end);
   }
 
-  function buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap) {
-    const hdrRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, "0F172A", false);
-    const itemRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, "0F172A", false);
-    const chRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, "0F172A", true);
+  function buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap, isWestern) {
+    const tabPos = isWestern ? 8618 : 9071;
+    const hdrRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, isWestern ? "000000" : "0F172A", false);
+    const itemRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, isWestern ? "000000" : "0F172A", false);
+    const chRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, isWestern ? "000000" : "0F172A", true);
+    const wuChRPr = buildThesisRPr(THESIS_KHMER_HEAD, 28, "000000", false);
+    const wuChTitleRPr = buildThesisRPr(THESIS_KHMER_HEAD, 26, "000000", false);
+    const wuMajRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, "000000", false);
 
-    let rows = `<w:p><w:pPr>` +
-      `<w:tabs><w:tab w:val="right" w:pos="9071"/></w:tabs>` +
-      `<w:spacing w:before="20" w:after="60" w:line="240" w:lineRule="auto"/>` +
-      `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
-      `<w:outlineLvl w:val="9"/></w:pPr>` +
-      `<w:r>${hdrRPr}<w:t>ចំណងជើង</w:t></w:r>` +
-      `<w:r>${hdrRPr}<w:tab/></w:r>` +
-      `<w:r>${hdrRPr}<w:t>ទំព័រ</w:t></w:r></w:p>`;
+    let rows = isWestern
+      ? `<w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/><w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:r>${hdrRPr}<w:t>ទំព័រ</w:t></w:r></w:p>`
+      : `<w:p><w:pPr>` +
+        `<w:tabs><w:tab w:val="right" w:pos="${tabPos}"/></w:tabs>` +
+        `<w:spacing w:before="20" w:after="60" w:line="240" w:lineRule="auto"/>` +
+        `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
+        `<w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:r>${hdrRPr}<w:t>ចំណងជើង</w:t></w:r>` +
+        `<w:r>${hdrRPr}<w:tab/></w:r>` +
+        `<w:r>${hdrRPr}<w:t>ទំព័រ</w:t></w:r></w:p>`;
 
     for (let i = 0; i < entries.length; i++) {
       const it = entries[i];
+      if (isWestern && it.wuChapterOnly) {
+        const chParts = String(it.title || "").split("៖ ");
+        rows += `<w:p><w:pPr><w:spacing w:before="80" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+          `<w:r>${wuChRPr}<w:t xml:space="preserve">${escXmlThesis(chParts[0])}</w:t></w:r></w:p>`;
+        if (chParts.length > 1 && chParts[1].trim()) {
+          rows += `<w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+            `<w:r>${wuChTitleRPr}<w:t xml:space="preserve">${escXmlThesis(chParts.slice(1).join("៖ ").trim())}</w:t></w:r></w:p>`;
+        }
+        continue;
+      }
+
       let indent = 0;
       if (!it.isFront) {
-        if (it.level === 2) indent = 360;
-        else if (it.level === 3) indent = 720;
-        else if (it.level >= 4) indent = 1080;
+        if (it.level === 2) indent = isWestern ? 0 : 360;
+        else if (it.level === 3) indent = isWestern ? 360 : 720;
+        else if (it.level >= 4) indent = isWestern ? 720 : 1080;
       }
       const isCh = (!it.isFront && it.level === 1);
-      const rPr = isCh ? chRPr : itemRPr;
-      const spBefore = isCh ? 80 : 20;
+      const rPr = isWestern ? (isCh ? wuMajRPr : itemRPr) : (isCh ? chRPr : itemRPr);
+      const spBefore = isWestern ? (isCh ? 60 : 0) : (isCh ? 80 : 20);
       let pgField;
 
       if (resolvedPageMap && it.bmName && resolvedPageMap[it.bmName] != null) {
-        // Ultra-fast exact real page number resolved from Word's layout engine (0 nested fields!)
         pgField = `<w:r>${rPr}<w:t>${escXmlThesis(resolvedPageMap[it.bmName])}</w:t></w:r>`;
       } else if (it.isFront) {
         pgField = it.bmName
@@ -2550,14 +2693,14 @@
           ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage)
           : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
       } else {
-        // Khmer mode (default): Native Word Khmer-digit PAGEREF field -> displays exact Khmer numerals (១, ២, ៣...) on EVERY Mac Word & Windows Word!
         pgField = it.bmName
           ? buildKhmerDigitFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage || "១")
           : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage || "១")}</w:t></w:r>`;
       }
 
-      rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs>` +
-        `<w:spacing w:before="${spBefore}" w:after="20" w:line="380" w:lineRule="exact"/>` +
+      const lnAttr = isWestern ? `w:line="240" w:lineRule="auto"` : `w:line="380" w:lineRule="exact"`;
+      rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs>` +
+        `<w:spacing w:before="${spBefore}" w:after="${isWestern ? 0 : 20}" ${lnAttr}/>` +
         `<w:ind w:left="${indent}" w:right="0" w:firstLine="0"/>` +
         `<w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
@@ -2567,13 +2710,13 @@
     return rows;
   }
 
-  function buildThesisTocSdtXml(entries, pageNumMode, resolvedPageMap) {
-    const rows = buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap);
+  function buildThesisTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern) {
+    const rows = buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap, isWestern);
     return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:alias w:val="មាតិកា (E.C.THOEURN-Q-FORMAT Auto TOC)"/><w:tag w:val="VTHOEURN_THESIS_TOC"/></w:sdtPr><w:sdtContent>${rows}</w:sdtContent></w:sdt>`;
   }
 
-  function buildThesisTocFlatOpc(entries, pageNumMode, resolvedPageMap) {
-    return wrapFlatOpcThesis(buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap));
+  function buildThesisTocFlatOpc(entries, pageNumMode, resolvedPageMap, isWestern) {
+    return wrapFlatOpcThesis(buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap, isWestern));
   }
 
   function parseWFragmentToNodes(doc, innerXml) {
@@ -2747,8 +2890,126 @@
     return "";
   }
 
-  function insertOfficialFrontMatterBody(doc, body, fmIdx, refNode, preservedSet) {
-    const xml = buildOfficialFrontMatterBodyXml(fmIdx);
+  function buildOfficialWuFrontMatterBodyXml(fmIdx) {
+    const noBorders = `<w:tblBorders><w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/><w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/></w:tblBorders>`;
+    const cellMar = `<w:tblCellMar><w:top w:w="30" w:type="dxa"/><w:left w:w="40" w:type="dxa"/><w:bottom w:w="30" w:type="dxa"/><w:right w:w="40" w:type="dxa"/></w:tblCellMar>`;
+    const mkCell = (w, inner) => `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/></w:tcPr>${inner}</w:tc>`;
+
+    if (fmIdx === 0) {
+      // Page i: គណៈកម្មការពិនិត្យវាយតម្លៃ (10 dotted lines + 3-col ហត្ថលេខា 12pt / ប្រធាន សមាជិក សមាជិក 11pt Muol Light)
+      let xml = "";
+      const dots = "....................................................................................................";
+      for (let d = 0; d < 10; d++) {
+        xml += buildFmParaXml(buildFmRunXml(dots, THESIS_KHMER_BODY, 22, "444444"), "center", { before: 0, after: d === 9 ? 280 : 100, line: 240, lineRule: "auto" });
+      }
+      const r1 = `<w:tr>` +
+        mkCell(2872, buildFmParaXml(buildFmRunXml("ហត្ថលេខា", THESIS_KHMER_BODY, 24, "000000"), "center", { before: 40, after: 880, line: 240, lineRule: "auto" })) +
+        mkCell(2874, buildFmParaXml(buildFmRunXml("ហត្ថលេខា", THESIS_KHMER_BODY, 24, "000000"), "center", { before: 40, after: 880, line: 240, lineRule: "auto" })) +
+        mkCell(2872, buildFmParaXml(buildFmRunXml("ហត្ថលេខា", THESIS_KHMER_BODY, 24, "000000"), "center", { before: 40, after: 880, line: 240, lineRule: "auto" })) +
+        `</w:tr>`;
+      const r2 = `<w:tr>` +
+        mkCell(2872, buildFmParaXml(buildFmRunXml("ប្រធាន", THESIS_KHMER_HEAD, 22, "000000"), "center", { before: 0, after: 0, line: 240, lineRule: "auto" })) +
+        mkCell(2874, buildFmParaXml(buildFmRunXml("សមាជិក", THESIS_KHMER_HEAD, 22, "000000"), "center", { before: 0, after: 0, line: 240, lineRule: "auto" })) +
+        mkCell(2872, buildFmParaXml(buildFmRunXml("សមាជិក", THESIS_KHMER_HEAD, 22, "000000"), "center", { before: 0, after: 0, line: 240, lineRule: "auto" })) +
+        `</w:tr>`;
+      xml += `<w:tbl><w:tblPr><w:tblW w:w="8618" w:type="dxa"/><w:jc w:val="center"/>${noBorders}${cellMar}</w:tblPr><w:tblGrid><w:gridCol w:w="2872"/><w:gridCol w:w="2874"/><w:gridCol w:w="2872"/></w:tblGrid>${r1}${r2}</w:tbl>`;
+      return xml;
+    }
+
+    if (fmIdx === 1) {
+      // Page ii: សេចក្តីអំណះអំណាង (Official WU Kampong Cham declaration + 8 students + advisor signature)
+      let xml = "";
+      xml += buildFmParaXml(
+        buildFmRunXml("ក្រុមខ្ញុំបាទ/នាងខ្ញុំ ជានិស្សិតថ្នាក់បរិញ្ញាបត្រ ជំនាន់ទី....... នៃសាកលវិទ្យាល័យវេស្ទើន សាខាខេត្តកំពង់ចាម សូមធ្វើសេចក្តីអំណះអំណាងថា សារណាបញ្ចប់ការសិក្សាដែលមានចំណងជើងថា «................................................................................» នេះ គឺជាស្នាដៃស្រាវជ្រាវ និងចងក្រងផ្ទាល់របស់ក្រុមខ្ញុំបាទ/នាងខ្ញុំ ហើយពិតជាមិនទាន់បានដាក់ជូនទៅសាកលវិទ្យាល័យ ឬស្ថាប័នណាមួយដើម្បីទទួលសញ្ញាបត្រនៅឡើយទេ។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 40, line: 240, lineRule: "auto" }
+      );
+      xml += buildFmParaXml(
+        buildFmRunXml("ក្រុមខ្ញុំបាទ/នាងខ្ញុំ សូមទទួលខុសត្រូវទាំងស្រុងចំពោះឯកសារយោង និងប្រភពទិន្នន័យទាំងអស់ដែលបានប្រើប្រាស់ក្នុងសារណានេះ។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 100, line: 240, lineRule: "auto" }
+      );
+      xml += buildFmParaXml(buildFmRunXml("ថ្ងៃ................ខែ............ឆ្នាំ............ព.ស.២៥៦....", THESIS_KHMER_BODY, 22, "000000"), "right", { before: 0, after: 0, line: 240, lineRule: "auto" });
+      xml += buildFmParaXml(buildFmRunXml("កំពង់ចាម ថ្ងៃទី..........ខែ..............ឆ្នាំ២០២....", THESIS_KHMER_BODY, 22, "000000"), "right", { before: 0, after: 120, line: 240, lineRule: "auto" });
+      xml += buildFmParaXml(buildFmRunXml("ក្រុមស្រាវជ្រាវ និងចងក្រងសារណា", THESIS_KHMER_HEAD, 28, "000000"), "center", { before: 40, after: 60, line: 240, lineRule: "auto" });
+
+      const khN = ["១", "២", "៣", "៤", "៥", "៦", "៧", "៨"];
+      let stuRows = `<w:tr>` +
+        mkCell(4309, buildFmParaXml(buildFmRunXml("ឈ្មោះ", THESIS_KHMER_HEAD, 24, "000000"), "center", { before: 0, after: 40, line: 240, lineRule: "auto" })) +
+        mkCell(4309, buildFmParaXml(buildFmRunXml("ហត្ថលេខា", THESIS_KHMER_HEAD, 24, "000000"), "center", { before: 0, after: 40, line: 240, lineRule: "auto" })) +
+        `</w:tr>`;
+      for (let i = 0; i < khN.length; i++) {
+        stuRows += `<w:tr>` +
+          mkCell(4309, buildFmParaXml(buildFmRunXml(khN[i] + ". និស្សិត .......................................", THESIS_KHMER_BODY, 22, "000000"), "left", { before: 0, after: 20, line: 240, lineRule: "auto" })) +
+          mkCell(4309, buildFmParaXml(buildFmRunXml(".......................................", THESIS_KHMER_BODY, 22, "000000"), "center", { before: 0, after: 20, line: 240, lineRule: "auto" })) +
+          `</w:tr>`;
+      }
+      xml += `<w:tbl><w:tblPr><w:tblW w:w="8618" w:type="dxa"/><w:jc w:val="center"/>${noBorders}${cellMar}</w:tblPr><w:tblGrid><w:gridCol w:w="4309"/><w:gridCol w:w="4309"/></w:tblGrid>${stuRows}</w:tbl>`;
+      xml += buildFmParaXml(buildFmRunXml("សាស្ត្រាចារ្យណែនាំសារណា", THESIS_KHMER_HEAD, 24, "000000"), "center", { before: 120, after: 20, line: 240, lineRule: "auto" });
+      xml += buildFmParaXml(buildFmRunXml("ហត្ថលេខា", THESIS_KHMER_HEAD, 22, "000000"), "center", { before: 0, after: 640, line: 240, lineRule: "auto" });
+      xml += buildFmParaXml(buildFmRunXml("ឈ្មោះសាស្ត្រាចារ្យ", THESIS_KHMER_HEAD, 22, "000000"), "center", { before: 0, after: 0, line: 240, lineRule: "auto" });
+      return xml;
+    }
+
+    if (fmIdx === 2) {
+      // Page iii: សេចក្តីថ្លែងអំណរគុណ (2-col 8 students + Official WU leadership)
+      let xml = "";
+      let memRows = "";
+      const leftN = ["១", "២", "៣", "៤"];
+      const rightN = ["៥", "៦", "៧", "៨"];
+      for (let i = 0; i < 4; i++) {
+        memRows += `<w:tr>` +
+          mkCell(4309, buildFmParaXml(buildFmRunXml(leftN[i] + ". និស្សិត .................................", THESIS_KHMER_BODY, 22, "000000"), "left", { before: 0, after: 0, line: 240, lineRule: "auto" })) +
+          mkCell(4309, buildFmParaXml(buildFmRunXml(rightN[i] + ". និស្សិត .................................", THESIS_KHMER_BODY, 22, "000000"), "left", { before: 0, after: 0, line: 240, lineRule: "auto" })) +
+          `</w:tr>`;
+      }
+      xml += `<w:tbl><w:tblPr><w:tblW w:w="8618" w:type="dxa"/><w:jc w:val="center"/>${noBorders}${cellMar}</w:tblPr><w:tblGrid><w:gridCol w:w="4309"/><w:gridCol w:w="4309"/></w:tblGrid>${memRows}</w:tbl>`;
+      xml += buildFmParaXml(buildFmRunXml("សូមគោរពប្រណិបត្តិដោយសេចក្តីកត្តញ្ញូធម៌ចំពោះ", THESIS_KHMER_HEAD, 28, "000000"), "center", { before: 60, after: 60, line: 240, lineRule: "auto" });
+      xml += buildFmParaXml(
+        buildFmRunXml("លោកអ្នកមានគុណទាំងទ្វេ និងអាណាព្យាបាល ដែលបានផ្តល់កំណើត ចិញ្ចឹមបីបាច់ថែរក្សា អប់រំទូន្មានប្រៀនប្រដៅ និងផ្តល់ការគាំទ្រទាំងស្មារតី និងសម្ភារៈដល់កូនរហូតបញ្ចប់ការសិក្សាថ្នាក់បរិញ្ញាបត្រដោយជោគជ័យ។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 20, line: 240, lineRule: "auto" }
+      );
+      xml += buildFmParaXml(
+        buildFmRunXml("សូមគោរពថ្លែងអំណរគុណដ៏ជ្រាលជ្រៅបំផុតចំពោះ ", THESIS_KHMER_BODY, 22, "000000", true) +
+        buildFmRunXml("ឯកឧត្តមឧកញ៉ា តែ ឡូរិន", THESIS_KHMER_HEAD, 22, "000000") +
+        buildFmRunXml(" ប្រធានក្រុមប្រឹក្សាភិបាល និង ", THESIS_KHMER_BODY, 22, "000000", true) +
+        buildFmRunXml("លោកបណ្ឌិត តៀង រតនា", THESIS_KHMER_HEAD, 22, "000000") +
+        buildFmRunXml(" សាកលវិទ្យាធិការ នៃសាកលវិទ្យាល័យវេស្ទើន ព្រមទាំង ", THESIS_KHMER_BODY, 22, "000000", true) +
+        buildFmRunXml("លោកបណ្ឌិត ហុក ថាវុធ", THESIS_KHMER_HEAD, 22, "000000") +
+        buildFmRunXml(" នាយកសាខាសាកលវិទ្យាល័យវេស្ទើន ខេត្តកំពង់ចាម ដែលបានបង្កើតកម្មវិធីសិក្សាប្រកបដោយគុណភាព និងបង្កលក្ខណៈងាយស្រួលគ្រប់បែបយ៉ាងដល់និស្សិត។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 20, line: 240, lineRule: "auto" }
+      );
+      xml += buildFmParaXml(
+        buildFmRunXml("សូមថ្លែងអំណរគុណយ៉ាងជ្រាលជ្រៅចំពោះសាស្ត្រាចារ្យណែនាំ និងសាស្ត្រាចារ្យទាំងអស់នៃសាកលវិទ្យាល័យវេស្ទើន សាខាខេត្តកំពង់ចាម ដែលបានបង្ហាត់បង្ហាញ ណែនាំ និងផ្តល់ចំណេះដឹងដ៏មានតម្លៃដល់ក្រុមស្រាវជ្រាវ។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 20, line: 240, lineRule: "auto" }
+      );
+      xml += buildFmParaXml(
+        buildFmRunXml("ជាទីបញ្ចប់ ក្រុមខ្ញុំបាទ/នាងខ្ញុំ សូមគោរពជូនពរសិរីសួស្តីជ័យមង្គល វិបុលសុខមហាប្រសើរ និងពុទ្ធពរទាំងបួនប្រការគឺ អាយុ វណ្ណៈ សុខៈ ពលៈ កុំបីឃ្លៀងឃ្លាតឡើយ។", THESIS_KHMER_BODY, 22, "000000", true),
+        "both", { firstLine: 567, before: 0, after: 0, line: 240, lineRule: "auto" }
+      );
+      return xml;
+    }
+
+    if (fmIdx === 3) {
+      // Page iv: មូលសង្ខេប
+      return buildFmParaXml(buildFmRunXml("ក្រុមសារណាត្រូវសរសេរយ៉ាងតិចឱ្យបាន ១ ទំព័រ។", THESIS_KHMER_BODY, 22, "000000", true), "both", { firstLine: 567, before: 0, after: 0, line: 240, lineRule: "auto" });
+    }
+
+    if (fmIdx === 4) {
+      // Page v: មាតិកាតារាង និងរូបភាព
+      return buildFmParaXml(buildFmRunXml("- តារាង", THESIS_KHMER_BODY, 24, "000000"), "left", { before: 0, after: 40, line: 240, lineRule: "auto" }) +
+        buildFmParaXml(buildFmRunXml("តារាងទី ១-១៖ ........................................................................................ ១", THESIS_KHMER_BODY, 22, "000000"), "left", { firstLine: 360, before: 0, after: 120, line: 240, lineRule: "auto" }) +
+        buildFmParaXml(buildFmRunXml("- រូបភាព", THESIS_KHMER_BODY, 24, "000000"), "left", { before: 40, after: 40, line: 240, lineRule: "auto" }) +
+        buildFmParaXml(buildFmRunXml("រូបភាពទី ១-១៖ ...................................................................................... ២", THESIS_KHMER_BODY, 22, "000000"), "left", { firstLine: 360, before: 0, after: 0, line: 240, lineRule: "auto" });
+    }
+
+    if (fmIdx === 5) {
+      // Page vi: បញ្ជីអក្សរកាត់
+      return buildFmParaXml(buildFmRunXml("WU : Western University (សាកលវិទ្យាល័យវេស្ទើន)", THESIS_KHMER_BODY, 22, "000000"), "left", { before: 0, after: 0, line: 240, lineRule: "auto" });
+    }
+    return "";
+  }
+
+  function insertOfficialFrontMatterBody(doc, body, fmIdx, refNode, preservedSet, isWestern) {
+    const xml = isWestern ? buildOfficialWuFrontMatterBodyXml(fmIdx) : buildOfficialFrontMatterBodyXml(fmIdx);
     if (!xml) return;
     const nodes = parseWFragmentToNodes(doc, xml);
     for (const n of nodes) {
@@ -2758,16 +3019,21 @@
   }
 
   function formatThesisInOoxml(oxml, opts) {
+    const rawOpts = opts || {};
+    const isWestern = String(rawOpts.universityPreset || "ume").toLowerCase() === "western";
     const o = Object.assign({
-      topLeft: "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច",
-      topRight: "(ប្រធានបទ)",
-      bottomLeft: "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
-      bottomRight: "ឯកទេស..........",
+      universityPreset: isWestern ? "western" : "ume",
+      topLeft: isWestern ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច",
+      topRight: isWestern ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)",
+      bottomLeft: isWestern ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
+      bottomRight: isWestern ? "ទំព័រ" : "ឯកទេស..........",
       pageNumMode: "khmer",
       applyPaperAndMargins: true,
       applyTypography: true,
       applyStructureAndToc: true
-    }, opts || {});
+    }, rawOpts);
+    const activeFrontTitles = isWestern ? WU_FRONT_TITLES : THESIS_FRONT_TITLES;
+    const activeTocFmIdx = activeFrontTitles.length - 1;
 
     const { doc, body } = parsePackage(oxml);
     if (!body) return { oxml, stats: { sections: 1, chapters: 0, headings: 0, bodyParas: 0, refs: 0, footnotes: 0, tocEntries: 0 } };
@@ -2915,24 +3181,48 @@
         ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា", THESIS_KHMER_HEAD, 32, "center", { before: 300, after: 160 }));
         ins(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }));
         ins(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }));
-        ins(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }));
-        // Section 2: 8 Official Front Matter pages (i..viii)
-        for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
-          ins(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, i <= 3 ? 28 : 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }));
-          if (i < THESIS_TOC_FM_IDX) {
-            insertOfficialFrontMatterBody(doc, body, i, bodySectPr, preservedFmNodes);
+        ins(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true, isWestern }));
+        // Section 2: Official Front Matter pages (UME 8 pages or WU 7 titles i..viii)
+        for (let i = 0; i < activeFrontTitles.length; i++) {
+          ins(makeThesisParagraphEl(doc, activeFrontTitles[i], THESIS_KHMER_HEAD, (isWestern || i <= 3) ? 28 : 26, "center", { before: isWestern ? 0 : 80, after: isWestern ? 0 : 160, pageBreakBefore: i > 0 }));
+          if (i < activeTocFmIdx) {
+            insertOfficialFrontMatterBody(doc, body, i, bodySectPr, preservedFmNodes, isWestern);
           } else {
-            ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }));
+            ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true, isWestern }));
           }
         }
-        // Section 3: Sample Chapter 1 + References
-        ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
-        ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
-        ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
-        ins(makeThesisParagraphEl(doc, "១.១.១ ចំណោទបញ្ហា", THESIS_KHMER_HEAD, 22, "left", { before: 80, after: 60 }));
-        ins(makeThesisParagraphEl(doc, "របាយការណ៍សិក្សាស្រាវជ្រាវនេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារសារណាបញ្ចប់ការសិក្សារបស់សាកលវិទ្យាល័យ ដោយកំណត់ទំហំក្រដាស A4 និងគម្លាតសងខាងត្រឹមត្រូវ។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
-        ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
-        ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
+        // Section 3: Sample Main Chapters + References
+        if (isWestern) {
+          const wuChapters = [
+            ["ជំពូក ១", "សេចក្តីផ្តើម", ["១-១ លំនាំបញ្ហា", "១-២ ចំណោទបញ្ហា", "១-៣ គោលបំណងនៃការស្រាវជ្រាវ", "១-៤ ដែនកំណត់នៃការស្រាវជ្រាវ", "១-៥ វិធីសាស្ត្រនៃការស្រាវជ្រាវ"]],
+            ["ជំពូក ២", "រំលឹកទ្រឹស្តី", ["២-១ ទ្រឹស្តីពាក់ព័ន្ធនឹងប្រធានបទ", "២-២ ក្របខ័ណ្ឌគំនិតនៃការស្រាវជ្រាវ"]],
+            ["ជំពូក ៣", "ប្រវត្តិសង្ខេប និងស្ថានភាពទូទៅនៃស្ថាប័ន", ["៣-១ ប្រវត្តិសង្ខេបនៃស្ថាប័ន", "៣-២ រចនាសម្ព័ន្ធគ្រប់គ្រង"]],
+            ["ជំពូក ៤", "លទ្ធផលនៃការស្រាវជ្រាវ", ["៤-១ ការវិភាគទិន្នន័យ", "៤-២ លទ្ធផលសំខាន់ៗ"]],
+            ["ជំពូក ៥", "ការពិភាក្សា", ["៥-១ ការពិភាក្សាលើលទ្ធផល"]],
+            ["ជំពូក ៦", "សេចក្តីសន្និដ្ឋាន និងអនុសាសន៍", ["៦-១ សេចក្តីសន្និដ្ឋាន", "៦-២ អនុសាសន៍"]]
+          ];
+          for (let c = 0; c < wuChapters.length; c++) {
+            ins(makeThesisParagraphEl(doc, wuChapters[c][0], THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: c > 0 }));
+            ins(makeThesisParagraphEl(doc, wuChapters[c][1], THESIS_KHMER_HEAD, 26, "center", { before: 0, after: 0 }));
+            for (let s = 0; s < wuChapters[c][2].length; s++) {
+              ins(makeThesisParagraphEl(doc, wuChapters[c][2][s], THESIS_KHMER_HEAD, 22, "left", { before: 0, after: 0 }));
+            }
+            if (c === 0) {
+              ins(makeThesisParagraphEl(doc, "របាយការណ៍សារណានេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារផ្លូវការរបស់សាកលវិទ្យាល័យវេស្ទើន (Western University) ក្រដាស A4 និងគម្លាត លើ 2.5cm ក្រោម 2.5cm ឆ្វេង 3.3cm ស្តាំ 2.5cm។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567, before: 0, after: 0 }));
+            }
+          }
+          ins(makeThesisParagraphEl(doc, "គន្ថនិទ្ទេស", THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: true }));
+          ins(makeThesisParagraphEl(doc, "សាកលវិទ្យាល័យវេស្ទើន សាខាខេត្តកំពង់ចាម (២០២៤)។ សៀវភៅណែនាំទម្រង់សារណាបញ្ចប់ការសិក្សា។ កំពង់ចាម៖ Western University។", THESIS_KHMER_BODY, 22, "both", { leftIndent: 720, hanging: 720, before: 0, after: 0 }));
+          ins(makeThesisParagraphEl(doc, "ឧបសម្ព័ន្ធ", THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: true }));
+        } else {
+          ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
+          ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
+          ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
+          ins(makeThesisParagraphEl(doc, "១.១.១ ចំណោទបញ្ហា", THESIS_KHMER_HEAD, 22, "left", { before: 80, after: 60 }));
+          ins(makeThesisParagraphEl(doc, "របាយការណ៍សិក្សាស្រាវជ្រាវនេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារសារណាបញ្ចប់ការសិក្សារបស់សាកលវិទ្យាល័យ ដោយកំណត់ទំហំក្រដាស A4 និងគម្លាតសងខាងត្រឹមត្រូវ។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
+          ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
+          ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
+        }
       } else if (allText.length < 5 && hasCoverShapes) {
         // Document has ONLY Coverbook Page 1 (and/or Page 2 in its own Section 2)!
         // NEVER collapse the section break between Cover 1 & Cover 2 — only ensure 1 section break AFTER the last cover node!
@@ -2954,28 +3244,52 @@
           }
         }
         if (!hasBreakAfterLastCov) {
-          ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }));
+          ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, isWestern }));
         }
-        for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
-          ins(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, i <= 3 ? 28 : 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }));
-          if (i < THESIS_TOC_FM_IDX) {
-            insertOfficialFrontMatterBody(doc, body, i, bodySectPr, preservedFmNodes);
+        for (let i = 0; i < activeFrontTitles.length; i++) {
+          ins(makeThesisParagraphEl(doc, activeFrontTitles[i], THESIS_KHMER_HEAD, (isWestern || i <= 3) ? 28 : 26, "center", { before: isWestern ? 0 : 80, after: isWestern ? 0 : 160, pageBreakBefore: i > 0 }));
+          if (i < activeTocFmIdx) {
+            insertOfficialFrontMatterBody(doc, body, i, bodySectPr, preservedFmNodes, isWestern);
           } else {
-            ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }));
+            ins(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true, isWestern }));
           }
         }
-        ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
-        ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
-        ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
-        ins(makeThesisParagraphEl(doc, "១.១.១ ចំណោទបញ្ហា", THESIS_KHMER_HEAD, 22, "left", { before: 80, after: 60 }));
-        ins(makeThesisParagraphEl(doc, "របាយការណ៍សិក្សាស្រាវជ្រាវនេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារសារណាបញ្ចប់ការសិក្សារបស់សាកលវិទ្យាល័យ ដោយកំណត់ទំហំក្រដាស A4 និងគម្លាតសងខាងត្រឹមត្រូវ។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
-        ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
-        ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
+        if (isWestern) {
+          const wuChapters = [
+            ["ជំពូក ១", "សេចក្តីផ្តើម", ["១-១ លំនាំបញ្ហា", "១-២ ចំណោទបញ្ហា", "១-៣ គោលបំណងនៃការស្រាវជ្រាវ", "១-៤ ដែនកំណត់នៃការស្រាវជ្រាវ", "១-៥ វិធីសាស្ត្រនៃការស្រាវជ្រាវ"]],
+            ["ជំពូក ២", "រំលឹកទ្រឹស្តី", ["២-១ ទ្រឹស្តីពាក់ព័ន្ធនឹងប្រធានបទ", "២-២ ក្របខ័ណ្ឌគំនិតនៃការស្រាវជ្រាវ"]],
+            ["ជំពូក ៣", "ប្រវត្តិសង្ខេប និងស្ថានភាពទូទៅនៃស្ថាប័ន", ["៣-១ ប្រវត្តិសង្ខេបនៃស្ថាប័ន", "៣-២ រចនាសម្ព័ន្ធគ្រប់គ្រង"]],
+            ["ជំពូក ៤", "លទ្ធផលនៃការស្រាវជ្រាវ", ["៤-១ ការវិភាគទិន្នន័យ", "៤-២ លទ្ធផលសំខាន់ៗ"]],
+            ["ជំពូក ៥", "ការពិភាក្សា", ["៥-១ ការពិភាក្សាលើលទ្ធផល"]],
+            ["ជំពូក ៦", "សេចក្តីសន្និដ្ឋាន និងអនុសាសន៍", ["៦-១ សេចក្តីសន្និដ្ឋាន", "៦-២ អនុសាសន៍"]]
+          ];
+          for (let c = 0; c < wuChapters.length; c++) {
+            ins(makeThesisParagraphEl(doc, wuChapters[c][0], THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: c > 0 }));
+            ins(makeThesisParagraphEl(doc, wuChapters[c][1], THESIS_KHMER_HEAD, 26, "center", { before: 0, after: 0 }));
+            for (let s = 0; s < wuChapters[c][2].length; s++) {
+              ins(makeThesisParagraphEl(doc, wuChapters[c][2][s], THESIS_KHMER_HEAD, 22, "left", { before: 0, after: 0 }));
+            }
+            if (c === 0) {
+              ins(makeThesisParagraphEl(doc, "របាយការណ៍សារណានេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារផ្លូវការរបស់សាកលវិទ្យាល័យវេស្ទើន (Western University) ក្រដាស A4 និងគម្លាត លើ 2.5cm ក្រោម 2.5cm ឆ្វេង 3.3cm ស្តាំ 2.5cm។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567, before: 0, after: 0 }));
+            }
+          }
+          ins(makeThesisParagraphEl(doc, "គន្ថនិទ្ទេស", THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: true }));
+          ins(makeThesisParagraphEl(doc, "សាកលវិទ្យាល័យវេស្ទើន សាខាខេត្តកំពង់ចាម (២០២៤)។ សៀវភៅណែនាំទម្រង់សារណាបញ្ចប់ការសិក្សា។ កំពង់ចាម៖ Western University។", THESIS_KHMER_BODY, 22, "both", { leftIndent: 720, hanging: 720, before: 0, after: 0 }));
+          ins(makeThesisParagraphEl(doc, "ឧបសម្ព័ន្ធ", THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 0, pageBreakBefore: true }));
+        } else {
+          ins(makeThesisParagraphEl(doc, "ជំពូកទី១", THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 80 }));
+          ins(makeThesisParagraphEl(doc, "សេចក្តីផ្តើម", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160 }));
+          ins(makeThesisParagraphEl(doc, "១.១ បុព្វហេតុនៃការស្រាវជ្រាវ", THESIS_KHMER_HEAD, 24, "left", { before: 120, after: 80 }));
+          ins(makeThesisParagraphEl(doc, "១.១.១ ចំណោទបញ្ហា", THESIS_KHMER_HEAD, 22, "left", { before: 80, after: 60 }));
+          ins(makeThesisParagraphEl(doc, "របាយការណ៍សិក្សាស្រាវជ្រាវនេះត្រូវបានរៀបចំឡើងតាមស្តង់ដារសារណាបញ្ចប់ការសិក្សារបស់សាកលវិទ្យាល័យ ដោយកំណត់ទំហំក្រដាស A4 និងគម្លាតសងខាងត្រឹមត្រូវ។", THESIS_KHMER_BODY, 22, "both", { firstLine: 567 }));
+          ins(makeThesisParagraphEl(doc, "ឯកសារយោង", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true }));
+          ins(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច ឆ្នាំសិក្សា ២០២៥-២០២៦។", THESIS_KHMER_BODY, 20, "both", { leftIndent: 720, hanging: 720 }));
+        }
       } else {
         // Existing document: check for Cover nodes, Front Matter & first Chapter
         const paras = directParas();
-        const foundFm = new Array(THESIS_FRONT_TITLES.length).fill(false);
-        const foundFmEl = new Array(THESIS_FRONT_TITLES.length).fill(null);
+        const foundFm = new Array(activeFrontTitles.length).fill(false);
+        const foundFmEl = new Array(activeFrontTitles.length).fill(null);
         let firstFmEl = null;
         let tocEl = null;
         let firstChEl = null;
@@ -2991,7 +3305,7 @@
           if (nodeHasCover(p)) continue;
           const txt = getParaText(p);
           if (!txt) continue;
-          const info = classifyThesisMajor(txt);
+          const info = classifyThesisMajor(txt, isWestern);
           if (info.fmIdx >= 0) {
             foundFm[info.fmIdx] = true;
             if (!foundFmEl[info.fmIdx]) foundFmEl[info.fmIdx] = p;
@@ -3004,7 +3318,7 @@
 
         const anyFm = foundFm.some(Boolean);
         if (!anyFm) {
-          // Insert Cover (if no cover shapes) + 8 Official Front Matter pages + Section Break AFTER Cover and BEFORE existing content!
+          // Insert Cover (if no cover shapes) + Official Front Matter pages + Section Break AFTER Cover and BEFORE existing content!
           let insertRef = null;
           if (lastCoverNode) {
             let coverBreakNode = null;
@@ -3019,7 +3333,7 @@
             if (coverBreakNode) {
               insertRef = coverBreakNode.nextSibling || bodySectPr;
             } else {
-              const newCovBreak = makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true });
+              const newCovBreak = makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, isWestern });
               body.insertBefore(newCovBreak, lastCoverNode.nextSibling || bodySectPr);
               insertRef = newCovBreak.nextSibling || bodySectPr;
             }
@@ -3029,15 +3343,15 @@
             body.insertBefore(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា", THESIS_KHMER_HEAD, 32, "center", { before: 300, after: 160 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), insertRef);
             body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), insertRef);
-            body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), insertRef);
+            body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true, isWestern }), insertRef);
           }
-          for (let i = 0; i < THESIS_FRONT_TITLES.length; i++) {
-            body.insertBefore(makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, i <= 3 ? 28 : 26, "center", { before: 80, after: 160, pageBreakBefore: i > 0 }), insertRef);
-            if (i < THESIS_TOC_FM_IDX) {
-              insertOfficialFrontMatterBody(doc, body, i, insertRef, preservedFmNodes);
+          for (let i = 0; i < activeFrontTitles.length; i++) {
+            body.insertBefore(makeThesisParagraphEl(doc, activeFrontTitles[i], THESIS_KHMER_HEAD, (isWestern || i <= 3) ? 28 : 26, "center", { before: isWestern ? 0 : 80, after: isWestern ? 0 : 160, pageBreakBefore: i > 0 }), insertRef);
+            if (i < activeTocFmIdx) {
+              insertOfficialFrontMatterBody(doc, body, i, insertRef, preservedFmNodes, isWestern);
             }
           }
-          body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }), insertRef);
+          body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true, isWestern }), insertRef);
         } else {
           // Collapse any duplicate/empty section breaks AFTER lastCoverNode and BEFORE firstFmEl (NEVER touch break between Cover 1 & Cover 2!)
           const preFmBreaks = [];
@@ -3065,9 +3379,9 @@
               body.insertBefore(makeThesisParagraphEl(doc, "សារណាបញ្ចប់ការសិក្សា", THESIS_KHMER_HEAD, 32, "center", { before: 300, after: 160 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.topRight, THESIS_KHMER_HEAD, 28, "center", { before: 120, after: 600 }), firstFmEl);
               body.insertBefore(makeThesisParagraphEl(doc, o.bottomLeft, THESIS_KHMER_BODY, 24, "center", { before: 200, after: 80 }), firstFmEl);
-              body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true }), firstFmEl);
+              body.insertBefore(makeThesisParagraphEl(doc, o.bottomRight, THESIS_KHMER_BODY, 24, "center", { before: 40, after: 40, sectBreak: true, isWestern }), firstFmEl);
             } else {
-              body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true }), firstFmEl);
+              body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, isWestern }), firstFmEl);
             }
           }
           // Ensure Section Break before firstChEl (separating Section 2 Front Matter from Section 3 Main Body)
@@ -3077,7 +3391,7 @@
             const chPos = pNow.indexOf(firstChEl);
             const hasBreakBetween = chPos > fmPos && pNow.slice(fmPos, chPos).some(paraHasSectPr);
             if (!hasBreakBetween && chPos > 0) {
-              body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true }), firstChEl);
+              body.insertBefore(makeThesisParagraphEl(doc, "", THESIS_KHMER_BODY, 22, "left", { sectBreak: true, sectFmt: "lowerRoman", sectStartOne: true, isWestern }), firstChEl);
             }
           }
           // Strip any stray duplicate section breaks INSIDE Front Matter (keep only the break right before firstChEl)
@@ -3101,27 +3415,28 @@
               }
             }
           }
-          // Ensure missing Front Matter titles (including មាតិកា) exist in Section 2, AND auto-populate empty/placeholder 4 official pages!
+          // Ensure missing Front Matter titles (including មាតិកា) exist in Section 2, AND auto-populate empty/placeholder official pages!
           if (!tocEl) {
             let sec2EndRef = firstChEl ? firstChEl.previousSibling : bodySectPr;
             if (!sec2EndRef || !paraHasSectPr(sec2EndRef)) sec2EndRef = firstChEl || bodySectPr;
-            tocEl = makeThesisParagraphEl(doc, "មាតិកា", THESIS_KHMER_HEAD, 26, "center", { before: 80, after: 160, pageBreakBefore: true });
+            tocEl = makeThesisParagraphEl(doc, "មាតិកា", THESIS_KHMER_HEAD, isWestern ? 28 : 26, "center", { before: isWestern ? 0 : 80, after: isWestern ? 0 : 160, pageBreakBefore: true });
             body.insertBefore(tocEl, sec2EndRef);
-            foundFm[THESIS_TOC_FM_IDX] = true;
-            foundFmEl[THESIS_TOC_FM_IDX] = tocEl;
+            foundFm[activeTocFmIdx] = true;
+            foundFmEl[activeTocFmIdx] = tocEl;
           }
-          for (let i = 0; i < THESIS_TOC_FM_IDX; i++) {
+          const popLimit = isWestern ? activeTocFmIdx - 1 : 3;
+          for (let i = 0; i < activeTocFmIdx; i++) {
             if (!foundFm[i]) {
               let nextExisting = tocEl;
-              for (let j = i + 1; j <= THESIS_TOC_FM_IDX; j++) {
+              for (let j = i + 1; j <= activeTocFmIdx; j++) {
                 if (foundFmEl[j]) { nextExisting = foundFmEl[j]; break; }
               }
-              const hdrEl = makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[i], THESIS_KHMER_HEAD, i <= 3 ? 28 : 26, "center", { before: 80, after: 160, pageBreakBefore: true });
+              const hdrEl = makeThesisParagraphEl(doc, activeFrontTitles[i], THESIS_KHMER_HEAD, (isWestern || i <= 3) ? 28 : 26, "center", { before: isWestern ? 0 : 80, after: isWestern ? 0 : 160, pageBreakBefore: true });
               body.insertBefore(hdrEl, nextExisting);
               foundFm[i] = true;
               foundFmEl[i] = hdrEl;
-              insertOfficialFrontMatterBody(doc, body, i, nextExisting, preservedFmNodes);
-            } else if (i <= 3 && foundFmEl[i]) {
+              insertOfficialFrontMatterBody(doc, body, i, nextExisting, preservedFmNodes, isWestern);
+            } else if (i <= popLimit && foundFmEl[i]) {
               const hdrNode = foundFmEl[i];
               let hasRealContent = false;
               const placeholdersToRemove = [];
@@ -3133,7 +3448,7 @@
                     if (paraHasSectPr(cur)) break;
                     const ct = getParaText(cur);
                     if (ct) {
-                      const ci = classifyThesisMajor(ct);
+                      const ci = classifyThesisMajor(ct, isWestern);
                       if (ci.isMajor || RX_THESIS_CH.test(ct)) break;
                       if (ct.indexOf("សូមបំពេញខ្លឹមសារ") === 0) {
                         placeholdersToRemove.push(cur);
@@ -3147,8 +3462,8 @@
                 cur = cur.nextSibling;
               }
               if (!hasRealContent) {
-                if (i === 1 && normThesisKey(getParaText(hdrNode)) === "សេចក្តីអំណះអំណាង") {
-                  const upgraded = makeThesisParagraphEl(doc, THESIS_FRONT_TITLES[1], THESIS_KHMER_HEAD, 28, "center", { before: 80, after: 160, pageBreakBefore: true });
+                if (!isWestern && i === 1 && normThesisKey(getParaText(hdrNode)) === "សេចក្តីអំណះអំណាង") {
+                  const upgraded = makeThesisParagraphEl(doc, activeFrontTitles[1], THESIS_KHMER_HEAD, 28, "center", { before: 80, after: 160, pageBreakBefore: true });
                   body.insertBefore(upgraded, hdrNode);
                   body.removeChild(hdrNode);
                   foundFmEl[i] = upgraded;
@@ -3156,7 +3471,7 @@
                 for (const rem of placeholdersToRemove) {
                   if (rem.parentNode) rem.parentNode.removeChild(rem);
                 }
-                insertOfficialFrontMatterBody(doc, body, i, foundFmEl[i].nextSibling || bodySectPr, preservedFmNodes);
+                insertOfficialFrontMatterBody(doc, body, i, foundFmEl[i].nextSibling || bodySectPr, preservedFmNodes, isWestern);
               }
             }
           }
@@ -3177,7 +3492,7 @@
         if (ch.localName === "p" && !nodeHasCover(ch)) {
           const wt = getParaText(ch);
           if (wt) {
-            const inf = classifyThesisMajor(wt);
+            const inf = classifyThesisMajor(wt, isWestern);
             if (inf.fmIdx >= 0) {
               if (frontSec === 0) frontSec = walkSec;
             } else if (RX_THESIS_CH.test(wt)) {
@@ -3199,7 +3514,7 @@
       }
     }
 
-    // 2. Apply Paper Size A4 & Margins (2.5 / 2.5 / 3.0 / 2.0 cm) + Page Number Formats
+    // 2. Apply Paper Size A4 & Margins (UME 2.5/2.5/3.0/2.0 cm | WU 2.5/2.5/3.3/2.5 cm) + Page Number Formats
     if (o.applyPaperAndMargins || o.applyStructureAndToc) {
       const bodyFmt = o.pageNumMode === "roman" ? "lowerRoman" : "decimal";
       for (let s = 0; s < allSectPrs.length; s++) {
@@ -3218,7 +3533,7 @@
           restart = false;
         }
         if (o.applyPaperAndMargins) {
-          applyA4MarginsToSectPr(doc, allSectPrs[s], fmt, restart);
+          applyA4MarginsToSectPr(doc, allSectPrs[s], fmt, restart, isWestern);
         } else if (fmt) {
           removeDirectChild(allSectPrs[s], W_NS, "pgNumType");
           const pgNum = doc.createElementNS(W_NS, "w:pgNumType");
@@ -3246,8 +3561,11 @@
       }
     }
 
-    // 3. Format Footnotes part & Styles part if present in package (Khmer OS Siemreap 9pt)
+    // 3. Format Footnotes part & Styles part if present in package (UME: 9pt Siemreap | WU: 8pt KH Siemreap / 9pt EN TNR)
     if (o.applyTypography) {
+      const fnKhHalf = isWestern ? 16 : 18;
+      const fnEnHalf = isWestern ? 18 : 18;
+      const fnEnFont = isWestern ? THESIS_EN_BODY : THESIS_KHMER_BODY;
       const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
       for (const part of parts) {
         const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
@@ -3258,7 +3576,7 @@
             if (fType === "separator" || fType === "continuationSeparator") continue;
             const fnPs = Array.from(fn.getElementsByTagNameNS(W_NS, "p"));
             for (const fp of fnPs) {
-              applyThesisRunFormat(doc, fp, THESIS_KHMER_BODY, 18, true); // 9pt
+              applyThesisRunFormat(doc, fp, THESIS_KHMER_BODY, fnKhHalf, true, fnEnFont, fnEnHalf);
               stats.footnotes++;
             }
           }
@@ -3276,12 +3594,14 @@
               spPr.appendChild(zInd);
               if (stId === "Normal") {
                 removeDirectChild(spPr, W_NS, "spacing");
+                removeDirectChild(spPr, W_NS, "contextualSpacing");
                 const zSp = doc.createElementNS(W_NS, "w:spacing");
                 zSp.setAttributeNS(W_NS, "w:before", "0");
-                zSp.setAttributeNS(W_NS, "w:after", "40");
-                zSp.setAttributeNS(W_NS, "w:line", "360");
-                zSp.setAttributeNS(W_NS, "w:lineRule", "exact");
+                zSp.setAttributeNS(W_NS, "w:after", isWestern ? "0" : "40");
+                zSp.setAttributeNS(W_NS, "w:line", isWestern ? "240" : "360");
+                zSp.setAttributeNS(W_NS, "w:lineRule", isWestern ? "auto" : "exact");
                 spPr.appendChild(zSp);
+                if (isWestern) spPr.appendChild(doc.createElementNS(W_NS, "w:contextualSpacing"));
               }
             } else if (stId === "FootnoteText") {
               const srPr = ensureChild(doc, st, W_NS, "rPr", false);
@@ -3289,13 +3609,13 @@
               removeDirectChild(srPr, W_NS, "sz");
               removeDirectChild(srPr, W_NS, "szCs");
               const rf = doc.createElementNS(W_NS, "w:rFonts");
-              rf.setAttributeNS(W_NS, "w:ascii", THESIS_KHMER_BODY);
-              rf.setAttributeNS(W_NS, "w:hAnsi", THESIS_KHMER_BODY);
+              rf.setAttributeNS(W_NS, "w:ascii", fnEnFont);
+              rf.setAttributeNS(W_NS, "w:hAnsi", fnEnFont);
               rf.setAttributeNS(W_NS, "w:cs", THESIS_KHMER_BODY);
               rf.setAttributeNS(W_NS, "w:eastAsia", THESIS_KHMER_BODY);
               srPr.insertBefore(rf, srPr.firstChild);
-              const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", "18");
-              const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", "18");
+              const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", String(fnEnHalf));
+              const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", String(fnKhHalf));
               srPr.appendChild(sz); srPr.appendChild(szCs);
             }
           }
@@ -3376,22 +3696,22 @@
       const isMainSec = thisSec >= mainMinSec;
       const isFrontSec = frontSec > 0 && thisSec === frontSec;
 
-      // Preserve pre-styled official Front Matter template paragraphs (dotted lines, centered subheading, Muol Light inline names)
-      if (preservedFmNodes.has(p) || (isFrontSec && (/^\.{20,}$/.test(txt) || txt.indexOf("សូមគោរពប្រណិបត្តិដោយសេចក្តីកត្តញ្ញូធម៌") !== -1 || txt.indexOf("ទុន ភក្តី") !== -1 || txt.indexOf("មួន វាសនា") !== -1 || txt.indexOf("ខ្ញុំបាទ/នាងខ្ញុំឈ្មោះ") === 0 || txt.indexOf("ចំពោះសាស្ត្រាចារ្យ") !== -1))) {
+      // Preserve pre-styled official Front Matter template paragraphs (UME & WU)
+      if (preservedFmNodes.has(p) || (isFrontSec && (/^\.{20,}$/.test(txt) || txt.indexOf("សូមគោរពប្រណិបត្តិដោយសេចក្តីកត្តញ្ញូធម៌") !== -1 || txt.indexOf("ទុន ភក្តី") !== -1 || txt.indexOf("មួន វាសនា") !== -1 || txt.indexOf("តែ ឡូរិន") !== -1 || txt.indexOf("តៀង រតនា") !== -1 || txt.indexOf("ហុក ថាវុធ") !== -1 || txt.indexOf("ក្រុមស្រាវជ្រាវ") !== -1 || txt.indexOf("ខ្ញុំបាទ/នាងខ្ញុំឈ្មោះ") === 0 || txt.indexOf("ចំពោះសាស្ត្រាចារ្យ") !== -1))) {
         if (endsSection) curSec++;
         continue;
       }
 
-      // 4a. Chapter label: ជំពូកទី១
+      // 4a. Chapter label: ជំពូកទី១ / ជំពូក ១
       const mCh = txt.match(RX_THESIS_CH);
       if (mCh && txt.length <= 130) {
         inReferences = false;
         const rest = (mCh[2] || "").trim();
         if (o.applyTypography) {
-          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 28, true); // 14pt Muol Light
+          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 28, true, null, null, isWestern); // 14pt Muol Light (no underline for WU)
           applyThesisPPr(doc, p, {
             jc: "center", before: 120, after: 80, keepNext: true,
-            pageBreakBefore: seenFirstCh, outlineLvl: 0
+            pageBreakBefore: seenFirstCh, outlineLvl: 0, isWestern
           });
         }
         if (seenFirstCh) { estBodyPage++; bodyCharsOnPage = 0; }
@@ -3410,19 +3730,19 @@
           }
           const bmName = "_VthBm_" + bmCounter;
           addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-          tocEntries.push({ title: label, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode), skipNextTitle: !rest });
+          tocEntries.push({ title: label, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode), skipNextTitle: !rest, wuChapterOnly: isWestern });
         }
         if (endsSection) curSec++;
         continue;
       }
 
-      // 4b. Major Title or Chapter Title right after ជំពូកទីX (13pt Muol Light)
+      // 4b. Major Title or Chapter Title right after ជំពូក (13pt Muol Light; 14pt for WU/UME official front-matter titles)
       const pStyle = getParaStyleVal(p);
       const cues = getParaHeadingCues(p);
       const isBullet = RX_THESIS_BULLET.test(txt);
       const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
       const endsKhPeriod = txt.endsWith("។");
-      const maj = classifyThesisMajor(txt);
+      const maj = classifyThesisMajor(txt, isWestern);
       const isFollowTitle = expectChTitle && !isBullet && txt.length <= 120 && !endsKhPeriod && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt);
       const isHeading1Style = !isBullet && (pStyle === "heading1" || pStyle === "heading 1" || pStyle === "title" || cues.outlineLvl === 0) && txt.length <= 130;
       if (maj.isMajor || isFollowTitle || isHeading1Style) {
@@ -3432,8 +3752,10 @@
         else if (maj.isApp || maj.fmIdx >= 0) inReferences = false;
 
         if (o.applyTypography) {
-          const headHalfPt = (maj.fmIdx >= 0 && maj.fmIdx <= 3) ? 28 : 26; // 14pt Muol Light for 4 official UME front-matter titles, 13pt for others
-          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, headHalfPt, true);
+          const headHalfPt = isWestern
+            ? ((maj.fmIdx >= 0 || maj.isRef || maj.isApp) ? 28 : 26)
+            : ((maj.fmIdx >= 0 && maj.fmIdx <= 3) ? 28 : 26);
+          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, headHalfPt, true, null, null, isWestern);
           let pb = false;
           if (maj.fmIdx >= 0 && isFrontSec) {
             pb = seenFirstFm;
@@ -3445,7 +3767,7 @@
           }
           applyThesisPPr(doc, p, {
             jc: "center", before: 80, after: 160, keepNext: true,
-            pageBreakBefore: pb, outlineLvl: maj.isToc ? 9 : 0
+            pageBreakBefore: pb, outlineLvl: maj.isToc ? 9 : 0, isWestern
           });
         }
         stats.headings++;
@@ -3475,14 +3797,14 @@
 
       expectChTitle = false;
 
-      // 4c. Sub-sub-heading: ១.១.១ ... | ក. ខ. គ. (styled) | Heading3/Heading4 (11pt Muol Light)
+      // 4c. Sub-sub-heading: ១.១.១ / ១-១-១ ... | ក. ខ. គ. (styled) | Heading3/Heading4 (11pt Muol Light)
       const isH3Style = !isBullet && (pStyle === "heading3" || pStyle === "heading 3" || pStyle === "heading4" || pStyle === "heading 4" || cues.outlineLvl === 2 || cues.outlineLvl === 3);
       const isKhmerAlphaSub = !inReferences && !isBullet && !endsKhPeriod && txt.length <= 100 && RX_THESIS_KHMER_ALPHA.test(txt) && (cues.isMuol || cues.allBold || cues.maxHalfPt >= 22);
       if (txt.length <= 130 && (RX_THESIS_SUBSUB.test(txt) || isKhmerAlphaSub || isH3Style)) {
         inReferences = false;
         if (o.applyTypography) {
-          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true); // 11pt Muol Light
-          applyThesisPPr(doc, p, { jc: "left", before: 80, after: 60, keepNext: true, outlineLvl: 2 });
+          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true, null, null, isWestern); // 11pt Muol Light
+          applyThesisPPr(doc, p, { jc: "left", before: 80, after: 60, keepNext: true, outlineLvl: 2, isWestern });
         }
         stats.headings++;
         if (isMainSec) {
@@ -3494,7 +3816,7 @@
         continue;
       }
 
-      // 4d. Sub-heading: ១.១ ... | I. II. III. | ១. ២. ៣. (heading) | Styled Main Points (Muol Light / Bold heading) | Heading2 (12pt Muol Light)
+      // 4d. Sub-heading: ១.១ / ១-១ ... | I. II. III. | Heading2 (UME: 12pt Muol Light | WU: 11pt Muol Light No Underline)
       const isH2Style = !isBullet && (pStyle === "heading2" || pStyle === "heading 2" || cues.outlineLvl === 1);
       const isNum1Heading = !inReferences && !isBullet && !endsKhPeriod && txt.length <= 105 && RX_THESIS_NUM1.test(txt) && (cues.isMuol || cues.allBold || cues.maxHalfPt >= 24 || txt.length <= 75);
       const isStyledMainPoint = isMainSec && !inReferences && !isBullet && !isPlaceholder && !endsKhPeriod && txt.length >= 4 && txt.length <= 105 &&
@@ -3504,8 +3826,8 @@
       if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!endsKhPeriod && RX_THESIS_ROMAN_SUB.test(txt)) || isNum1Heading || isH2Style || isStyledMainPoint)) {
         inReferences = false;
         if (o.applyTypography) {
-          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 24, true); // 12pt Muol Light
-          applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, outlineLvl: 1 });
+          applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, isWestern ? 22 : 24, true, null, null, isWestern);
+          applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, outlineLvl: 1, isWestern });
         }
         stats.headings++;
         if (isMainSec) {
@@ -3517,22 +3839,22 @@
         continue;
       }
 
-      // 4e. References body (10pt Siemreap + hanging indent 1.27cm + crisp 18pt line spacing)
+      // 4e. References body (UME: 10pt Siemreap | WU: 11pt KH Siemreap / 12pt EN TNR)
       if (inReferences) {
         if (o.applyTypography) {
-          applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, 20, true); // 10pt
-          applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, leftIndent: 720, hanging: 720, outlineLvl: 9 });
+          applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, isWestern ? 22 : 20, true, isWestern ? THESIS_EN_BODY : null, isWestern ? 24 : null);
+          applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, leftIndent: 720, hanging: 720, outlineLvl: 9, isWestern });
         }
         stats.refs++;
         if (endsSection) curSec++;
         continue;
       }
 
-      // 4f. Body Content (11pt Siemreap + Smart Justify + Khmer segmentation + crisp 18pt Exact line spacing)
+      // 4f. Body Content (UME: 11pt Siemreap 18pt Exact | WU: 11pt KH Siemreap + 12pt EN TNR, Single 0pt, NoSpaceBetweenSameStyle)
       if (o.applyTypography) {
-        applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, 22, false); // 11pt
+        applyThesisRunFormat(doc, p, THESIS_KHMER_BODY, 22, false, isWestern ? THESIS_EN_BODY : null, isWestern ? 24 : null);
         const isList = RX_THESIS_LIST.test(txt);
-        applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, firstLine: isList ? 0 : 567, outlineLvl: 9 });
+        applyThesisPPr(doc, p, { jc: "both", before: 0, after: 40, firstLine: isList ? 0 : 567, outlineLvl: 9, isWestern });
         const tNodes = Array.from(p.getElementsByTagNameNS(W_NS, "t"));
         for (const tn of tNodes) {
           if (tn.textContent && containsKhmer(tn.textContent) && !isInsideMath(tn)) {
@@ -3552,10 +3874,11 @@
       if (endsSection) curSec++;
     }
 
-    // Format tables cleanly (10pt Khmer OS Siemreap, NoProof)
+    // Format non-front-matter tables cleanly (10pt Khmer OS Siemreap, NoProof)
     if (o.applyTypography) {
       const tbls = Array.from(body.getElementsByTagNameNS(W_NS, "tbl"));
       for (const tbl of tbls) {
+        if (preservedFmNodes.has(tbl)) continue;
         const tps = Array.from(tbl.getElementsByTagNameNS(W_NS, "p"));
         for (const tp of tps) applyThesisRunFormat(doc, tp, THESIS_KHMER_BODY, 20, false);
       }
@@ -3563,7 +3886,7 @@
 
     // 5. Insert Auto TOC SDT right after មាតិកា heading
     if (o.applyStructureAndToc && tocHeadingEl && tocEntries.length > 0) {
-      const tocXml = buildThesisTocSdtXml(tocEntries, o.pageNumMode, null);
+      const tocXml = buildThesisTocSdtXml(tocEntries, o.pageNumMode, null, isWestern);
       const tocDoc = new DOMParser().parseFromString(tocXml, "application/xml");
       const imported = doc.importNode(tocDoc.documentElement, true);
       if (tocHeadingEl.nextSibling) body.insertBefore(imported, tocHeadingEl.nextSibling);
@@ -3577,6 +3900,7 @@
       tocEntries,
       frontSec,
       mainMinSec,
+      universityPreset: isWestern ? "western" : "ume",
       hasLeadingA4Dummy: false,
       expectedSections: stats.sections
     };

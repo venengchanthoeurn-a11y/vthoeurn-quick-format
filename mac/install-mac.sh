@@ -32,7 +32,7 @@ if [ "${1:-}" = "--cloud" ]; then
 fi
 
 echo "============================================================"
-echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v35)"
+echo "  E.C.THOEURN-Q-FORMAT — MacBook Installer (v36)"
 echo "  ម៉ូដ Offline 100% + Auto-Sync ស្វ័យប្រវត្តិ (Word & PowerPoint)"
 echo "============================================================"
 echo ""
@@ -68,7 +68,7 @@ if [ "$MODE" = "offline" ]; then
     "icons.js" "lang.js" "chart_editor.js" "ooxml_tools.js" "math_omml.js"
     "visual_templates.js" "visual_catalog.js" "kbach_textures.js"
     "ume_logos.js" "khmer_templates.js" "auto_slide_mac.js" "ppt_mac.js"
-    "assets/icon-16.png" "assets/icon-32.png" "assets/icon-80.png"
+    "assets/icon-16.png" "assets/icon-32.png" "assets/icon-80.png" "assets/wu_logo.png"
     "officejs/office.js" "officejs/microsoftajax.js"
     "officejs/o15apptofilemappingtable.js"
     "officejs/word-mac-16.00.js" "officejs/powerpoint-mac-16.00.js"
@@ -109,7 +109,7 @@ if [ "$MODE" = "offline" ]; then
     if curl -fsSL --max-time 8 "$REMOTE_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
       :
     elif [ ! -f "$WWW_DIR/.sync_state.json" ]; then
-      printf '{"version":35,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
+      printf '{"version":36,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
     fi
 
     # 2b. Generate 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)
@@ -322,7 +322,7 @@ if [ "$INSTALLED_COUNT" -gt 0 ]; then
   echo "============================================================"
   if command -v osascript >/dev/null 2>&1; then
     if [ "$OFFLINE_READY" -eq 1 ]; then
-      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT (Mac Offline + Auto-Sync v35) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
+      osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT (Mac Offline + Auto-Sync v36) ជោគជ័យ!\n\n• ប្រើបាន 100% ទោះគ្មានអ៊ីនធឺណិត (Offline)\n• ពេលមានអ៊ីនធឺណិត Auto-Sync ស្វ័យប្រវត្តិ\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     else
       osascript -e 'display dialog "ដំឡើង E.C.THOEURN-Q-FORMAT ជោគជ័យ!\n\nសូមបើក Word ឬ PowerPoint ឡើងវិញ!" with title "E.C.THOEURN-Q-FORMAT" buttons {"OK"} default button 1' >/dev/null 2>&1 || true
     fi

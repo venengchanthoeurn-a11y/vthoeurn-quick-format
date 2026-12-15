@@ -12,9 +12,9 @@
   const DICT = {
     // Header & Tabs
     brandName: { kh: "អ.ច.ធឿន", en: "E.C.THOEURN" },
-    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v35)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v35)" },
+    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook (v36)", en: "E.C.THOEURN-Q-FORMAT • MacBook (v36)" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v35)", en: "Ready to use (v35)" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ (v36)", en: "Ready to use (v36)" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -30,7 +30,7 @@
     qTocAuto: { kh: "មាតិកាស្វ័យប្រវត្តិ", en: "Auto TOC / Agenda" },
     qFormatThesis: { kh: "Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)", en: "Format Thesis (Auto Academic)" },
     qAutoSlideGen: { kh: "បង្កើតស្លាយស្វ័យប្រវត្តិ (Auto Slide Design)", en: "Auto Slide Design (Text → Slides)" },
-    qCoverbook: { kh: "គម្រប Coverbook សាលា (76 ម៉ូដ)", en: "School Coverbooks (76 Templates)" },
+    qCoverbook: { kh: "គម្រប Coverbook សាលា (77 ម៉ូដ)", en: "School Coverbooks (77 Templates)" },
     qSlideThemes: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
     qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
     qFontSync: { kh: "ផ្គូផ្គង Font ខ្មែរ + EN", en: "Sync Khmer + EN Font" },
@@ -49,7 +49,7 @@
     subTbl: { kh: "តារាង", en: "Tables" },
     secKhmer: { kh: "Font ខ្មែរ + EN & ល្បឿនឯកសារ", en: "Khmer + EN Font & Performance" },
     secVisual: { kh: "រចនា & ក្រាហ្វិក (Visual Pro — 212)", en: "Visual Design Pro (212)" },
-    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (76 ម៉ូដ)", en: "School Coverbooks (76 Templates)" },
+    secCoverbooksOnly: { kh: "គម្រប Coverbook សាលា (77 ម៉ូដ)", en: "School Coverbooks (77 Templates)" },
     secSlideThemesOnly: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
 
     // Buttons

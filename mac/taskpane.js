@@ -1,8 +1,8 @@
-/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons, VthoeurnVisualCatalog, VthoeurnPptMac */
+﻿/* global Office, Word, VthoeurnOoxml, VthoeurnMath, VthoeurnIcons, VthoeurnVisualCatalog, VthoeurnPptMac */
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 35;
+  const CURRENT_MAC_VERSION = 36;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -109,7 +109,7 @@
       }
       if (tplHeading) {
         tplHeading.setAttribute("data-i18n", "secCoverbooksOnly");
-        tplHeading.textContent = t("គម្រប Coverbook សាលា (76 ម៉ូដ)", "School Coverbooks (76 Templates)");
+        tplHeading.textContent = t("គម្រប Coverbook សាលា (77 ម៉ូដ)", "School Coverbooks (77 Templates)");
       }
     } else {
       if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
@@ -591,13 +591,34 @@
         document.querySelectorAll(".th-pg-pill").forEach(p => p.classList.toggle("active", p === pill));
       });
     });
+    document.querySelectorAll(".th-uni-pill").forEach(pill => {
+      pill.addEventListener("click", () => {
+        const uni = pill.getAttribute("data-uni") || "ume";
+        const hiddenUni = document.getElementById("thUniPreset");
+        if (hiddenUni) hiddenUni.value = uni;
+        document.querySelectorAll(".th-uni-pill").forEach(p => p.classList.toggle("active", p === pill));
+        const isW = uni === "western";
+        const tl = document.getElementById("thTopLeft");
+        const tr = document.getElementById("thTopRight");
+        const bl = document.getElementById("thBotLeft");
+        const br = document.getElementById("thBotRight");
+        if (tl) tl.value = isW ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
+        if (tr) tr.value = isW ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)";
+        if (bl) bl.value = isW ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....";
+        if (br) br.value = isW ? "ទំព័រ" : "ឯកទេស..........";
+      });
+    });
     if (applyThesisBtn) {
       applyThesisBtn.addEventListener("click", async () => {
+        const uniVal = ((document.getElementById("thUniPreset") || {}).value || "ume");
+        const isW = uniVal === "western";
         const opts = {
-          topLeft: (document.getElementById("thTopLeft").value || "").trim() || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច",
-          topRight: (document.getElementById("thTopRight").value || "").trim() || "(ប្រធានបទ)",
-          bottomLeft: (document.getElementById("thBotLeft").value || "").trim() || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
-          bottomRight: (document.getElementById("thBotRight").value || "").trim() || "ឯកទេស..........",
+          universityPreset: uniVal,
+          insertWuCoverBook: isW,
+          topLeft: (document.getElementById("thTopLeft").value || "").trim() || (isW ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច"),
+          topRight: (document.getElementById("thTopRight").value || "").trim() || (isW ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)"),
+          bottomLeft: (document.getElementById("thBotLeft").value || "").trim() || (isW ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....."),
+          bottomRight: (document.getElementById("thBotRight").value || "").trim() || (isW ? "ទំព័រ" : "ឯកទេស.........."),
           pageNumMode: (document.getElementById("thPageMode").value || "khmer"),
           topLineSizePt: parseFloat((document.getElementById("thTopLineSize") || {}).value || "1"),
           bottomLineSizePt: parseFloat((document.getElementById("thBotLineSize") || {}).value || "1"),
@@ -1340,7 +1361,16 @@
   async function runFormatThesis(opts) {
     if (isPowerPoint()) return;
     const t0 = Date.now();
-    setStatus(t("កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...", "Formatting Thesis automatically..."), "busy");
+    const isW = String((opts && opts.universityPreset) || "ume").toLowerCase() === "western";
+    setStatus(
+      t(
+        isW
+          ? "កំពុងរៀបចំ Format Thesis សាកលវិទ្យាល័យវេស្ទើន (WU • A4 2.5/2.5/3.3/2.5cm • Coverbook & មាតិកា)..."
+          : "កំពុងរៀបចំ Format Thesis ស្វ័យប្រវត្តិ (A4, ទំហំអក្សរ, លេខទំព័រ, មាតិកា)...",
+        isW ? "Formatting Western University (WU) Thesis automatically..." : "Formatting Thesis automatically..."
+      ),
+      "busy"
+    );
     await Word.run(async (context) => {
       const body = context.document.body;
       const bodyRange = body.getRange();
@@ -1350,6 +1380,8 @@
       const CM = 28.3464567;
       const A4_W_PT = 595.2756; // Exact 210 mm = 21.0 cm = 8.27 in
       const A4_H_PT = 841.8898; // Exact 297 mm = 29.7 cm = 11.69 in
+      const leftCm = isW ? 3.3 : 3.0;
+      const rightCm = isW ? 2.5 : 2.0;
       const enforceA4OnPageSetup = async (ps, withMargins) => {
         if (!ps) return;
         const a4Val = (Word.PaperSize && Word.PaperSize.a4) ? Word.PaperSize.a4 : "A4";
@@ -1375,8 +1407,8 @@
           try {
             ps.topMargin = 2.5 * CM;
             ps.bottomMargin = 2.5 * CM;
-            ps.leftMargin = 3.0 * CM;
-            ps.rightMargin = 2.0 * CM;
+            ps.leftMargin = leftCm * CM;
+            ps.rightMargin = rightCm * CM;
             await context.sync();
           } catch (e) { /* ignore */ }
           try { ps.headerDistance = 1.25 * CM; ps.footerDistance = 1.25 * CM; await context.sync(); } catch (e) { /* ignore */ }
@@ -1426,7 +1458,20 @@
         await enforceA4Everywhere(true);
       }
 
-      // 3. Apply Native Footnote Font (Khmer OS Siemreap, Size 9) on ALL footnotes!
+      // 2b. Optional Western University (WU) Official Coverbook insertion on Section 1 when requested and no cover shapes exist!
+      if (isW && opts.insertWuCoverBook && secCount >= 2 && oxRes.value.indexOf("VTHOEURN_COVER_") === -1 && window.VthoeurnKhmerTemplates) {
+        try {
+          const wuSpec = (window.VthoeurnKhmerTemplates._coverTest && window.VthoeurnKhmerTemplates._coverTest.COVER_BY_ID && window.VthoeurnKhmerTemplates._coverTest.COVER_BY_ID["cb_77"]) ||
+            (window.VthoeurnKhmerTemplates.COVER_BOOKS || []).find(c => c.id === "cb_77");
+          if (wuSpec) {
+            const wuCoverOoxml = window.VthoeurnKhmerTemplates.buildCoverBookWordOoxml(wuSpec, false, false);
+            sections.items[0].body.insertOoxml(wuCoverOoxml, Word.InsertLocation.replace);
+            await context.sync();
+          }
+        } catch (covErr) { /* best effort cover insertion */ }
+      }
+
+      // 3. Apply Native Footnote Font (UME: Khmer OS Siemreap 9pt | WU: Khmer OS Siemreap 8pt) on ALL footnotes!
       let nativeFnCount = 0;
       if (opts.applyTypography) {
         try {
@@ -1437,7 +1482,7 @@
             for (let i = 0; i < fns.items.length; i++) {
               const fnBody = fns.items[i].body;
               fnBody.font.name = "Khmer OS Siemreap";
-              fnBody.font.size = 9;
+              fnBody.font.size = isW ? 8 : 9;
               nativeFnCount++;
             }
             if (nativeFnCount > 0) await context.sync();
@@ -1445,9 +1490,8 @@
         } catch (e) { /* older WordApi uses styles.xml FootnoteText */ }
       }
 
-      // 4. Apply SECTION-Conditional 2-Col Header Table & 3-Col Footer Table (Cover=Blank | Front=Dead-Center Roman i..vii | Main=Flush Header + Line + Flush Footer + Dead-Center Khmer/Arabic/Roman 9pt!)
+      // 4. Apply SECTION-Conditional Header & Footer (UME or Western University WU)
       if (opts.applyStructureAndToc && secCount > 0) {
-        // Use EXACT section indices computed from the final document structure (Header never leaks onto Front Matter!)
         let frontSec = Number(res.frontSec) || 0;
         let mainMinSec = Number(res.mainMinSec) || (secCount >= 3 ? 3 : (secCount === 2 ? 2 : 1));
         if (frontSec > secCount) frontSec = 0;
@@ -1458,11 +1502,12 @@
         }
         const topLinePt = (opts.topLineSizePt !== undefined) ? Number(opts.topLineSizePt) : 1.0;
         const botLinePt = (opts.bottomLineSizePt !== undefined) ? Number(opts.bottomLineSizePt) : 1.0;
-        const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec, topLinePt);
-        const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, frontSec, mainMinSec, botLinePt);
+        const hdrXml = VthoeurnOoxml.buildThesisSectionAwareHeaderOoxml(opts.topLeft, opts.topRight, mainMinSec, topLinePt, isW);
+        const ftrXml = VthoeurnOoxml.buildThesisSectionAwareFooterOoxml(opts.bottomLeft, opts.bottomRight, opts.pageNumMode, frontSec, mainMinSec, botLinePt, isW);
 
         try {
           const savedHf = {
+            universityPreset: isW ? "western" : "ume",
             topLeft: opts.topLeft,
             topRight: opts.topRight,
             bottomLeft: opts.bottomLeft,
@@ -1538,7 +1583,7 @@
                 ccs.load("items");
                 await context.sync();
                 if (ccs.items.length > 0) {
-                  const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(res.tocEntries, opts.pageNumMode, resolvedMap);
+                  const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(res.tocEntries, opts.pageNumMode, resolvedMap, isW);
                   ccs.items[0].getRange().insertOoxml(tocFlatOpc, Word.InsertLocation.replace);
                   await context.sync();
                 }
@@ -1551,13 +1596,14 @@
       const secElapsed = ((Date.now() - t0) / 1000).toFixed(1);
       const st = res.stats || {};
       const pgLbl = opts.pageNumMode === "roman" ? "i, ii, iii" : (opts.pageNumMode === "arabic" ? "1, 2, 3" : "១, ២, ៣");
+      const marLbl = isW ? "2.5/2.5/3.3/2.5cm • WU" : "2.5/2.5/3/2cm";
       setStatus(
         t(
-          "✓ Format Thesis ជោគជ័យ (" + secElapsed + "s)! A4 (2.5/2.5/3/2cm) • " + secCount + " Sections • ជំពូក " + (st.chapters || 0) +
+          "✓ Format Thesis ជោគជ័យ (" + secElapsed + "s)! A4 (" + marLbl + ") • " + secCount + " Sections • ជំពូក " + (st.chapters || 0) +
           " • ក្បាល់ " + (st.headings || 0) + " • ខ្លឹមសារ " + (st.bodyParas || 0) +
           (nativeFnCount > 0 ? " • Footnote " + nativeFnCount : "") +
           " • លេខទំព័រ (" + pgLbl + ") • មាតិកា " + (st.tocEntries || 0),
-          "✓ Format Thesis done (" + secElapsed + "s)! A4 (2.5/2.5/3/2cm) • " + secCount + " sections • " + (st.chapters || 0) +
+          "✓ Format Thesis done (" + secElapsed + "s)! A4 (" + marLbl + ") • " + secCount + " sections • " + (st.chapters || 0) +
           " chapters • " + (st.tocEntries || 0) + " TOC entries (" + pgLbl + ")"
         ),
         "ok"
@@ -1908,10 +1954,10 @@
       return;
     }
 
-    // WORD HOST: Coverbooks ONLY (76 school coverbooks including Master's & Bachelor's 2-page UME Cover Sets!)
+    // WORD HOST: Coverbooks ONLY (77 school coverbooks including UME Master's & Bachelor's + Western University Official Cover!)
     const coverCats = [
-      ["all", t("ទាំងអស់ (76)", "All (76)")],
-      ["ume_thesis", t("★ សារណា UME (6)", "★ UME Thesis (6)")],
+      ["all", t("ទាំងអស់ (77)", "All (77)")],
+      ["ume_thesis", t("★ សារណា UME & WU (7)", "★ UME & WU Thesis (7)")],
       ["kbach_ivory", t("ក្បាច់ភ្លុក & អង្គរ (14)", "Ivory Kbach (14)")],
       ["kbach_royal", t("ក្បាច់វត្ត & ផ្កាចន្ទន៍ (14)", "Temple Kbach (14)")],
       ["kbach_palace", t("ក្បាច់រាជវាំង (12)", "Palace Kbach (12)")],
@@ -1932,6 +1978,7 @@
 
     const cardsHtml = filtered.length > 0
       ? filtered.map(c => {
+          const isWu = c.ly === 12;
           const isUmeBoth = c.ly === 8 || c.ly === 11;
           const isUmeCurve = c.ly === 6 || c.ly === 9;
           const isUmeWhite = c.ly === 7 || c.ly === 10;
@@ -1940,26 +1987,30 @@
           const cyCol = isBach ? "#00CCFF" : "#00B8F4";
           const pcCol = isBach ? "#FFCB99" : "#F7C69E";
           const ylCol = isBach ? "#F9FF05" : "#F5E614";
-          const bg = isUmeBoth
-            ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 42%,${cyCol} 42%,${cyCol} 54%,#FFFFFF 54%,#FFFFFF 100%)`
-            : (isUmeCurve
-              ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 64%,${cyCol} 64%,${cyCol} 88%,${pcCol} 88%,${pcCol} 100%)`
-              : (isUmeWhite
-                ? `#FFFFFF`
-                : (c.tex > 0
-                  ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
-                  : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper))));
-          const borderCol = isUmeBoth ? ylCol : (isUmeWhite ? "#E01B24" : c.acc);
+          const bg = isWu
+            ? `#FFFFFF`
+            : (isUmeBoth
+              ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 42%,${cyCol} 42%,${cyCol} 54%,#FFFFFF 54%,#FFFFFF 100%)`
+              : (isUmeCurve
+                ? `linear-gradient(90deg,${p1Col} 0%,${p1Col} 64%,${cyCol} 64%,${cyCol} 88%,${pcCol} 88%,${pcCol} 100%)`
+                : (isUmeWhite
+                  ? `#FFFFFF`
+                  : (c.tex > 0
+                    ? `url('assets/kbach_${c.tex}.jpg') center/cover no-repeat`
+                    : ((c.ly === 0 || c.ly === 4) ? `linear-gradient(160deg,${c.prim},${c.dk})` : c.paper)))));
+          const borderCol = isWu ? "#1A237E" : (isUmeBoth ? ylCol : (isUmeWhite ? "#E01B24" : c.acc));
           const innerBorder = (isUmeCurve || isUmeBoth)
             ? "none"
-            : (isUmeWhite ? "1px solid #CBD5E1" : ((c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`));
-          const subText = isUmeBoth
-            ? (isBach
-              ? t("ថ្នាក់បរិញ្ញាបត្រ (Bachelor) ទាំង ២ ទំព័រ (ត្នោត + ស) • 100% Editable", "Bachelor's 2 Pages (Brown + White) • 100% Editable")
-              : t("ថ្នាក់អនុបណ្ឌិត (Master's) ទាំង ២ ទំព័រ (ខៀវ + ស) • 100% Editable", "Master's 2 Pages (Navy + White) • 100% Editable"))
-            : ((isUmeCurve || isUmeWhite)
-              ? t("ដាក់ដាច់ដោយឡែក Page 1 & Page 2 មិនលុបគ្នា • 100% Editable", "Places on Page 1 or Page 2 without overwriting • 100% Editable")
-              : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo")));
+            : ((isUmeWhite || isWu) ? "1px solid #CBD5E1" : ((c.ly === 1 || c.ly === 2) ? `1px solid ${c.prim}` : `1px solid ${c.acc}`));
+          const subText = isWu
+            ? t("គម្របសារណាផ្លូវការ សាកលវិទ្យាល័យវេស្ទើន (Western University) • A4 • 100% Editable", "Official Western University (WU) Thesis Cover • A4 • 100% Editable")
+            : (isUmeBoth
+              ? (isBach
+                ? t("ថ្នាក់បរិញ្ញាបត្រ (Bachelor) ទាំង ២ ទំព័រ (ត្នោត + ស) • 100% Editable", "Bachelor's 2 Pages (Brown + White) • 100% Editable")
+                : t("ថ្នាក់អនុបណ្ឌិត (Master's) ទាំង ២ ទំព័រ (ខៀវ + ស) • 100% Editable", "Master's 2 Pages (Navy + White) • 100% Editable"))
+              : ((isUmeCurve || isUmeWhite)
+                ? t("ដាក់ដាច់ដោយឡែក Page 1 & Page 2 មិនលុបគ្នា • 100% Editable", "Places on Page 1 or Page 2 without overwriting • 100% Editable")
+                : (c.tex > 0 ? t("ក្បាច់ខ្មែរពិត • គម្រប A4 កែបាន", "Authentic Kbach • A4 editable") : t("គម្រប A4 • កែអក្សរ & ប្តូរ Logo បាន", "A4 Cover • editable text & logo"))));
           return `
           <button type="button" class="tpl-card" data-cover-tpl="${c.id}">
             <span class="thumb-cover" style="background:${bg};border-color:${borderCol}">
@@ -1983,7 +2034,7 @@
       : `<div class="tpl-empty">${t("រកមិនឃើញគម្រប Coverbook ដែលត្រូវគ្នាទេ", "No matching coverbooks")}</div>`;
 
     mount.innerHTML = `
-      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook (76 ម៉ូដ) — គម្របសារណា UME ទាំងអនុបណ្ឌិត & បរិញ្ញាបត្រ ដាក់បាន ២ ទំព័រជាប់គ្នា (Page 1 ពណ៌ + Page 2 ស) មិនលុបគ្នាឡើយ!", "Pick any of 76 Coverbooks — UME Master's & Bachelor's covers place cleanly on BOTH Page 1 (Color) & Page 2 (White)!")}</p>
+      <p class="tpl-summary">${t("ជ្រើសរើសគម្រប Coverbook (77 ម៉ូដ) — រួមមានគម្របផ្លូវការ UME (អនុបណ្ឌិត & បរិញ្ញាបត្រ) និងសាកលវិទ្យាល័យវេស្ទើន (Western University — WU)!", "Pick any of 77 Coverbooks — includes official UME (Master's & Bachelor's) and Western University (WU) covers!")}</p>
       <div class="search-stack">
         <input id="tplSearchInput" class="search-inp" type="text" value="${templateSearchQuery.replace(/"/g, "&quot;")}" placeholder="${t("🔍 ស្វែងរកគម្រប Coverbook (ឈាមជ្រូក, ខៀវ, មាស, ភ្លុក)...", "🔍 Search coverbooks (Maroon, Navy, Gold)...")}" />
       </div>

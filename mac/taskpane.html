@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="km">
 <head>
   <meta charset="UTF-8" />
@@ -14,19 +14,19 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="math_omml.js?v=35"></script>
-  <script src="ooxml_tools.js?v=35"></script>
-  <script src="visual_templates.js?v=35"></script>
-  <script src="visual_catalog.js?v=35"></script>
-  <script src="ppt_mac.js?v=35"></script>
-  <script src="icons.js?v=35"></script>
-  <script src="lang.js?v=35"></script>
-  <script src="chart_editor.js?v=35"></script>
-  <script src="kbach_textures.js?v=35"></script>
-  <script src="ume_logos.js?v=35"></script>
-  <script src="khmer_templates.js?v=35"></script>
-  <script src="auto_slide_mac.js?v=35"></script>
-  <link rel="stylesheet" href="taskpane.css?v=35" />
+  <script src="math_omml.js?v=36"></script>
+  <script src="ooxml_tools.js?v=36"></script>
+  <script src="visual_templates.js?v=36"></script>
+  <script src="visual_catalog.js?v=36"></script>
+  <script src="ppt_mac.js?v=36"></script>
+  <script src="icons.js?v=36"></script>
+  <script src="lang.js?v=36"></script>
+  <script src="chart_editor.js?v=36"></script>
+  <script src="kbach_textures.js?v=36"></script>
+  <script src="ume_logos.js?v=36"></script>
+  <script src="khmer_templates.js?v=36"></script>
+  <script src="auto_slide_mac.js?v=36"></script>
+  <link rel="stylesheet" href="taskpane.css?v=36" />
 </head>
 <body data-host="unknown" data-net="checking">
   <header class="app-header">
@@ -35,14 +35,14 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1 data-i18n="brandName">អ.ច.ធឿន</h1>
-          <span id="hostBadge" class="host-badge">Mac v35</span>
+          <span id="hostBadge" class="host-badge">Mac v36</span>
           <span id="osBadge" class="host-badge" style="background:rgba(14,165,233,0.22);border-color:rgba(125,211,252,0.45);color:#e0f2fe;" title="ប្រព័ន្ធប្រតិបត្តិការរបស់ឧបករណ៍">macOS</span>
           <button type="button" id="netStatusPill" class="net-pill net-checking" title="ស្ថានភាពអ៊ីនធឺណិត (ចុចដើម្បីពិនិត្យឡើងវិញ)">
             <span class="net-dot"></span>
             <span id="netStatusText">...</span>
           </button>
         </div>
-        <p class="subtitle" data-i18n="subtitle">E.C.THOEURN-Q-FORMAT • MacBook (v35)</p>
+        <p class="subtitle" data-i18n="subtitle">E.C.THOEURN-Q-FORMAT • MacBook (v36)</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
     </div>
@@ -100,7 +100,7 @@
             <button class="btn" data-action="tocAuto" data-icon="tocAuto" data-i18n="qTocAuto">មាតិកាស្វ័យប្រវត្តិ</button>
             <button class="btn btn-featured word-only full-span" data-action="openTemplatesTab" id="qCoverShortcut">
               <span class="shortcut-badge">📘</span>
-              <span data-i18n="qCoverbook">គម្រប Coverbook សាលា (76 ម៉ូដ)</span>
+              <span data-i18n="qCoverbook">គម្រប Coverbook សាលា (77 ម៉ូដ)</span>
             </button>
             <button class="btn btn-featured ppt-only full-span" data-action="openTemplatesTab" id="qSlideShortcut">
               <span class="shortcut-badge">🎞️</span>
@@ -362,7 +362,7 @@
     <div class="tab-pane" data-pane="templates">
       <section class="card" id="khmerTemplatesSection">
         <div class="card-hdr static">
-          <h2 id="khmerTemplatesHeading">គម្រប Coverbook សាលា (76 ម៉ូដ)</h2>
+          <h2 id="khmerTemplatesHeading">គម្រប Coverbook សាលា (77 ម៉ូដ)</h2>
         </div>
         <div class="card-body">
           <div id="khmerTemplatesMount"></div>
@@ -376,12 +376,26 @@
     <div class="chart-modal-card thesis-modal-card">
       <div class="chart-modal-hdr thesis-modal-hdr">
         <div class="thesis-hdr-txt">
-          <div id="thesisModalHeading" class="thesis-hdr-title" data-i18n="thesisModalTitle">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (v29)</div>
-          <div class="thesis-hdr-sub">E.C.THOEURN-Q-FORMAT • A4 (2.5/2.5/3/2cm) • 14/13/12/11/11/9/10 pt</div>
+          <div id="thesisModalHeading" class="thesis-hdr-title" data-i18n="thesisModalTitle">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (v36)</div>
+          <div class="thesis-hdr-sub">UME &amp; Western University (WU) • A4 • ស្វ័យប្រវត្តិ 100%</div>
         </div>
         <button type="button" id="closeThesisModal" class="xl-close-btn" aria-label="Close">✕</button>
       </div>
       <div class="chart-modal-body thesis-modal-body">
+        <div class="thesis-group-card">
+          <div class="thesis-group-title">ជ្រើសរើសសាកលវិទ្យាល័យ (University Preset)</div>
+          <input type="hidden" id="thUniPreset" value="ume" />
+          <div class="thesis-pg-pills" style="grid-template-columns:1fr 1fr;">
+            <button type="button" class="th-pg-pill th-uni-pill active" data-uni="ume">
+              <span class="th-pg-sample">UME</span>
+              <span class="th-pg-lbl">សាកលវិទ្យាល័យ UME</span>
+            </button>
+            <button type="button" class="th-pg-pill th-uni-pill" data-uni="western">
+              <span class="th-pg-sample">Western (WU)</span>
+              <span class="th-pg-lbl">សាកលវិទ្យាល័យវេស្ទើន</span>
+            </button>
+          </div>
+        </div>
         <div class="thesis-group-card">
           <div class="thesis-group-title">ក្បាល &amp; ជើងទំព័រ (Header &amp; Footer — 9pt)</div>
           <div class="form-field">
@@ -562,7 +576,7 @@
     <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ (v31)</div>
   </footer>
 
-  <script src="taskpane.js?v=35"></script>
+  <script src="taskpane.js?v=36"></script>
 </body>
 </html>
 

@@ -6,15 +6,15 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT (v35)</title>
+  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT (v36)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=35"><\/script>');
-        document.write('<script src="ppt_mac.js?v=35"><\/script>');
+        document.write('<script src="khmer_templates.js?v=36"><\/script>');
+        document.write('<script src="ppt_mac.js?v=36"><\/script>');
       }
     })();
   </script>
@@ -235,6 +235,50 @@
       grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }
+    .uni-pills {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .uni-pill {
+      position: relative;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      border-radius: 10px;
+      padding: 8px 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      text-align: left;
+      font-family: inherit;
+      transition: all 0.16s ease;
+    }
+    .uni-pill:hover { border-color: #3b82f6; background: #eff6ff; }
+    .uni-pill.active {
+      background: linear-gradient(135deg, var(--navy), var(--blue));
+      border-color: var(--navy);
+      color: #ffffff;
+      box-shadow: 0 4px 10px rgba(19, 49, 94, 0.24);
+    }
+    .uni-pill.active.wu-active {
+      background: linear-gradient(135deg, #0d1b4c, #1a3a8a);
+      border-color: #0d1b4c;
+    }
+    .uni-pill img {
+      width: 30px;
+      height: 30px;
+      object-fit: contain;
+      border-radius: 6px;
+      background: #ffffff;
+      padding: 2px;
+      flex-shrink: 0;
+    }
+    .uni-pill-t { font-size: 11.4px; font-weight: 700; line-height: 1.25; }
+    .uni-pill-s { font-size: 9.6px; color: #64748b; line-height: 1.25; margin-top: 1px; }
+    .uni-pill.active .uni-pill-t { color: var(--gold-lt); }
+    .uni-pill.active .uni-pill-s { color: #dbeafe; }
     .pg-pill {
       position: relative;
       border: 1.4px solid #cbd5e1;
@@ -489,29 +533,49 @@
       <img src="assets/icon-80.png" alt="E.C.THOEURN-Q-FORMAT" class="dlg-avatar" />
       <div class="dlg-hdr-txt">
         <h1 class="dlg-title">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (Auto)</h1>
-        <p class="dlg-sub">E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt</p>
+        <p class="dlg-sub" id="thHeaderSub">E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt</p>
       </div>
-      <span class="dlg-ver-pill">v35 AUTO</span>
+      <span class="dlg-ver-pill">v36 AUTO</span>
     </header>
 
     <main class="dlg-body">
       <section class="card">
-        <h2 class="card-title"><span class="accent-bar accent-blue"></span><span>ក្បាលទំព័រ &amp; ជើងទំព័រ (Header &amp; Footer — Khmer OS Siemreap 9pt)</span></h2>
+        <h2 class="card-title"><span class="accent-bar accent-teal"></span><span>ជ្រើសរើសស្តង់ដារសាកលវិទ្យាល័យ (University Thesis Preset)</span></h2>
+        <div class="uni-pills" role="radiogroup" aria-label="University Preset">
+          <button type="button" class="uni-pill active" data-uni="ume">
+            <img src="assets/icon-80.png" alt="UME" />
+            <div>
+              <div class="uni-pill-t">សាកលវិទ្យាល័យ UME</div>
+              <div class="uni-pill-s">A4 • 2.5/2.5/3/2 cm • 14/13/12/11/9pt</div>
+            </div>
+          </button>
+          <button type="button" class="uni-pill" data-uni="western">
+            <img src="assets/wu_logo.png" alt="Western University" />
+            <div>
+              <div class="uni-pill-t">សាកលវិទ្យាល័យវេស្ទើន (WU)</div>
+              <div class="uni-pill-s">A4 • 2.5/2.5/3.3/2.5 cm • Single 0pt • Coverbook WU</div>
+            </div>
+          </button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2 class="card-title" id="thHfCardTitle"><span class="accent-bar accent-blue"></span><span>ក្បាលទំព័រ &amp; ជើងទំព័រ (Header &amp; Footer — Khmer OS Siemreap 9pt)</span></h2>
         <div class="grid-2">
           <div class="field">
-            <label for="thTopLeft">Header លើឆ្វេង (Top Left):</label>
+            <label for="thTopLeft" id="lblTopLeft">Header លើឆ្វេង (Top Left):</label>
             <input id="thTopLeft" type="text" value="សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច" />
           </div>
           <div class="field">
-            <label for="thTopRight">Header លើស្តាំ (Top Right — ប្រធានបទ):</label>
+            <label for="thTopRight" id="lblTopRight">Header លើស្តាំ (Top Right — ប្រធានបទ):</label>
             <input id="thTopRight" type="text" value="(ប្រធានបទ)" />
           </div>
           <div class="field">
-            <label for="thBotLeft">Footer ក្រោមឆ្វេង (Bottom Left):</label>
+            <label for="thBotLeft" id="lblBotLeft">Footer ក្រោមឆ្វេង (Bottom Left):</label>
             <input id="thBotLeft" type="text" value="ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....." />
           </div>
           <div class="field">
-            <label for="thBotRight">Footer ក្រោមស្តាំ (Bottom Right):</label>
+            <label for="thBotRight" id="lblBotRight">Footer ក្រោមស្តាំ (Bottom Right):</label>
             <input id="thBotRight" type="text" value="ឯកទេស.........." />
           </div>
         </div>
@@ -567,29 +631,30 @@
 
       <section class="card">
         <div class="spec-chips">
-          <span class="spec-chip">
+          <span class="spec-chip" id="chipPaper">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
-            A4 (210×297 mm) • 2.5 / 2.5 / 3 / 2 cm
+            <span id="chipPaperTxt">A4 (210×297 mm) • 2.5 / 2.5 / 3 / 2 cm</span>
           </span>
-          <span class="spec-chip">
+          <span class="spec-chip" id="chipFm">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
-            ផ្នែកដើម: i..viii (៨ ទំព័រ UME)
+            <span id="chipFmTxt">ផ្នែកដើម: i..viii (៨ ទំព័រ UME)</span>
           </span>
-          <span class="spec-chip">
+          <span class="spec-chip" id="chipFn">
             <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V4h16v3"/><path d="M9 20h6"/><path d="M12 4v16"/></svg>
-            Footnote 9pt • ឯកសារយោង 10pt
+            <span id="chipFnTxt">Footnote 9pt • ឯកសារយោង 10pt</span>
           </span>
         </div>
         <div class="checks">
-          <label class="chk-row"><input type="checkbox" id="thChkPaper" checked /> <span>ក្រដាស A4 (210×297 mm) &amp; Margin ស្តង់ដារ (លើ 2.5cm • ក្រោម 2.5cm • ឆ្វេង 3cm • ស្តាំ 2cm)</span></label>
-          <label class="chk-row"><input type="checkbox" id="thChkTypo" checked /> <span>ទំហំអក្សរស្វ័យប្រវត្តិ (ជំពូក 14 / ចំណងជើង 13 / រង 12 / តូច 11 / ខ្លឹមសារ 11 / Footnote 9 / ឯកសារយោង 10)</span></label>
-          <label class="chk-row"><input type="checkbox" id="thChkStruct" checked /> <span>រៀបចំ ៣ ផ្នែក (គម្រប | ទំព័រដើម i..viii | ខ្លឹមសារ), Header/Footer, លេខទំព័រ &amp; មាតិកាស្វ័យប្រវត្តិ</span></label>
+          <label class="chk-row"><input type="checkbox" id="thChkPaper" checked /> <span id="lblChkPaper">ក្រដាស A4 (210×297 mm) &amp; Margin ស្តង់ដារ (លើ 2.5cm • ក្រោម 2.5cm • ឆ្វេង 3cm • ស្តាំ 2cm)</span></label>
+          <label class="chk-row"><input type="checkbox" id="thChkTypo" checked /> <span id="lblChkTypo">ទំហំអក្សរស្វ័យប្រវត្តិ (ជំពូក 14 / ចំណងជើង 13 / រង 12 / តូច 11 / ខ្លឹមសារ 11 / Footnote 9 / ឯកសារយោង 10)</span></label>
+          <label class="chk-row"><input type="checkbox" id="thChkStruct" checked /> <span id="lblChkStruct">រៀបចំ ៣ ផ្នែក (គម្រប | ទំព័រដើម i..viii | ខ្លឹមសារ), Header/Footer, លេខទំព័រ &amp; មាតិកាស្វ័យប្រវត្តិ</span></label>
+          <label class="chk-row" id="rowChkWuCover" style="display:none;color:#0d1b4c;font-weight:700;"><input type="checkbox" id="thChkWuCover" checked /> <span>បញ្ចូលគម្របសារណាផ្លូវការ សាកលវិទ្យាល័យវេស្ទើន (Coverbook WU + និមិត្តសញ្ញា WU) ស្វ័យប្រវត្តិ</span></label>
         </div>
       </section>
     </main>
 
     <footer class="dlg-ftr">
-      <span class="ftr-hint">ស្វ័យប្រវត្តិ ១០០% • ស្តង់ដារសារណា UME</span>
+      <span class="ftr-hint" id="thFooterHint">ស្វ័យប្រវត្តិ ១០០% • ស្តង់ដារសារណា UME</span>
       <div class="ftr-actions">
         <button type="button" id="btnCancel" class="btn btn-cancel">បោះបង់</button>
         <button type="button" id="btnApply" class="btn btn-apply">
@@ -608,7 +673,7 @@
         <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
         <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
       </div>
-      <span class="dlg-ver-pill">v35 AUTO</span>
+      <span class="dlg-ver-pill">v36 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -743,7 +808,7 @@
       if (IS_AUTOSLIDE) {
         document.getElementById("thesisShell").style.display = "none";
         document.getElementById("autoSlideShell").style.display = "flex";
-        document.title = "Auto Slide Design — E.C.THOEURN-Q-FORMAT (v35)";
+        document.title = "Auto Slide Design — E.C.THOEURN-Q-FORMAT (v36)";
 
         let logoL = { dataUrl: "", w: 0, h: 0 };
         let logoR = { dataUrl: "", w: 0, h: 0 };
@@ -911,6 +976,7 @@
         return;
       }
 
+      let selectedUni = "ume";
       let selectedMode = "khmer";
       let topLinePt = 1;
       let botLinePt = 1;
@@ -920,12 +986,67 @@
       const elBL = document.getElementById("thBotLeft");
       const elBR = document.getElementById("thBotRight");
 
+      function applyUniPresetUi(uni) {
+        selectedUni = uni === "western" ? "western" : "ume";
+        const isW = selectedUni === "western";
+        document.querySelectorAll(".uni-pill").forEach(p => {
+          const on = p.getAttribute("data-uni") === selectedUni;
+          p.classList.toggle("active", on);
+          p.classList.toggle("wu-active", on && isW);
+        });
+        if (isW) {
+          elTL.value = "សាកលវិទ្យាល័យ វេស្ទើន";
+          elTR.value = "ផ្នែក៖ ............................";
+          elBL.value = "ជំនាញ ៖ ............................";
+          elBR.value = "ទំព័រ";
+          document.getElementById("thHeaderSub").textContent = "Western University (WU) • A4 (2.5 / 2.5 / 3.3 / 2.5 cm) • Single 0pt • Footnote 8/9pt";
+          document.getElementById("thHfCardTitle").innerHTML = '<span class="accent-bar accent-blue"></span><span>ក្បាលទំព័រ &amp; ជើងទំព័រ WU (Khmer OS Muol Light 8pt • បន្ទាត់ 1pt)</span>';
+          document.getElementById("lblTopRight").textContent = "Header លើស្តាំ (ផ្នែក):";
+          document.getElementById("lblBotLeft").textContent = "Footer ក្រោមឆ្វេង (ជំនាញ):";
+          document.getElementById("lblBotRight").textContent = "Footer ក្រោមស្តាំ (ពាក្យមុខលេខទំព័រ):";
+          document.getElementById("chipPaperTxt").textContent = "A4 (210×297 mm) • 2.5 / 2.5 / 3.3 / 2.5 cm";
+          document.getElementById("chipFmTxt").textContent = "ទំព័រដើម WU: i..viii (ស្តាំ TNR 11pt)";
+          document.getElementById("chipFnTxt").textContent = "Single 0pt • Footnote 8/9pt • គន្ថនិទ្ទេស";
+          document.getElementById("lblChkPaper").textContent = "ក្រដាស A4 (210×297 mm) & Margin សាលាវេស្ទើន (លើ 2.5cm • ក្រោម 2.5cm • ឆ្វេង 3.3cm • ស្តាំ 2.5cm)";
+          document.getElementById("lblChkTypo").textContent = "អក្សរ WU (ជំពូក 14 / ចំណងជើង 13 / រង 11 មិនគូសបន្ទាត់ / ខ្មែរ 11 + EN TNR 12 / Single 0pt / Footnote 8/9pt)";
+          document.getElementById("lblChkStruct").textContent = "រៀបចំ ៣ ផ្នែក WU (Coverbook | i..viii ស្តាំ | ជំពូក ១..៦ + គន្ថនិទ្ទេស), Header/Footer 8pt & មាតិកា WU";
+          document.getElementById("rowChkWuCover").style.display = "flex";
+          document.getElementById("thFooterHint").textContent = "ស្វ័យប្រវត្តិ ១០០% • ស្តង់ដារសារណា សាកលវិទ្យាល័យវេស្ទើន (WU)";
+        } else {
+          elTL.value = "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
+          elTR.value = "(ប្រធានបទ)";
+          elBL.value = "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....";
+          elBR.value = "ឯកទេស..........";
+          document.getElementById("thHeaderSub").textContent = "E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt";
+          document.getElementById("thHfCardTitle").innerHTML = '<span class="accent-bar accent-blue"></span><span>ក្បាលទំព័រ &amp; ជើងទំព័រ (Header &amp; Footer — Khmer OS Siemreap 9pt)</span>';
+          document.getElementById("lblTopRight").textContent = "Header លើស្តាំ (Top Right — ប្រធានបទ):";
+          document.getElementById("lblBotLeft").textContent = "Footer ក្រោមឆ្វេង (Bottom Left):";
+          document.getElementById("lblBotRight").textContent = "Footer ក្រោមស្តាំ (Bottom Right):";
+          document.getElementById("chipPaperTxt").textContent = "A4 (210×297 mm) • 2.5 / 2.5 / 3 / 2 cm";
+          document.getElementById("chipFmTxt").textContent = "ផ្នែកដើម: i..viii (៨ ទំព័រ UME)";
+          document.getElementById("chipFnTxt").textContent = "Footnote 9pt • ឯកសារយោង 10pt";
+          document.getElementById("lblChkPaper").textContent = "ក្រដាស A4 (210×297 mm) & Margin ស្តង់ដារ (លើ 2.5cm • ក្រោម 2.5cm • ឆ្វេង 3cm • ស្តាំ 2cm)";
+          document.getElementById("lblChkTypo").textContent = "ទំហំអក្សរស្វ័យប្រវត្តិ (ជំពូក 14 / ចំណងជើង 13 / រង 12 / តូច 11 / ខ្លឹមសារ 11 / Footnote 9 / ឯកសារយោង 10)";
+          document.getElementById("lblChkStruct").textContent = "រៀបចំ ៣ ផ្នែក (គម្រប | ទំព័រដើម i..viii | ខ្លឹមសារ), Header/Footer, លេខទំព័រ & មាតិកាស្វ័យប្រវត្តិ";
+          document.getElementById("rowChkWuCover").style.display = "none";
+          document.getElementById("thFooterHint").textContent = "ស្វ័យប្រវត្តិ ១០០% • ស្តង់ដារសារណា UME";
+        }
+        updatePreview();
+      }
+
       function updatePreview() {
-        document.getElementById("pvTopLeft").textContent = (elTL.value || "").trim() || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
-        document.getElementById("pvTopRight").textContent = (elTR.value || "").trim() || "(ប្រធានបទ)";
-        document.getElementById("pvBotLeft").textContent = (elBL.value || "").trim() || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....";
-        document.getElementById("pvBotRight").textContent = (elBR.value || "").trim() || "ឯកទេស..........";
-        document.getElementById("pvPgNum").textContent = selectedMode === "roman" ? "i" : (selectedMode === "arabic" ? "1" : "១");
+        const isW = selectedUni === "western";
+        const pgTxt = selectedMode === "roman" ? "i" : (selectedMode === "arabic" ? "1" : "១");
+        document.getElementById("pvTopLeft").textContent = (elTL.value || "").trim() || (isW ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច");
+        document.getElementById("pvTopRight").textContent = (elTR.value || "").trim() || (isW ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)");
+        document.getElementById("pvBotLeft").textContent = (elBL.value || "").trim() || (isW ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
+        if (isW) {
+          document.getElementById("pvPgNum").textContent = "";
+          document.getElementById("pvBotRight").textContent = ((elBR.value || "").trim() || "ទំព័រ") + " " + pgTxt;
+        } else {
+          document.getElementById("pvPgNum").textContent = pgTxt;
+          document.getElementById("pvBotRight").textContent = (elBR.value || "").trim() || "ឯកទេស..........";
+        }
         const tr = document.getElementById("pvTopRule");
         const brl = document.getElementById("pvBotRule");
         tr.style.height = Math.max(1, topLinePt * 1.33) + "px";
@@ -933,6 +1054,10 @@
         brl.style.height = Math.max(1, botLinePt * 1.33) + "px";
         brl.style.visibility = botLinePt > 0 ? "visible" : "hidden";
       }
+
+      document.querySelectorAll(".uni-pill").forEach(btn => {
+        btn.addEventListener("click", () => applyUniPresetUi(btn.getAttribute("data-uni") || "ume"));
+      });
 
       document.querySelectorAll(".ln-pills").forEach(box => {
         const target = box.getAttribute("data-ln-target");
@@ -963,13 +1088,16 @@
       function init() {
         document.getElementById("btnCancel").addEventListener("click", () => sendToParent({ action: "cancel" }));
         document.getElementById("btnApply").addEventListener("click", () => {
+          const isW = selectedUni === "western";
           sendToParent({
             action: "apply",
             opts: {
-              topLeft: (elTL.value || "").trim() || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច",
-              topRight: (elTR.value || "").trim() || "(ប្រធានបទ)",
-              bottomLeft: (elBL.value || "").trim() || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....",
-              bottomRight: (elBR.value || "").trim() || "ឯកទេស..........",
+              universityPreset: selectedUni,
+              insertWuCoverBook: isW && !!document.getElementById("thChkWuCover").checked,
+              topLeft: (elTL.value || "").trim() || (isW ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច"),
+              topRight: (elTR.value || "").trim() || (isW ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)"),
+              bottomLeft: (elBL.value || "").trim() || (isW ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី....."),
+              bottomRight: (elBR.value || "").trim() || (isW ? "ទំព័រ" : "ឯកទេស.........."),
               pageNumMode: selectedMode,
               topLineSizePt: topLinePt,
               bottomLineSizePt: botLinePt,

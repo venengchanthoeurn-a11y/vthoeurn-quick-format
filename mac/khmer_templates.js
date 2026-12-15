@@ -207,7 +207,10 @@
     // 74-76: Official UME Bachelor's Degree Covers (Burnt Brown #993400 + Cyan #00CCFF + Peach #FFCB99 Page 1 & White Formal Page 2!)
     { id: "cb_76", cat: "ume_thesis", label: "★ គម្របសារណា UME បរិញ្ញាបត្រ ២ ទំព័រ (Bachelor: Page 1 ត្នោត + Page 2 ស)", ly: 11, pat: 0, prim: "#993400", dk: "#00CCFF", acc: "#F9FF05", paper: "#FFFFFF", txt: "#FFFFFF", sub: "#C00000", motto: true },
     { id: "cb_74", cat: "ume_thesis", label: "៧៤. គម្របក្រៅ UME បរិញ្ញាបត្រ ទំព័រទី ១ (Bachelor Page 1) — ត្នោត-ផ្ទៃមេឃកោង", ly: 9, pat: 0, prim: "#993400", dk: "#00CCFF", acc: "#F9FF05", paper: "#FFCB99", txt: "#FFFFFF", sub: "#0E1A80", motto: true },
-    { id: "cb_75", cat: "ume_thesis", label: "៧៥. គម្របក្នុង UME បរិញ្ញាបត្រ ទំព័រទី ២ (Bachelor Page 2) — ផ្ទៃស-ប្រអប់ក្រហម", ly: 10, pat: 0, prim: "#1E2278", dk: "#C00000", acc: "#E90B0A", paper: "#FFFFFF", txt: "#1E2278", sub: "#1E293B", motto: true }
+    { id: "cb_75", cat: "ume_thesis", label: "៧៥. គម្របក្នុង UME បរិញ្ញាបត្រ ទំព័រទី ២ (Bachelor Page 2) — ផ្ទៃស-ប្រអប់ក្រហម", ly: 10, pat: 0, prim: "#1E2278", dk: "#C00000", acc: "#E90B0A", paper: "#FFFFFF", txt: "#1E2278", sub: "#1E293B", motto: true },
+
+    // 77: Official Western University (WU) Thesis Cover (Single Formal White A4 Cover with Official WU Shield Logo)
+    { id: "cb_77", cat: "ume_thesis", label: "★ គម្របសារណា សាកលវិទ្យាល័យវេស្ទើន (Western University — WU)", ly: 12, pat: 0, prim: "#1A237E", dk: "#0D1B4C", acc: "#D4A017", paper: "#FFFFFF", txt: "#000000", sub: "#1A237E", motto: true }
   ];
 
   const SLIDE_BY_ID = Object.create(null);
@@ -1763,6 +1766,9 @@ ${slideRelsXml}</Relationships>`;
 
   function buildUmeEditableCoverOoxml(spec, wrapInSdt) {
     let bodyContent = "";
+    if (spec.ly === 12) {
+      return "បានបង្កើតគម្របសារណាផ្លូវការ សាកលវិទ្យាល័យវេស្ទើន (Western University — WU • ក្រដាស A4) រួចរាល់!";
+    }
     if (spec.ly === 11) {
       bodyContent = buildUmePageBlockXml(9, wrapInSdt) + COVER_HARD_PAGE_BREAK_XML + buildUmePageBlockXml(10, wrapInSdt);
     } else if (spec.ly === 8) {
@@ -1776,7 +1782,89 @@ ${slideRelsXml}</Relationships>`;
     return wrapUmeCoverFlatOpc(bodyContent, spec, null);
   }
 
+  function buildWesternEditableCoverOoxml(spec, _wrapInSdt, includeFinalA4SectPr) {
+    const pt = (v) => Math.round(v * 12700);
+    const logos = global.VthoeurnUmeLogos || {};
+    const wuB64 = logos.wuPngB64 || renderCoverLogoPngB64(spec || COVER_BY_ID["cb_77"]);
+    const idBase = 300;
+    const np = "VTHOEURN_COVER_WU_";
+    let items = "";
+
+    // Top-Right: Kingdom of Cambodia Motto (Khmer OS Muol Light 14pt + 11pt + ornamental rule)
+    items += makeWordShapeAnchor(idBase + 1, np + "MOTTO", 315, 42, 232, 62, null, null, 0, null,
+      makeWPara(makeWRun("ព្រះរាជាណាចក្រកម្ពុជា", "Khmer OS Muol Light", 28, "#000000", false), 15, "center") +
+      makeWPara(makeWRun("ជាតិ សាសនា ព្រះមហាក្សត្រ", "Khmer OS Muol Light", 22, "#000000", false), 0, "center"), 100);
+    items += makeWordShapeAnchor(idBase + 2, np + "MOTTO_LINE", 374, 108, 114, 1.5, "#1A237E", null, 0, null, null, 105);
+
+    // Top-Left: Official Western University Shield Logo + University / Faculty / Department / Major
+    items += makeWordPicAnchor(idBase + 3, np + "LOGO", "rIdWu", pt(118), pt(70), pt(74), pt(104), false);
+    items += makeWordShapeAnchor(idBase + 4, np + "UNI_INFO", 56, 178, 224, 110, null, null, 0, null,
+      makeWPara(makeWRun("សាកលវិទ្យាល័យវេស្ទើន", "Khmer OS Muol Light", 24, "#000000", false), 25, "center") +
+      makeWPara(makeWRun("មហាវិទ្យាល័យ...........................", "Khmer OS Siemreap", 24, "#000000", true), 25, "left") +
+      makeWPara(makeWRun("ផ្នែក........................................", "Khmer OS Siemreap", 22, "#000000", true), 25, "left") +
+      makeWPara(makeWRun("ជំនាញ.....................................", "Khmer OS Siemreap", 22, "#000000", true), 0, "left"), 110);
+
+    // Center: Thesis Title in Khmer (Muol Light 16pt, max 3 lines) + English Title (Times New Roman 16pt)
+    items += makeWordShapeAnchor(idBase + 5, np + "TITLE", 66, 332, 474, 152, null, null, 0, null,
+      makeWPara(makeWRun("ចំណងជើងជាភាសាខ្មែរមិនលើសពី ៣ បន្ទាត់", "Khmer OS Muol Light", 32, "#000000", false), 45, "center") +
+      makeWPara(makeWRun("(Khmer OS Muol Light = 16pt)", "Khmer OS Siemreap", 20, "#334155", false), 55, "center") +
+      makeWPara(makeWRun("ENGLISH THESIS TITLE (Times New Roman 16pt)", "Times New Roman", 32, "#000000", false), 20, "center") +
+      makeWPara(makeWRun("(ចំណងជើងជាភាសាអង់គ្លេសត្រូវតូចជាងភាសាខ្មែរ)", "Khmer OS Siemreap", 20, "#334155", false), 0, "center"), 120);
+
+    // Bottom-Left: Compiled by 8 students (Khmer OS Siemreap 12pt)
+    let stuParas = makeWPara(makeWRun("រៀបរៀងនិងចងក្រងដោយ", "Khmer OS Siemreap", 24, "#000000", true), 35, "left");
+    const khNums = ["១", "២", "៣", "៤", "៥", "៦", "៧", "៨"];
+    for (let i = 0; i < khNums.length; i++) {
+      stuParas += makeWPara(makeWRun(khNums[i] + ". និស្សិត..................................", "Khmer OS Siemreap", 24, "#000000", false), i === 7 ? 0 : 12, "left");
+    }
+    items += makeWordShapeAnchor(idBase + 6, np + "STUDENTS", 76, 514, 248, 226, null, null, 0, null, stuParas, 130);
+
+    // Bottom-Right: Advisor (Khmer OS Siemreap 12pt bold + Khmer OS Muol Light 11pt)
+    items += makeWordShapeAnchor(idBase + 7, np + "ADVISOR", 342, 578, 206, 94, null, null, 0, null,
+      makeWPara(makeWRun("ណែនាំដោយសាស្ត្រាចារ្យ", "Khmer OS Siemreap", 24, "#000000", true), 80, "center") +
+      makeWPara(makeWRun("ឈ្មោះសាស្ត្រាចារ្យ", "Khmer OS Muol Light", 22, "#000000", false), 0, "center"), 140);
+
+    // Bottom-Center: Academic Year (Khmer OS Muol Light 11pt)
+    items += makeWordShapeAnchor(idBase + 8, np + "YEAR", 160, 756, 286, 44, null, null, 0, null,
+      makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២០ - ២០២៤", "Khmer OS Muol Light", 22, "#000000", false), 0, "center"), 150);
+
+    const wuA4SectPr = `<w:sectPr><w:pgSz w:w="11906" w:h="16838" w:orient="portrait" w:code="9"/><w:pgMar w:top="1417" w:right="1417" w:bottom="1417" w:left="1871" w:header="709" w:footer="709" w:gutter="0"/></w:sectPr>`;
+    const bodyPara = `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr>${items}</w:p>`;
+    const innerBody = includeFinalA4SectPr ? (bodyPara + wuA4SectPr) : bodyPara;
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+        <w:body>${innerBody}</w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rIdWu" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/wu_logo.png"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/media/wu_logo.png" pkg:contentType="image/png">
+    <pkg:binaryData>${wuB64}</pkg:binaryData>
+  </pkg:part>
+</pkg:package>`;
+  }
+
   function buildCoverBookWordOoxml(spec, wrapInSdt, forceUniversalA4) {
+    if (spec && spec.ly === 12) {
+      return buildWesternEditableCoverOoxml(spec, wrapInSdt, forceUniversalA4);
+    }
     if (spec && (spec.ly >= 6 && spec.ly <= 11)) {
       return buildUmeEditableCoverOoxml(spec, wrapInSdt);
     }
@@ -2038,7 +2126,7 @@ ${slideRelsXml}</Relationships>`;
         const xmlStr = ser.serializeToString(ch);
         const hasP1 = xmlStr.indexOf("VTHOEURN_COVER_P1_") !== -1;
         const hasP2 = xmlStr.indexOf("VTHOEURN_COVER_P2_") !== -1;
-        const hasOther = xmlStr.indexOf("VTHOEURN_COVER_BG") !== -1 || xmlStr.indexOf("VTHOEURN_COVER_LOGO") !== -1;
+        const hasOther = xmlStr.indexOf("VTHOEURN_COVER_BG") !== -1 || xmlStr.indexOf("VTHOEURN_COVER_LOGO") !== -1 || xmlStr.indexOf("VTHOEURN_COVER_WU_") !== -1;
 
         if (hasP1 && hasP2) {
           // Previously merged/overlapped P1+P2 paragraph -> mark so we auto-separate onto Page 1 & Page 2!
@@ -2066,7 +2154,7 @@ ${slideRelsXml}</Relationships>`;
         const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
         for (const pt of parts) {
           const nm = pt.getAttribute("pkg:name") || pt.getAttribute("name") || "";
-          if (nm.indexOf("/word/media/") === 0 && nm !== "/word/media/ume_logo.png" && nm !== "/word/media/moeys_logo.png") {
+          if (nm.indexOf("/word/media/") === 0 && nm !== "/word/media/ume_logo.png" && nm !== "/word/media/moeys_logo.png" && nm !== "/word/media/wu_logo.png") {
             partsXml += ser.serializeToString(pt);
           } else if (nm === "/word/_rels/document.xml.rels") {
             const rels = Array.from(pt.getElementsByTagNameNS(REL_NS, "Relationship"));
@@ -2284,7 +2372,7 @@ ${slideRelsXml}</Relationships>`;
         if (!ox) return false;
         const plain = extractSectionPlainText(ox).replace(/\s+/g, " ").trim();
         if (plain.length === 0) return true;
-        const hasFmOrCh = /គណៈកម្មការពិនិត្យវាយតំលៃ|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|មាតិកា|ជំពូកទី/.test(plain);
+        const hasFmOrCh = /គណៈកម្មការពិនិត្យវាយតំលៃ|គណៈកម្មការពិនិត្យវាយតម្លៃ|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|មូលសង្ខេប|មាតិកាតារាង|មាតិកា|ជំពូក/.test(plain);
         return !hasFmOrCh && plain.length < 360 && /សាកលវិទ្យាល័យ|សារណា|ប្រធានបទ|គ្រប់គ្រង|និស្សិត/.test(plain);
       };
       if (sections.items.length >= 2 && (!sec0State.hasNonCoverContent || isPlaceholderCoverSec(sec0Ox.value))) {
@@ -2337,9 +2425,9 @@ ${slideRelsXml}</Relationships>`;
             const sbRes = sections.items[s].body.getOoxml();
             await context.sync();
             const txt = extractSectionPlainText((sbRes && sbRes.value) || "");
-            if (!newFrontSec && /គណៈកម្មការពិនិត្យ|វាយតំលៃ|សេចក្តីអំណះអំណាង|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|បញ្ជីអក្សរកាត់|អារម្ភកថា|មាតិកា/.test(txt)) {
+            if (!newFrontSec && /គណៈកម្មការពិនិត្យ|វាយតំលៃ|វាយតម្លៃ|សេចក្តីអំណះអំណាង|សេចក្តីថ្លែងអំណរគុណ|មូលន័យសង្ខេប|មូលសង្ខេប|មាតិកាតារាង|បញ្ជីអក្សរកាត់|អារម្ភកថា|មាតិកា/.test(txt)) {
               newFrontSec = s + 1; // 1-based Word SECTION number
-            } else if (!newMainMinSec && (/ជំពូកទី|CHAPTER\s+1|សេចក្តីផ្តើម/.test(txt) || (newFrontSec > 0 && (s + 1) > newFrontSec))) {
+            } else if (!newMainMinSec && (/ជំពូក|CHAPTER\s+1|សេចក្តីផ្តើម/.test(txt) || (newFrontSec > 0 && (s + 1) > newFrontSec))) {
               newMainMinSec = s + 1;
             }
           }
@@ -2356,10 +2444,12 @@ ${slideRelsXml}</Relationships>`;
             ? oxTools.extractThesisHfTextsFromOoxml(savedHdrOx, savedFtrOx)
             : { topLeft: "", topRight: "", bottomLeft: "", bottomRight: "", pageNumMode: "khmer" };
 
-          const topLeft = (savedOpts && savedOpts.topLeft) || extracted.topLeft || "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច";
-          const topRight = (savedOpts && savedOpts.topRight) || extracted.topRight || "(ប្រធានបទ)";
-          const bottomLeft = (savedOpts && savedOpts.bottomLeft) || extracted.bottomLeft || "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....";
-          const bottomRight = (savedOpts && savedOpts.bottomRight) || extracted.bottomRight || "ឯកទេស..........";
+          const universityPreset = (savedOpts && savedOpts.universityPreset) || (spec && spec.ly === 12 ? "western" : "ume");
+          const isW = universityPreset === "western";
+          const topLeft = (savedOpts && savedOpts.topLeft) || extracted.topLeft || (isW ? "សាកលវិទ្យាល័យ វេស្ទើន" : "សាកលវិទ្យាល័យគ្រប់គ្រង និងសេដ្ឋកិច្ច");
+          const topRight = (savedOpts && savedOpts.topRight) || extracted.topRight || (isW ? "ផ្នែក៖ ............................" : "(ប្រធានបទ)");
+          const bottomLeft = (savedOpts && savedOpts.bottomLeft) || extracted.bottomLeft || (isW ? "ជំនាញ ៖ ............................" : "ចងក្រង និងរៀបរៀងដោយនិស្សិតជំនាន់ទី.....");
+          const bottomRight = (savedOpts && savedOpts.bottomRight) || extracted.bottomRight || (isW ? "ទំព័រ" : "ឯកទេស..........");
           const pageNumMode = (savedOpts && savedOpts.pageNumMode) || extracted.pageNumMode || "khmer";
           const topLineSizePt = (savedOpts && savedOpts.topLineSizePt !== undefined) ? Number(savedOpts.topLineSizePt) : 1.0;
           const bottomLineSizePt = (savedOpts && savedOpts.bottomLineSizePt !== undefined) ? Number(savedOpts.bottomLineSizePt) : 1.0;
@@ -2369,20 +2459,20 @@ ${slideRelsXml}</Relationships>`;
 
           // PRIORITY #1: Fresh clean SECTION-aware Header & Footer rebuild (avoids dirty round-tripped Mac Word rels & stale field caches!)
           if (oxTools && typeof oxTools.buildThesisSectionAwareHeaderOoxml === "function") {
-            targetHdrOx = oxTools.buildThesisSectionAwareHeaderOoxml(topLeft, topRight, newMainMinSec, topLineSizePt);
+            targetHdrOx = oxTools.buildThesisSectionAwareHeaderOoxml(topLeft, topRight, newMainMinSec, topLineSizePt, isW);
           } else if (oxTools && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
             targetHdrOx = oxTools.retargetThesisHeaderFooterOoxml(savedHdrOx, newFrontSec, newMainMinSec, addedSecs);
           }
 
           if (oxTools && typeof oxTools.buildThesisSectionAwareFooterOoxml === "function") {
-            targetFtrOx = oxTools.buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, newFrontSec, newMainMinSec, bottomLineSizePt);
+            targetFtrOx = oxTools.buildThesisSectionAwareFooterOoxml(bottomLeft, bottomRight, pageNumMode, newFrontSec, newMainMinSec, bottomLineSizePt, isW);
           } else if (oxTools && typeof oxTools.retargetThesisHeaderFooterOoxml === "function") {
             targetFtrOx = oxTools.retargetThesisHeaderFooterOoxml(savedFtrOx, newFrontSec, newMainMinSec, addedSecs);
           }
 
           // Persist updated section indices so subsequent Coverbook switches stay 100% synced!
           try {
-            const updatedHf = { topLeft, topRight, bottomLeft, bottomRight, pageNumMode, topLineSizePt, bottomLineSizePt, frontSec: newFrontSec, mainMinSec: newMainMinSec };
+            const updatedHf = { universityPreset, topLeft, topRight, bottomLeft, bottomRight, pageNumMode, topLineSizePt, bottomLineSizePt, frontSec: newFrontSec, mainMinSec: newMainMinSec };
             global.__vthoeurnLastThesisHf = updatedHf;
             localStorage.setItem("vthoeurn_last_thesis_hf", JSON.stringify(updatedHf));
           } catch (e) { /* ignore */ }
@@ -2441,6 +2531,9 @@ ${slideRelsXml}</Relationships>`;
       });
     }
 
+    if (spec.ly === 12) {
+      return "បានបង្កើតគម្របសារណាផ្លូវការ សាកលវិទ្យាល័យវេស្ទើន (Western University — WU • ក្រដាស A4) រួចរាល់!";
+    }
     if (spec.ly === 11) {
       return "បានបង្កើតគម្របសារណា UME បរិញ្ញាបត្រ ទាំង ២ ទំព័រ (ទំព័រទី ១ ត្នោត + ទំព័រទី ២ ស • ក្រដាស A4 ស្មើគ្នា) រួចរាល់!";
     }

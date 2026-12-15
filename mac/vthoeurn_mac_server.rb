@@ -21,7 +21,7 @@ SYNC_FILES = %w[
   taskpane.html thesis_dialog.html slide_dialog.html taskpane.js taskpane.css icons.js lang.js
   chart_editor.js ooxml_tools.js math_omml.js visual_templates.js visual_catalog.js
   kbach_textures.js ume_logos.js khmer_templates.js auto_slide_mac.js ppt_mac.js
-  assets/icon-16.png assets/icon-32.png assets/icon-80.png
+  assets/icon-16.png assets/icon-32.png assets/icon-80.png assets/wu_logo.png
 ]
 
 MIME_MAP = {
@@ -37,7 +37,7 @@ MIME_MAP = {
 }
 
 $sync_mutex = Mutex.new
-$sync_status = { 'version' => 35, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
+$sync_status = { 'version' => 36, 'updatedAt' => '', 'online' => false, 'lastSyncOk' => false }
 MAC_OS_LABEL = begin
   v = `/usr/bin/sw_vers -productVersion 2>/dev/null`.to_s.strip
   m = `/usr/bin/uname -m 2>/dev/null`.to_s.strip
@@ -63,7 +63,7 @@ begin
   if File.file?(STATE_FILE)
     st = JSON.parse(File.read(STATE_FILE, encoding: 'UTF-8'))
     sv = st['version'].to_i
-    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 35)
+    $sync_status['version'] = dv > 0 ? dv : (sv > 0 ? sv : 36)
     $sync_status['updatedAt'] = st['updatedAt'].to_s if st['updatedAt'] && (dv == 0 || sv == dv)
   end
 rescue StandardError
