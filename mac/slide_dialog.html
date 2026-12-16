@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Auto Slide Design — E.C.THOEURN-Q-FORMAT (v37)</title>
+  <title>Auto Slide Design & Redesign — E.C.THOEURN-Q-FORMAT (v38)</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
@@ -14,9 +14,9 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_templates.js?v=37"></script>
-  <script src="ppt_mac.js?v=37"></script>
-  <script src="auto_slide_mac.js?v=37"></script>
+  <script src="khmer_templates.js?v=38"></script>
+  <script src="ppt_mac.js?v=38"></script>
+  <script src="auto_slide_mac.js?v=38"></script>
   <style>
     :root {
       --navy: #0d2348; --navy-mid: #163b72; --blue: #1b4a8b;
@@ -119,6 +119,18 @@
     .btn-upd-t { background: linear-gradient(135deg, #b45309, #92400e); color: #fff; }
     .btn-gen { background: linear-gradient(135deg, #0e7c66, #0b6855); color: #fff; box-shadow: 0 3px 10px rgba(14,124,102,.28); }
     .btn-gen:disabled { opacity: .55; cursor: not-allowed; }
+    .redesign-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0fdfa 100%);
+      border: 1.4px dashed #0e7c66; border-radius: 10px; padding: 8px 12px;
+    }
+    .img-list { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; max-height: 120px; overflow-y: auto; }
+    .img-row {
+      display: flex; align-items: center; gap: 8px; padding: 4px 7px; border-radius: 7px;
+      background: #f8fafc; border: 1px solid #d7e2f0;
+    }
+    .img-row img { width: 34px; height: 26px; object-fit: cover; border-radius: 4px; flex-shrink: 0; border: 1px solid #cbd5e1; }
+    .img-row input { flex: 1; padding: 4px 6px; border: 1px solid #cbd5e1; border-radius: 5px; font-family: inherit; font-size: 10.6px; }
   </style>
 </head>
 <body>
@@ -126,13 +138,22 @@
     <header class="dlg-hdr">
       <img src="assets/icon-80.png" class="dlg-avatar" alt="E.C.THOEURN" />
       <div class="dlg-hdr-txt">
-        <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
-        <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
+        <h1 class="dlg-title">Auto Slide AI &amp; Redesign — បង្កើត &amp; រចនាស្លាយឡើងវិញ (v38)</h1>
+        <p class="dlg-sub">Smart Images + Captions • Custom Header/Footer/Font គ្រប់ស្លាយ • Redesign ឯកសារ .pptx ចាស់</p>
       </div>
-      <span class="dlg-ver-pill">v32 AUTO</span>
+      <span class="dlg-ver-pill">v38 PRO</span>
     </header>
 
     <main class="dlg-body">
+      <section class="redesign-bar">
+        <div style="font-size:11px;font-weight:700;color:#0d2348;">
+          Redesign ស្លាយចាស់ (.pptx) — Upload ឯកសារ .pptx ដែលមិនទាន់ស្អាត ដើម្បីរចនាថ្មីស្វ័យប្រវត្តិ (រក្សាអត្ថបទ &amp; រូបភាពដើម 100%)
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <input type="file" id="redesignPptxFile" accept=".pptx" style="display:none" />
+          <button type="button" id="btnUploadRedesign" class="btn-mini btn-mini-teal" style="padding:6px 12px;">Upload .pptx ដើម្បី Redesign</button>
+        </div>
+      </section>
       <section class="card">
         <div class="card-title-row">
           <h2 class="card-title"><span class="accent-bar accent-blue"></span>ព័ត៌មានក្បាលស្លាយ Executive &amp; រូបនិមិត្តសញ្ញា (Logo ឆ្វេង / Logo ស្តាំ)</h2>
@@ -205,6 +226,77 @@
       </section>
 
       <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title"><span class="accent-bar accent-blue"></span>កំណត់ Header, Footer, លេខទំព័រ &amp; ពុម្ពអក្សររួមគ្រប់ស្លាយ (កែតែម្ដង រត់គ្រប់ស្លាយទាំងអស់!)</h2>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label for="asHdrL">Header ឆ្វេង (Custom)</label><input type="text" id="asHdrL" placeholder="ស្ថាប័ន / មុខវិជ្ជា..." /></div>
+          <div class="field"><label for="asHdrR">Header ស្ដាំ (Custom)</label><input type="text" id="asHdrR" placeholder="ប្រធានបទ / ជំពូក..." /></div>
+          <div class="field"><label for="asFtrTxt">Footer ខាងក្រោម (Custom)</label><input type="text" id="asFtrTxt" placeholder="ឈ្មោះអ្នកបង្ហាញ / ស្ថាប័ន..." /></div>
+          <div class="field"><label for="asPgStyle">ទម្រង់លេខទំព័រស្លាយ</label>
+            <select id="asPgStyle">
+              <option value="khmer" selected>លេខខ្មែរ (១ / ១០)</option>
+              <option value="arabic">លេខអារ៉ាប (1 / 10)</option>
+              <option value="none">លាក់លេខទំព័រ</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid-4">
+          <div class="field"><label for="asHeadFont">Font ចំណងជើង</label>
+            <select id="asHeadFont">
+              <option value="Khmer OS Muol Light" selected>Khmer OS Muol Light</option>
+              <option value="Khmer OS Muol">Khmer OS Muol</option>
+              <option value="Khmer OS Siemreap">Khmer OS Siemreap</option>
+              <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+            </select>
+          </div>
+          <div class="field"><label for="asHeadSz">ទំហំចំណងជើង (pt)</label>
+            <select id="asHeadSz">
+              <option value="12" selected>12 pt (ស្តង់ដារ)</option>
+              <option value="14">14 pt</option>
+              <option value="16">16 pt</option>
+              <option value="18">18 pt</option>
+              <option value="20">20 pt</option>
+            </select>
+          </div>
+          <div class="field"><label for="asBodyFont">Font អត្ថបទខ្លឹមសារ</label>
+            <select id="asBodyFont">
+              <option value="Khmer OS Siemreap" selected>Khmer OS Siemreap</option>
+              <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+              <option value="Khmer OS Content">Khmer OS Content</option>
+              <option value="Times New Roman">Times New Roman</option>
+            </select>
+          </div>
+          <div class="field"><label for="asBodySz">ទំហំអត្ថបទ (pt)</label>
+            <select id="asBodySz">
+              <option value="11" selected>11 pt (ស្តង់ដារ)</option>
+              <option value="12">12 pt</option>
+              <option value="13">13 pt</option>
+              <option value="14">14 pt</option>
+            </select>
+          </div>
+        </div>
+        <div class="opts-grid" style="margin-top:6px;">
+          <label class="chk-item"><input type="checkbox" id="chkHdrLogo" checked /> បង្ហាញ Logo លើ Header គ្រប់ស្លាយ</label>
+          <label class="chk-item"><input type="checkbox" id="chkAutoImgFrame" checked /> ដាក់ស៊ុមរូបភាពស្អាត &amp; Caption ស្វ័យប្រវត្តិ</label>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title"><span class="accent-bar accent-teal"></span>រូបភាពបញ្ជាក់ខ្លឹមសារស្លាយ (AI ផ្គូផ្គងរូបភាពត្រូវស្លាយ &amp; ដាក់ស៊ុម + អត្ថបទបញ្ជាក់ស្វ័យប្រវត្តិ)</h2>
+          <div style="display:flex;gap:5px;">
+            <input type="file" id="contentImgFiles" accept="image/png,image/jpeg,image/webp" multiple style="display:none" />
+            <button type="button" id="btnAddContentImgs" class="btn-mini btn-mini-blue">+ បន្ថែមរូបភាព</button>
+            <button type="button" id="btnClearContentImgs" class="btn-mini btn-mini-gray" style="width:auto;">លុបរូបទាំងអស់</button>
+          </div>
+        </div>
+        <div id="contentImgList" class="img-list">
+          <div style="font-size:10.3px;color:#64748b;">មិនទាន់មានរូបភាពទេ — ចុច «+ បន្ថែមរូបភាព» ដើម្បីឱ្យ AI ផ្គូផ្គងរូបភាពចូលស្លាយត្រូវតាមអត្ថន័យ ជាមួយស៊ុមស្អាត &amp; Caption ខ្លី!</div>
+        </div>
+      </section>
+
+      <section class="card">
         <div class="opts-grid">
           <label class="chk-item"><input type="checkbox" id="chkCov" checked /> ស្លាយគម្រប (Cover Slide)</label>
           <label class="chk-item"><input type="checkbox" id="chkAg" checked /> ស្លាយមាតិកា (Agenda)</label>
@@ -250,10 +342,41 @@
       "use strict";
       let logoL = { dataUrl: "", w: 0, h: 0 };
       let logoR = { dataUrl: "", w: 0, h: 0 };
+      let contentImages = [];
       let curLayoutVar = 0;
       let curTemplateVar = 0;
       const STORAGE_KEY = "vthoeurn_last_autoslide_v32";
       const $ = (id) => document.getElementById(id);
+
+      function renderContentImgList() {
+        const box = $("contentImgList");
+        if (!contentImages.length) {
+          box.innerHTML = '<div style="font-size:10.3px;color:#64748b;">មិនទាន់មានរូបភាពទេ — ចុច «+ បន្ថែមរូបភាព» ដើម្បីឱ្យ AI ផ្គូផ្គងរូបភាពចូលស្លាយត្រូវតាមអត្ថន័យ ជាមួយស៊ុមស្អាត &amp; Caption ខ្លី!</div>';
+          return;
+        }
+        box.innerHTML = "";
+        contentImages.forEach((im, idx) => {
+          const row = document.createElement("div");
+          row.className = "img-row";
+          const thumb = document.createElement("img");
+          thumb.src = im.dataUrl;
+          const inp = document.createElement("input");
+          inp.type = "text";
+          inp.value = im.caption || "";
+          inp.placeholder = "អត្ថបទខ្លីបញ្ជាក់រូបភាព (Caption) & ពាក្យគន្លឹះ...";
+          inp.oninput = () => { im.caption = inp.value; };
+          const rm = document.createElement("button");
+          rm.type = "button";
+          rm.className = "btn-mini btn-mini-gray";
+          rm.style.width = "auto";
+          rm.textContent = "×";
+          rm.onclick = () => { contentImages.splice(idx, 1); renderContentImgList(); };
+          row.appendChild(thumb);
+          row.appendChild(inp);
+          row.appendChild(rm);
+          box.appendChild(row);
+        });
+      }
 
       function showErr(msg) { const e = $("errBox"); e.textContent = msg || ""; e.classList.toggle("show", !!msg); }
 
@@ -299,6 +422,18 @@
           themeChoice: $("asTheme").value || "auto",
           logoDataUrl: logoL.dataUrl, logoWidth: logoL.w, logoHeight: logoL.h,
           logoRightDataUrl: logoR.dataUrl, logoRightWidth: logoR.w, logoRightHeight: logoR.h,
+          customHeaderLeft: $("asHdrL").value || "",
+          customHeaderRight: $("asHdrR").value || "",
+          customFooterText: $("asFtrTxt").value || "",
+          showHeaderLogo: !!$("chkHdrLogo").checked,
+          showPageNumbers: $("asPgStyle").value !== "none",
+          pageNumStyle: $("asPgStyle").value === "arabic" ? "arabic" : "khmer",
+          headingFont: $("asHeadFont").value || "Khmer OS Muol Light",
+          headingSize: parseFloat($("asHeadSz").value) || 12,
+          bodyFont: $("asBodyFont").value || "Khmer OS Siemreap",
+          bodySize: parseFloat($("asBodySz").value) || 11,
+          showAutoImageFrames: !!$("chkAutoImgFrame").checked,
+          contentImages: contentImages.map((im) => ({ dataUrl: im.dataUrl, name: im.name, caption: im.caption, width: im.width, height: im.height, slideIndex: im.slideIndex })),
           includeCover: !!$("chkCov").checked, includeAgenda: !!$("chkAg").checked,
           includeSummary: !!$("chkSum").checked, clearExisting: forceReplace ? true : !!$("chkClr").checked, smartDiagrams: !!$("chkDiag").checked,
           layoutVariant: curLayoutVar, templateVariant: curTemplateVar
@@ -347,6 +482,64 @@
         logoL = { dataUrl: "", w: 0, h: 0 }; logoR = { dataUrl: "", w: 0, h: 0 };
         $("logoImgL").removeAttribute("src"); $("logoDropL").classList.remove("has-img");
         $("logoImgR").removeAttribute("src"); $("logoDropR").classList.remove("has-img");
+      };
+
+      // V38 Content Images Upload (max 800px compressed JPEG/PNG for fast PPTX)
+      $("btnAddContentImgs").onclick = () => $("contentImgFiles").click();
+      $("btnClearContentImgs").onclick = () => { contentImages = []; renderContentImgList(); };
+      $("contentImgFiles").onchange = (e) => {
+        const files = Array.from(e.target.files || []);
+        files.forEach((file) => {
+          const r = new FileReader();
+          r.onload = (ev) => {
+            const img = new Image();
+            img.onload = () => {
+              const maxD = 900;
+              let w = img.naturalWidth || 640, h = img.naturalHeight || 480;
+              if (w > maxD || h > maxD) { const sc = Math.min(maxD / w, maxD / h); w = Math.max(1, Math.round(w * sc)); h = Math.max(1, Math.round(h * sc)); }
+              const c = document.createElement("canvas"); c.width = w; c.height = h;
+              c.getContext("2d").drawImage(img, 0, 0, w, h);
+              const isPng = /png$/i.test(file.name);
+              contentImages.push({
+                name: file.name,
+                dataUrl: c.toDataURL(isPng ? "image/png" : "image/jpeg", 0.86),
+                width: w, height: h,
+                caption: file.name.replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " "),
+                slideIndex: -1
+              });
+              renderContentImgList();
+            };
+            img.src = ev.target.result;
+          };
+          r.readAsDataURL(file);
+        });
+        e.target.value = "";
+      };
+
+      // V38 Redesign Existing .pptx Upload
+      $("btnUploadRedesign").onclick = () => $("redesignPptxFile").click();
+      $("redesignPptxFile").onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          showErr("");
+          $("livePreviewText").textContent = "កំពុងវិភាគឯកសារ .pptx ចាស់ ដើម្បីទាញយកអត្ថបទ & រូបភាព...";
+          const buf = await f.arrayBuffer();
+          const parsed = await window.VthoeurnAutoSlideMac.parsePptxToRedesignDataAsync(new Uint8Array(buf));
+          if (parsed.title) $("asTitle").value = parsed.title;
+          if (parsed.subtitle) $("asSub").value = parsed.subtitle;
+          $("asContent").value = parsed.rawText || "";
+          if (parsed.extractedImages && parsed.extractedImages.length) {
+            contentImages = parsed.extractedImages.slice();
+            renderContentImgList();
+          }
+          $("chkClr").checked = true;
+          updateLivePreview();
+          $("livePreviewText").textContent = `Redesign រួចរាល់! ទាញយកបាន ${parsed.slideCount} ស្លាយ & ${parsed.extractedImages.length} រូបភាពពី ${f.name} — ចុច «បង្កើត & រចនាស្លាយ»!`;
+        } catch (err) {
+          showErr("មិនអាចអាន .pptx បានទេ៖ " + (err && err.message ? err.message : err));
+        }
+        e.target.value = "";
       };
 
       $("btnPasteClip").onclick = async () => {

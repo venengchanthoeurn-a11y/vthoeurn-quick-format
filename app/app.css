@@ -763,6 +763,53 @@ html, body {
   cursor: pointer;
 }
 
+/* V38 Smart Image List & Redesign Banner */
+.redesign-drop {
+  border: 2px dashed #0d9488;
+  border-radius: 13px;
+  background: linear-gradient(135deg, #f0fdfa 0%, #eff6ff 100%);
+  padding: 13px 16px;
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.img-upload-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+}
+.img-upload-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+}
+.img-upload-row img {
+  width: 46px;
+  height: 36px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  flex-shrink: 0;
+}
+.img-upload-row input {
+  flex: 1;
+  min-width: 0;
+  min-height: 36px;
+  padding: 5px 9px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-family: inherit;
+  font-size: 0.82rem;
+}
+
 /* Status Toast */
 .toast {
   position: fixed;

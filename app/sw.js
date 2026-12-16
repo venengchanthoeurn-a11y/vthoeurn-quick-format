@@ -1,13 +1,13 @@
-/* E.C.THOEURN-Q-FORMAT v37 — Offline-First & Auto-Sync Service Worker */
-const PWA_VERSION = 37;
-const CACHE_NAME = "ecthoeurn-pwa-v37";
+/* E.C.THOEURN-Q-FORMAT v38 — Offline-First & Auto-Sync Service Worker */
+const PWA_VERSION = 38;
+const CACHE_NAME = "ecthoeurn-pwa-v38";
 
 const CORE_ASSETS = [
   "./",
   "./index.html",
-  "./app.css?v=37",
-  "./app.js?v=37",
-  "./docx_bridge.js?v=37",
+  "./app.css?v=38",
+  "./app.js?v=38",
+  "./docx_bridge.js?v=38",
   "./manifest.webmanifest",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
@@ -21,14 +21,14 @@ const CORE_ASSETS = [
   "../assets/logo-coverbook.svg",
   "../mac/assets/icon-80.png",
   "../mac/assets/wu_logo.png",
-  "../mac/math_omml.js?v=37",
-  "../mac/ooxml_tools.js?v=37",
-  "../mac/chart_editor.js?v=37",
-  "../mac/kbach_textures.js?v=37",
-  "../mac/ume_logos.js?v=37",
-  "../mac/khmer_templates.js?v=37",
-  "../mac/auto_slide_mac.js?v=37",
-  "../mac/visual_catalog.js?v=37"
+  "../mac/math_omml.js?v=38",
+  "../mac/ooxml_tools.js?v=38",
+  "../mac/chart_editor.js?v=38",
+  "../mac/kbach_textures.js?v=38",
+  "../mac/ume_logos.js?v=38",
+  "../mac/khmer_templates.js?v=38",
+  "../mac/auto_slide_mac.js?v=38",
+  "../mac/visual_catalog.js?v=38"
 ];
 
 self.addEventListener("install", (event) => {

@@ -578,7 +578,193 @@
     return sh;
   }
 
-  // ==================== FULL DECK PPTX BUILDER (EXACT IMAGE 1 COVER + 8 SEMANTIC LAYOUTS) ====================
+  function toKhmerDigits(num) {
+    const kh = ["០", "១", "២", "៣", "៤", "៥", "៦", "៧", "៨", "៩"];
+    return String(num).replace(/[0-9]/g, (d) => kh[Number(d)]);
+  }
+
+  // ==================== SMART SEMANTIC IMAGE-TO-SLIDE MATCHING (V38) ====================
+  const IMAGE_SEMANTIC_BUCKETS = [
+    { key: "finance", kws: ["chart", "graph", "kpi", "finance", "money", "budget", "revenue", "profit", "sales", "growth", "stat", "data", "table", "economy", "bank", "tax", "សេដ្ឋកិច្ច", "ហិរញ្ញវត្ថុ", "ថវិកា", "ប្រាក់", "ចំណូល", "ស្ថិតិ", "តួលេខ", "ក្រាហ្វិក", "ទីផ្សារ", "ធនាគារ"] },
+    { key: "education", kws: ["school", "univ", "university", "college", "student", "class", "study", "book", "library", "grad", "thesis", "learn", "teacher", "prof", "campus", "សាលា", "សាកលវិទ្យាល័យ", "និស្សិត", "សិស្ស", "សិក្សា", "អប់រំ", "សៀវភៅ", "សារណា", "បង្រៀន", "ស្រាវជ្រាវ"] },
+    { key: "tech", kws: ["tech", "ai", "digital", "computer", "laptop", "code", "app", "mobile", "cloud", "server", "network", "system", "cyber", "software", "robot", "បច្ចេកវិទ្យា", "ឌីជីថល", "កុំព្យូទ័រ", "ប្រព័ន្ធ", "ទូរស័ព្ទ", "កម្មវិធី", "អ៊ីនធឺណិត"] },
+    { key: "law", kws: ["law", "legal", "court", "gov", "ministry", "admin", "policy", "constitution", "article", "justice", "public", "state", "parliament", "ច្បាប់", "រដ្ឋបាល", "រដ្ឋធម្មនុញ្ញ", "មាត្រា", "ក្រសួង", "សាធារណៈ", "គោលនយោបាយ", "យុត្តិធម៌", "តុលាការ"] },
+    { key: "team", kws: ["team", "people", "staff", "meeting", "group", "hr", "leader", "manager", "collab", "workshop", "conference", "member", "ក្រុម", "បុគ្គលិក", "ប្រជុំ", "ធនធានមនុស្ស", "ដឹកនាំ", "សហការ", "អ្នកដឹកនាំ", "សិក្ខាសាលា"] },
+    { key: "process", kws: ["process", "flow", "workflow", "step", "diagram", "roadmap", "plan", "strategy", "cycle", "method", "model", "framework", "ដំណើរការ", "ជំហាន", "ផែនការ", "យុទ្ធសាស្ត្រ", "វិធីសាស្ត្រ", "គំរូ", "លំហូរ"] },
+    { key: "health", kws: ["health", "med", "hospital", "doctor", "nurse", "clinic", "patient", "care", "bio", "pharma", "សុខាភិបាល", "មន្ទីរពេទ្យ", "ពេទ្យ", "សុខភាព", "ជំងឺ", "ព្យាបាល"] },
+    { key: "nature", kws: ["agri", "farm", "green", "eco", "env", "nature", "climate", "water", "forest", "energy", "solar", "កសិកម្ម", "បរិស្ថាន", "ធម្មជាតិ", "ទឹក", "ព្រៃឈើ", "ថាមពល"] },
+    { key: "building", kws: ["office", "building", "city", "hotel", "architecture", "project", "site", "infra", "road", "bridge", "អគារ", "ការិយាល័យ", "ទីក្រុង", "ហេដ្ឋារចនាសម្ព័ន្ធ", "គម្រោង"] },
+    { key: "summary", kws: ["result", "conclusion", "summary", "future", "vision", "goal", "target", "award", "success", "trophy", "លទ្ធផល", "សន្និដ្ឋាន", "សមិទ្ធផល", "គោលដៅ", "ចក្ខុវិស័យ", "ជោគជ័យ"] }
+  ];
+
+  function tokenizeBilingual(txt) {
+    return String(txt || "")
+      .toLowerCase()
+      .replace(/[_\-\./\\,:;!?()[\]{}"'«»។៕៖]+/g, " ")
+      .split(/\s+/)
+      .filter((w) => w.length >= 2);
+  }
+
+  function isGenericFilename(name) {
+    const base = String(name || "").replace(/\.[^.]+$/, "").trim();
+    if (!base) return true;
+    return /^(img|image|pic|picture|photo|dsc|pxl|screenshot|screen|capture|slide|unnamed|media|file)[\s_\-0-9]*$/i.test(base) || /^[0-9_\-\s]+$/.test(base);
+  }
+
+  function buildSmartImageCaption(img, sec) {
+    if (img && String(img.caption || "").trim()) {
+      return String(img.caption).trim();
+    }
+    const cleanFile = img && img.name && !isGenericFilename(img.name)
+      ? String(img.name).replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " ").trim()
+      : "";
+    const topic = sec && sec.heading ? String(sec.heading).replace(/^(ជំពូកទី[\u17E0-\u17E90-9]+\s*[:៖\-]?\s*|[\u17E0-\u17E90-9]+[\.\)]\s*)/, "").trim() : "";
+    if (cleanFile && topic) {
+      const shortT = topic.length > 34 ? topic.slice(0, 32) + "..." : topic;
+      return `រូបភាព៖ ${cleanFile} (${shortT})`;
+    }
+    if (cleanFile) return `រូបភាពបង្ហាញ៖ ${cleanFile}`;
+    if (topic) {
+      const shortT = topic.length > 44 ? topic.slice(0, 42) + "..." : topic;
+      return `រូបភាពបង្ហាញពី៖ ${shortT}`;
+    }
+    return "រូបភាពបញ្ជាក់ខ្លឹមសារស្លាយ";
+  }
+
+  function scoreImageForSection(img, sec) {
+    const imgText = `${img.caption || ""} ${img.keywords || ""} ${isGenericFilename(img.name) ? "" : (img.name || "").replace(/\.[^.]+$/, "")}`.toLowerCase();
+    if (!imgText.trim()) return 0;
+    const secText = `${sec.heading || ""} ${(sec.points || []).join(" ")}`.toLowerCase();
+    const imgTokens = tokenizeBilingual(imgText);
+    const secSet = new Set(tokenizeBilingual(secText));
+    let score = 0;
+    for (const tk of imgTokens) {
+      if (secSet.has(tk)) score += 6;
+      else if (tk.length >= 3 && secText.includes(tk)) score += 4;
+    }
+    for (const b of IMAGE_SEMANTIC_BUCKETS) {
+      const imgHit = b.kws.some((kw) => imgText.includes(kw));
+      if (!imgHit) continue;
+      let secHits = 0;
+      for (const kw of b.kws) {
+        if (secText.includes(kw)) secHits++;
+      }
+      if (secHits > 0) score += 5 + Math.min(6, secHits * 2);
+    }
+    return score;
+  }
+
+  function matchContentImagesToSlides(sections, rawImages) {
+    const result = new Map();
+    if (!Array.isArray(rawImages) || rawImages.length === 0 || !sections.length) return result;
+
+    const parsedImgs = [];
+    for (let i = 0; i < rawImages.length; i++) {
+      const ri = rawImages[i];
+      if (!ri || !ri.dataUrl) continue;
+      const p = parseOneLogo(ri.dataUrl, ri.width, ri.height);
+      if (!p) continue;
+      parsedImgs.push({
+        idx: i,
+        bytes: p.bytes,
+        ext: p.ext,
+        width: p.width,
+        height: p.height,
+        name: ri.name || ("image_" + (i + 1) + "." + p.ext),
+        caption: ri.caption || "",
+        keywords: ri.keywords || "",
+        slideIndex: (typeof ri.slideIndex === "number" && ri.slideIndex >= 0) ? ri.slideIndex : -1,
+        mediaName: `content_img_${i + 1}.${p.ext}`
+      });
+    }
+    if (!parsedImgs.length) return result;
+
+    const usedSlides = new Set();
+    const usedImgs = new Set();
+
+    for (const img of parsedImgs) {
+      if (img.slideIndex >= 0 && img.slideIndex < sections.length && !usedSlides.has(img.slideIndex)) {
+        img.finalCaption = buildSmartImageCaption(img, sections[img.slideIndex]);
+        result.set(img.slideIndex, img);
+        usedSlides.add(img.slideIndex);
+        usedImgs.add(img.idx);
+      }
+    }
+
+    const pairs = [];
+    for (const img of parsedImgs) {
+      if (usedImgs.has(img.idx)) continue;
+      for (let si = 0; si < sections.length; si++) {
+        if (usedSlides.has(si)) continue;
+        const sc = scoreImageForSection(img, sections[si]);
+        if (sc >= 4) pairs.push({ img, si, sc });
+      }
+    }
+    pairs.sort((a, b) => b.sc - a.sc);
+    for (const pr of pairs) {
+      if (usedImgs.has(pr.img.idx) || usedSlides.has(pr.si)) continue;
+      pr.img.finalCaption = buildSmartImageCaption(pr.img, sections[pr.si]);
+      result.set(pr.si, pr.img);
+      usedSlides.add(pr.si);
+      usedImgs.add(pr.img.idx);
+    }
+
+    const remImgs = parsedImgs.filter((im) => !usedImgs.has(im.idx));
+    const freeSlides = [];
+    for (let si = 0; si < sections.length; si++) {
+      if (!usedSlides.has(si)) freeSlides.push(si);
+    }
+    if (remImgs.length > 0 && freeSlides.length > 0) {
+      const step = freeSlides.length / remImgs.length;
+      for (let k = 0; k < remImgs.length && k < freeSlides.length; k++) {
+        const si = freeSlides[Math.min(freeSlides.length - 1, Math.floor(k * step))];
+        if (usedSlides.has(si)) continue;
+        remImgs[k].finalCaption = buildSmartImageCaption(remImgs[k], sections[si]);
+        result.set(si, remImgs[k]);
+        usedSlides.add(si);
+      }
+    }
+
+    return result;
+  }
+
+  function pFramedImageCardXml(nextId, baseName, rId, imgObj, x, y, w, h, dkHex, accHex, whiteHex, borderHex, bodyHex, bodyFont, bodySz) {
+    let sh = "";
+    const capH = 44;
+    const frameH = Math.max(100, h - capH - 8);
+
+    sh += pShapeXml(nextId(), baseName + "_ACC", "roundRect", x + 7, y + 7, w - 4, frameH, accHex, 30, accHex, 1.2, 0.05);
+    sh += pShapeXml(nextId(), baseName + "_MAT", "roundRect", x, y, w - 6, frameH, whiteHex, 100, borderHex, 1.3, 0.05);
+    sh += pShapeXml(nextId(), baseName + "_TOP", "rect", x + 14, y, w - 34, 4, accHex, 100, null, 0);
+
+    const pad = 10;
+    const ix = x + pad, iy = y + pad + 2, iw = w - 6 - pad * 2, ih = frameH - pad * 2 - 4;
+
+    if (rId && imgObj) {
+      let fw = iw, fh = ih;
+      const ratio = (imgObj.width || 4) / Math.max(1, imgObj.height || 3);
+      if (iw / ih > ratio) { fw = ih * ratio; fh = ih; } else { fw = iw; fh = iw / ratio; }
+      const px = ix + (iw - fw) / 2;
+      const py = iy + (ih - fh) / 2;
+      sh += pShapeXml(nextId(), baseName + "_WIN", "roundRect", ix, iy, iw, ih, "F1F5F9", 100, borderHex, 0.6, 0.03);
+      sh += `<p:pic><p:nvPicPr><p:cNvPr id="${nextId()}" name="${escXml(baseName + "_PIC")}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr>` +
+        `<p:blipFill><a:blip r:embed="${rId}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill>` +
+        `<p:spPr><a:xfrm><a:off x="${ptPosE(px)}" y="${ptPosE(py)}"/><a:ext cx="${ptE(fw)}" cy="${ptE(fh)}"/></a:xfrm><a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val 3000"/></a:avLst></a:prstGeom><a:ln w="9525"><a:solidFill><a:srgbClr val="${accHex}"/></a:solidFill></a:ln></p:spPr></p:pic>`;
+    } else {
+      sh += pShapeXml(nextId(), baseName + "_SLOT", "roundRect", ix, iy, iw, ih, dkHex, 7, accHex, 1.4, 0.04);
+      sh += pIconCircleXml(nextId(), baseName + "_ICO", ix + (iw - 52) / 2, iy + ih * 0.28, 52, dkHex, whiteHex, "\u25A3");
+      sh += pTextBoxXml(nextId(), baseName + "_HINT", ix + 14, iy + ih * 0.28 + 60, iw - 28, 44, "ទីតាំងដាក់រូបភាពបញ្ជាក់ខ្លឹមសារ\n(ចុចបញ្ចូលរូបភាពក្នុង PowerPoint)", bodyFont, Math.max(9.5, bodySz - 1), dkHex, "ctr", true, "ctr", 2);
+    }
+
+    const cy = y + frameH + 8;
+    const capTxt = (imgObj && imgObj.finalCaption) ? imgObj.finalCaption : "រូបភាពបញ្ជាក់ខ្លឹមសារស្លាយ";
+    sh += pShapeXml(nextId(), baseName + "_CAPBG", "roundRect", x, cy, w - 6, capH, whiteHex, 96, borderHex, 1, 0.14);
+    sh += pShapeXml(nextId(), baseName + "_CAPBAR", "rect", x, cy + 7, 5, capH - 14, accHex, 100, null, 0);
+    sh += pTextBoxXml(nextId(), baseName + "_CAPTX", x + 12, cy + 4, w - 24, capH - 8, capTxt, bodyFont, Math.max(9.5, Math.min(bodySz, 11)), bodyHex, "l", false, "ctr", 0);
+    return sh;
+  }
+
+  // ==================== FULL DECK PPTX BUILDER (EXACT IMAGE 1 COVER + SEMANTIC LAYOUTS + V38 IMAGES & CUSTOM CHROME) ====================
 
   function buildAutoSlideDeckPptxBase64(opts) {
     const o = opts || {};
@@ -587,8 +773,18 @@
     const logoL = parseOneLogo(o.logoDataUrl, o.logoWidth, o.logoHeight);
     const logoR = parseOneLogo(o.logoRightDataUrl, o.logoRightWidth, o.logoRightHeight);
     const W = 960, H = 540;
-    const headFont = "Khmer OS Muol Light";
-    const bodyFont = "Khmer OS Siemreap";
+    const headFont = (o.headingFont || "").trim() || "Khmer OS Muol Light";
+    const bodyFont = (o.bodyFont || "").trim() || "Khmer OS Siemreap";
+    const headBaseSz = Math.max(10, Math.min(28, Number(o.headingSize) || 12));
+    const bodyBaseSz = Math.max(9, Math.min(20, Number(o.bodySize) || 11));
+    const showHeaderLogo = o.showHeaderLogo !== false;
+    const showPageNumbers = o.showPageNumbers !== false;
+    const pageNumStyle = String(o.pageNumStyle || "khmer").toLowerCase();
+    const showAutoImageFrames = o.showAutoImageFrames === true;
+
+    const matchedImageMap = matchContentImagesToSlides(plan.sections, o.contentImages || []);
+    const extraMediaEntries = [];
+    const addedMediaNames = new Set();
 
     const dk = stripHash(spec.dk, "4A141D");
     const dk2 = stripHash(spec.dk2, "330B12");
@@ -617,8 +813,9 @@
     const slides = [];
     const layoutSummaryList = [];
     let pageNum = 0;
+    const totalEstimatedPages = plan.estimatedTotalSlides;
 
-    function pushSlide(shapesXml, isDarkBg, useLogoL, useLogoR) {
+    function pushSlide(shapesXml, isDarkBg, useLogoL, useLogoR, extraImg) {
       const bgXml = useBgImages
         ? `<p:bg><p:bgPr><a:blipFill dpi="0" rotWithShape="1"><a:blip r:embed="rId2"/><a:stretch><a:fillRect/></a:stretch></a:blipFill><a:effectLst/></p:bgPr></p:bg>`
         : `<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${isDarkBg ? dk : lt}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`;
@@ -627,6 +824,13 @@
       if (useBgImages) rels += `  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${isDarkBg ? "cover_hol.jpg" : "content_hol.jpg"}"/>\n`;
       if (useLogoL && logoL) rels += `  <Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/user_logo_l.${logoL.ext}"/>\n`;
       if (useLogoR && logoR) rels += `  <Relationship Id="rId4" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/user_logo_r.${logoR.ext}"/>\n`;
+      if (extraImg && extraImg.mediaName) {
+        rels += `  <Relationship Id="rId5" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/${extraImg.mediaName}"/>\n`;
+        if (!addedMediaNames.has(extraImg.mediaName)) {
+          addedMediaNames.add(extraImg.mediaName);
+          extraMediaEntries.push({ name: `ppt/media/${extraImg.mediaName}`, data: extraImg.bytes });
+        }
+      }
 
       slides.push({
         xml: `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -648,37 +852,69 @@ ${rels}</Relationships>`
 
     const layoutStyleMode = (plan.layoutVariant || 0) % 3;
 
+    function formatSlidePageNum(cur, tot) {
+      if (pageNumStyle === "arabic") return `${cur} / ${tot}`;
+      return `${toKhmerDigits(cur)} / ${toKhmerDigits(tot)}`;
+    }
+
     function drawHeaderFooterChrome(nextId, title, badgeTxt, curPage) {
       let sh = "";
+      const hasHdrText = !!((o.customHeaderLeft || "").trim() || (o.customHeaderRight || "").trim());
+      const useL = showHeaderLogo && !!logoL;
+      const useR = showHeaderLogo && !!logoR;
+      const logoReserve = (useL ? 56 : 0) + (useR ? 54 : 0);
+      const hdrTitleSz = Math.max(headBaseSz, autoFitBodySize(title, Math.max(headBaseSz + 4, 15.5), headBaseSz, 46));
+
       if (layoutStyleMode === 1) {
         sh += pShapeXml(nextId(), "AS_HDR_BAR", "rect", 0, 0, W, 68, whiteHex, 96, null, 0);
         sh += pShapeXml(nextId(), "AS_HDR_PIL", "rect", 0, 0, 10, 68, dk, 100, null, 0);
         sh += pShapeXml(nextId(), "AS_HDR_ACC", "rect", 0, 67, W, 2.5, acc, 100, null, 0);
-        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 28, 18, 114, 30, dk, 100, null, 0, 0.45);
-        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 28, 18, 114, 30, badgeTxt, bodyFont, 10, accSoft, "ctr", true, "ctr", 0);
-        const maxTitleW = logoL ? (W - 230) : (W - 180);
-        sh += pTextBoxXml(nextId(), "AS_TITLE", 154, 11, maxTitleW, 46, title, headFont, autoFitBodySize(title, 19.5, 14, 44), titleLt, "l", false, "ctr", 0);
+        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 26, 18, 114, 30, dk, 100, null, 0, 0.45);
+        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 26, 18, 114, 30, badgeTxt, bodyFont, Math.min(bodyBaseSz, 10), accSoft, "ctr", true, "ctr", 0);
+        const maxTitleW = W - 170 - logoReserve;
+        if (hasHdrText) {
+          const topStrip = [(o.customHeaderLeft || "").trim(), (o.customHeaderRight || "").trim()].filter(Boolean).join("  •  ");
+          sh += pTextBoxXml(nextId(), "AS_HDR_SUB", 152, 6, maxTitleW, 16, topStrip, bodyFont, Math.max(8.5, bodyBaseSz - 2), mutedHex, "l", false, "ctr", 0);
+          sh += pTextBoxXml(nextId(), "AS_TITLE", 152, 22, maxTitleW, 40, title, headFont, hdrTitleSz, titleLt, "l", false, "ctr", 0);
+        } else {
+          sh += pTextBoxXml(nextId(), "AS_TITLE", 152, 11, maxTitleW, 46, title, headFont, hdrTitleSz, titleLt, "l", false, "ctr", 0);
+        }
       } else {
         sh += pShapeXml(nextId(), "AS_HDR_BAR", "rect", 0, 0, W, 66, dk, 98, null, 0);
         sh += pShapeXml(nextId(), "AS_HDR_ACC", "rect", 0, 66, W, 3.5, acc, 100, null, 0);
         if (layoutStyleMode === 2) {
           sh += pShapeXml(nextId(), "AS_HDR_TOP", "rect", 0, 0, W, 4, acc, 100, null, 0);
         }
-        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 30, 17, 114, 30, acc, 100, null, 0, 0.45);
-        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 30, 17, 114, 30, badgeTxt, bodyFont, 10, dk, "ctr", true, "ctr", 0);
-        const maxTitleW = logoL ? (W - 230) : (W - 180);
-        sh += pTextBoxXml(nextId(), "AS_TITLE", 156, 10, maxTitleW, 46, title, headFont, autoFitBodySize(title, 19.5, 14, 44), whiteHex, "l", false, "ctr", 0);
+        sh += pShapeXml(nextId(), "AS_BADGE", "roundRect", 28, 17, 114, 30, acc, 100, null, 0, 0.45);
+        sh += pTextBoxXml(nextId(), "AS_BADGE_T", 28, 17, 114, 30, badgeTxt, bodyFont, Math.min(bodyBaseSz, 10), dk, "ctr", true, "ctr", 0);
+        const maxTitleW = W - 172 - logoReserve;
+        if (hasHdrText) {
+          const topStrip = [(o.customHeaderLeft || "").trim(), (o.customHeaderRight || "").trim()].filter(Boolean).join("  •  ");
+          sh += pTextBoxXml(nextId(), "AS_HDR_SUB", 154, 6, maxTitleW, 16, topStrip, bodyFont, Math.max(8.5, bodyBaseSz - 2), accSoft, "l", false, "ctr", 0);
+          sh += pTextBoxXml(nextId(), "AS_TITLE", 154, 21, maxTitleW, 40, title, headFont, hdrTitleSz, whiteHex, "l", false, "ctr", 0);
+        } else {
+          sh += pTextBoxXml(nextId(), "AS_TITLE", 154, 10, maxTitleW, 46, title, headFont, hdrTitleSz, whiteHex, "l", false, "ctr", 0);
+        }
       }
 
-      if (logoL) {
+      if (useL && useR) {
+        sh += pLogoInBadgeXml(nextId, "AS_ML_BG", "AS_MINI_LOGO_L", "rId3", logoL, W - 114, 10, 44, acc, "", dk);
+        sh += pLogoInBadgeXml(nextId, "AS_MR_BG", "AS_MINI_LOGO_R", "rId4", logoR, W - 62, 10, 44, acc, "", dk);
+      } else if (useL) {
         sh += pLogoInBadgeXml(nextId, "AS_ML_BG", "AS_MINI_LOGO", "rId3", logoL, W - 66, 9, 48, acc, "", dk);
+      } else if (useR) {
+        sh += pLogoInBadgeXml(nextId, "AS_MR_BG", "AS_MINI_LOGO_R", "rId4", logoR, W - 66, 9, 48, acc, "", dk);
       }
 
       sh += pShapeXml(nextId(), "AS_FTR_LN", "rect", 32, H - 28, W - 64, 1, borderHex, 100, null, 0);
-      let ftrTxt = ((o.organization || "").trim() || plan.presentationTitle) + "  •  " + plan.presentationTitle;
-      if (ftrTxt.length > 76) ftrTxt = ftrTxt.slice(0, 74) + "...";
-      sh += pTextBoxXml(nextId(), "AS_FTR_L", 32, H - 25, W - 140, 20, ftrTxt, bodyFont, 9.5, mutedHex, "l", false, "ctr", 0);
-      sh += pTextBoxXml(nextId(), "AS_FTR_PG", W - 82, H - 25, 50, 20, String(curPage), "Segoe UI", 10, titleLt, "r", true, "ctr", 0);
+      const customFtr = (o.customFooterText || "").trim();
+      const defaultFtr = ((o.organization || "").trim() || plan.presentationTitle) + ((o.presenter || "").trim() ? ("  •  " + o.presenter.trim()) : ("  •  " + plan.presentationTitle));
+      let ftrTxt = customFtr || defaultFtr;
+      if (ftrTxt.length > 84) ftrTxt = ftrTxt.slice(0, 82) + "...";
+      sh += pTextBoxXml(nextId(), "AS_FTR_L", 32, H - 25, W - 160, 20, ftrTxt, bodyFont, Math.max(9, Math.min(bodyBaseSz, 11) - 1), mutedHex, "l", false, "ctr", 0);
+      if (showPageNumbers) {
+        sh += pTextBoxXml(nextId(), "AS_FTR_PG", W - 114, H - 25, 82, 20, formatSlidePageNum(curPage, totalEstimatedPages), bodyFont, Math.max(9.5, Math.min(bodyBaseSz, 11)), titleLt, "r", true, "ctr", 0);
+      }
       return sh;
     }
 
@@ -772,22 +1008,58 @@ ${rels}</Relationships>`
         sh += pTextBoxXml(nextId(), "AS_AG_BT" + i, cx + cardW - badgeW - 14, cy + (cardH - 24) / 2, badgeW, 24, plan.sections[i].visualBadge, bodyFont, 8.8, cHex, "ctr", true, "ctr", 0);
       }
 
-      pushSlide(sh, false, !!logoL, false);
+      pushSlide(sh, false, showHeaderLogo && !!logoL, showHeaderLogo && !!logoR);
     }
 
-    // ==================== 3. EXECUTIVE VISUAL CONTENT SLIDES (8 SEMANTIC LAYOUTS) ====================
+    // ==================== 3. EXECUTIVE VISUAL CONTENT SLIDES (SMART IMAGES + 8 SEMANTIC LAYOUTS) ====================
     for (let si = 0; si < plan.sections.length; si++) {
       const sec = plan.sections[si];
       pageNum++;
       let sid = 2;
       const nextId = () => sid++;
-      layoutSummaryList.push(sec.visualBadge);
-      let sh = drawHeaderFooterChrome(nextId, sec.heading, sec.visualBadge, pageNum);
+      const matchedImg = matchedImageMap.get(si) || null;
+      const renderPhotoSlot = !!matchedImg || (showAutoImageFrames && (si % 2 === 0 || sec.visual === "split_feature"));
+      const activeBadge = matchedImg ? "រូបភាព & ខ្លឹមសារ" : sec.visualBadge;
+      layoutSummaryList.push(activeBadge);
+      let sh = drawHeaderFooterChrome(nextId, sec.heading, activeBadge, pageNum);
 
       const x0 = 38, y0 = 88, aW = W - 76, aH = H - 134;
       const n = sec.points.length;
 
-      if (sec.visual === "article_clauses" && n >= 2) {
+      if (renderPhotoSlot) {
+        const imgOnLeft = (layoutStyleMode === 2 && si % 2 === 1);
+        const photoW = Math.round(aW * 0.41);
+        const gapW = 20;
+        const textW = aW - photoW - gapW;
+        const textX = imgOnLeft ? (x0 + photoW + gapW) : x0;
+        const photoX = imgOnLeft ? x0 : (x0 + textW + gapW);
+
+        const showPts = Math.max(1, n);
+        const stripGap = 10;
+        const stripH = Math.min(118, (aH - 8 - (showPts - 1) * stripGap) / showPts);
+        const totalStripsH = showPts * stripH + Math.max(0, showPts - 1) * stripGap;
+        const startSY = y0 + 4 + ((aH - 8) - totalStripsH) / 2;
+        const icons = ["\u2726", "\u25C6", "\u2605", "\u27A4", "\u25B8", "\u2713"];
+
+        for (let i = 0; i < showPts; i++) {
+          const sy = startSY + i * (stripH + stripGap);
+          const cHex = pal[i % pal.length];
+          const ptTxt = sec.points[i] || sec.heading;
+          const sp = splitPointTitleBody(ptTxt);
+          sh += pShapeXml(nextId(), "AS_IM_C" + i, "roundRect", textX, sy, textW, stripH, whiteHex, 100, borderHex, 1.1, 0.1);
+          sh += pShapeXml(nextId(), "AS_IM_L" + i, "rect", textX, sy + 7, 6, stripH - 14, cHex, 100, null, 0);
+          sh += pIconCircleXml(nextId(), "AS_IM_I" + i, textX + 14, sy + (stripH - 30) / 2, 30, cHex, whiteHex, icons[i % icons.length]);
+          if (sp.head) {
+            sh += pTextBoxXml(nextId(), "AS_IM_H" + i, textX + 52, sy + 5, textW - 62, 22, sp.head, headFont, Math.min(headBaseSz, autoFitBodySize(sp.head, headBaseSz, 10, 36)), cHex, "l", false, "ctr", 0);
+            sh += pTextBoxXml(nextId(), "AS_IM_B" + i, textX + 52, sy + 27, textW - 62, stripH - 31, sp.body, bodyFont, Math.min(bodyBaseSz, autoFitBodySize(sp.body, bodyBaseSz, 9.5, 130)), bodyHex, "l", false, "t", 1);
+          } else {
+            sh += pTextBoxXml(nextId(), "AS_IM_B" + i, textX + 52, sy + 5, textW - 62, stripH - 10, ptTxt, bodyFont, Math.min(bodyBaseSz, autoFitBodySize(ptTxt, bodyBaseSz, 9.5, 145)), bodyHex, "l", false, "ctr", 1);
+          }
+        }
+
+        const slotObj = matchedImg || { finalCaption: buildSmartImageCaption(null, sec) };
+        sh += pFramedImageCardXml(nextId, "AS_IMG_" + si, matchedImg ? "rId5" : null, slotObj, photoX, y0 + 2, photoW, aH - 6, dk, acc, whiteHex, borderHex, bodyHex, bodyFont, bodyBaseSz);
+      } else if (sec.visual === "article_clauses" && n >= 2) {
         const hasTake = !!sec.keyTakeaway;
         const footH = hasTake ? 46 : 0;
         const usableH = aH - footH - (hasTake ? 12 : 0);
@@ -978,11 +1250,11 @@ ${rels}</Relationships>`
           sh += pShapeXml(nextId(), "AS_SP_R" + i, "roundRect", rightX, sy, rightW, stripH, whiteHex, 100, borderHex, 1.1, 0.1);
           sh += pShapeXml(nextId(), "AS_SP_RL" + i, "rect", rightX, sy + 8, 6, stripH - 16, cHex, 100, null, 0);
           sh += pIconCircleXml(nextId(), "AS_SP_RN" + i, rightX + 16, sy + (stripH - 32) / 2, 32, cHex, whiteHex, String(i + 1));
-          sh += pTextBoxXml(nextId(), "AS_SP_RT" + i, rightX + 58, sy + 6, rightW - 70, stripH - 12, sec.points[i], bodyFont, autoFitBodySize(sec.points[i], 13, 9.8, 155), bodyHex, "l", false, "ctr", 1);
+          sh += pTextBoxXml(nextId(), "AS_SP_RT" + i, rightX + 58, sy + 6, rightW - 70, stripH - 12, sec.points[i], bodyFont, autoFitBodySize(sec.points[i], Math.max(bodyBaseSz, 11), 9.5, 155), bodyHex, "l", false, "ctr", 1);
         }
       }
 
-      pushSlide(sh, false, !!logoL, false);
+      pushSlide(sh, false, showHeaderLogo && !!logoL, showHeaderLogo && !!logoR, matchedImg);
     }
 
     // ==================== 4. SUMMARY & THANK YOU SLIDE ====================
@@ -1021,7 +1293,10 @@ ${rels}</Relationships>`
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
   <Default Extension="xml" ContentType="application/xml"/>
   <Default Extension="jpg" ContentType="image/jpeg"/>
+  <Default Extension="jpeg" ContentType="image/jpeg"/>
   <Default Extension="png" ContentType="image/png"/>
+  <Default Extension="gif" ContentType="image/gif"/>
+  <Default Extension="webp" ContentType="image/webp"/>
   <Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>
 ${slideOverrides}  <Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>
   <Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>
@@ -1087,8 +1362,8 @@ ${slideRelsXml}</Relationships>`;
       <a:hlink><a:srgbClr val="1E6CD4"/></a:hlink><a:folHlink><a:srgbClr val="743EB8"/></a:folHlink>
     </a:clrScheme>
     <a:fontScheme name="ECThoeurnAutoSlide">
-      <a:majorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="Khmer OS Muol Light"/></a:majorFont>
-      <a:minorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="Khmer OS Siemreap"/></a:minorFont>
+      <a:majorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="${escXml(headFont)}"/></a:majorFont>
+      <a:minorFont><a:latin typeface="Times New Roman"/><a:ea typeface=""/><a:cs typeface="${escXml(bodyFont)}"/></a:minorFont>
     </a:fontScheme>
     <a:fmtScheme name="ECThoeurnAutoSlide"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="9525"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme>
   </a:themeElements>
@@ -1117,6 +1392,9 @@ ${slideRelsXml}</Relationships>`;
     }
     if (logoL) entries.push({ name: `ppt/media/user_logo_l.${logoL.ext}`, data: logoL.bytes });
     if (logoR) entries.push({ name: `ppt/media/user_logo_r.${logoR.ext}`, data: logoR.bytes });
+    for (let mi = 0; mi < extraMediaEntries.length; mi++) {
+      entries.push(extraMediaEntries[mi]);
+    }
 
     const zipBytes = (global.VthoeurnChartEditor && global.VthoeurnChartEditor.buildZipBytes)
       ? global.VthoeurnChartEditor.buildZipBytes(entries)
@@ -1129,12 +1407,235 @@ ${slideRelsXml}</Relationships>`;
       base64: b64,
       totalSlides: pageCount,
       contentSlides: plan.sections.length,
+      matchedImagesCount: matchedImageMap.size,
       domainLabelKh: plan.domainLabelKh,
       matchedTemplateLabel: plan.themeSpec.label,
       isCustomDesign: plan.isCustomDesign,
       layoutSummary: layoutSummaryList.join(", "),
       layoutVariant: plan.layoutVariant,
       templateVariant: plan.templateVariant
+    };
+  }
+
+  // ==================== SLIDE REDESIGN ENGINE: PARSE EXISTING .PPTX (V38) ====================
+
+  async function inflateRawBytesAsync(compBytes) {
+    if (typeof DecompressionStream !== "undefined") {
+      const ds = new DecompressionStream("deflate-raw");
+      const writer = ds.writable.getWriter();
+      writer.write(compBytes);
+      writer.close();
+      const reader = ds.readable.getReader();
+      const chunks = [];
+      let total = 0;
+      while (true) {
+        const res = await reader.read();
+        if (res.done) break;
+        chunks.push(res.value);
+        total += res.value.length;
+      }
+      const out = new Uint8Array(total);
+      let pos = 0;
+      for (const c of chunks) { out.set(c, pos); pos += c.length; }
+      return out;
+    }
+    throw new Error("Browser does not support DecompressionStream for .pptx unzip");
+  }
+
+  async function unzipPptxBytesAsync(zipBytes) {
+    if (global.VthoeurnDocxBridge && typeof global.VthoeurnDocxBridge.unzipBytesAsync === "function") {
+      return await global.VthoeurnDocxBridge.unzipBytesAsync(zipBytes);
+    }
+    const u8 = zipBytes instanceof Uint8Array ? zipBytes : new Uint8Array(zipBytes);
+    const dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let eocdPos = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+      if (dv.getUint32(i, true) === 0x06054b50) { eocdPos = i; break; }
+    }
+    if (eocdPos < 0) throw new Error("ឯកសារ .pptx មិនត្រឹមត្រូវ (Invalid ZIP)");
+    const cdCount = dv.getUint16(eocdPos + 10, true);
+    let cdPos = dv.getUint32(eocdPos + 16, true);
+    const dec = new TextDecoder("utf-8");
+    const files = new Map();
+    for (let i = 0; i < cdCount; i++) {
+      if (dv.getUint32(cdPos, true) !== 0x02014b50) break;
+      const method = dv.getUint16(cdPos + 10, true);
+      const compSz = dv.getUint32(cdPos + 20, true);
+      const nameLen = dv.getUint16(cdPos + 28, true);
+      const extraLen = dv.getUint16(cdPos + 30, true);
+      const commLen = dv.getUint16(cdPos + 32, true);
+      const lhOff = dv.getUint32(cdPos + 42, true);
+      const name = dec.decode(u8.subarray(cdPos + 46, cdPos + 46 + nameLen));
+      cdPos += 46 + nameLen + extraLen + commLen;
+      if (name.endsWith("/")) continue;
+      const lNameLen = dv.getUint16(lhOff + 26, true);
+      const lExtraLen = dv.getUint16(lhOff + 28, true);
+      const dataStart = lhOff + 30 + lNameLen + lExtraLen;
+      const compData = u8.subarray(dataStart, dataStart + compSz);
+      if (method === 0) files.set(name, new Uint8Array(compData));
+      else if (method === 8) files.set(name, await inflateRawBytesAsync(compData));
+    }
+    return files;
+  }
+
+  async function parsePptxToRedesignDataAsync(pptxBytes) {
+    const files = await unzipPptxBytesAsync(pptxBytes);
+    const dec = new TextDecoder("utf-8");
+    const parser = new DOMParser();
+
+    let slidePaths = [];
+    const presXmlBytes = files.get("ppt/presentation.xml");
+    const presRelBytes = files.get("ppt/_rels/presentation.xml.rels");
+    if (presXmlBytes && presRelBytes) {
+      const presDoc = parser.parseFromString(dec.decode(presXmlBytes), "application/xml");
+      const relDoc = parser.parseFromString(dec.decode(presRelBytes), "application/xml");
+      const relMap = Object.create(null);
+      const rels = Array.from(relDoc.getElementsByTagName("*")).filter((n) => n.localName === "Relationship");
+      for (const r of rels) {
+        const id = r.getAttribute("Id");
+        const tgt = r.getAttribute("Target") || "";
+        if (id && tgt) relMap[id] = tgt.startsWith("ppt/") ? tgt : ("ppt/" + tgt.replace(/^\/+/, ""));
+      }
+      const sldIds = Array.from(presDoc.getElementsByTagName("*")).filter((n) => n.localName === "sldId");
+      for (const s of sldIds) {
+        const rid = s.getAttribute("r:id") || s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+        if (rid && relMap[rid] && files.has(relMap[rid])) slidePaths.push(relMap[rid]);
+      }
+    }
+    if (!slidePaths.length) {
+      slidePaths = Array.from(files.keys())
+        .filter((k) => /^ppt\/slides\/slide\d+\.xml$/i.test(k))
+        .sort((a, b) => parseInt(a.match(/\d+/)[0], 10) - parseInt(b.match(/\d+/)[0], 10));
+    }
+    if (!slidePaths.length) throw new Error("រកមិនឃើញស្លាយក្នុងឯកសារ .pptx នេះទេ!");
+
+    const mediaUsageCount = Object.create(null);
+    const slideImageCandidates = [];
+    for (let si = 0; si < slidePaths.length; si++) {
+      const sp = slidePaths[si];
+      const base = sp.split("/").pop();
+      const relPath = `ppt/slides/_rels/${base}.rels`;
+      const sRelBytes = files.get(relPath);
+      const rMap = Object.create(null);
+      if (sRelBytes) {
+        const rDoc = parser.parseFromString(dec.decode(sRelBytes), "application/xml");
+        for (const r of Array.from(rDoc.getElementsByTagName("*")).filter((n) => n.localName === "Relationship")) {
+          const id = r.getAttribute("Id");
+          const tgt = r.getAttribute("Target") || "";
+          if (id && /media\//i.test(tgt)) {
+            const norm = "ppt/" + tgt.replace(/^\.\.\//, "").replace(/^\/+/, "");
+            rMap[id] = norm;
+          }
+        }
+      }
+      const sDoc = parser.parseFromString(dec.decode(files.get(sp)), "application/xml");
+      const pics = Array.from(sDoc.getElementsByTagName("*")).filter((n) => n.localName === "pic");
+      const foundOnSlide = [];
+      for (const pic of pics) {
+        const blip = Array.from(pic.getElementsByTagName("*")).find((n) => n.localName === "blip");
+        if (!blip) continue;
+        const rid = blip.getAttribute("r:embed") || blip.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "embed");
+        const mPath = rid ? rMap[rid] : "";
+        if (mPath && files.has(mPath) && /\.(png|jpe?g|gif|webp)$/i.test(mPath)) {
+          mediaUsageCount[mPath] = (mediaUsageCount[mPath] || 0) + 1;
+          foundOnSlide.push(mPath);
+        }
+      }
+      slideImageCandidates.push(foundOnSlide);
+    }
+
+    const slidesOut = [];
+    const extractedImages = [];
+    let deckTitle = "";
+    let deckSubtitle = "";
+    const textBlocks = [];
+
+    for (let si = 0; si < slidePaths.length; si++) {
+      const sDoc = parser.parseFromString(dec.decode(files.get(slidePaths[si])), "application/xml");
+      const shapes = Array.from(sDoc.getElementsByTagName("*")).filter((n) => n.localName === "sp" || n.localName === "graphicFrame");
+      let title = "";
+      const bodyLines = [];
+
+      for (const sh of shapes) {
+        const cNvPr = Array.from(sh.getElementsByTagName("*")).find((n) => n.localName === "cNvPr");
+        const shName = cNvPr ? String(cNvPr.getAttribute("name") || "") : "";
+        if (/^(AS_FTR_|AS_HDR_SUB|AS_BADGE|AS_ML_|AS_MR_|AS_IMG_\d+_(?:HINT|ICO))/.test(shName)) continue;
+
+        const ph = Array.from(sh.getElementsByTagName("*")).find((n) => n.localName === "ph");
+        const phType = ph ? String(ph.getAttribute("type") || "").toLowerCase() : "";
+        if (phType === "sldnum" || phType === "ftr" || phType === "dt") continue;
+
+        const paras = Array.from(sh.getElementsByTagName("*")).filter((n) => n.localName === "p");
+        for (const p of paras) {
+          const ts = Array.from(p.getElementsByTagName("*")).filter((n) => n.localName === "t");
+          const line = ts.map((t) => t.textContent || "").join("").replace(/\s+/g, " ").trim();
+          if (!line) continue;
+          if (/^[\u17E0-\u17E90-9]{1,3}(\s*\/\s*[\u17E0-\u17E90-9]{1,3})?$/.test(line)) continue;
+          if (/^[\u2605\u2713\u25C6\u25CE\u279C\u2726\u2756\u25B6\u25A3\u27A4\u25B8]$/.test(line)) continue;
+          if (!title && (phType === "title" || phType === "ctrtitle" || shName === "AS_TITLE" || shName === "AS_COV_TITLE" || (line.length <= 95 && bodyLines.length === 0))) {
+            title = line;
+          } else {
+            bodyLines.push(line);
+          }
+        }
+      }
+
+      if (!title && bodyLines.length > 0) title = bodyLines.shift();
+      if (!title && !bodyLines.length) continue;
+
+      if (si === 0 && slidesOut.length === 0) {
+        deckTitle = title;
+        if (bodyLines.length > 0 && bodyLines.length <= 3) {
+          deckSubtitle = bodyLines[0];
+          if (slidePaths.length > 1) continue;
+        }
+      }
+
+      const contentSlideIdx = slidesOut.length;
+      slidesOut.push({ title, points: bodyLines });
+      textBlocks.push(`${contentSlideIdx + 1}. ${title}\n` + bodyLines.map((b) => `- ${b}`).join("\n"));
+
+      const cands = slideImageCandidates[si] || [];
+      let bestPath = "";
+      let bestSz = 0;
+      for (const mp of cands) {
+        if (/(?:cover_hol|content_hol|user_logo_l|user_logo_r)\./i.test(mp)) continue;
+        const bytes = files.get(mp);
+        if (!bytes || bytes.length < 500) continue;
+        if (slidePaths.length >= 3 && (mediaUsageCount[mp] || 0) >= Math.ceil(slidePaths.length * 0.6)) continue;
+        if (bytes.length > bestSz) { bestSz = bytes.length; bestPath = mp; }
+      }
+      if (bestPath) {
+        const bytes = files.get(bestPath);
+        const ext = bestPath.split(".").pop().toLowerCase();
+        const mime = ext === "png" ? "image/png" : (ext === "gif" ? "image/gif" : "image/jpeg");
+        const dims = sniffImageDimensions(bytes, ext);
+        const b64 = (global.VthoeurnChartEditor && global.VthoeurnChartEditor.bytesToBase64)
+          ? global.VthoeurnChartEditor.bytesToBase64(bytes)
+          : bytesToBase64Fallback(bytes);
+        extractedImages.push({
+          name: bestPath.split("/").pop(),
+          dataUrl: `data:${mime};base64,${b64}`,
+          width: dims.w,
+          height: dims.h,
+          caption: `រូបភាពបង្ហាញពី៖ ${title.slice(0, 42)}`,
+          slideIndex: contentSlideIdx
+        });
+      }
+    }
+
+    if (!slidesOut.length && deckTitle) {
+      slidesOut.push({ title: deckTitle, points: [deckSubtitle || deckTitle] });
+      textBlocks.push(`1. ${deckTitle}\n- ${deckSubtitle || deckTitle}`);
+    }
+
+    return {
+      title: deckTitle || (slidesOut[0] ? slidesOut[0].title : "បទបង្ហាញ Redesign"),
+      subtitle: deckSubtitle,
+      rawText: textBlocks.join("\n\n"),
+      slideCount: slidesOut.length,
+      extractedImages,
+      slides: slidesOut
     };
   }
 
@@ -1290,7 +1791,17 @@ ${slideRelsXml}</Relationships>`;
     return await generateAutoSlidesMac(last);
   }
 
-  const api = { analyzeAndPlan, buildAutoSlideDeckPptxBase64, generateAutoSlidesMac, updateLastAutoSlidesMac, saveLastAutoSlideOpts, loadLastAutoSlideOpts };
+  const api = {
+    analyzeAndPlan,
+    buildAutoSlideDeckPptxBase64,
+    generateAutoSlidesMac,
+    updateLastAutoSlidesMac,
+    saveLastAutoSlideOpts,
+    loadLastAutoSlideOpts,
+    parsePptxToRedesignDataAsync,
+    matchContentImagesToSlides,
+    toKhmerDigits
+  };
   global.VthoeurnAutoSlideMac = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

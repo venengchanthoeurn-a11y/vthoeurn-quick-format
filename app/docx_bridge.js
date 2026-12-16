@@ -289,6 +289,7 @@
 
   function defaultSettingsXml() {
     return `<w:settings xmlns:w="${W_NS}">` +
+      `<w:view w:val="print"/>` +
       `<w:zoom w:percent="100"/>` +
       `<w:defaultTabStop w:val="720"/>` +
       `<w:updateFields w:val="true"/>` +
@@ -363,8 +364,9 @@
   }
 
   function buildDocxFooterXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern) {
+    // Pass useSimplePageField=true so standalone .docx files opened on iPad, Android, Mac & Windows NEVER display raw 27-nested { IF { =INT(...) } } walls!
     const ox = global.VthoeurnOoxml && global.VthoeurnOoxml.buildThesisFooterOoxml
-      ? global.VthoeurnOoxml.buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern)
+      ? global.VthoeurnOoxml.buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern, true)
       : "";
     if (ox) {
       const m = ox.match(/<w:body>([\s\S]*?)<\/w:body>/);

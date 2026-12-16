@@ -755,18 +755,27 @@
     if (!rawText) return 0;
     const t = rawText.replace(/[\u200B\uFEFF\u00A0\r\n\u0007]/g, "").trim();
     if (!t || t.length > 130) return 0;
+    // Reject bullets & multi-sentence body prose
+    if (/^[•\-–—*▪➢]/.test(t)) return 0;
+    const khStop = t.indexOf("។");
+    if (khStop >= 0 && khStop < t.length - 2) return 0;
+    if (t.endsWith("។") && t.length > 60) return 0;
+    if (t === "មាតិកា" || t.toLowerCase() === "table of contents") return 0;
 
-    if (/^(ជំពូក(?:ទី)?|ផ្នែក(?:ទី)?|មេរៀន(?:ទី)?|ឧបសម្ព័ន្ធ|CHAPTER\b|PART\b)/i.test(t)) return 1;
+    if (/^(ជំពូក(?:ទី)?|ផ្នែក(?:ទី)?|មេរៀន(?:ទី)?|ឧបសម្ព័ន្ធ|CHAPTER\b|PART\b)/i.test(t) && t.length <= 110) return 1;
 
     const frontBack = [
+      "គណៈកម្មការពិនិត្យវាយតម្លៃ", "គណៈកម្មការពិនិត្យវាយតំលៃ",
+      "សេចក្តីអំណះអំណាងរបស់និស្សិត", "សេចក្តីអំណះអំណាងរបស់សាស្ត្រាចារ្យដឹកនាំ", "សេចក្តីអំណះអំណាងរបស់សាស្ត្រចារ្យដឹកនាំ",
       "សេចក្តីផ្តើម", "អារម្ភកថា", "សេចក្តីថ្លែងអំណរគុណ", "មូលន័យសង្ខេប", "សង្ខេបប្រតិបត្តិ",
-      "សេចក្តីសន្និដ្ឋាន", "អនុសាសន៍", "សំណូមពរ", "ឯកសារយោង", "បញ្ជីឯកសារយោង",
-      "ឧបសម្ព័ន្ធ", "បញ្ជីតារាង", "បញ្ជីរូបភាព", "មាតិកា",
-      "abstract", "executive summary", "introduction", "conclusion", "recommendations",
-      "references", "bibliography", "appendix", "acknowledgments", "acknowledgements", "table of contents"
+      "បញ្ជីអក្សរកាត់", "សេចក្តីសន្និដ្ឋាន", "អនុសាសន៍", "សំណូមពរ", "ឯកសារយោង", "គន្ថនិទ្ទេស",
+      "បញ្ជីឯកសារយោង", "ឧបសម្ព័ន្ធ", "បញ្ជីតារាង", "បញ្ជីរូបភាព",
+      "abstract", "executive summary", "introduction", "literature review", "methodology",
+      "results", "discussion", "conclusion", "recommendations", "references",
+      "bibliography", "appendix", "acknowledgments", "acknowledgements"
     ];
     const lower = t.toLowerCase();
-    if (t.length <= 65) {
+    if (t.length <= 75) {
       for (const title of frontBack) {
         if (lower === title || lower.startsWith(title + " ") || lower.startsWith(title + "៖") || lower.startsWith(title + ":")) {
           return 1;
@@ -774,15 +783,16 @@
       }
     }
 
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?\s+\S/.test(t)) return 4;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 3;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t)) return 2;
-    if (/^(មាត្រា|ប្រការ|SECTION|ARTICLE)\s+[\u17E0-\u17E90-9]+/i.test(t)) return 2;
-    if (t.length <= 80 && !t.endsWith("។") && /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)\.\s+\S/.test(t)) return 2;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?\s+\S/.test(t) && !t.endsWith("។")) return 4;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t) && !t.endsWith("។")) return 3;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t) && !t.endsWith("។")) return 2;
+    if (/^(មាត្រា|ប្រការ|SECTION|ARTICLE)\s+[\u17E0-\u17E90-9]+/i.test(t) && t.length <= 90 && !t.endsWith("។")) return 2;
+    if (t.length <= 85 && !t.endsWith("។") && /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[\.\-\)]\s+\S/.test(t)) return 2;
 
-    if (isBoldOrHeadingFont && t.length <= 85 && !t.endsWith("។") && !t.endsWith(".") &&
-        /^(?:[\u17E0-\u17E90-9]{1,2}|[\u1780-\u17A2])[\.\)]\s+\S/.test(t)) {
-      return 2;
+    if (isBoldOrHeadingFont && t.length <= 90 && !t.endsWith("។") && !t.endsWith(".")) {
+      if (/^([\u17E0-\u17E9]{1,2}|[0-9]{1,2})[\.\-\)]\s+\S/.test(t)) return 1;
+      if (/^[\u1780-\u17A2][\.\-\)]\s+\S/.test(t)) return 3;
+      if (/^(របាយការណ៍|សារណា|គម្រោង|ផែនការសកម្មភាព|លទ្ធផលនៃការស្រាវជ្រាវ)/.test(t)) return 1;
     }
     return 0;
   }
@@ -1986,7 +1996,7 @@
       `</w:tr></w:tbl>`;
   }
 
-  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern) {
+  function buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern, useSimplePageField) {
     const linePt = normalizeLineSizePt(bottomLineSizePt, 1.0);
     const bdrSz = linePt > 0 ? Math.max(2, Math.min(96, Math.round(linePt * 8))) : 0;
     const colHex = isWestern ? "000000" : "334155";
@@ -2003,7 +2013,7 @@
       const rPrEn = buildThesisRPr(THESIS_EN_BODY, 18, "000000", false);    // Times New Roman 9pt
       let pageRuns;
       if (mode === "roman") pageRuns = buildSimpleFieldRuns(rPrEn, "PAGE \\* roman", "i");
-      else if (mode === "arabic") pageRuns = buildSimpleFieldRuns(rPrEn, "PAGE \\* Arabic", "1");
+      else if (mode === "arabic" || useSimplePageField) pageRuns = buildSimpleFieldRuns(rPrEn, "PAGE \\* Arabic", "1");
       else pageRuns = buildKhmerDigitFieldRuns(rPrKh, "PAGE \\* Arabic", "១");
       const pgPrefix = escXmlThesis((bottomRight || "ទំព័រ").trim() + " ");
       return `<w:tbl>` +
@@ -2026,7 +2036,7 @@
     const rPr = buildThesisRPr(THESIS_KHMER_BODY, 18, "334155", false);
     let pageRuns;
     if (mode === "roman") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* roman", "i");
-    else if (mode === "arabic") pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
+    else if (mode === "arabic" || useSimplePageField) pageRuns = buildSimpleFieldRuns(rPr, "PAGE \\* Arabic", "1");
     else pageRuns = buildKhmerDigitFieldRuns(rPr, "PAGE \\* Arabic", "១");
 
     return `<w:tbl>` +
@@ -2069,8 +2079,8 @@
     return wrapFlatOpcThesis(buildThesisHeaderInnerXml(topLeft, topRight, topLineSizePt, isWestern));
   }
 
-  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern) {
-    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern));
+  function buildThesisFooterOoxml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern, useSimplePageField) {
+    return wrapFlatOpcThesis(buildThesisFooterInnerXml(bottomLeft, bottomRight, pageNumMode, bottomLineSizePt, isWestern, useSimplePageField));
   }
 
   function buildSimplePageNumFooterOoxml(pageNumMode, isWestern) {
@@ -2678,33 +2688,26 @@
       const spBefore = isWestern ? (isCh ? 60 : 0) : (isCh ? 80 : 20);
       let pgField;
 
+      // v38 CLEAN TOC: NEVER emit 27-nested { IF { =INT({ PAGEREF ...` field code walls!
+      // Always render crisp direct Khmer/Arabic/Roman page numbers (clickable hyperlink to bookmark when available)
+      // so TOC is 100% readable on Windows, Mac, iPad, Android & even if Show Field Codes (Alt+F9) is turned ON!
+      let pgLabel = it.cachedPage || (it.isFront ? "i" : (pageNumMode === "arabic" ? "1" : (pageNumMode === "roman" ? "i" : "១")));
       if (resolvedPageMap && it.bmName && resolvedPageMap[it.bmName] != null) {
-        pgField = `<w:r>${rPr}<w:t>${escXmlThesis(resolvedPageMap[it.bmName])}</w:t></w:r>`;
-      } else if (it.isFront) {
-        pgField = it.bmName
-          ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* roman`, it.cachedPage)
-          : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
-      } else if (pageNumMode === "roman") {
-        pgField = it.bmName
-          ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* roman`, it.cachedPage)
-          : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
-      } else if (pageNumMode === "arabic") {
-        pgField = it.bmName
-          ? buildSimpleFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage)
-          : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage)}</w:t></w:r>`;
-      } else {
-        pgField = it.bmName
-          ? buildKhmerDigitFieldRuns(rPr, `PAGEREF ${it.bmName} \\* Arabic`, it.cachedPage || "១")
-          : `<w:r>${rPr}<w:t>${escXmlThesis(it.cachedPage || "១")}</w:t></w:r>`;
+        pgLabel = String(resolvedPageMap[it.bmName]);
       }
+      const rowInner =
+        `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
+        `<w:r>${itemRPr}<w:tab/></w:r>` +
+        `<w:r>${rPr}<w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
+      const wrappedInner = it.bmName
+        ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${rowInner}</w:hyperlink>`
+        : rowInner;
 
       const lnAttr = isWestern ? `w:line="240" w:lineRule="auto"` : `w:line="380" w:lineRule="exact"`;
       rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs>` +
         `<w:spacing w:before="${spBefore}" w:after="${isWestern ? 0 : 20}" ${lnAttr}/>` +
         `<w:ind w:left="${indent}" w:right="0" w:firstLine="0"/>` +
-        `<w:outlineLvl w:val="9"/></w:pPr>` +
-        `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
-        `<w:r>${itemRPr}<w:tab/></w:r>${pgField}</w:p>`;
+        `<w:outlineLvl w:val="9"/></w:pPr>${wrappedInner}</w:p>`;
     }
 
     return rows;

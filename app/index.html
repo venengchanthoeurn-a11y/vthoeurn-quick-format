@@ -8,12 +8,12 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="E.C.THOEURN" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="description" content="E.C.THOEURN-Q-FORMAT v37 Web App (PWA) — ប្រើបានលើ iPad, Android Tablet & ទូរស័ព្ទ Offline 100% — Format Thesis UME & WU, Auto Slide AI, 100 Slides ហូលខ្មែរ, 77 Coverbooks, Clean AI & Math AI" />
-  <title>E.C.THOEURN-Q-FORMAT v37 — iPad & Tablet App</title>
+  <meta name="description" content="E.C.THOEURN-Q-FORMAT v38 Web App (PWA) — ប្រើបានលើ iPad, Android Tablet & ទូរស័ព្ទ Offline 100% — Format Thesis UME & WU, Auto Slide AI, 100 Slides ហូលខ្មែរ, 77 Coverbooks, Clean AI & Math AI" />
+  <title>E.C.THOEURN-Q-FORMAT v38 — iPad & Tablet App</title>
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="stylesheet" href="./app.css?v=37" />
+  <link rel="stylesheet" href="./app.css?v=38" />
 </head>
 <body>
 
@@ -25,7 +25,7 @@
       <div class="brand-titles">
         <div class="brand-row">
           <h1 class="brand-name" id="brandTitle">E.C.THOEURN-Q-FORMAT</h1>
-          <span class="pill pill-ver">v37</span>
+          <span class="pill pill-ver">v38</span>
           <span class="pill pill-online" id="netBadge"><span class="dot dot-on"></span> <span id="netLabel">Online</span></span>
           <span class="pill pill-device" id="deviceBadge">Tablet / Mobile</span>
         </div>
@@ -231,8 +231,21 @@
       </div>
     </div>
 
-    <!-- Sub-tab A: Auto Slide AI -->
+    <!-- Sub-tab A: Auto Slide AI + Redesign -->
     <div id="subpanel-slide-ai">
+      <!-- V38 Redesign Existing .pptx Card -->
+      <div class="redesign-drop">
+        <div>
+          <div style="font-weight:800;color:#0d2348;font-size:0.94rem;">Redesign ស្លាយចាស់ (.pptx) — Upload ឯកសារ .pptx ដែលមិនទាន់ស្អាត</div>
+          <div id="slRedesignStatus" style="font-size:0.8rem;color:#334155;margin-top:2px;">ប្រព័ន្ធនឹងទាញយកអត្ថបទ &amp; រូបភាពដើមទាំងអស់ ហើយ Design ឡើងវិញឱ្យស្អាតទាក់ទាញតាមការកំណត់របស់អ្នក!</div>
+        </div>
+        <label class="btn btn-green" style="min-height:42px;padding:8px 16px;cursor:pointer;flex:0 0 auto;">
+          <img src="../assets/logo-powerpoint.svg" alt="PPTX" />
+          <span>Upload .pptx ដើម្បី Redesign</span>
+          <input type="file" id="slRedesignInput" accept=".pptx" hidden />
+        </label>
+      </div>
+
       <div class="grid-2">
         <div>
           <div class="card">
@@ -297,19 +310,103 @@
             </div>
 
             <div class="field">
-              <label for="slThemeChoice">រចនាបទ & ពណ៌គំរូ (100 ម៉ូដ ឬ វិភាគអត្ថន័យស្វ័យប្រវត្តិ)</label>
+              <label for="slThemeChoice">រចនាបទ &amp; ពណ៌គំរូ (100 ម៉ូដ ឬ វិភាគអត្ថន័យស្វ័យប្រវត្តិ)</label>
               <select id="slThemeChoice" class="select">
-                <option value="auto" selected>★ ស្វ័យប្រវត្តិ — វិភាគអត្ថន័យ & ជ្រើសពណ៌សមស្រប ១០០ ម៉ូដ (ណែនាំ)</option>
+                <option value="auto" selected>★ ស្វ័យប្រវត្តិ — វិភាគអត្ថន័យ &amp; ជ្រើសពណ៌សមស្រប ១០០ ម៉ូដ (ណែនាំ)</option>
                 <option value="custom">★ Design ថ្មី Executive Minimal ដោយស្វ័យប្រវត្តិ</option>
               </select>
+            </div>
+          </div>
+
+          <!-- V38 Custom Slide Header, Footer, PageNum & Uniform Fonts -->
+          <div class="card">
+            <div class="card-title">
+              <span>២. កំណត់ Header / Footer / លេខទំព័រ &amp; Font រួមគ្រប់ស្លាយ (កែតែម្ដង រត់ដូចគ្នាទាំងអស់!)</span>
+            </div>
+            <div class="grid-even">
+              <div class="field">
+                <label for="slHdrLeft">Header ឆ្វេង (Custom)</label>
+                <input id="slHdrLeft" class="input" placeholder="ឧ. សាកលវិទ្យាល័យ / មុខវិជ្ជា..." />
+              </div>
+              <div class="field">
+                <label for="slHdrRight">Header ស្ដាំ (Custom)</label>
+                <input id="slHdrRight" class="input" placeholder="ឧ. ប្រធានបទ / ជំពូក..." />
+              </div>
+              <div class="field">
+                <label for="slFtrText">Footer ខាងក្រោម (Custom)</label>
+                <input id="slFtrText" class="input" placeholder="ឧ. ឈ្មោះអ្នកបង្ហាញ • ស្ថាប័ន..." />
+              </div>
+              <div class="field">
+                <label for="slPgStyle">លេខទំព័រស្លាយ (Page Number)</label>
+                <select id="slPgStyle" class="select">
+                  <option value="khmer" selected>លេខខ្មែរ (១ / ១០)</option>
+                  <option value="arabic">លេខអារ៉ាប (1 / 10)</option>
+                  <option value="none">លាក់លេខទំព័រ</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="slHeadFont">Font ចំណងជើង</label>
+                <select id="slHeadFont" class="select">
+                  <option value="Khmer OS Muol Light" selected>Khmer OS Muol Light</option>
+                  <option value="Khmer OS Muol">Khmer OS Muol</option>
+                  <option value="Khmer OS Siemreap">Khmer OS Siemreap</option>
+                  <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="slHeadSz">ទំហំចំណងជើង (pt)</label>
+                <select id="slHeadSz" class="select">
+                  <option value="12" selected>12 pt (ស្តង់ដារ)</option>
+                  <option value="14">14 pt</option>
+                  <option value="16">16 pt</option>
+                  <option value="18">18 pt</option>
+                  <option value="20">20 pt</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="slBodyFont">Font អត្ថបទខ្លឹមសារ</label>
+                <select id="slBodyFont" class="select">
+                  <option value="Khmer OS Siemreap" selected>Khmer OS Siemreap</option>
+                  <option value="Khmer OS Battambang">Khmer OS Battambang</option>
+                  <option value="Khmer OS Content">Khmer OS Content</option>
+                  <option value="Times New Roman">Times New Roman</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="slBodySz">ទំហំអត្ថបទ (pt)</label>
+                <select id="slBodySz" class="select">
+                  <option value="11" selected>11 pt (ស្តង់ដារ)</option>
+                  <option value="12">12 pt</option>
+                  <option value="13">13 pt</option>
+                  <option value="14">14 pt</option>
+                </select>
+              </div>
+            </div>
+            <div class="check-grid" style="margin-bottom:0;">
+              <label class="check-item"><input type="checkbox" id="slShowHdrLogo" checked /> បង្ហាញ Logo លើ Header គ្រប់ស្លាយ</label>
+              <label class="check-item"><input type="checkbox" id="slAutoImgFrames" checked /> ស៊ុមរូបភាពស្អាត &amp; Caption ស្វ័យប្រវត្តិ</label>
             </div>
           </div>
         </div>
 
         <div>
+          <!-- V38 Smart Content Images Upload + Short Captions -->
           <div class="card">
             <div class="card-title">
-              <span>២. Copy / Paste ឬទម្លាក់អត្ថបទបទបង្ហាញ</span>
+              <span>៣. រូបភាពបញ្ជាក់ខ្លឹមសារស្លាយ (AI ផ្គូផ្គងត្រូវស្លាយ + ស៊ុមស្អាត + Caption ខ្លី)</span>
+              <div style="display:flex;gap:6px;">
+                <label class="mini-btn" style="cursor:pointer;background:#eff6ff;color:#0067c0;border-color:#93c5fd;">+ បន្ថែមរូបភាព <input type="file" id="slContentImgsInput" accept="image/png,image/jpeg,image/webp" multiple hidden /></label>
+                <button type="button" class="mini-btn" id="slContentImgsClear">លុបទាំងអស់</button>
+              </div>
+            </div>
+            <div id="slContentImgsList" class="img-upload-list">
+              <div style="font-size:0.8rem;color:#64748b;">មិនទាន់មានរូបភាពទេ — ចុច «+ បន្ថែមរូបភាព» ដើម្បីឱ្យ AI គណនាដាក់រូបភាពចូលស្លាយឱ្យត្រូវអត្ថន័យ ជាមួយស៊ុមស្អាត &amp; អត្ថបទបញ្ជាក់ខ្លី!</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>៤. Copy / Paste ឬទម្លាក់អត្ថបទបទបង្ហាញ</span>
               <button type="button" class="mini-btn" id="btnLoadSampleSlide">ដាក់អត្ថបទគំរូសាកល្បង</button>
             </div>
 
@@ -577,15 +674,15 @@
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <!-- ==================== SHARED CLIENT-SIDE ENGINES (100% OFFLINE CACHED) ==================== -->
-<script src="../mac/math_omml.js?v=37"></script>
-<script src="../mac/ooxml_tools.js?v=37"></script>
-<script src="../mac/chart_editor.js?v=37"></script>
-<script src="../mac/kbach_textures.js?v=37"></script>
-<script src="../mac/ume_logos.js?v=37"></script>
-<script src="../mac/khmer_templates.js?v=37"></script>
-<script src="../mac/auto_slide_mac.js?v=37"></script>
-<script src="../mac/visual_catalog.js?v=37"></script>
-<script src="./docx_bridge.js?v=37"></script>
-<script src="./app.js?v=37"></script>
+<script src="../mac/math_omml.js?v=38"></script>
+<script src="../mac/ooxml_tools.js?v=38"></script>
+<script src="../mac/chart_editor.js?v=38"></script>
+<script src="../mac/kbach_textures.js?v=38"></script>
+<script src="../mac/ume_logos.js?v=38"></script>
+<script src="../mac/khmer_templates.js?v=38"></script>
+<script src="../mac/auto_slide_mac.js?v=38"></script>
+<script src="../mac/visual_catalog.js?v=38"></script>
+<script src="./docx_bridge.js?v=38"></script>
+<script src="./app.js?v=38"></script>
 </body>
 </html>

@@ -1,8 +1,8 @@
-/* E.C.THOEURN-Q-FORMAT v37 — iPad, Android Tablet & Mobile Offline PWA Controller */
+/* E.C.THOEURN-Q-FORMAT v38 — iPad, Android Tablet & Mobile Offline PWA Controller */
 (function () {
   "use strict";
 
-  const APP_VERSION = 37;
+  const APP_VERSION = 38;
   const MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const MIME_PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
@@ -18,6 +18,7 @@
     cbAttachName: "",
     logoL: { dataUrl: "", width: 0, height: 0 },
     logoR: { dataUrl: "", width: 0, height: 0 },
+    contentImages: [],
     layoutVariant: 0,
     templateVariant: 0,
     slThemeCat: "all",
@@ -453,8 +454,39 @@
     "- បន្តអភិវឌ្ឍគុណភាព និងស្ដង់ដារឯកសារជាប្រចាំ"
   ].join("\n");
 
+  function renderPwaContentImages() {
+    const box = $("slContentImgsList");
+    if (!box) return;
+    if (!state.contentImages.length) {
+      box.innerHTML = '<div style="font-size:0.8rem;color:#64748b;">មិនទាន់មានរូបភាពទេ — ចុច «+ បន្ថែមរូបភាព» ដើម្បីឱ្យ AI គណនាដាក់រូបភាពចូលស្លាយឱ្យត្រូវអត្ថន័យ ជាមួយស៊ុមស្អាត &amp; អត្ថបទបញ្ជាក់ខ្លី!</div>';
+      return;
+    }
+    box.innerHTML = "";
+    state.contentImages.forEach((im, idx) => {
+      const row = document.createElement("div");
+      row.className = "img-upload-row";
+      const thumb = document.createElement("img");
+      thumb.src = im.dataUrl;
+      const inp = document.createElement("input");
+      inp.type = "text";
+      inp.value = im.caption || "";
+      inp.placeholder = "អត្ថបទខ្លីបញ្ជាក់រូបភាព (Caption) & ពាក្យគន្លឹះ...";
+      inp.oninput = () => { im.caption = inp.value; };
+      const rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "mini-btn";
+      rm.textContent = "លុប";
+      rm.onclick = () => { state.contentImages.splice(idx, 1); renderPwaContentImages(); };
+      row.appendChild(thumb);
+      row.appendChild(inp);
+      row.appendChild(rm);
+      box.appendChild(row);
+    });
+  }
+
   function collectSlideOpts(overrideOpts) {
     const o = overrideOpts || {};
+    const pgMode = o.pageNumStyle !== undefined ? o.pageNumStyle : ($("slPgStyle") ? $("slPgStyle").value : "khmer");
     return {
       organization: o.organization !== undefined ? o.organization : $("slOrg").value.trim(),
       organizationEn: o.organizationEn !== undefined ? o.organizationEn : $("slOrgEn").value.trim(),
@@ -466,6 +498,18 @@
       major: o.major !== undefined ? o.major : $("slMajor").value.trim(),
       themeChoice: o.themeChoice !== undefined ? o.themeChoice : $("slThemeChoice").value,
       rawText: o.rawText !== undefined ? o.rawText : $("slRawText").value,
+      customHeaderLeft: o.customHeaderLeft !== undefined ? o.customHeaderLeft : ($("slHdrLeft") ? $("slHdrLeft").value.trim() : ""),
+      customHeaderRight: o.customHeaderRight !== undefined ? o.customHeaderRight : ($("slHdrRight") ? $("slHdrRight").value.trim() : ""),
+      customFooterText: o.customFooterText !== undefined ? o.customFooterText : ($("slFtrText") ? $("slFtrText").value.trim() : ""),
+      showHeaderLogo: o.showHeaderLogo !== undefined ? o.showHeaderLogo : ($("slShowHdrLogo") ? $("slShowHdrLogo").checked : true),
+      showPageNumbers: o.showPageNumbers !== undefined ? o.showPageNumbers : (pgMode !== "none"),
+      pageNumStyle: pgMode === "arabic" ? "arabic" : "khmer",
+      headingFont: o.headingFont || ($("slHeadFont") ? $("slHeadFont").value : "Khmer OS Muol Light"),
+      headingSize: Number(o.headingSize || ($("slHeadSz") ? $("slHeadSz").value : 12)) || 12,
+      bodyFont: o.bodyFont || ($("slBodyFont") ? $("slBodyFont").value : "Khmer OS Siemreap"),
+      bodySize: Number(o.bodySize || ($("slBodySz") ? $("slBodySz").value : 11)) || 11,
+      showAutoImageFrames: o.showAutoImageFrames !== undefined ? o.showAutoImageFrames : ($("slAutoImgFrames") ? $("slAutoImgFrames").checked : true),
+      contentImages: o.contentImages || state.contentImages,
       includeCover: o.includeCover !== undefined ? o.includeCover : $("slIncCover").checked,
       includeAgenda: o.includeAgenda !== undefined ? o.includeAgenda : $("slIncAgenda").checked,
       includeSummary: o.includeSummary !== undefined ? o.includeSummary : $("slIncSummary").checked,
@@ -1064,6 +1108,63 @@
       $("slLogoRName").textContent = "មិនទាន់ជ្រើសរើស";
       $("slLogoRInput").value = "";
     };
+
+    // V38 Smart Content Images Upload
+    if ($("slContentImgsInput")) {
+      $("slContentImgsInput").onchange = async (e) => {
+        const files = Array.from(e.target.files || []);
+        for (const f of files) {
+          const info = await readImageWithSize(f);
+          state.contentImages.push({
+            name: f.name,
+            dataUrl: info.dataUrl,
+            width: info.width,
+            height: info.height,
+            caption: f.name.replace(/\.[^.]+$/, "").replace(/[_\-]+/g, " "),
+            slideIndex: -1
+          });
+        }
+        renderPwaContentImages();
+        if (files.length) showToast("បានបន្ថែមរូបភាព " + files.length + " — AI នឹងផ្គូផ្គងចូលស្លាយត្រូវអត្ថន័យ!", "ok");
+        e.target.value = "";
+      };
+    }
+    if ($("slContentImgsClear")) {
+      $("slContentImgsClear").onclick = () => { state.contentImages = []; renderPwaContentImages(); };
+    }
+
+    // V38 Slide Redesign Existing .pptx Upload
+    if ($("slRedesignInput")) {
+      $("slRedesignInput").onchange = async (e) => {
+        const f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          showToast("កំពុងវិភាគស្លាយចាស់ " + f.name + " ដើម្បី Redesign...", "");
+          const bytes = await readFileAsUint8(f);
+          const parsed = await window.VthoeurnAutoSlideMac.parsePptxToRedesignDataAsync(bytes);
+          if (parsed.title) $("slTitle").value = parsed.title;
+          if (parsed.subtitle) $("slSubtitle").value = parsed.subtitle;
+          $("slRawText").value = parsed.rawText || "";
+          if (parsed.extractedImages && parsed.extractedImages.length) {
+            state.contentImages = parsed.extractedImages.slice();
+            renderPwaContentImages();
+          }
+          refreshSlideAiSummary();
+          if ($("slRedesignStatus")) {
+            $("slRedesignStatus").textContent =
+              "Redesign រួចរាល់! ទាញយកបាន " + parsed.slideCount + " ស្លាយ & " +
+              (parsed.extractedImages ? parsed.extractedImages.length : 0) + " រូបភាពពី " + f.name +
+              " — ចុច «បង្កើត & ទាញយក .pptx» ដើម្បីទទួលស្លាយថ្មីស្អាត!";
+          }
+          showToast("អានស្លាយចាស់ " + parsed.slideCount + " ទំព័រជោគជ័យ — ចុចបង្កើត .pptx ថ្មី!", "ok");
+        } catch (err) {
+          console.error(err);
+          showToast("មិនអាចអាន .pptx បានទេ៖ " + (err && err.message ? err.message : err), "err");
+        }
+        e.target.value = "";
+      };
+    }
+
     $("slThemeSearch").addEventListener("input", populateSlideThemeDropdownAndGrid);
 
     // Tab 3: Coverbooks
