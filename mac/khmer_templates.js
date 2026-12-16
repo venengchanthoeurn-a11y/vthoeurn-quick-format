@@ -1625,13 +1625,13 @@ ${slideRelsXml}</Relationships>`;
         makeWPara(makeWRun("ឆ្នាំសិក្សា ២០២៣-២០២៦", "Khmer OS Muol Light", 20, "#000000", false), 15, "center") +
         makeWPara(makeWRun("(Khmer OS Muol Light=11)", "Khmer OS Siemreap", 18, "#334155", false), 0, "center"), 170);
     } else if (layoutNum === 6) {
-      // Page 1 Outer Cover: Official Solid UME Design (Deep Cobalt #31379B Left + Warm Peach #F5CCA8 Right + Bright Cyan #08C4FF Curve + Yellow #F0EC00 Bar)
-      items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 386, 0, 209.3, 841.9, "#F5CCA8", null, 0, null, null, 10, "t");
+      // Page 1 Outer Cover: Official Solid UME Design (Deep Royal Indigo #333399 Left + Warm Peach #F9C99E Right + Bright Cyan #00CCFF Curve + Yellow #FFFF00 Bar)
+      items += makeWordShapeAnchor(idBase + 1, namePrefix + "PEACH_BG", 386, 0, 209.3, 841.9, "#F9C99E", null, 0, null, null, 10, "t");
       const curveGeom = `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="1000" b="1000"/><a:pathLst><a:path w="1000" h="1000"><a:moveTo><a:pt x="0" y="0"/></a:moveTo><a:lnTo><a:pt x="135" y="0"/></a:lnTo><a:cubicBezTo><a:pt x="620" y="180"/><a:pt x="980" y="420"/><a:pt x="960" y="640"/></a:cubicBezTo><a:cubicBezTo><a:pt x="945" y="810"/><a:pt x="760" y="940"/><a:pt x="515" y="1000"/></a:cubicBezTo><a:lnTo><a:pt x="0" y="1000"/></a:lnTo><a:close/></a:path></a:pathLst></a:custGeom>`;
-      items += makeWordShapeAnchor(idBase + 2, namePrefix + "CURVE_CYAN", 386, 0, 176, 841.9, "#08C4FF", null, 0, curveGeom, null, 20, "t");
-      items += makeWordShapeAnchor(idBase + 3, namePrefix + "NAVY_PANEL", 0, 0, 392, 841.9, "#31379B", null, 0, null, null, 30, "t");
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "CURVE_CYAN", 386, 0, 176, 841.9, "#00CCFF", null, 0, curveGeom, null, 20, "t");
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "NAVY_PANEL", 0, 0, 392, 841.9, "#333399", null, 0, null, null, 30, "t");
       items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_TOP", 210, 68, 96, 2.4, "#FFFFFF", null, 0, null, null, 40);
-      items += makeWordShapeAnchor(idBase + 5, namePrefix + "LINE_YELLOW", 0, 326, 392, 6.5, "#F0EC00", null, 0, null, null, 50);
+      items += makeWordShapeAnchor(idBase + 5, namePrefix + "LINE_YELLOW", 0, 326, 392, 6.5, "#FFFF00", null, 0, null, null, 50);
 
       items += makeWordPicAnchor(idBase + 80, namePrefix + "LOGO_UME", "rIdUme", pt(136), pt(136), pt(118), pt(118), false);
       items += makeWordPicAnchor(idBase + 81, namePrefix + "LOGO_MOEYS", "rIdMoeys", pt(456), pt(54), pt(76), pt(104), false);
@@ -1666,10 +1666,10 @@ ${slideRelsXml}</Relationships>`;
         makeWPara(makeWRun("ឆ្នាំសិក្សា", "Khmer OS Muol Light", 22, "#FFFFFF", false), 15, "center") +
         makeWPara(makeWRun("២០....-២០....", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 180);
     } else {
-      // Page 2 Inner Cover: Crisp Official Pure White A4 + Navy #2B3595 Text + Solid Red #D41B1E Bars + Solid Crimson #B80000 Major Box
-      items += makeWordShapeAnchor(idBase + 2, namePrefix + "LINE_MOTTO", 244, 72, 108, 1.8, "#2B3595", null, 0, null, null, 20);
-      items += makeWordShapeAnchor(idBase + 3, namePrefix + "LINE_RED_L", 22, 326, 328, 3.5, "#D41B1E", null, 0, null, null, 30);
-      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_RED_R", 412, 244, 88, 2.4, "#D41B1E", null, 0, null, null, 40);
+      // Page 2 Inner Cover: Crisp Official Pure White A4 + Navy #2E3192 Text + Solid Red #E00000 Bars + Solid Crimson #B80000 Major Box
+      items += makeWordShapeAnchor(idBase + 2, namePrefix + "LINE_MOTTO", 244, 72, 108, 1.8, "#2E3192", null, 0, null, null, 20);
+      items += makeWordShapeAnchor(idBase + 3, namePrefix + "LINE_RED_L", 22, 326, 328, 3.5, "#E00000", null, 0, null, null, 30);
+      items += makeWordShapeAnchor(idBase + 4, namePrefix + "LINE_RED_R", 412, 244, 88, 2.4, "#E00000", null, 0, null, null, 40);
       items += makeWordShapeAnchor(idBase + 5, namePrefix + "BOX_MAJOR", 374, 542, 182, 68, "#B80000", null, 0, null,
         makeWPara(makeWRun("ឯកទេស", "Khmer OS Muol Light", 22, "#FFFFFF", false), 15, "center") +
         makeWPara(makeWRun("គ្រប់គ្រង", "Khmer OS Muol Light", 22, "#FFFFFF", false), 0, "center"), 50, "ctr");

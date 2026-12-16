@@ -754,15 +754,15 @@
   function detectKhmerHeadingLevel(rawText, isBoldOrHeadingFont) {
     if (!rawText) return 0;
     const t = rawText.replace(/[\u200B\uFEFF\u00A0\r\n\u0007]/g, "").trim();
-    if (!t || t.length > 130) return 0;
+    if (!t || t.length > 260) return 0;
     // Reject bullets & multi-sentence body prose
     if (/^[•\-–—*▪➢]/.test(t)) return 0;
     const khStop = t.indexOf("។");
     if (khStop >= 0 && khStop < t.length - 2) return 0;
-    if (t.endsWith("។") && t.length > 60) return 0;
+    if (t.endsWith("។") && t.length > 70) return 0;
     if (t === "មាតិកា" || t.toLowerCase() === "table of contents") return 0;
 
-    if (/^(ជំពូក(?:ទី)?|ផ្នែក(?:ទី)?|មេរៀន(?:ទី)?|ឧបសម្ព័ន្ធ|CHAPTER\b|PART\b)/i.test(t) && t.length <= 110) return 1;
+    if (/^(ជំពូក(?:ទី)?|ផ្នែក(?:ទី)?|មេរៀន(?:ទី)?|ឧបសម្ព័ន្ធ|CHAPTER\b|PART\b)/i.test(t) && t.length <= 250) return 1;
 
     const frontBack = [
       "គណៈកម្មការពិនិត្យវាយតម្លៃ", "គណៈកម្មការពិនិត្យវាយតំលៃ",
@@ -775,7 +775,7 @@
       "bibliography", "appendix", "acknowledgments", "acknowledgements"
     ];
     const lower = t.toLowerCase();
-    if (t.length <= 75) {
+    if (t.length <= 90) {
       for (const title of frontBack) {
         if (lower === title || lower.startsWith(title + " ") || lower.startsWith(title + "៖") || lower.startsWith(title + ":")) {
           return 1;
@@ -783,13 +783,14 @@
       }
     }
 
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?\s+\S/.test(t) && !t.endsWith("។")) return 4;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t) && !t.endsWith("។")) return 3;
-    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}\.?(?!\s*[\.\-\u2013\u17E0-\u17E90-9])\s+\S/.test(t) && !t.endsWith("។")) return 2;
-    if (/^(មាត្រា|ប្រការ|SECTION|ARTICLE)\s+[\u17E0-\u17E90-9]+/i.test(t) && t.length <= 90 && !t.endsWith("។")) return 2;
-    if (t.length <= 85 && !t.endsWith("។") && /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[\.\-\)]\s+\S/.test(t)) return 2;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}(?:[\.\-\u2013\:\u17D6]\s*|\s*)(?=[^\s0-9\u17E0-\u17E9\.\-%])/.test(t) && t.length <= 250 && !t.endsWith("។")) return 4;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[\.\-\u2013]?[\u17E0-\u17E90-9])(?:[\.\-\u2013\:\u17D6]\s*|\s*)(?=[^\s0-9\u17E0-\u17E9\.\-%])/.test(t) && t.length <= 250 && !t.endsWith("។")) return 3;
+    if (/^[\u17E0-\u17E90-9]{1,2}[\.\-\u2013][\u17E0-\u17E90-9]{1,2}(?!\s*[\.\-\u2013]?[\u17E0-\u17E90-9])(?:[\.\-\u2013\:\u17D6]\s*|\s*)(?=[^\s0-9\u17E0-\u17E9\.\-%])/.test(t) && t.length <= 250 && !t.endsWith("។")) return 2;
+    if (t.length > 135) return 0;
+    if (/^(មាត្រា|ប្រការ|SECTION|ARTICLE)\s+[\u17E0-\u17E90-9]+/i.test(t) && t.length <= 110 && !t.endsWith("។")) return 2;
+    if (t.length <= 110 && !t.endsWith("។") && /^(I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)[\.\-\)]\s+\S/.test(t)) return 2;
 
-    if (isBoldOrHeadingFont && t.length <= 90 && !t.endsWith("។") && !t.endsWith(".")) {
+    if (isBoldOrHeadingFont && t.length <= 100 && !t.endsWith("។") && !t.endsWith(".")) {
       if (/^([\u17E0-\u17E9]{1,2}|[0-9]{1,2})[\.\-\)]\s+\S/.test(t)) return 1;
       if (/^[\u1780-\u17A2][\.\-\)]\s+\S/.test(t)) return 3;
       if (/^(របាយការណ៍|សារណា|គម្រោង|ផែនការសកម្មភាព|លទ្ធផលនៃការស្រាវជ្រាវ)/.test(t)) return 1;
@@ -814,31 +815,61 @@
   }
 
   function buildTocInsertOoxml(headings) {
-    // Build a clean native Word TOC field + immediate visual heading preview entries
-    // Word updates exact page numbers automatically when opened/printed or via F9/Update Table
+    // Publication-Quality Khmer TOC (Zero gray SDT box, Zero raw { TOC } field code!):
+    // Centered 2-line Khmer OS Muol Light Chapter headers (no dots/page num) + flush-left Khmer OS Siemreap sub-headings with dotted leaders & Khmer page numbers!
+    const khDig = (n) => String(n).replace(/[0-9]/g, (d) => String.fromCharCode(0x17E0 + Number(d)));
+    const chRx = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)(?:[\s\:\u17D6\.\-\u2013\u2014]+(.*))?$/i;
+    const chRPr = `<w:rPr><w:rFonts w:ascii="Khmer OS Muol Light" w:hAnsi="Khmer OS Muol Light" w:cs="Khmer OS Muol Light"/><w:color w:val="000000"/><w:noProof/><w:sz w:val="24"/><w:szCs w:val="24"/></w:rPr>`;
+    const itemRPr = `<w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:cs="Khmer OS Siemreap"/><w:color w:val="000000"/><w:noProof/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>`;
+    const majRPr = `<w:rPr><w:rFonts w:ascii="Khmer OS Muol Light" w:hAnsi="Khmer OS Muol Light" w:cs="Khmer OS Muol Light"/><w:color w:val="000000"/><w:noProof/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>`;
+
     let itemsXml = "";
-    for (const h of headings) {
-      const indent = (h.level - 1) * 280;
-      const bold = h.level === 1 ? "<w:b/>" : "";
-      itemsXml += `
-        <w:p>
-          <w:pPr>
-            <w:ind w:left="${indent}"/>
-            <w:spacing w:before="40" w:after="40" w:line="276" w:lineRule="auto"/>
-            <w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9026"/></w:tabs>
-          </w:pPr>
-          <w:r>
-            <w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:cs="Khmer OS Siemreap"/>${bold}<w:noProof/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>
-            <w:t xml:space="preserve">${escapeXml(h.text)}</w:t>
-          </w:r>
-          <w:r>
-            <w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:cs="Khmer OS Siemreap"/><w:noProof/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>
-            <w:tab/><w:t>...</w:t>
-          </w:r>
-        </w:p>`;
+    let pendingCh = null;
+    for (let i = 0; i < (headings || []).length; i++) {
+      const h = headings[i];
+      const txt = String(h.text || "").trim();
+      if (!txt) continue;
+      const lvl = h.level || 1;
+      const pgStr = h.pageText ? String(h.pageText) : khDig(h.page || (i + 1));
+
+      if (pendingCh) {
+        if (lvl === 1 && !chRx.test(txt)) {
+          itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="160" w:after="20" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(pendingCh)}</w:t></w:r></w:p>`;
+          itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="80" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(txt)}</w:t></w:r></w:p>`;
+          pendingCh = null;
+          continue;
+        } else {
+          itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="160" w:after="40" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(pendingCh)}</w:t></w:r></w:p>`;
+          pendingCh = null;
+        }
+      }
+
+      if (lvl === 1) {
+        const mCh = txt.match(chRx);
+        if (mCh) {
+          const chNumRaw = (mCh[1] || "").trim().replace(/[\:\u17D6]+$/, "");
+          const chTitle = (mCh[2] || "").trim();
+          const chNumDisp = chNumRaw.startsWith("ជំពូក") ? (chNumRaw + "៖") : chNumRaw;
+          if (!chTitle) {
+            pendingCh = chNumDisp;
+            continue;
+          }
+          itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="160" w:after="20" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(chNumDisp)}</w:t></w:r></w:p>`;
+          itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="80" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(chTitle)}</w:t></w:r></w:p>`;
+          continue;
+        }
+        itemsXml += `<w:p><w:pPr><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:spacing w:before="100" w:after="30" w:line="276" w:lineRule="auto"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs><w:outlineLvl w:val="9"/></w:pPr><w:r>${majRPr}<w:t xml:space="preserve">${escapeXml(txt)}</w:t></w:r><w:r>${itemRPr}<w:tab/><w:t>${escapeXml(pgStr)}</w:t></w:r></w:p>`;
+        continue;
+      }
+
+      const indent = lvl === 2 ? 0 : (lvl === 3 ? 360 : 720);
+      itemsXml += `<w:p><w:pPr><w:ind w:left="${indent}" w:right="0" w:firstLine="0"/><w:spacing w:before="20" w:after="40" w:line="276" w:lineRule="auto"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="9071"/></w:tabs><w:outlineLvl w:val="9"/></w:pPr><w:r>${itemRPr}<w:t xml:space="preserve">${escapeXml(txt)}</w:t></w:r><w:r>${itemRPr}<w:tab/><w:t>${escapeXml(pgStr)}</w:t></w:r></w:p>`;
+    }
+    if (pendingCh) {
+      itemsXml += `<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="160" w:after="40" w:line="260" w:lineRule="auto"/><w:outlineLvl w:val="9"/></w:pPr><w:r>${chRPr}<w:t>${escapeXml(pendingCh)}</w:t></w:r></w:p>`;
     }
     if (!itemsXml) {
-      itemsXml = `<w:p><w:r><w:rPr><w:rFonts w:cs="Khmer OS Siemreap"/><w:noProof/></w:rPr><w:t xml:space="preserve">សូមជ្រើសរើសក្បាល់ៗ រួចចុច «បន្ថែមចូលមាតិកា»</w:t></w:r></w:p>`;
+      itemsXml = `<w:p><w:r>${itemRPr}<w:t xml:space="preserve">សូមជ្រើសរើសក្បាល់ៗ រួចចុច «បន្ថែមចូលមាតិកា»</w:t></w:r></w:p>`;
     }
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -855,28 +886,13 @@
       <w:document xmlns:w="${W_NS}">
         <w:body>
           <w:p>
-            <w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="160"/></w:pPr>
+            <w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="160"/><w:outlineLvl w:val="9"/></w:pPr>
             <w:r>
-              <w:rPr><w:rFonts w:ascii="Khmer OS Muol Light" w:hAnsi="Khmer OS Muol Light" w:cs="Khmer OS Muol Light"/><w:b/><w:noProof/><w:sz w:val="32"/><w:szCs w:val="32"/></w:rPr>
+              <w:rPr><w:rFonts w:ascii="Khmer OS Muol Light" w:hAnsi="Khmer OS Muol Light" w:cs="Khmer OS Muol Light"/><w:color w:val="000000"/><w:noProof/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>
               <w:t>មាតិកា</w:t>
             </w:r>
           </w:p>
-          <w:sdt>
-            <w:sdtPr>
-              <w:alias w:val="E.C.THOEURN-Q-FORMAT TOC"/>
-              <w:tag w:val="VTHOEURN_TOC"/>
-              <w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj>
-            </w:sdtPr>
-            <w:sdtContent>
-              <w:p>
-                <w:r><w:fldChar w:fldCharType="begin" w:dirty="true"/></w:r>
-                <w:r><w:instrText xml:space="preserve"> TOC \\o "1-4" \\h \\z \\u </w:instrText></w:r>
-                <w:r><w:fldChar w:fldCharType="separate"/></w:r>
-              </w:p>
-              ${itemsXml}
-              <w:p><w:r><w:fldChar w:fldCharType="end"/></w:r></w:p>
-            </w:sdtContent>
-          </w:sdt>
+          ${itemsXml}
           <w:p/>
         </w:body>
       </w:document>
@@ -2645,12 +2661,12 @@
 
   function buildThesisTocRowsXml(entries, pageNumMode, resolvedPageMap, isWestern) {
     const tabPos = isWestern ? 8618 : 9071;
-    const hdrRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, isWestern ? "000000" : "0F172A", false);
-    const itemRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, isWestern ? "000000" : "0F172A", false);
-    const chRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, isWestern ? "000000" : "0F172A", true);
-    const wuChRPr = buildThesisRPr(THESIS_KHMER_HEAD, 28, "000000", false);
-    const wuChTitleRPr = buildThesisRPr(THESIS_KHMER_HEAD, 26, "000000", false);
-    const wuMajRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, "000000", false);
+    const hdrRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, "000000", false);
+    const itemRPr = buildThesisRPr(THESIS_KHMER_BODY, 22, "000000", false);
+    const chNumRPr = buildThesisRPr(THESIS_KHMER_HEAD, isWestern ? 28 : 24, "000000", false);
+    const chTitleRPr = buildThesisRPr(THESIS_KHMER_HEAD, isWestern ? 26 : 24, "000000", false);
+    const majRPr = buildThesisRPr(THESIS_KHMER_HEAD, 22, "000000", false);
+    const chRx = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)(?:[\s\:\u17D6\.\-\u2013\u2014]+(.*))?$/i;
 
     let rows = isWestern
       ? `<w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/><w:outlineLvl w:val="9"/></w:pPr>` +
@@ -2666,31 +2682,34 @@
 
     for (let i = 0; i < entries.length; i++) {
       const it = entries[i];
-      if (isWestern && it.wuChapterOnly) {
-        const chParts = String(it.title || "").split("៖ ");
-        rows += `<w:p><w:pPr><w:spacing w:before="80" w:after="0" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
-          `<w:r>${wuChRPr}<w:t xml:space="preserve">${escXmlThesis(chParts[0])}</w:t></w:r></w:p>`;
-        if (chParts.length > 1 && chParts[1].trim()) {
-          rows += `<w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
-            `<w:r>${wuChTitleRPr}<w:t xml:space="preserve">${escXmlThesis(chParts.slice(1).join("៖ ").trim())}</w:t></w:r></w:p>`;
+      if (!it.isFront && it.level === 1) {
+        const tClean = String(it.title || "").trim();
+        const mCh = tClean.match(chRx);
+        if (mCh || it.wuChapterOnly) {
+          const chNumRaw = mCh ? (mCh[1] || "").trim().replace(/[\:\u17D6]+$/, "") : tClean.split("៖ ")[0].trim();
+          const chTitle = mCh ? (mCh[2] || "").trim() : tClean.split("៖ ").slice(1).join("៖ ").trim();
+          const chNumDisp = (!isWestern && chNumRaw.startsWith("ជំពូក")) ? (chNumRaw + "៖") : chNumRaw;
+          rows += `<w:p><w:pPr><w:spacing w:before="140" w:after="20" w:line="260" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+            `<w:r>${chNumRPr}<w:t xml:space="preserve">${escXmlThesis(chNumDisp)}</w:t></w:r></w:p>`;
+          if (chTitle) {
+            rows += `<w:p><w:pPr><w:spacing w:before="0" w:after="80" w:line="260" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+              `<w:r>${chTitleRPr}<w:t xml:space="preserve">${escXmlThesis(chTitle)}</w:t></w:r></w:p>`;
+          }
+          continue;
         }
-        continue;
       }
 
       let indent = 0;
       if (!it.isFront) {
-        if (it.level === 2) indent = isWestern ? 0 : 360;
-        else if (it.level === 3) indent = isWestern ? 360 : 720;
-        else if (it.level >= 4) indent = isWestern ? 720 : 1080;
+        if (it.level === 2) indent = 0;
+        else if (it.level === 3) indent = 360;
+        else if (it.level >= 4) indent = 720;
       }
       const isCh = (!it.isFront && it.level === 1);
-      const rPr = isWestern ? (isCh ? wuMajRPr : itemRPr) : (isCh ? chRPr : itemRPr);
-      const spBefore = isWestern ? (isCh ? 60 : 0) : (isCh ? 80 : 20);
-      let pgField;
+      const rPr = isCh ? majRPr : itemRPr;
+      const spBefore = isCh ? 100 : 20;
 
-      // v38 CLEAN TOC: NEVER emit 27-nested { IF { =INT({ PAGEREF ...` field code walls!
-      // Always render crisp direct Khmer/Arabic/Roman page numbers (clickable hyperlink to bookmark when available)
-      // so TOC is 100% readable on Windows, Mac, iPad, Android & even if Show Field Codes (Alt+F9) is turned ON!
+      // v38 CLEAN TOC: Direct crisp Khmer/Arabic/Roman page numbers (zero nested { IF { =INT({ PAGEREF ... walls!)
       let pgLabel = it.cachedPage || (it.isFront ? "i" : (pageNumMode === "arabic" ? "1" : (pageNumMode === "roman" ? "i" : "១")));
       if (resolvedPageMap && it.bmName && resolvedPageMap[it.bmName] != null) {
         pgLabel = String(resolvedPageMap[it.bmName]);
@@ -2698,14 +2717,14 @@
       const rowInner =
         `<w:r>${rPr}<w:t xml:space="preserve">${escXmlThesis(it.title)}</w:t></w:r>` +
         `<w:r>${itemRPr}<w:tab/></w:r>` +
-        `<w:r>${rPr}<w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
+        `<w:r>${itemRPr}<w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
       const wrappedInner = it.bmName
         ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${rowInner}</w:hyperlink>`
         : rowInner;
 
-      const lnAttr = isWestern ? `w:line="240" w:lineRule="auto"` : `w:line="380" w:lineRule="exact"`;
+      const lnAttr = isWestern ? `w:line="250" w:lineRule="auto"` : `w:line="276" w:lineRule="auto"`;
       rows += `<w:p><w:pPr><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs>` +
-        `<w:spacing w:before="${spBefore}" w:after="${isWestern ? 0 : 20}" ${lnAttr}/>` +
+        `<w:spacing w:before="${spBefore}" w:after="40" ${lnAttr}/>` +
         `<w:ind w:left="${indent}" w:right="0" w:firstLine="0"/>` +
         `<w:outlineLvl w:val="9"/></w:pPr>${wrappedInner}</w:p>`;
     }
@@ -3707,7 +3726,7 @@
 
       // 4a. Chapter label: ជំពូកទី១ / ជំពូក ១
       const mCh = txt.match(RX_THESIS_CH);
-      if (mCh && txt.length <= 130) {
+      if (mCh && txt.length <= 260) {
         inReferences = false;
         const rest = (mCh[2] || "").trim();
         if (o.applyTypography) {
@@ -3803,7 +3822,7 @@
       // 4c. Sub-sub-heading: ១.១.១ / ១-១-១ ... | ក. ខ. គ. (styled) | Heading3/Heading4 (11pt Muol Light)
       const isH3Style = !isBullet && (pStyle === "heading3" || pStyle === "heading 3" || pStyle === "heading4" || pStyle === "heading 4" || cues.outlineLvl === 2 || cues.outlineLvl === 3);
       const isKhmerAlphaSub = !inReferences && !isBullet && !endsKhPeriod && txt.length <= 100 && RX_THESIS_KHMER_ALPHA.test(txt) && (cues.isMuol || cues.allBold || cues.maxHalfPt >= 22);
-      if (txt.length <= 130 && (RX_THESIS_SUBSUB.test(txt) || isKhmerAlphaSub || isH3Style)) {
+      if (txt.length <= 260 && (RX_THESIS_SUBSUB.test(txt) || isKhmerAlphaSub || isH3Style)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true, null, null, isWestern); // 11pt Muol Light
@@ -3826,7 +3845,7 @@
         !txt.endsWith(".") && !txt.endsWith(",") && !txt.endsWith(":") && !txt.endsWith("៖") && !txt.startsWith("(") &&
         txt.indexOf("ព្រះរាជាណាចក្រកម្ពុជា") === -1 && txt.indexOf("ជាតិ សាសនា") === -1 &&
         (cues.isMuol || (cues.allBold && txt.length <= 85 && txt.indexOf("។") === -1) || (cues.maxHalfPt >= 26 && txt.length <= 95));
-      if (txt.length <= 130 && (RX_THESIS_SUB.test(txt) || (!endsKhPeriod && RX_THESIS_ROMAN_SUB.test(txt)) || isNum1Heading || isH2Style || isStyledMainPoint)) {
+      if (txt.length <= 260 && (RX_THESIS_SUB.test(txt) || (!endsKhPeriod && RX_THESIS_ROMAN_SUB.test(txt)) || isNum1Heading || isH2Style || isStyledMainPoint)) {
         inReferences = false;
         if (o.applyTypography) {
           applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, isWestern ? 22 : 24, true, null, null, isWestern);
