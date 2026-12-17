@@ -158,11 +158,12 @@
 
   function cleanAITextString(raw) {
     if (!raw) return "";
-    const s = stripAiInlineArtifacts(raw);
     const out = [];
-    for (const ln of s.split("\n")) {
-      const tr = ln.trim();
-      if (RX_AI_DIVIDER.test(tr) || RX_MD_FENCE.test(tr) || RX_AI_FILLER.test(tr)) continue;
+    for (const rawLn of raw.replace(/\r\n?/g, "\n").split("\n")) {
+      const rawTr = rawLn.trim();
+      if (RX_MD_FENCE.test(rawTr) || RX_AI_DIVIDER.test(rawTr) || RX_AI_FILLER.test(rawTr)) continue;
+      const tr = stripAiInlineArtifacts(rawTr).trim();
+      if (RX_AI_DIVIDER.test(tr) || RX_AI_FILLER.test(tr)) continue;
       let cleaned = tr.replace(/^#{1,6}\s+/, "").replace(/^>\s+/, "");
       if (cleaned.startsWith("* ") || cleaned.startsWith("+ ")) cleaned = "- " + cleaned.slice(2);
       out.push(cleaned);
@@ -659,6 +660,17 @@
 
     // 2. Strip ALL <w:proofErr/> nodes across body, tables, shapes, and drawings to eliminate red lines
     stripProofErrNodes(doc.documentElement || body);
+
+    // 2b. Remove raw Markdown code-fence lines (```python, ```) BEFORE inline backtick stripping (preserving visual anchors)
+    const preParas = Array.from(body.children).filter(c => c.nodeType === 1 && c.localName === "p");
+    for (let i = preParas.length - 1; i >= 0; i--) {
+      const cur = preParas[i];
+      if (paragraphHasVisualObject(cur)) continue;
+      const curTxt = (cur.textContent || "").trim();
+      if (RX_MD_FENCE.test(curTxt) || RX_AI_DIVIDER.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
+        cur.parentNode.removeChild(cur);
+      }
+    }
 
     // 3. V39 Clean run & paragraph AI shading/highlights/gray-text/web-fonts/citations/emojis/markdown
     //    PRESERVES 100% of Shapes, Images, SmartArt, Charts, Tables & deliberate human accent colors!
