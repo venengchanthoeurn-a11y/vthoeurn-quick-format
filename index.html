@@ -1478,6 +1478,24 @@
           <div class="cmd-line"><code id="cmdWinFixAddin">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinFixAddin', this)">Copy</button></div>
         </article>
 
+        <article class="cmd-card" style="border-color:#fcd34d;background:#fffbeb;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-powerpoint.svg" alt="PowerPoint Smart App Control" /><span data-km="★ បើកផ្ទាំង Windows 11 Smart App Control (ករណី PowerPoint ជាប់ប្លុក 0x800711C7)" data-en="★ Open Windows 11 Smart App Control Settings (PowerPoint 0x800711C7 Fix)">★ បើកផ្ទាំង Windows 11 Smart App Control (ករណី PowerPoint ជាប់ប្លុក 0x800711C7)</span></span>
+            <span class="cmd-tag" style="background:#fef3c7;color:#92400e;">Win 11 PPT</span>
+          </div>
+          <p class="cmd-card-desc" data-km="បើកផ្ទាំង Smart App Control ផ្លូវការក្នុង Windows Security ដោយផ្ទាល់ — ប្រើពេល Windows 11 ប្លុក PowerPoint Add-in (0x800711C7)។ បន្ទាប់ពីម្ចាស់ម៉ាស៊ីនប្តូរទៅ Off សូម Run កូដ Auto Fix ខាងលើម្តងទៀត!" data-en="Opens official Windows Security Smart App Control settings directly when Windows 11 blocks PowerPoint Add-in (0x800711C7). After switching to Off, run the Auto Fix command above again!">បើកផ្ទាំង Smart App Control ផ្លូវការក្នុង Windows Security ដោយផ្ទាល់ — ប្រើពេល Windows 11 ប្លុក PowerPoint Add-in (0x800711C7)។ បន្ទាប់ពីម្ចាស់ម៉ាស៊ីនប្តូរទៅ Off សូម Run កូដ Auto Fix ខាងលើម្តងទៀត!</p>
+          <div class="cmd-line"><code id="cmdWinSmartApp">start windowsdefender://smartapp/</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinSmartApp', this)">Copy</button></div>
+        </article>
+
+        <article class="cmd-card" style="border-color:#c4b5fd;background:#f5f3ff;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./assets/logo-windows.png" alt="CodeIntegrity Log" /><span data-km="★ ពិនិត្យ Log មូលហេតុ Windows ប្លុក Add-in (Smart App Control / CodeIntegrity)" data-en="★ Inspect Windows CodeIntegrity / Smart App Control Block Log">★ ពិនិត្យ Log មូលហេតុ Windows ប្លុក Add-in (Smart App Control / CodeIntegrity)</span></span>
+            <span class="cmd-tag" style="background:#ede9fe;color:#5b21b6;">Event Log</span>
+          </div>
+          <p class="cmd-card-desc" data-km="អាន Windows CodeIntegrity Log (Read-Only) ដើម្បីដឹងច្បាស់ថា Smart App Control (Event 3118 / 3077) ឬ Policy ណាបានប្លុកឯកសារ DLL។" data-en="Reads Windows CodeIntegrity Event Log (read-only) to verify whether Smart App Control (Event 3118 / 3077) or WDAC blocked a DLL.">អាន Windows CodeIntegrity Log (Read-Only) ដើម្បីដឹងច្បាស់ថា Smart App Control (Event 3118 / 3077) ឬ Policy ណាបានប្លុកឯកសារ DLL។</p>
+          <div class="cmd-line"><code id="cmdWinCodeIntegrity">Get-WinEvent -LogName "Microsoft-Windows-CodeIntegrity/Operational" -MaxEvents 5 -ErrorAction SilentlyContinue | Select-Object TimeCreated, Id, Message | Format-List</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinCodeIntegrity', this)">Copy</button></div>
+        </article>
+
         <article class="cmd-card">
           <div class="cmd-card-hdr">
             <span class="cmd-card-title"><img src="./assets/logo-windows.png" alt="Windows" /><span data-km="១. ពិនិត្យជំនាន់ Windows &amp; Build" data-en="1. Check Windows Version &amp; Build">១. ពិនិត្យជំនាន់ Windows &amp; Build</span></span>
