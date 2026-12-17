@@ -260,7 +260,10 @@ if [ -d "/Applications/Microsoft Word.app" ] && [ ! -d "$WORD_CONTAINER/Data" ];
 fi
 if [ -d "/Applications/Microsoft PowerPoint.app" ] && [ ! -d "$PPT_CONTAINER/Data" ] && [ ! -d "$PPT_CONTAINER_ALT/Data" ]; then
   open -g -j -a "Microsoft PowerPoint" >/dev/null 2>&1 || true
-  sleep 3
+  for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -d "$PPT_CONTAINER/Data" ] || [ -d "$PPT_CONTAINER_ALT/Data" ] && break
+    sleep 1
+  done
   osascript -e 'tell application "Microsoft PowerPoint" to quit saving no' >/dev/null 2>&1 || true
   sleep 1
 fi
@@ -282,6 +285,8 @@ install_into_wef() {
   local container_dir="$3"
 
   if mkdir -p "$wef_dir" 2>/dev/null && cp -f "$TMP_MANIFEST" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
+    # Remove any legacy duplicate manifest filename (same Add-in Id in 2 XMLs causes PowerPoint Mac to reject both!)
+    rm -f "$wef_dir/VthoeurnQuickFormat.xml" "$wef_dir/manifest.xml" 2>/dev/null || true
     chmod 644 "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
     xattr -c "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true
     echo "✓ បានដំឡើង E.C.THOEURN-Q-FORMAT Add-in ចូល Microsoft $app_name ជោគជ័យ!"
@@ -302,9 +307,10 @@ if [ -d "$PPT_CONTAINER_ALT/Data" ] && [ "$PPT_CONTAINER_ALT" != "$PPT_CONTAINER
   install_into_wef "PowerPoint (Alt)" "$PPT_CONTAINER_ALT/Data/Documents/wef" "$PPT_CONTAINER_ALT"
 fi
 
-# Clear stale Office Add-in WKWebView caches so Mac Word loads the brand-new Offline manifest immediately!
-rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" 2>/dev/null || true
-rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" 2>/dev/null || true
+# Clear stale Office Add-in WKWebView & WEF caches so Mac Word & PowerPoint load the brand-new manifest immediately!
+rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" "$WORD_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" "$PPT_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" "$PPT_CONTAINER_ALT/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -f "$TMP_MANIFEST" 2>/dev/null || true
 
 echo ""

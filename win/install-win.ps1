@@ -219,12 +219,21 @@ function Register-ComAddin {
             $ak.SetValue("Description", $Description); $ak.SetValue("FriendlyName", $FriendlyName)
             $ak.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $ak.Close()
 
-            $ad = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $true)
-            if ($ad) { try { $ad.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord) } catch {}; $ad.Close() }
+            # Also write explicit Wow6432Node Office Addins path for 32-bit Office on 64-bit Windows
+            if ($is64Os -and $rv -eq [Microsoft.Win32.RegistryView]::Registry64) {
+                try {
+                    $ak32 = $hkcu.CreateSubKey("Software\Wow6432Node\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
+                    $ak32.SetValue("Description", $Description); $ak32.SetValue("FriendlyName", $FriendlyName)
+                    $ak32.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $ak32.Close()
+                } catch {}
+            }
+
+            # Delete stale cached AddinsData so Office always reads fresh LoadBehavior = 3
+            try { $hkcu.DeleteSubKeyTree("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $false) } catch {}
 
             foreach ($officeVer in @("14.0", "15.0", "16.0")) {
                 $resBase = "Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Resiliency"
-                foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData")) {
+                foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData", "StartupItems")) {
                     $rk = $hkcu.OpenSubKey($resBase + "\" + $sub, $true)
                     if ($rk) {
                         foreach ($vn in $rk.GetValueNames()) {
@@ -237,6 +246,10 @@ function Register-ComAddin {
                         $rk.Close()
                     }
                 }
+                try {
+                    $al = $hkcu.OpenSubKey($resBase + "\AddinList", $true)
+                    if ($al) { try { $al.DeleteValue($ProgId, $false) } catch {}; $al.Close() }
+                } catch {}
                 try {
                     $dn = $hkcu.CreateSubKey($resBase + "\DoNotDisableAddinList")
                     $dn.SetValue($ProgId, 1, [Microsoft.Win32.RegistryValueKind]::DWord); $dn.Close()

@@ -186,12 +186,19 @@ function Force-RegisterInView {
         $ak.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord)
         $ak.Close()
 
-        # Office AddinsData cache (ensure LoadBehavior = 3 if Office created cached entry)
-        $ad = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $true)
-        if ($ad) {
-            try { $ad.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord) } catch {}
-            $ad.Close()
+        # Also write explicit Wow6432Node Office Addins path for 32-bit Office on 64-bit Windows
+        if ([Environment]::Is64BitOperatingSystem -and $View -eq [Microsoft.Win32.RegistryView]::Registry64) {
+            try {
+                $ak32 = $hkcu.CreateSubKey("Software\Wow6432Node\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
+                $ak32.SetValue("Description", $Description)
+                $ak32.SetValue("FriendlyName", $FriendlyName)
+                $ak32.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord)
+                $ak32.Close()
+            } catch {}
         }
+
+        # Delete stale cached AddinsData so Office always reads fresh LoadBehavior = 3
+        try { $hkcu.DeleteSubKeyTree("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $false) } catch {}
     } finally {
         $hkcu.Close()
     }
@@ -214,7 +221,7 @@ foreach ($v in $views) {
                 @{ App = "PowerPoint"; ProgId = "VthoeurnPptAddin.Connect" }
             )) {
                 $resBase = "Software\Microsoft\Office\" + $oVer + "\" + $appInfo.App + "\Resiliency"
-                foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData")) {
+                foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData", "StartupItems")) {
                     $rk = $hkcu.OpenSubKey($resBase + "\" + $sub, $true)
                     if ($rk) {
                         foreach ($vn in $rk.GetValueNames()) {
