@@ -167,7 +167,7 @@ function Find-LocalDllFallback {
 
 function Download-AddinDll {
     param([string]$FileName, [string]$ExpectedSha, [string]$Pattern, [string]$Label, [string]$TargetDir)
-    $urls = @($remoteBase + "/win/" + $FileName, $remoteMirror + "/win/" + $FileName)
+    $urls = @(($remoteBase + "/win/" + $FileName), ($remoteMirror + "/win/" + $FileName))
     $tmpPath = Join-Path $TargetDir ($FileName + "." + $ts + ".tmp")
     $downloaded = $false
     $lastErr = $null
