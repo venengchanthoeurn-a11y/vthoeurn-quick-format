@@ -328,42 +328,68 @@ Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA
 Write-Host ("  -> Word DLL : " + $wordDllPath) -ForegroundColor Green
 Write-Host ("  -> PPT  DLL : " + $pptDllPath) -ForegroundColor Green
 
-# [4/5] Built-in Live COM Verification (confirms BOTH Word & PowerPoint load cleanly right now!)
-Write-Host "[4/5] Running live Word & PowerPoint COM verification..." -ForegroundColor Yellow
+# [4/5] Built-in Live COM Verification + Automatic Self-Repair Retry (confirms BOTH Word & PowerPoint load cleanly!)
+Write-Host "[4/5] Running live Word & PowerPoint COM verification (with Auto-Self-Repair)..." -ForegroundColor Yellow
 $wordOk = $false; $pptOk = $false
 $wordErr = ""; $pptErr = ""
 $smartAppBlocked = $false
 
-if (-not $visibleOfficeOpen) {
+function Test-LiveOfficeCom {
+    $res = @{ WordOk = $false; PptOk = $false; WordErr = ""; PptErr = "" }
     try {
         $wApp = New-Object -ComObject Word.Application
         $wApp.Visible = $false
         try {
             $wa = $wApp.COMAddIns | Where-Object { $_.ProgId -eq "QuickFormatWordAddin.Connect" } | Select-Object -First 1
             if ($wa) {
-                if (-not $wa.Connect) { try { $wa.Connect = $true } catch { $wordErr = $_.Exception.Message } }
-                $wordOk = [bool]$wa.Connect
-            } else { $wordErr = "ProgId not listed in Word.COMAddIns" }
+                if (-not $wa.Connect) { try { $wa.Connect = $true } catch { $res.WordErr = $_.Exception.Message } }
+                $res.WordOk = [bool]$wa.Connect
+            } else { $res.WordErr = "ProgId not listed in Word.COMAddIns" }
         } finally {
             $sf = [ref]$false
             try { $wApp.Quit($sf) } catch { try { $wApp.Quit() } catch {} }
             [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($wApp)
         }
-    } catch { $wordErr = $_.Exception.Message }
+    } catch { $res.WordErr = $_.Exception.Message }
 
     try {
         $pApp = New-Object -ComObject PowerPoint.Application
         try {
             $pa = $pApp.COMAddIns | Where-Object { $_.ProgId -eq "VthoeurnPptAddin.Connect" } | Select-Object -First 1
             if ($pa) {
-                if (-not $pa.Connect) { try { $pa.Connect = $true } catch { $pptErr = $_.Exception.Message } }
-                $pptOk = [bool]$pa.Connect
-            } else { $pptErr = "ProgId not listed in PowerPoint.COMAddIns" }
+                if (-not $pa.Connect) { try { $pa.Connect = $true } catch { $res.PptErr = $_.Exception.Message } }
+                $res.PptOk = [bool]$pa.Connect
+            } else { $res.PptErr = "ProgId not listed in PowerPoint.COMAddIns" }
         } finally {
             try { if ($pApp.Presentations.Count -eq 0) { $pApp.Quit() } } catch {}
             [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($pApp)
         }
-    } catch { $pptErr = $_.Exception.Message }
+    } catch { $res.PptErr = $_.Exception.Message }
+    return $res
+}
+
+if (-not $visibleOfficeOpen) {
+    $t1 = Test-LiveOfficeCom
+    $wordOk = $t1.WordOk; $pptOk = $t1.PptOk; $wordErr = $t1.WordErr; $pptErr = $t1.PptErr
+
+    if (($wordErr -match "0x800711C7|Application Control") -or ($pptErr -match "0x800711C7|Application Control")) {
+        $smartAppBlocked = $true
+    } elseif (-not $wordOk -or -not $pptOk) {
+        Write-Host "  -> Detected initial load issue; triggering automatic deep self-repair retry..." -ForegroundColor Yellow
+        foreach ($pn in @("WINWORD", "POWERPNT")) {
+            Get-Process -Name $pn -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -eq [IntPtr]::Zero } | ForEach-Object {
+                try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch {}
+            }
+        }
+        Start-Sleep -Milliseconds 600
+        Register-ComAddin -DllPath $wordDllPath -Clsid "{7A4E9C21-5F8B-4D3A-9E12-6C3B8A9F4D10}" -ProgId "QuickFormatWordAddin.Connect" -OfficeAppName "Word" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft Word" -FriendlyName "E.C.THOEURN-Q-FORMAT"
+        Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA05E21}" -ProgId "VthoeurnPptAddin.Connect" -OfficeAppName "PowerPoint" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft PowerPoint" -FriendlyName "E.C.THOEURN-Q-FORMAT"
+        $t2 = Test-LiveOfficeCom
+        $wordOk = $t2.WordOk; $pptOk = $t2.PptOk; $wordErr = $t2.WordErr; $pptErr = $t2.PptErr
+        if (($wordErr -match "0x800711C7|Application Control") -or ($pptErr -match "0x800711C7|Application Control")) {
+            $smartAppBlocked = $true
+        }
+    }
 
     # Re-assert LoadBehavior = 3 after live COM test
     foreach ($rv in $views) {
@@ -376,10 +402,6 @@ if (-not $visibleOfficeOpen) {
             if ($k) { $k.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $k.Close() }
         }
         $hkcu.Close()
-    }
-
-    if ($wordErr -match "0x800711C7|Application Control" -or $pptErr -match "0x800711C7|Application Control") {
-        $smartAppBlocked = $true
     }
 } else {
     Write-Host "  -> Skipped live COM launch while Office is open; both Add-ins are registered (LoadBehavior=3)." -ForegroundColor DarkYellow
