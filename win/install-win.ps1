@@ -19,7 +19,19 @@ $localApp = $env:LOCALAPPDATA
 if ([string]::IsNullOrEmpty($localApp)) {
     $localApp = [Environment]::GetFolderPath("LocalApplicationData")
 }
+# Prefer space-free, ASCII-safe C:\Users\Public\VthoeurnQuickFormat (avoids spaces & Unicode in usernames like "Dell G5 15")
 $installDir = Join-Path $localApp "VthoeurnQuickFormat"
+$publicRoot = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
+if ($publicRoot -and ($publicRoot -notmatch " ") -and ($publicRoot -notmatch "[^\x00-\x7F]")) {
+    $candDir = Join-Path $publicRoot "VthoeurnQuickFormat"
+    try {
+        if (-not (Test-Path $candDir)) { New-Item -Path $candDir -ItemType Directory -Force | Out-Null }
+        $probe = Join-Path $candDir (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
+        [System.IO.File]::WriteAllText($probe, "ok")
+        Remove-Item $probe -Force -ErrorAction SilentlyContinue
+        $installDir = $candDir
+    } catch {}
+}
 if (-not (Test-Path $installDir)) {
     New-Item -Path $installDir -ItemType Directory -Force | Out-Null
 }
@@ -191,7 +203,8 @@ function Register-ComAddin {
     $asm = [System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($DllPath))
     $asmFullName = $asm.FullName
     $asmVersion  = $asm.GetName().Version.ToString()
-    $codeBase    = ([System.Uri]$DllPath).AbsoluteUri
+    # CRITICAL: NEVER use ([System.Uri]$DllPath).AbsoluteUri - %20 in usernames with spaces (e.g. "Dell G5 15") causes .NET mscoree.dll 0x80070002!
+    $codeBase    = "file:///" + ($DllPath -replace "\\", "/")
 
     Write-Host ("[3/3] Registering " + $OfficeAppName + " Add-in (" + $ProgId + ")...") -ForegroundColor Cyan
 

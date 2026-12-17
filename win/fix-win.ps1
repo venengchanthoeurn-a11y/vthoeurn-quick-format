@@ -17,6 +17,17 @@ Write-Host ""
 $remoteBase = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
 $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath("LocalApplicationData") }
 $installDir = Join-Path $localApp "VthoeurnQuickFormat"
+$publicRoot = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
+if ($publicRoot -and ($publicRoot -notmatch " ") -and ($publicRoot -notmatch "[^\x00-\x7F]")) {
+    $candDir = Join-Path $publicRoot "VthoeurnQuickFormat"
+    try {
+        if (-not (Test-Path $candDir)) { New-Item -Path $candDir -ItemType Directory -Force | Out-Null }
+        $probe = Join-Path $candDir (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
+        [System.IO.File]::WriteAllText($probe, "ok")
+        Remove-Item $probe -Force -ErrorAction SilentlyContinue
+        $installDir = $candDir
+    } catch {}
+}
 if (-not (Test-Path $installDir)) { New-Item -Path $installDir -ItemType Directory -Force | Out-Null }
 $ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
 
@@ -139,7 +150,8 @@ function Force-RegisterInView {
     $asm = [System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($DllPath))
     $asmFullName = $asm.FullName
     $asmVersion  = $asm.GetName().Version.ToString()
-    $codeBase    = ([System.Uri]$DllPath).AbsoluteUri
+    # CRITICAL: NEVER use ([System.Uri]$DllPath).AbsoluteUri - %20 breaks .NET mscoree.dll with 0x80070002 on usernames with spaces!
+    $codeBase    = "file:///" + ($DllPath -replace "\\", "/")
 
     $hkcu = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $View)
     try {
@@ -271,14 +283,21 @@ Write-Host "[5/6] Verifying live Word & PowerPoint COM Add-in loading..." -Foreg
 $wordOk = $false
 $pptOk  = $false
 
+$wordErr = ""
+$wordFound = $false
 try {
     $wApp = New-Object -ComObject Word.Application
     $wApp.Visible = $false
     try {
         $wa = $wApp.COMAddIns | Where-Object { $_.ProgId -eq "QuickFormatWordAddin.Connect" } | Select-Object -First 1
         if ($wa) {
-            if (-not $wa.Connect) { try { $wa.Connect = $true } catch {} }
+            $wordFound = $true
+            if (-not $wa.Connect) {
+                try { $wa.Connect = $true } catch { $wordErr = $_.Exception.Message }
+            }
             $wordOk = [bool]$wa.Connect
+        } else {
+            $wordErr = "QuickFormatWordAddin.Connect not listed in Word.COMAddIns"
         }
     } finally {
         $saveFlag = [ref]$false
@@ -286,7 +305,12 @@ try {
         [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($wApp)
     }
 } catch {
-    Write-Host ("  [WARN] Word COM test note: " + $_.Exception.Message) -ForegroundColor Yellow
+    $wordErr = $_.Exception.Message
+    Write-Host ("  [WARN] Word COM test note: " + $wordErr) -ForegroundColor Yellow
+}
+Write-Host ("  -> Word       COM Status: Found=" + $wordFound + " | Connected=" + $wordOk) -ForegroundColor $(if ($wordOk) { "Green" } else { "Yellow" })
+if (-not [string]::IsNullOrEmpty($wordErr)) {
+    Write-Host ("  -> Word       Error Detail: " + $wordErr) -ForegroundColor Red
 }
 
 $pptErr = ""
