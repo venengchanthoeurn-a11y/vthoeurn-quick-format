@@ -43,7 +43,18 @@ if ($netRel -and $netRel -ge 378389) {
 # 2. DLL Files & Mark-of-the-Web Check
 Write-Host ""
 Write-Host "[2/6] Add-in DLL Files:" -ForegroundColor White
-$installDir = Join-Path $env:LOCALAPPDATA "VthoeurnQuickFormat"
+$publicDir = "C:\Users\Public\VthoeurnQuickFormat"
+$localDir = Join-Path $env:LOCALAPPDATA "VthoeurnQuickFormat"
+$installDir = $null
+if ((Test-Path $publicDir) -and ((Get-ChildItem -Path $publicDir -Filter "*.dll" -ErrorAction SilentlyContinue).Count -gt 0)) {
+    $installDir = $publicDir
+} elseif (Test-Path $localDir) {
+    $installDir = $localDir
+} elseif (Test-Path $publicDir) {
+    $installDir = $publicDir
+} else {
+    $installDir = $publicDir
+}
 if (Test-Path $installDir) {
     Write-Ok ("Install folder exists: " + $installDir)
     $wDlls = Get-ChildItem -Path $installDir -Filter "QuickFormatWordAddin_*.dll" -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending
@@ -54,7 +65,7 @@ if (Test-Path $installDir) {
         if ($blocked) { Add-Issue ("Word DLL is blocked by Windows SmartScreen (Zone.Identifier): " + $f.Name) }
         else { Write-Ok ("Word DLL: " + $f.Name + " (" + [math]::Round($f.Length / 1KB, 1) + " KB)") }
     } else {
-        Add-Issue "QuickFormatWordAddin DLL not found in %LOCALAPPDATA%\VthoeurnQuickFormat"
+        Add-Issue ("QuickFormatWordAddin DLL not found in " + $installDir)
     }
     if ($pDlls) {
         $f = $pDlls[0]
@@ -62,10 +73,10 @@ if (Test-Path $installDir) {
         if ($blocked) { Add-Issue ("PowerPoint DLL is blocked by Windows SmartScreen (Zone.Identifier): " + $f.Name) }
         else { Write-Ok ("PowerPoint DLL: " + $f.Name + " (" + [math]::Round($f.Length / 1KB, 1) + " KB)") }
     } else {
-        Add-Issue "VthoeurnPptAddin DLL not found in %LOCALAPPDATA%\VthoeurnQuickFormat"
+        Add-Issue ("VthoeurnPptAddin DLL not found in " + $installDir)
     }
 } else {
-    Add-Issue ("Install folder missing: " + $installDir)
+    Add-Issue ("Install folder missing: " + $publicDir + " (or " + $localDir + ")")
 }
 
 # 3. Registry CLSID & Office Addins (Both 64-bit and 32-bit Views)
@@ -89,8 +100,14 @@ foreach ($v in $views) {
         if ($inproc) {
             $cb = [string]$inproc.GetValue("CodeBase")
             $localPath = ""
-            try { $localPath = ([System.Uri]$cb).LocalPath } catch {}
-            if ($localPath -and (Test-Path $localPath)) {
+            if ($cb -match "^file:///") {
+                $localPath = ($cb.Substring(8) -replace "/", "\")
+            } else {
+                try { $localPath = ([System.Uri]$cb).LocalPath } catch {}
+            }
+            if ($cb -match "%20") {
+                Add-Issue ($vName + " " + $t.App + " CLSID CodeBase contains URL-encoded %20 (causes 0x80070002 on spaced usernames): " + $cb)
+            } elseif ($localPath -and (Test-Path -LiteralPath $localPath)) {
                 Write-Ok ($vName + " " + $t.App + " CLSID -> " + (Split-Path $localPath -Leaf))
             } else {
                 Add-Issue ($vName + " " + $t.App + " CLSID CodeBase points to missing file: " + $cb)
