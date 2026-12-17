@@ -120,14 +120,54 @@
     return s;
   }
 
-  function cleanAITextString(raw) {
+  const RX_AI_CITATIONS = /【[^】]{1,80}】|\[cite:\s*[^\]]{1,40}\]|\bciteturn\d+[a-z0-9_]*\b|\uE200[^\uE201]{1,120}\uE201|\(utm_source=chatgpt\.com[^)]*\)/gi;
+  const RX_MD_LINK = /\[([^\]\r\n]{1,140})\]\((https?:\/\/[^)\s]{4,300})\)/gi;
+  const RX_AI_DIVIDER = /^[-*_=─━═•·\s]{3,}$/;
+  const RX_MD_FENCE = /^```[a-zA-Z0-9_+#.\-\s]{0,24}$/;
+  const RX_AI_FILLER = /^(?:(?:sure|certainly|of course|absolutely|great|here(?:'s| is)|below is|as an ai(?: language model)?|i(?:'d| would) be happy to|i hope this helps|let me know if (?:you|there)|feel free to ask|would you like me to|if you(?:'d| would) like(?: me)? to)[\s,!.:;\-].{0,160}$|(?:បាទ\/ចាស|បាទ|ចាស|ប្រាកដណាស់|សូមអរគុណ)[!,\s៖:]+(?:ខាងក្រោមនេះ(?:គឺជា)?|នេះគឺជា|ខ្ញុំសូមជួយ).{0,140}$|(?:សង្ឃឹមថា(?:អត្ថបទ|ព័ត៌មាន|ខ្លឹមសារ)នេះ(?:នឹង)?ជួយ|បើ(?:អ្នក|បង)ត្រូវការកែសម្រួលបន្ថែម|តើ(?:អ្នក|បង)ចង់ឱ្យខ្ញុំ(?:ជួយ|បន្ថែម|កែ)).{0,140}$)/i;
+  const RX_AI_EMOJIS = /[\uD83C-\uD83E][\uDC00-\uDFFF]|[\u2600-\u27BF]|[\uFE00-\uFE0F]|[\u2060-\u206F\u034F\u180E\u23F0\u23F3\u2B50\u2B55\u25AA\u25AB\u25FD\u25FE]/g;
+  const AI_WEB_FONTS = new Set([
+    "söhne", "sohne", "inter", "roboto", "segoe ui", "segoe ui variable",
+    "helvetica neue", "open sans", "google sans", "google sans text",
+    "consolas", "menlo", "monaco", "courier new", "sf pro text", "sf pro display",
+    "system-ui", "-apple-system", "source sans pro", "source sans 3", "noto sans"
+  ]);
+
+  function isAiDarkGrayHex(hex) {
+    if (!hex || typeof hex !== "string") return false;
+    const h = hex.replace(/^#/, "").trim();
+    if (!/^[0-9a-fA-F]{6}$/.test(h)) return false;
+    const r = parseInt(h.slice(0, 2), 16);
+    const g = parseInt(h.slice(2, 4), 16);
+    const b = parseInt(h.slice(4, 6), 16);
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    return mx >= 10 && mx <= 110 && (mx - mn) <= 28;
+  }
+
+  function stripAiInlineArtifacts(raw) {
     if (!raw) return "";
     let s = repairKhmerPdfText(raw);
+    s = s.replace(RX_AI_CITATIONS, "");
+    s = s.replace(RX_MD_LINK, "$1");
+    s = s.replace(RX_AI_EMOJIS, "");
     s = s.replace(/ \u2014 /g, " - ").replace(/[\u2014\u2013]/g, "-");
     s = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
-    s = s.replace(/\*\*/g, "").replace(/`/g, "");
-    const lines = s.split("\n").map(ln => ln.replace(/^#{1,6}\s+/, "").trim()).filter(ln => ln !== "---");
-    return lines.join("\n");
+    s = s.replace(/\*\*\*|\*\*|~~|`/g, "").replace(/__([^_\r\n]{1,120})__/g, "$1");
+    return s;
+  }
+
+  function cleanAITextString(raw) {
+    if (!raw) return "";
+    const s = stripAiInlineArtifacts(raw);
+    const out = [];
+    for (const ln of s.split("\n")) {
+      const tr = ln.trim();
+      if (RX_AI_DIVIDER.test(tr) || RX_MD_FENCE.test(tr) || RX_AI_FILLER.test(tr)) continue;
+      let cleaned = tr.replace(/^#{1,6}\s+/, "").replace(/^>\s+/, "");
+      if (cleaned.startsWith("* ") || cleaned.startsWith("+ ")) cleaned = "- " + cleaned.slice(2);
+      out.push(cleaned);
+    }
+    return out.join("\n").replace(/\n{3,}/g, "\n\n").trim();
   }
 
   function containsKhmer(text) {
@@ -158,10 +198,9 @@
   }
   function splitLongUnbrokenSegment(text, start, end, breakSet) {
     const len = end - start;
-    if (len < 10) return;
+    if (len < 8) return;
 
     let pos = start;
-    let matchedAny = false;
     while (pos < end) {
       let matched = null;
       for (let w = 0; w < COMMON_KHMER_WORDS.length; w++) {
@@ -178,18 +217,18 @@
         if (pos > start && isValidBreakPosition(text, pos)) breakSet.add(pos);
         pos += matched.length;
         if (pos < end && isValidBreakPosition(text, pos)) breakSet.add(pos);
-        matchedAny = true;
       } else {
         pos = skipKhmerCluster(text, pos);
       }
     }
 
-    if (!matchedAny && len >= 14) {
+    if (len >= 10) {
       let cur = start;
       let lastSplit = start;
       while (cur < end) {
+        if (breakSet.has(cur)) lastSplit = cur;
         const next = skipKhmerCluster(text, cur);
-        if (cur - lastSplit >= 6 && next < end && isValidBreakPosition(text, cur)) {
+        if (cur - lastSplit >= 5 && next < end && isValidBreakPosition(text, cur)) {
           const curHasVowel = hasVowelAfterConsonant(text, cur);
           const curHasCoeng = (cur + 2 < end && text[cur + 1] === "\u17D2");
           if (curHasVowel || curHasCoeng) {
@@ -260,7 +299,7 @@
           if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
-          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 12) && containsKhmer(part.segment)) {
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 9) && containsKhmer(part.segment)) {
             splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
@@ -462,17 +501,33 @@
     stripProofErrNodes(doc.documentElement || body);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
+    const preserveSpecialAlign = paragraphs.length > 1;
     for (const p of paragraphs) {
       if (isInsideMathOrDrawing(p)) continue;
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
-      const jc = ensureChild(doc, pPr, W_NS, "jc", false);
-      jc.setAttributeNS(W_NS, "w:val", "both");
+      const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
+      const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
+      if (!(preserveSpecialAlign && (curJcVal === "center" || curJcVal === "right"))) {
+        const jc = ensureChild(doc, pPr, W_NS, "jc", false);
+        jc.setAttributeNS(W_NS, "w:val", "both");
+      }
+
+      // Cambodian Administrative Standard Line Spacing: 1.15x (276 twips), Before 0pt, After 5pt (100 twips), zero grid inflation
+      const spc = ensureChild(doc, pPr, W_NS, "spacing", false);
+      spc.setAttributeNS(W_NS, "w:before", "0");
+      spc.setAttributeNS(W_NS, "w:after", "100");
+      spc.setAttributeNS(W_NS, "w:line", "276");
+      spc.setAttributeNS(W_NS, "w:lineRule", "auto");
+      spc.removeAttribute("w:beforeAutospacing");
+      spc.removeAttribute("w:afterAutospacing");
 
       const wordWrap = ensureChild(doc, pPr, W_NS, "wordWrap", false);
       wordWrap.setAttributeNS(W_NS, "w:val", "1");
       const kinsoku = ensureChild(doc, pPr, W_NS, "kinsoku", false);
       kinsoku.setAttributeNS(W_NS, "w:val", "1");
+      const widow = ensureChild(doc, pPr, W_NS, "widowControl", false);
+      widow.setAttributeNS(W_NS, "w:val", "1");
       const autoDE = ensureChild(doc, pPr, W_NS, "autoSpaceDE", false);
       autoDE.setAttributeNS(W_NS, "w:val", "0");
       const autoDN = ensureChild(doc, pPr, W_NS, "autoSpaceDN", false);
@@ -482,7 +537,7 @@
       const adjRight = ensureChild(doc, pPr, W_NS, "adjustRightInd", false);
       adjRight.setAttributeNS(W_NS, "w:val", "0");
 
-      // Strip uneven character spacing/width distortion and ensure noProof on all runs
+      // Strip uneven character tightening/scaling distortion and ensure noProof on all runs
       const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
       for (const r of runs) {
         if (isInsideMathOrDrawing(r)) continue;
@@ -490,6 +545,7 @@
         ensureChild(doc, rPr, W_NS, "noProof", false);
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
+        removeDirectChild(rPr, W_NS, "kern");
       }
 
       // Segment across ALL <w:t> runs of the paragraph as a single unified string so words split across runs never break wrongly
@@ -604,7 +660,8 @@
     // 2. Strip ALL <w:proofErr/> nodes across body, tables, shapes, and drawings to eliminate red lines
     stripProofErrNodes(doc.documentElement || body);
 
-    // 3. Clean run & paragraph AI shading/highlights/spacing/invisible chars/markdown across body, tables & shapes WITHOUT breaking alignment, fonts, colors, or designs
+    // 3. V39 Clean run & paragraph AI shading/highlights/gray-text/web-fonts/citations/emojis/markdown
+    //    PRESERVES 100% of Shapes, Images, SmartArt, Charts, Tables & deliberate human accent colors!
     const runs = Array.from(body.getElementsByTagNameNS(W_NS, "r"));
     for (const r of runs) {
       if (isInsideMath(r)) continue;
@@ -618,14 +675,30 @@
       removeDirectChild(rPr, W_NS, "spacing");
       if (!inShape && !inTable) {
         removeDirectChild(rPr, W_NS, "shd");
+        // Clear washed-out AI dark-gray web text (#374151, #202123, #343541...) keeping real human accent colors!
+        const col = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "color" && c.namespaceURI === W_NS);
+        if (col) {
+          const cv = col.getAttributeNS(W_NS, "val") || col.getAttribute("w:val") || "";
+          if (isAiDarkGrayHex(cv)) rPr.removeChild(col);
+        }
+        // Replace AI web UI fonts (Sohne, Inter, Roboto, Segoe UI, Google Sans, Consolas...) with clean Khmer/Academic font
+        const rf = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rFonts" && c.namespaceURI === W_NS);
+        if (rf) {
+          const asciiF = (rf.getAttributeNS(W_NS, "ascii") || rf.getAttribute("w:ascii") || "").toLowerCase();
+          const hAnsiF = (rf.getAttributeNS(W_NS, "hAnsi") || rf.getAttribute("w:hAnsi") || "").toLowerCase();
+          if (AI_WEB_FONTS.has(asciiF) || AI_WEB_FONTS.has(hAnsiF)) {
+            const runTxt = r.textContent || "";
+            const targetF = containsKhmer(runTxt) ? "Khmer OS Siemreap" : "Times New Roman";
+            rf.setAttributeNS(W_NS, "w:ascii", targetF);
+            rf.setAttributeNS(W_NS, "w:hAnsi", targetF);
+            rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
+          }
+        }
       }
 
       const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
       for (const t of ts) {
-        let s = repairKhmerPdfText(t.textContent || "");
-        s = s.replace(/ \u2014 /g, " - ").replace(/[\u2014\u2013]/g, "-");
-        s = s.replace(/[\u201C\u201D]/g, '"').replace(/[\u2018\u2019]/g, "'");
-        s = s.replace(/\*\*/g, "").replace(/`/g, "");
+        const s = stripAiInlineArtifacts(t.textContent || "");
         t.textContent = s;
         t.setAttributeNS(XML_NS, "xml:space", "preserve");
       }
@@ -637,30 +710,48 @@
       const inShape = isInsideShapeTextbox(p);
       if (isInsideMathOrDrawing(p) && !inShape) continue;
 
-      if (!isInsideTable(p) && !inShape && !paragraphHasVisualObject(p)) {
+      const inTbl = isInsideTable(p);
+      const hasVis = paragraphHasVisualObject(p);
+      if (!inTbl && !inShape && !hasVis) {
         const pPr = Array.from(p.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr" && c.namespaceURI === W_NS);
         if (pPr) {
           removeDirectChild(pPr, W_NS, "shd");
           removeDirectChild(pPr, W_NS, "pBdr");
         }
       }
-      // Strip leading Markdown heading hashes like "### "
+      // Strip leading Markdown heading hashes (###### .. #), > blockquotes & markdown bullet * / +
       const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMath(t));
       if (ts.length > 0) {
-        ts[0].textContent = (ts[0].textContent || "").replace(/^#{1,6}\s+/, "");
+        let firstTxt = ts[0].textContent || "";
+        const hadMdHead = /^#{1,6}\s+/.test(firstTxt);
+        firstTxt = firstTxt.replace(/^#{1,6}\s+/, "").replace(/^>\s+/, "");
+        if (firstTxt.startsWith("* ") || firstTxt.startsWith("+ ")) firstTxt = "- " + firstTxt.slice(2);
+        ts[0].textContent = firstTxt;
+        if (hadMdHead && !inShape) {
+          for (const r of Array.from(p.getElementsByTagNameNS(W_NS, "r"))) {
+            const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+            ensureChild(doc, rPr, W_NS, "b", false);
+          }
+        }
       }
     }
 
-    // 4. Remove consecutive blank paragraphs safely (never deleting Shape/Chart/Math anchors)
+    // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math anchors!)
     const afterParas = Array.from(body.children).filter(c => c.nodeType === 1 && c.localName === "p");
-    for (let i = afterParas.length - 1; i >= 1; i--) {
+    for (let i = afterParas.length - 1; i >= 0; i--) {
       const cur = afterParas[i];
-      const prev = afterParas[i - 1];
       if (paragraphHasVisualObject(cur)) continue;
       const curTxt = (cur.textContent || "").trim();
-      const prevTxt = (prev.textContent || "").trim();
-      if (curTxt === "---" || (curTxt.length === 0 && prevTxt.length === 0)) {
+      if (RX_AI_DIVIDER.test(curTxt) || RX_MD_FENCE.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
         cur.parentNode.removeChild(cur);
+        continue;
+      }
+      if (i >= 1) {
+        const prev = afterParas[i - 1];
+        const prevTxt = (prev.textContent || "").trim();
+        if (curTxt.length === 0 && prevTxt.length === 0) {
+          cur.parentNode.removeChild(cur);
+        }
       }
     }
 

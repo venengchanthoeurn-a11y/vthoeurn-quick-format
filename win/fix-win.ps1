@@ -17,15 +17,20 @@ Write-Host ""
 $remoteBase = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
 $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath("LocalApplicationData") }
 $installDir = Join-Path $localApp "VthoeurnQuickFormat"
+$candidates = @()
 $publicRoot = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
 if ($publicRoot -and ($publicRoot -notmatch " ") -and ($publicRoot -notmatch "[^\x00-\x7F]")) {
-    $candDir = Join-Path $publicRoot "VthoeurnQuickFormat"
+    $candidates += (Join-Path $publicRoot "VthoeurnQuickFormat")
+}
+$candidates += "C:\VthoeurnQuickFormat"
+foreach ($candDir in $candidates) {
     try {
         if (-not (Test-Path $candDir)) { New-Item -Path $candDir -ItemType Directory -Force | Out-Null }
         $probe = Join-Path $candDir (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
         [System.IO.File]::WriteAllText($probe, "ok")
         Remove-Item $probe -Force -ErrorAction SilentlyContinue
         $installDir = $candDir
+        break
     } catch {}
 }
 if (-not (Test-Path $installDir)) { New-Item -Path $installDir -ItemType Directory -Force | Out-Null }
@@ -174,6 +179,11 @@ function Force-RegisterInView {
         )) {
             $ik = $hkcu.CreateSubKey($subPath)
             if ($subPath -notlike ("*\" + $asmVersion)) {
+                try {
+                    foreach ($oldSub in $ik.GetSubKeyNames()) {
+                        if ($oldSub -ne $asmVersion) { try { $ik.DeleteSubKeyTree($oldSub) } catch {} }
+                    }
+                } catch {}
                 $ik.SetValue("", "mscoree.dll")
                 $ik.SetValue("ThreadingModel", "Both")
             }
@@ -376,6 +386,12 @@ Write-Host ""
 Write-Host "[6/6] Repair Result:" -ForegroundColor White
 Write-Host ("  Microsoft Word       : " + $(if ($wordOk) { "CONNECTED & READY (OK!)" } else { "Registered (LoadBehavior=3) - Reopen Word" })) -ForegroundColor $(if ($wordOk) { "Green" } else { "Yellow" })
 Write-Host ("  Microsoft PowerPoint : " + $(if ($pptOk) { "CONNECTED & READY (OK!)" } else { "Registered (LoadBehavior=3) - Reopen PowerPoint" })) -ForegroundColor $(if ($pptOk) { "Green" } else { "Yellow" })
+if ($wordErr -match "0x800711C7|Application Control" -or $pptErr -match "0x800711C7|Application Control") {
+    Write-Host ""
+    Write-Host "  [WINDOWS 11 SMART APP CONTROL DETECTED - 0x800711C7]" -ForegroundColor Yellow
+    Write-Host "  1. Run: start windowsdefender://smartapp/" -ForegroundColor Yellow
+    Write-Host "  2. Switch Smart App Control to Off, then re-run fix-win.ps1" -ForegroundColor Yellow
+}
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
 Write-Host "  REPAIR COMPLETE! Open Microsoft Word or PowerPoint now." -ForegroundColor Green

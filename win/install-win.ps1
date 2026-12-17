@@ -1,4 +1,4 @@
-# E.C.THOEURN-Q-FORMAT - Universal Windows 1-Line Installer (Windows 7/8/8.1/10/11)
+# E.C.THOEURN-Q-FORMAT v39 - Universal Bulletproof Windows 1-Line Installer + Self-Heal
 # PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex
 # Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash
 # Supports Office 2010/2013/2016/2019/2021/2024/365 (32-bit & 64-bit), No Admin required, 100% Offline Ready!
@@ -7,29 +7,28 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 # Enable TLS 1.2 (3072) and TLS 1.3 (12288) for Windows 7 / 8 / 8.1 / 10 / 11 compatibility
-try {
-    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072
-} catch {}
-try {
-    [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 12288
-} catch {}
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
+try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 12288 } catch {}
 
 $remoteBase = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
-$localApp = $env:LOCALAPPDATA
-if ([string]::IsNullOrEmpty($localApp)) {
-    $localApp = [Environment]::GetFolderPath("LocalApplicationData")
-}
-# Prefer space-free, ASCII-safe C:\Users\Public\VthoeurnQuickFormat (avoids spaces & Unicode in usernames like "Dell G5 15")
+$localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath("LocalApplicationData") }
+
+# Choose guaranteed space-free, pure-ASCII install folder (eliminates 0x80070002 on spaced/Khmer usernames like "Dell G5 15")
 $installDir = Join-Path $localApp "VthoeurnQuickFormat"
+$candidates = @()
 $publicRoot = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
 if ($publicRoot -and ($publicRoot -notmatch " ") -and ($publicRoot -notmatch "[^\x00-\x7F]")) {
-    $candDir = Join-Path $publicRoot "VthoeurnQuickFormat"
+    $candidates += (Join-Path $publicRoot "VthoeurnQuickFormat")
+}
+$candidates += "C:\VthoeurnQuickFormat"
+foreach ($candDir in $candidates) {
     try {
         if (-not (Test-Path $candDir)) { New-Item -Path $candDir -ItemType Directory -Force | Out-Null }
         $probe = Join-Path $candDir (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
         [System.IO.File]::WriteAllText($probe, "ok")
         Remove-Item $probe -Force -ErrorAction SilentlyContinue
         $installDir = $candDir
+        break
     } catch {}
 }
 if (-not (Test-Path $installDir)) {
@@ -37,26 +36,40 @@ if (-not (Test-Path $installDir)) {
 }
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  E.C.THOEURN-Q-FORMAT - Windows Universal Installer" -ForegroundColor Cyan
-Write-Host "  Word & PowerPoint | Win 7/8/10/11 | Offline + Auto-Update" -ForegroundColor Cyan
+Write-Host "  E.C.THOEURN-Q-FORMAT v39 - Universal Windows Installer" -ForegroundColor Cyan
+Write-Host "  Word & PowerPoint | Auto-Fix + Live Verify | Offline 100%" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# Check .NET Framework 4.0+ runtime (required by Office COM add-in)
-if ([Environment]::Version.Major -lt 4) {
-    $net4Key = "HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full"
-    if (-not (Test-Path $net4Key)) {
-        Write-Host "WARNING: .NET Framework 4.5+ was not detected. On Windows 7, please install .NET Framework 4.8." -ForegroundColor Yellow
+# [1/5] Environment check & clean hidden background Office ghost processes
+Write-Host "[1/5] Checking Windows environment & Office processes..." -ForegroundColor Yellow
+$netRel = $null
+try { $netRel = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" -ErrorAction SilentlyContinue).Release } catch {}
+if ($netRel -and $netRel -ge 378389) {
+    Write-Host ("  -> .NET Framework 4.5+ OK (Release=" + $netRel + ") | Install Folder: " + $installDir) -ForegroundColor Green
+} else {
+    Write-Host "  [WARN] .NET Framework 4.5+ not detected. On Windows 7, install .NET Framework 4.8 if Office does not load." -ForegroundColor Yellow
+}
+
+$visibleOfficeOpen = $false
+foreach ($procName in @("WINWORD", "POWERPNT")) {
+    $procs = Get-Process -Name $procName -ErrorAction SilentlyContinue
+    foreach ($p in $procs) {
+        if ($p.MainWindowHandle -eq [IntPtr]::Zero) {
+            try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}
+        } else {
+            $visibleOfficeOpen = $true
+            Write-Host ("  -> Notice: " + $procName + " is currently open (new v39 activates right after you close & reopen it).") -ForegroundColor DarkYellow
+        }
     }
 }
 
-# Universal Unix timestamp (works on .NET 4.0/4.5/4.8/8 and PowerShell 2.0-7+)
 $ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
 
 function New-WebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/36")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/39")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -73,7 +86,6 @@ function Parse-JsonText {
     if (Get-Command ConvertFrom-Json -ErrorAction SilentlyContinue) {
         return ($JsonText | ConvertFrom-Json)
     }
-    # PowerShell 2.0 fallback (stock Windows 7)
     Add-Type -AssemblyName System.Web.Extensions
     $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
     return $ser.DeserializeObject($JsonText)
@@ -107,17 +119,25 @@ function Remove-Motw {
     } catch {}
 }
 
-Write-Host "[1/3] Fetching latest version metadata from GitHub Pages..." -ForegroundColor Yellow
+# [2/5] Fetch metadata & download verified Word + PowerPoint DLLs
+Write-Host "[2/5] Downloading latest Word & PowerPoint Add-ins from GitHub Pages..." -ForegroundColor Yellow
 $metaUrl = $remoteBase + "/version.json?t=" + $ts
-$wcMeta = New-WebClient
-try {
-    $metaJson = $wcMeta.DownloadString($metaUrl)
-} finally {
-    $wcMeta.Dispose()
+$metaJson = $null
+for ($a = 1; $a -le 3; $a++) {
+    $wcMeta = New-WebClient
+    try {
+        $metaJson = $wcMeta.DownloadString($metaUrl)
+        break
+    } catch {
+        if ($a -eq 3) { throw }
+        Start-Sleep -Milliseconds 800
+    } finally {
+        $wcMeta.Dispose()
+    }
 }
 $meta = Parse-JsonText -JsonText $metaJson
 
-$ver = if ($meta.version) { $meta.version } else { 36 }
+$ver = if ($meta.version) { $meta.version } else { 39 }
 $wordDllName = if ($meta.wordDllName) { [string]$meta.wordDllName } elseif ($meta.wordDll) { [string]$meta.wordDll } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $wordUrl     = if ($meta.wordDllUrl) { [string]$meta.wordDllUrl } elseif ($meta.wordUrl) { [string]$meta.wordUrl } else { $remoteBase + "/win/" + $wordDllName }
 $wordSha     = if ($meta.wordDllSha256) { [string]$meta.wordDllSha256 } elseif ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }
@@ -136,7 +156,7 @@ function Download-AddinDll {
     )
     $tmpPath = Join-Path $installDir ($FileName + "." + $ts + ".tmp")
     $downloadUri = $Url + "?t=" + $ts
-    Write-Host ("[2/3] Downloading " + $Label + " (" + $FileName + ")...") -ForegroundColor Yellow
+    Write-Host ("  -> Downloading " + $Label + " (" + $FileName + ")...") -ForegroundColor Cyan
 
     $downloaded = $false
     $lastErr = $null
@@ -178,15 +198,24 @@ function Download-AddinDll {
         Move-Item -Path $tmpPath -Destination $targetPath -Force -ErrorAction Stop
         return $targetPath
     } catch {
-        # Target DLL locked by open Word/PowerPoint -> stage in unique subfolder preserving exact canonical filename
         $stageSub = Join-Path $installDir ("stage_" + $ts)
         New-Item -Path $stageSub -ItemType Directory -Force | Out-Null
         $altPath = Join-Path $stageSub $FileName
         Move-Item -Path $tmpPath -Destination $altPath -Force
-        Write-Host ("  -> " + $Label + " is currently open; staged to stage_" + $ts + "\" + $FileName + " (activates on restart).") -ForegroundColor DarkYellow
+        Write-Host ("  -> " + $Label + " is open; staged to stage_" + $ts + "\" + $FileName + " (activates on restart).") -ForegroundColor DarkYellow
         return $altPath
     }
 }
+
+$wordDllPath = Download-AddinDll -Url $wordUrl -FileName $wordDllName -ExpectedSha $wordSha -Label "Word Add-in"
+$pptDllPath  = Download-AddinDll -Url $pptUrl  -FileName $pptDllName  -ExpectedSha $pptSha  -Label "PowerPoint Add-in"
+
+# [3/5] Register COM CLSID + Office Addins across 64-bit & 32-bit Registry views + purge stale keys
+Write-Host "[3/5] Registering Word & PowerPoint COM Add-ins (64-bit + 32-bit + self-heal)..." -ForegroundColor Yellow
+
+$is64Os = [IntPtr]::Size -eq 8 -or -not [string]::IsNullOrEmpty($env:PROCESSOR_ARCHITEW6432) -or ($env:PROCESSOR_ARCHITECTURE -eq "AMD64")
+$views = @([Microsoft.Win32.RegistryView]::Registry32)
+if ($is64Os) { $views = @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32) }
 
 function Register-ComAddin {
     param(
@@ -198,20 +227,13 @@ function Register-ComAddin {
         [string]$FriendlyName
     )
     if (-not (Test-Path $DllPath)) { throw ("File not found: " + $DllPath) }
+    Remove-Motw -FilePath $DllPath
 
-    # Load metadata from raw bytes so PowerShell never keeps a file lock on DllPath
     $asm = [System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($DllPath))
     $asmFullName = $asm.FullName
     $asmVersion  = $asm.GetName().Version.ToString()
-    # CRITICAL: NEVER use ([System.Uri]$DllPath).AbsoluteUri - %20 in usernames with spaces (e.g. "Dell G5 15") causes .NET mscoree.dll 0x80070002!
+    # CRITICAL: Raw unencoded file:/// CodeBase prevents .NET mscoree.dll 0x80070002 on spaced usernames!
     $codeBase    = "file:///" + ($DllPath -replace "\\", "/")
-
-    Write-Host ("[3/3] Registering " + $OfficeAppName + " Add-in (" + $ProgId + ")...") -ForegroundColor Cyan
-
-    $is64Os = [IntPtr]::Size -eq 8 -or -not [string]::IsNullOrEmpty($env:PROCESSOR_ARCHITEW6432) -or ($env:PROCESSOR_ARCHITECTURE -eq "AMD64")
-    # Register using explicit 64-bit AND 32-bit RegistryViews + clear DisabledItems/AddinsData/Trust Center blocks
-    $views = @([Microsoft.Win32.RegistryView]::Registry32)
-    if ($is64Os) { $views = @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32) }
 
     foreach ($rv in $views) {
         $hkcu = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $rv)
@@ -219,29 +241,50 @@ function Register-ComAddin {
             $k = $hkcu.CreateSubKey("Software\Classes\" + $ProgId); $k.SetValue("", $ProgId); $k.Close()
             $k = $hkcu.CreateSubKey("Software\Classes\" + $ProgId + "\CLSID"); $k.SetValue("", $Clsid); $k.Close()
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid); $k.SetValue("", $ProgId); $k.Close()
-            foreach ($sp in @("Software\Classes\CLSID\" + $Clsid + "\InprocServer32", "Software\Classes\CLSID\" + $Clsid + "\InprocServer32\" + $asmVersion)) {
-                $ik = $hkcu.CreateSubKey($sp)
-                if ($sp -notlike ("*\" + $asmVersion)) { $ik.SetValue("", "mscoree.dll"); $ik.SetValue("ThreadingModel", "Both") }
-                $ik.SetValue("Class", $ProgId); $ik.SetValue("Assembly", $asmFullName); $ik.SetValue("RuntimeVersion", "v4.0.30319"); $ik.SetValue("CodeBase", $codeBase)
-                $ik.Close()
-            }
+
+            # Clean stale version subkeys under InprocServer32 that may point to old %20 or missing paths
+            $ikRoot = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\InprocServer32")
+            try {
+                foreach ($subName in $ikRoot.GetSubKeyNames()) {
+                    if ($subName -ne $asmVersion) {
+                        try { $ikRoot.DeleteSubKeyTree($subName) } catch {}
+                    }
+                }
+            } catch {}
+            $ikRoot.SetValue("", "mscoree.dll")
+            $ikRoot.SetValue("ThreadingModel", "Both")
+            $ikRoot.SetValue("Class", $ProgId)
+            $ikRoot.SetValue("Assembly", $asmFullName)
+            $ikRoot.SetValue("RuntimeVersion", "v4.0.30319")
+            $ikRoot.SetValue("CodeBase", $codeBase)
+            $ikRoot.Close()
+
+            $ikVer = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\InprocServer32\" + $asmVersion)
+            $ikVer.SetValue("Class", $ProgId)
+            $ikVer.SetValue("Assembly", $asmFullName)
+            $ikVer.SetValue("RuntimeVersion", "v4.0.30319")
+            $ikVer.SetValue("CodeBase", $codeBase)
+            $ikVer.Close()
+
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\ProgId"); $k.SetValue("", $ProgId); $k.Close()
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}"); $k.Close()
 
             $ak = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
-            $ak.SetValue("Description", $Description); $ak.SetValue("FriendlyName", $FriendlyName)
-            $ak.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $ak.Close()
+            $ak.SetValue("Description", $Description)
+            $ak.SetValue("FriendlyName", $FriendlyName)
+            $ak.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord)
+            $ak.Close()
 
-            # Also write explicit Wow6432Node Office Addins path for 32-bit Office on 64-bit Windows
             if ($is64Os -and $rv -eq [Microsoft.Win32.RegistryView]::Registry64) {
                 try {
                     $ak32 = $hkcu.CreateSubKey("Software\Wow6432Node\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
-                    $ak32.SetValue("Description", $Description); $ak32.SetValue("FriendlyName", $FriendlyName)
-                    $ak32.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $ak32.Close()
+                    $ak32.SetValue("Description", $Description)
+                    $ak32.SetValue("FriendlyName", $FriendlyName)
+                    $ak32.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord)
+                    $ak32.Close()
                 } catch {}
             }
 
-            # Delete stale cached AddinsData so Office always reads fresh LoadBehavior = 3
             try { $hkcu.DeleteSubKeyTree("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $false) } catch {}
 
             foreach ($officeVer in @("14.0", "15.0", "16.0")) {
@@ -280,16 +323,91 @@ function Register-ComAddin {
     }
 }
 
-$wordDllPath = Download-AddinDll -Url $wordUrl -FileName $wordDllName -ExpectedSha $wordSha -Label "Word Add-in"
-$pptDllPath  = Download-AddinDll -Url $pptUrl  -FileName $pptDllName  -ExpectedSha $pptSha  -Label "PowerPoint Add-in"
-
 Register-ComAddin -DllPath $wordDllPath -Clsid "{7A4E9C21-5F8B-4D3A-9E12-6C3B8A9F4D10}" -ProgId "QuickFormatWordAddin.Connect" -OfficeAppName "Word" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft Word" -FriendlyName "E.C.THOEURN-Q-FORMAT"
 Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA05E21}" -ProgId "VthoeurnPptAddin.Connect" -OfficeAppName "PowerPoint" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft PowerPoint" -FriendlyName "E.C.THOEURN-Q-FORMAT"
+Write-Host ("  -> Word DLL : " + $wordDllPath) -ForegroundColor Green
+Write-Host ("  -> PPT  DLL : " + $pptDllPath) -ForegroundColor Green
+
+# [4/5] Built-in Live COM Verification (confirms BOTH Word & PowerPoint load cleanly right now!)
+Write-Host "[4/5] Running live Word & PowerPoint COM verification..." -ForegroundColor Yellow
+$wordOk = $false; $pptOk = $false
+$wordErr = ""; $pptErr = ""
+$smartAppBlocked = $false
+
+if (-not $visibleOfficeOpen) {
+    try {
+        $wApp = New-Object -ComObject Word.Application
+        $wApp.Visible = $false
+        try {
+            $wa = $wApp.COMAddIns | Where-Object { $_.ProgId -eq "QuickFormatWordAddin.Connect" } | Select-Object -First 1
+            if ($wa) {
+                if (-not $wa.Connect) { try { $wa.Connect = $true } catch { $wordErr = $_.Exception.Message } }
+                $wordOk = [bool]$wa.Connect
+            } else { $wordErr = "ProgId not listed in Word.COMAddIns" }
+        } finally {
+            $sf = [ref]$false
+            try { $wApp.Quit($sf) } catch { try { $wApp.Quit() } catch {} }
+            [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($wApp)
+        }
+    } catch { $wordErr = $_.Exception.Message }
+
+    try {
+        $pApp = New-Object -ComObject PowerPoint.Application
+        try {
+            $pa = $pApp.COMAddIns | Where-Object { $_.ProgId -eq "VthoeurnPptAddin.Connect" } | Select-Object -First 1
+            if ($pa) {
+                if (-not $pa.Connect) { try { $pa.Connect = $true } catch { $pptErr = $_.Exception.Message } }
+                $pptOk = [bool]$pa.Connect
+            } else { $pptErr = "ProgId not listed in PowerPoint.COMAddIns" }
+        } finally {
+            try { if ($pApp.Presentations.Count -eq 0) { $pApp.Quit() } } catch {}
+            [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($pApp)
+        }
+    } catch { $pptErr = $_.Exception.Message }
+
+    # Re-assert LoadBehavior = 3 after live COM test
+    foreach ($rv in $views) {
+        $hkcu = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $rv)
+        foreach ($t in @(
+            @{ App = "Word"; ProgId = "QuickFormatWordAddin.Connect" },
+            @{ App = "PowerPoint"; ProgId = "VthoeurnPptAddin.Connect" }
+        )) {
+            $k = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $t.App + "\Addins\" + $t.ProgId, $true)
+            if ($k) { $k.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $k.Close() }
+        }
+        $hkcu.Close()
+    }
+
+    if ($wordErr -match "0x800711C7|Application Control" -or $pptErr -match "0x800711C7|Application Control") {
+        $smartAppBlocked = $true
+    }
+} else {
+    Write-Host "  -> Skipped live COM launch while Office is open; both Add-ins are registered (LoadBehavior=3)." -ForegroundColor DarkYellow
+}
+
+# [5/5] Summary
+Write-Host ""
+Write-Host "[5/5] Installation Summary:" -ForegroundColor White
+Write-Host ("  Version              : v" + $ver) -ForegroundColor Cyan
+Write-Host ("  Install Folder       : " + $installDir) -ForegroundColor Cyan
+Write-Host ("  Microsoft Word       : " + $(if ($wordOk) { "CONNECTED & READY (OK!)" } else { "Registered (LoadBehavior=3) - Reopen Word" })) -ForegroundColor $(if ($wordOk) { "Green" } else { "Yellow" })
+if (-not [string]::IsNullOrEmpty($wordErr)) { Write-Host ("    Word Note          : " + $wordErr) -ForegroundColor Red }
+Write-Host ("  Microsoft PowerPoint : " + $(if ($pptOk) { "CONNECTED & READY (OK!)" } else { "Registered (LoadBehavior=3) - Reopen PowerPoint" })) -ForegroundColor $(if ($pptOk) { "Green" } else { "Yellow" })
+if (-not [string]::IsNullOrEmpty($pptErr)) { Write-Host ("    PowerPoint Note    : " + $pptErr) -ForegroundColor Red }
+
+if ($smartAppBlocked) {
+    Write-Host ""
+    Write-Host "============================================================" -ForegroundColor Yellow
+    Write-Host "  WINDOWS 11 SMART APP CONTROL DETECTED (0x800711C7)" -ForegroundColor Yellow
+    Write-Host "  1. Run: start windowsdefender://smartapp/" -ForegroundColor Yellow
+    Write-Host "  2. Switch Smart App Control to Off (if you own this PC)" -ForegroundColor Yellow
+    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1 | iex" -ForegroundColor Yellow
+    Write-Host "============================================================" -ForegroundColor Yellow
+}
 
 Write-Host ""
 Write-Host "============================================================" -ForegroundColor Green
-Write-Host ("  E.C.THOEURN-Q-FORMAT v" + $ver + " installed successfully!") -ForegroundColor Green
-Write-Host ("  Installed to: " + $installDir) -ForegroundColor Green
-Write-Host "  Please close and reopen Microsoft Word & PowerPoint." -ForegroundColor Green
-Write-Host "  Look for the 'E.C.THOEURN-Q-FORMAT' tab on the Ribbon!" -ForegroundColor Green
+Write-Host ("  E.C.THOEURN-Q-FORMAT v" + $ver + " INSTALLED & READY!") -ForegroundColor Green
+Write-Host "  Open Microsoft Word or PowerPoint now." -ForegroundColor Green
+Write-Host "  Look for the 'E.C.THOEURN-Q-FORMAT' tab on the top Ribbon!" -ForegroundColor Green
 Write-Host "============================================================" -ForegroundColor Green

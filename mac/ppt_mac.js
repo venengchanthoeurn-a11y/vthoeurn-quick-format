@@ -303,8 +303,9 @@
           const orig = tr.text || "";
           const next = cleanAndJustifyString(orig, false);
           if (next !== orig) tr.text = next;
-          // Standard justify aligns Khmer + English cleanly without blowing up inter-word spaces around English tokens
+          // Administrative standard justify (1.15x line spacing + clean justify without distorting characters)
           tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.15; } catch (e) {}
         }
       }
       try {
