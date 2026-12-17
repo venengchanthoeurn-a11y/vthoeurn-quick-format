@@ -241,6 +241,8 @@ else
   echo "• កំពុងដំឡើងម៉ូដ Cloud (ត្រូវការអ៊ីនធឺណិត)..."
   if curl -fsSL --max-time 20 "$REMOTE_MAC_BASE/manifest.xml?t=$(date +%s)" -o "$TMP_MANIFEST" 2>/dev/null && grep -q "<OfficeApp" "$TMP_MANIFEST"; then
     echo "✓ បានទាញយក Cloud Manifest ថ្មីបំផុត"
+  elif curl -fsSL --max-time 20 "https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main/mac/manifest.xml?t=$(date +%s)" -o "$TMP_MANIFEST" 2>/dev/null && grep -q "<OfficeApp" "$TMP_MANIFEST"; then
+    echo "✓ បានទាញយក Cloud Manifest ពី Mirror បម្រុង"
   elif [ -f "$SCRIPT_DIR/manifest.xml" ] && grep -q "<OfficeApp" "$SCRIPT_DIR/manifest.xml"; then
     cp -f "$SCRIPT_DIR/manifest.xml" "$TMP_MANIFEST"
     echo "✓ ប្រើប្រាស់ Local Cloud Manifest"
@@ -312,6 +314,15 @@ rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" "$WORD_CO
 rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" "$PPT_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" "$PPT_CONTAINER_ALT/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -f "$TMP_MANIFEST" 2>/dev/null || true
+
+# Auto-verify Offline HTTPS taskpane & auto-restart LaunchAgent once if not yet responding
+if [ "$OFFLINE_READY" -eq 1 ]; then
+  if ! curl -fsSk --max-time 3 "https://localhost:$PORT/taskpane.html" 2>/dev/null | grep -qi "E\.C\.THOEURN"; then
+    echo "• កំពុងជួសជុលស្វ័យប្រវត្តិ (Restart Local Offline Server)..."
+    launchctl kickstart -k "gui/$(id -u)/com.vthoeurn.quickformat.server" >/dev/null 2>&1 || true
+    sleep 2
+  fi
+fi
 
 echo ""
 if [ "$INSTALLED_COUNT" -gt 0 ]; then

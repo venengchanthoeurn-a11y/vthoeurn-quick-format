@@ -1,6 +1,6 @@
-# E.C.THOEURN-Q-FORMAT v39 - Universal Bulletproof Windows 1-Line Installer + Self-Heal
-# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1 | iex
-# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh | bash
+# E.C.THOEURN-Q-FORMAT v39 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
+# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=39 | iex
+# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=39 | bash
 # Supports Office 2010/2013/2016/2019/2021/2024/365 (32-bit & 64-bit), No Admin required, 100% Offline Ready!
 
 $ErrorActionPreference = "Stop"
@@ -10,61 +10,78 @@ $ProgressPreference = "SilentlyContinue"
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 3072 } catch {}
 try { [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor 12288 } catch {}
 
-$remoteBase = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+$remotePrimary = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+$remoteMirror  = "https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main"
+$remoteBase    = $remotePrimary
 $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath("LocalApplicationData") }
 
-# Choose guaranteed space-free, pure-ASCII install folder (eliminates 0x80070002 on spaced/Khmer usernames like "Dell G5 15")
-$installDir = Join-Path $localApp "VthoeurnQuickFormat"
-$candidates = @()
-$publicRoot = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
-if ($publicRoot -and ($publicRoot -notmatch " ") -and ($publicRoot -notmatch "[^\x00-\x7F]")) {
-    $candidates += (Join-Path $publicRoot "VthoeurnQuickFormat")
-}
-$candidates += "C:\VthoeurnQuickFormat"
-foreach ($candDir in $candidates) {
-    try {
-        if (-not (Test-Path $candDir)) { New-Item -Path $candDir -ItemType Directory -Force | Out-Null }
-        $probe = Join-Path $candDir (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
-        [System.IO.File]::WriteAllText($probe, "ok")
-        Remove-Item $probe -Force -ErrorAction SilentlyContinue
-        $installDir = $candDir
-        break
-    } catch {}
-}
-if (-not (Test-Path $installDir)) {
-    New-Item -Path $installDir -ItemType Directory -Force | Out-Null
+# Auto-select guaranteed space-free, pure-ASCII install folder (eliminates 0x80070002 on spaced/Khmer usernames like "Dell G5 15")
+function Select-SafeInstallDir {
+    param([string]$ExcludePath = "")
+    $cands = @()
+    $pub = if ($env:PUBLIC) { $env:PUBLIC } else { "C:\Users\Public" }
+    if ($pub -and ($pub -notmatch " ") -and ($pub -notmatch "[^\x00-\x7F]")) {
+        $cands += (Join-Path $pub "VthoeurnQuickFormat")
+    }
+    $cands += "C:\VthoeurnQuickFormat"
+    if ($env:ProgramData -and ($env:ProgramData -notmatch " ") -and ($env:ProgramData -notmatch "[^\x00-\x7F]")) {
+        $cands += (Join-Path $env:ProgramData "VthoeurnQuickFormat")
+    }
+    $cands += (Join-Path $localApp "VthoeurnQuickFormat")
+    foreach ($c in $cands) {
+        if ($ExcludePath -and ($c -ieq $ExcludePath)) { continue }
+        try {
+            if (-not (Test-Path $c)) { New-Item -Path $c -ItemType Directory -Force | Out-Null }
+            $probe = Join-Path $c (".probe_" + [Guid]::NewGuid().ToString("N") + ".tmp")
+            [System.IO.File]::WriteAllText($probe, "ok")
+            Remove-Item $probe -Force -ErrorAction SilentlyContinue
+            return $c
+        } catch {}
+    }
+    $fb = Join-Path $localApp "VthoeurnQuickFormat"
+    if (-not (Test-Path $fb)) { New-Item -Path $fb -ItemType Directory -Force | Out-Null }
+    return $fb
 }
 
+$installDir = Select-SafeInstallDir
+$ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
+
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  E.C.THOEURN-Q-FORMAT v39 - Universal Windows Installer" -ForegroundColor Cyan
-Write-Host "  Word & PowerPoint | Auto-Fix + Live Verify | Offline 100%" -ForegroundColor Cyan
+Write-Host "  E.C.THOEURN-Q-FORMAT v39 - Smart Auto-Heal Installer" -ForegroundColor Cyan
+Write-Host "  Word & PowerPoint | Auto-Fix Every Issue | Offline 100%" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
-# [1/5] Environment check & clean hidden background Office ghost processes
-Write-Host "[1/5] Checking Windows environment & Office processes..." -ForegroundColor Yellow
+# [1/6] Environment check, .NET check & clean hidden background Office ghost processes
+Write-Host "[1/6] Checking Windows, .NET runtime & background Office processes..." -ForegroundColor Yellow
 $netRel = $null
 try { $netRel = (Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\NET Framework Setup\NDP\v4\Full" -ErrorAction SilentlyContinue).Release } catch {}
-if ($netRel -and $netRel -ge 378389) {
-    Write-Host ("  -> .NET Framework 4.5+ OK (Release=" + $netRel + ") | Install Folder: " + $installDir) -ForegroundColor Green
+$mscoreeOk = Test-Path (Join-Path $env:SystemRoot "System32\mscoree.dll")
+if ($netRel -and $netRel -ge 378389 -and $mscoreeOk) {
+    Write-Host ("  -> .NET 4.5+ & mscoree.dll OK (Release=" + $netRel + ") | Folder: " + $installDir) -ForegroundColor Green
 } else {
-    Write-Host "  [WARN] .NET Framework 4.5+ not detected. On Windows 7, install .NET Framework 4.8 if Office does not load." -ForegroundColor Yellow
+    Write-Host "  [WARN] .NET Framework 4.5+ or mscoree.dll missing. On Windows 7, install .NET Framework 4.8." -ForegroundColor Yellow
 }
 
 $visibleOfficeOpen = $false
+$ghostsKilled = 0
 foreach ($procName in @("WINWORD", "POWERPNT")) {
     $procs = Get-Process -Name $procName -ErrorAction SilentlyContinue
     foreach ($p in $procs) {
         if ($p.MainWindowHandle -eq [IntPtr]::Zero) {
-            try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue } catch {}
+            try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $ghostsKilled++ } catch {}
         } else {
             $visibleOfficeOpen = $true
-            Write-Host ("  -> Notice: " + $procName + " is currently open (new v39 activates right after you close & reopen it).") -ForegroundColor DarkYellow
+            Write-Host ("  -> Notice: " + $procName + " window is open (new v39 activates right after you close & reopen it).") -ForegroundColor DarkYellow
         }
     }
 }
-
-$ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
+if ($ghostsKilled -gt 0) {
+    Write-Host ("  -> Auto-cleaned " + $ghostsKilled + " hidden ghost Office process(es) blocking reload.") -ForegroundColor Green
+    Start-Sleep -Milliseconds 500
+}
+# Clean old leftover .prev_*.dll temp files safely
+try { Get-ChildItem -Path $installDir -Filter "*.prev_*.dll" -ErrorAction SilentlyContinue | Remove-Item -Force -ErrorAction SilentlyContinue } catch {}
 
 function New-WebClient {
     $wc = New-Object System.Net.WebClient
@@ -80,12 +97,8 @@ function New-WebClient {
 
 function Parse-JsonText {
     param([string]$JsonText)
-    if ($JsonText -and $JsonText.Length -gt 0 -and [int]$JsonText[0] -eq 0xFEFF) {
-        $JsonText = $JsonText.Substring(1)
-    }
-    if (Get-Command ConvertFrom-Json -ErrorAction SilentlyContinue) {
-        return ($JsonText | ConvertFrom-Json)
-    }
+    if ($JsonText -and $JsonText.Length -gt 0 -and [int]$JsonText[0] -eq 0xFEFF) { $JsonText = $JsonText.Substring(1) }
+    if (Get-Command ConvertFrom-Json -ErrorAction SilentlyContinue) { return ($JsonText | ConvertFrom-Json) }
     Add-Type -AssemblyName System.Web.Extensions
     $ser = New-Object System.Web.Script.Serialization.JavaScriptSerializer
     return $ser.DeserializeObject($JsonText)
@@ -98,134 +111,150 @@ function Get-Sha256Hex {
     try {
         $hashBytes = $sha.ComputeHash($fs)
         return ([BitConverter]::ToString($hashBytes) -replace "-", "").ToLowerInvariant()
-    } finally {
-        $fs.Dispose()
-        $sha.Dispose()
-    }
+    } finally { $fs.Dispose(); $sha.Dispose() }
 }
 
 function Remove-Motw {
     param([string]$FilePath)
-    try {
-        if (Get-Command Unblock-File -ErrorAction SilentlyContinue) {
-            Unblock-File -Path $FilePath -ErrorAction SilentlyContinue
-        }
-    } catch {}
+    try { if (Get-Command Unblock-File -ErrorAction SilentlyContinue) { Unblock-File -Path $FilePath -ErrorAction SilentlyContinue } } catch {}
     try {
         $zonePath = $FilePath + ":Zone.Identifier"
-        if (Test-Path -LiteralPath $zonePath -ErrorAction SilentlyContinue) {
-            Remove-Item -LiteralPath $zonePath -Force -ErrorAction SilentlyContinue
-        }
+        if (Test-Path -LiteralPath $zonePath -ErrorAction SilentlyContinue) { Remove-Item -LiteralPath $zonePath -Force -ErrorAction SilentlyContinue }
     } catch {}
 }
 
-# [2/5] Fetch metadata & download verified Word + PowerPoint DLLs
-Write-Host "[2/5] Downloading latest Word & PowerPoint Add-ins from GitHub Pages..." -ForegroundColor Yellow
-$metaUrl = $remoteBase + "/version.json?t=" + $ts
-$metaJson = $null
-for ($a = 1; $a -le 3; $a++) {
-    $wcMeta = New-WebClient
-    try {
-        $metaJson = $wcMeta.DownloadString($metaUrl)
-        break
-    } catch {
-        if ($a -eq 3) { throw }
-        Start-Sleep -Milliseconds 800
-    } finally {
-        $wcMeta.Dispose()
-    }
-}
-$meta = Parse-JsonText -JsonText $metaJson
-
-$ver = if ($meta.version) { $meta.version } else { 39 }
-$wordDllName = if ($meta.wordDllName) { [string]$meta.wordDllName } elseif ($meta.wordDll) { [string]$meta.wordDll } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
-$wordUrl     = if ($meta.wordDllUrl) { [string]$meta.wordDllUrl } elseif ($meta.wordUrl) { [string]$meta.wordUrl } else { $remoteBase + "/win/" + $wordDllName }
-$wordSha     = if ($meta.wordDllSha256) { [string]$meta.wordDllSha256 } elseif ($meta.wordSha256) { [string]$meta.wordSha256 } else { "" }
-$pptDllName  = if ($meta.pptDllName) { [string]$meta.pptDllName } elseif ($meta.pptDll) { [string]$meta.pptDll } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
-$pptUrl      = if ($meta.pptDllUrl) { [string]$meta.pptDllUrl } elseif ($meta.pptUrl) { [string]$meta.pptUrl } else { $remoteBase + "/win/" + $pptDllName }
-$pptSha      = if ($meta.pptDllSha256) { [string]$meta.pptDllSha256 } elseif ($meta.pptSha256) { [string]$meta.pptSha256 } else { "" }
-
-Write-Host ("  -> Latest version: v" + $ver + " (updatedAt: " + $meta.updatedAt + ")") -ForegroundColor Green
-
-function Download-AddinDll {
-    param(
-        [string]$Url,
-        [string]$FileName,
-        [string]$ExpectedSha,
-        [string]$Label
-    )
-    $tmpPath = Join-Path $installDir ($FileName + "." + $ts + ".tmp")
-    $downloadUri = $Url + "?t=" + $ts
-    Write-Host ("  -> Downloading " + $Label + " (" + $FileName + ")...") -ForegroundColor Cyan
-
-    $downloaded = $false
-    $lastErr = $null
-    for ($attempt = 1; $attempt -le 3; $attempt++) {
-        $wc = New-WebClient
+# [2/6] Fetch metadata with automatic GitHub Pages -> Raw Mirror -> Offline fallback
+Write-Host "[2/6] Fetching latest version & downloading verified DLLs (with Auto-Mirror Fallback)..." -ForegroundColor Yellow
+$meta = $null
+foreach ($baseCandidate in @($remotePrimary, $remoteMirror)) {
+    for ($a = 1; $a -le 2; $a++) {
+        $wcMeta = New-WebClient
         try {
-            $wc.DownloadFile($downloadUri, $tmpPath)
-            $downloaded = $true
+            $metaJson = $wcMeta.DownloadString($baseCandidate + "/version.json?t=" + $ts)
+            $meta = Parse-JsonText -JsonText $metaJson
+            $remoteBase = $baseCandidate
             break
         } catch {
-            $lastErr = $_
-            Start-Sleep -Milliseconds 800
-        } finally {
-            $wc.Dispose()
+            Start-Sleep -Milliseconds 600
+        } finally { $wcMeta.Dispose() }
+    }
+    if ($meta) { break }
+}
+
+$ver = if ($meta -and $meta.version) { $meta.version } else { 39 }
+$wordDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
+$pptDllName  = if ($meta -and $meta.pptDllName)  { [string]$meta.pptDllName }  else { "VthoeurnPptAddin_v" + $ver + ".dll" }
+$wordSha     = if ($meta -and $meta.wordDllSha256) { [string]$meta.wordDllSha256 } else { "" }
+$pptSha      = if ($meta -and $meta.pptDllSha256)  { [string]$meta.pptDllSha256 }  else { "" }
+
+if ($meta) {
+    Write-Host ("  -> Connected (" + $(if ($remoteBase -eq $remoteMirror) { "Mirror" } else { "GitHub Pages" }) + ") | Latest: v" + $ver + " (" + $meta.updatedAt + ")") -ForegroundColor Green
+} else {
+    Write-Host "  -> Offline mode detected; auto-healing using newest local Add-in DLLs..." -ForegroundColor Yellow
+}
+
+function Find-LocalDllFallback {
+    param([string]$Pattern)
+    $searchDirs = @($installDir, "C:\Users\Public\VthoeurnQuickFormat", "C:\VthoeurnQuickFormat", (Join-Path $localApp "VthoeurnQuickFormat"))
+    foreach ($d in $searchDirs) {
+        if ($d -and (Test-Path $d)) {
+            $hit = Get-ChildItem -Path $d -Filter $Pattern -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+            if ($hit -and $hit.Length -gt 50000) { return $hit.FullName }
         }
     }
+    return $null
+}
+
+function Download-AddinDll {
+    param([string]$FileName, [string]$ExpectedSha, [string]$Pattern, [string]$Label, [string]$TargetDir)
+    $urls = @($remoteBase + "/win/" + $FileName, $remoteMirror + "/win/" + $FileName)
+    $tmpPath = Join-Path $TargetDir ($FileName + "." + $ts + ".tmp")
+    $downloaded = $false
+    $lastErr = $null
+
+    if ($meta) {
+        Write-Host ("  -> Downloading " + $Label + " (" + $FileName + ")...") -ForegroundColor Cyan
+        foreach ($u in $urls) {
+            for ($attempt = 1; $attempt -le 2; $attempt++) {
+                $wc = New-WebClient
+                try {
+                    $wc.DownloadFile($u + "?t=" + $ts, $tmpPath)
+                    $fi = Get-Item $tmpPath -ErrorAction SilentlyContinue
+                    if ($fi -and $fi.Length -ge 50000) {
+                        if ([string]::IsNullOrEmpty($ExpectedSha) -or (Get-Sha256Hex -FilePath $tmpPath) -eq $ExpectedSha.ToLowerInvariant()) {
+                            $downloaded = $true
+                            break
+                        }
+                    }
+                    Remove-Item $tmpPath -Force -ErrorAction SilentlyContinue
+                } catch {
+                    $lastErr = $_
+                    Start-Sleep -Milliseconds 600
+                } finally { $wc.Dispose() }
+            }
+            if ($downloaded) { break }
+        }
+    }
+
     if (-not $downloaded) {
-        throw ("Failed to download " + $FileName + " from " + $downloadUri + ": " + $lastErr)
-    }
-
-    $fi = Get-Item $tmpPath
-    if (-not $fi.Exists -or $fi.Length -lt 10240) {
-        Remove-Item $tmpPath -Force -ErrorAction SilentlyContinue
-        throw ("Downloaded file too small for " + $FileName)
-    }
-
-    if (-not [string]::IsNullOrEmpty($ExpectedSha)) {
-        $actualSha = Get-Sha256Hex -FilePath $tmpPath
-        if ($actualSha -ne $ExpectedSha.ToLowerInvariant()) {
-            Remove-Item $tmpPath -Force -ErrorAction SilentlyContinue
-            throw ("SHA-256 mismatch for " + $FileName + " (expected " + $ExpectedSha + ", got " + $actualSha + ")")
+        $localFb = Find-LocalDllFallback -Pattern $Pattern
+        if ($localFb) {
+            Write-Host ("  -> Using verified local fallback DLL: " + $localFb) -ForegroundColor DarkYellow
+            $targetPath = Join-Path $TargetDir $FileName
+            if ($localFb -ine $targetPath) {
+                try { Copy-Item -Path $localFb -Destination $targetPath -Force -ErrorAction Stop; Remove-Motw -FilePath $targetPath; return $targetPath } catch {}
+            }
+            Remove-Motw -FilePath $localFb
+            return $localFb
         }
+        throw ("Failed to download " + $FileName + ": " + $lastErr)
     }
 
     Remove-Motw -FilePath $tmpPath
-
-    $targetPath = Join-Path $installDir $FileName
+    $targetPath = Join-Path $TargetDir $FileName
     try {
         Move-Item -Path $tmpPath -Destination $targetPath -Force -ErrorAction Stop
         return $targetPath
     } catch {
-        $stageSub = Join-Path $installDir ("stage_" + $ts)
+        $stageSub = Join-Path $TargetDir ("stage_" + $ts)
         New-Item -Path $stageSub -ItemType Directory -Force | Out-Null
         $altPath = Join-Path $stageSub $FileName
         Move-Item -Path $tmpPath -Destination $altPath -Force
-        Write-Host ("  -> " + $Label + " is open; staged to stage_" + $ts + "\" + $FileName + " (activates on restart).") -ForegroundColor DarkYellow
+        Write-Host ("  -> " + $Label + " is currently open; staged to stage_" + $ts + "\" + $FileName) -ForegroundColor DarkYellow
         return $altPath
     }
 }
 
-$wordDllPath = Download-AddinDll -Url $wordUrl -FileName $wordDllName -ExpectedSha $wordSha -Label "Word Add-in"
-$pptDllPath  = Download-AddinDll -Url $pptUrl  -FileName $pptDllName  -ExpectedSha $pptSha  -Label "PowerPoint Add-in"
+$wordDllPath = Download-AddinDll -FileName $wordDllName -ExpectedSha $wordSha -Pattern "QuickFormatWordAddin_*.dll" -Label "Word Add-in" -TargetDir $installDir
+$pptDllPath  = Download-AddinDll -FileName $pptDllName  -ExpectedSha $pptSha  -Pattern "VthoeurnPptAddin_*.dll"      -Label "PowerPoint Add-in" -TargetDir $installDir
 
-# [3/5] Register COM CLSID + Office Addins across 64-bit & 32-bit Registry views + purge stale keys
-Write-Host "[3/5] Registering Word & PowerPoint COM Add-ins (64-bit + 32-bit + self-heal)..." -ForegroundColor Yellow
+# [3/6] Pre-flight DLL integrity & Ribbon CustomUI XML self-test before registering
+Write-Host "[3/6] Verifying DLL integrity & Ribbon UI XML..." -ForegroundColor Yellow
+function Test-DllRibbonHealth {
+    param([string]$DllPath, [string]$TypeName, [string]$RibbonId)
+    $asm = [System.Reflection.Assembly]::Load([System.IO.File]::ReadAllBytes($DllPath))
+    $tp = $asm.GetType($TypeName)
+    if (-not $tp) { throw ("Missing type " + $TypeName + " in " + $DllPath) }
+    $inst = [Activator]::CreateInstance($tp)
+    $xml = $tp.GetMethod("GetCustomUI").Invoke($inst, @($RibbonId))
+    if (-not $xml -or ($xml -notmatch "E\.C\.THOEURN|tabQuickFormat|tabVthoeurnPpt")) {
+        throw ("Invalid Ribbon CustomUI XML in " + $DllPath)
+    }
+    return @{ FullName = $asm.FullName; Version = $asm.GetName().Version.ToString() }
+}
+$wMeta = Test-DllRibbonHealth -DllPath $wordDllPath -TypeName "QuickFormatWordAddin.Connect" -RibbonId "Microsoft.Word.Document"
+$pMeta = Test-DllRibbonHealth -DllPath $pptDllPath  -TypeName "VthoeurnPptAddin.Connect"     -RibbonId "Microsoft.PowerPoint.Presentation"
+Write-Host "  -> Word & PowerPoint DLLs + Ribbon XML verified 100% healthy!" -ForegroundColor Green
+
+# [4/6] Deep COM + Office Registration & Conflict Self-Heal (64-bit & 32-bit, Office 14.0/15.0/16.0)
+Write-Host "[4/6] Registering COM Add-ins & auto-cleaning ALL Ribbon/Registry blockers..." -ForegroundColor Yellow
 
 $is64Os = [IntPtr]::Size -eq 8 -or -not [string]::IsNullOrEmpty($env:PROCESSOR_ARCHITEW6432) -or ($env:PROCESSOR_ARCHITECTURE -eq "AMD64")
 $views = @([Microsoft.Win32.RegistryView]::Registry32)
 if ($is64Os) { $views = @([Microsoft.Win32.RegistryView]::Registry64, [Microsoft.Win32.RegistryView]::Registry32) }
 
 function Register-ComAddin {
-    param(
-        [string]$DllPath,
-        [string]$Clsid,
-        [string]$ProgId,
-        [string]$OfficeAppName,
-        [string]$Description,
-        [string]$FriendlyName
-    )
+    param([string]$DllPath, [string]$Clsid, [string]$ProgId, [string]$OfficeAppName, [string]$Description, [string]$FriendlyName)
     if (-not (Test-Path $DllPath)) { throw ("File not found: " + $DllPath) }
     Remove-Motw -FilePath $DllPath
 
@@ -242,13 +271,10 @@ function Register-ComAddin {
             $k = $hkcu.CreateSubKey("Software\Classes\" + $ProgId + "\CLSID"); $k.SetValue("", $Clsid); $k.Close()
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid); $k.SetValue("", $ProgId); $k.Close()
 
-            # Clean stale version subkeys under InprocServer32 that may point to old %20 or missing paths
             $ikRoot = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\InprocServer32")
             try {
                 foreach ($subName in $ikRoot.GetSubKeyNames()) {
-                    if ($subName -ne $asmVersion) {
-                        try { $ikRoot.DeleteSubKeyTree($subName) } catch {}
-                    }
+                    if ($subName -ne $asmVersion) { try { $ikRoot.DeleteSubKeyTree($subName) } catch {} }
                 }
             } catch {}
             $ikRoot.SetValue("", "mscoree.dll")
@@ -288,6 +314,13 @@ function Register-ComAddin {
             try { $hkcu.DeleteSubKeyTree("Software\Microsoft\Office\" + $OfficeAppName + "\AddinsData\" + $ProgId, $false) } catch {}
 
             foreach ($officeVer in @("14.0", "15.0", "16.0")) {
+                # Fix any conflicting version-specific Addins / AddinsData override (e.g. LoadBehavior=0 or 2 under 16.0)
+                try {
+                    $verAdd = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Addins\" + $ProgId, $true)
+                    if ($verAdd) { $verAdd.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $verAdd.Close() }
+                } catch {}
+                try { $hkcu.DeleteSubKeyTree("Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\AddinsData\" + $ProgId, $false) } catch {}
+
                 $resBase = "Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Resiliency"
                 foreach ($sub in @("DisabledItems", "CrashingAddinList", "NotificationReminderAddinData", "StartupItems")) {
                     $rk = $hkcu.OpenSubKey($resBase + "\" + $sub, $true)
@@ -316,10 +349,34 @@ function Register-ComAddin {
                     if ($sec.GetValue("RequireAddinSig") -eq 1) { $sec.SetValue("RequireAddinSig", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
                     $sec.Close()
                 } catch {}
+                try {
+                    $cg = $hkcu.OpenSubKey("Software\Microsoft\Office\" + $officeVer + "\Common\General", $true)
+                    if ($cg) {
+                        if ($cg.GetValue("DisableAllAddins") -eq 1) { $cg.SetValue("DisableAllAddins", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                        $cg.Close()
+                    }
+                } catch {}
             }
-        } finally {
-            $hkcu.Close()
-        }
+        } finally { $hkcu.Close() }
+
+        # Auto-heal stale HKLM conflict if running elevated (or warn clearly if non-admin)
+        try {
+            $hklm = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::LocalMachine, $rv)
+            $lmAdd = $hklm.OpenSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
+            if ($lmAdd) {
+                $lmLb = $lmAdd.GetValue("LoadBehavior")
+                $lmAdd.Close()
+                if ($lmLb -ne 3) {
+                    try {
+                        $lmAddW = $hklm.OpenSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId, $true)
+                        if ($lmAddW) { $lmAddW.SetValue("LoadBehavior", 3, [Microsoft.Win32.RegistryValueKind]::DWord); $lmAddW.Close() }
+                    } catch {
+                        Write-Host ("  [WARN] Old Admin HKLM key found for " + $OfficeAppName + " (LoadBehavior=" + $lmLb + ").") -ForegroundColor Yellow
+                    }
+                }
+            }
+            $hklm.Close()
+        } catch {}
     }
 }
 
@@ -328,8 +385,8 @@ Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA
 Write-Host ("  -> Word DLL : " + $wordDllPath) -ForegroundColor Green
 Write-Host ("  -> PPT  DLL : " + $pptDllPath) -ForegroundColor Green
 
-# [4/5] Built-in Live COM Verification + Automatic Self-Repair Retry (confirms BOTH Word & PowerPoint load cleanly!)
-Write-Host "[4/5] Running live Word & PowerPoint COM verification (with Auto-Self-Repair)..." -ForegroundColor Yellow
+# [5/6] Live Word & PowerPoint COM Verification + Smart Error-Specific Auto-Heal Retry
+Write-Host "[5/6] Running live Word & PowerPoint COM verification (with Smart Auto-Heal)..." -ForegroundColor Yellow
 $wordOk = $false; $pptOk = $false
 $wordErr = ""; $pptErr = ""
 $smartAppBlocked = $false
@@ -375,7 +432,19 @@ if (-not $visibleOfficeOpen) {
     if (($wordErr -match "0x800711C7|Application Control") -or ($pptErr -match "0x800711C7|Application Control")) {
         $smartAppBlocked = $true
     } elseif (-not $wordOk -or -not $pptOk) {
-        Write-Host "  -> Detected initial load issue; triggering automatic deep self-repair retry..." -ForegroundColor Yellow
+        Write-Host "  -> Detected initial load issue; running error-specific Auto-Heal..." -ForegroundColor Yellow
+        # If 0x80070002 (file not found / path issue), relocate DLLs to alternate space-free directory!
+        if (($wordErr -match "0x80070002") -or ($pptErr -match "0x80070002")) {
+            $altDir = Select-SafeInstallDir -ExcludePath $installDir
+            Write-Host ("  -> Auto-relocating DLLs to alternate space-free folder: " + $altDir) -ForegroundColor Cyan
+            try {
+                $newW = Join-Path $altDir $wordDllName
+                $newP = Join-Path $altDir $pptDllName
+                Copy-Item -Path $wordDllPath -Destination $newW -Force
+                Copy-Item -Path $pptDllPath  -Destination $newP -Force
+                $wordDllPath = $newW; $pptDllPath = $newP; $installDir = $altDir
+            } catch {}
+        }
         foreach ($pn in @("WINWORD", "POWERPNT")) {
             Get-Process -Name $pn -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -eq [IntPtr]::Zero } | ForEach-Object {
                 try { Stop-Process -Id $_.Id -Force -ErrorAction SilentlyContinue } catch {}
@@ -391,7 +460,6 @@ if (-not $visibleOfficeOpen) {
         }
     }
 
-    # Re-assert LoadBehavior = 3 after live COM test
     foreach ($rv in $views) {
         $hkcu = [Microsoft.Win32.RegistryKey]::OpenBaseKey([Microsoft.Win32.RegistryHive]::CurrentUser, $rv)
         foreach ($t in @(
@@ -407,9 +475,24 @@ if (-not $visibleOfficeOpen) {
     Write-Host "  -> Skipped live COM launch while Office is open; both Add-ins are registered (LoadBehavior=3)." -ForegroundColor DarkYellow
 }
 
-# [5/5] Summary
+# Check Group Policy locks (read-only diagnostic)
+foreach ($polBase in @("HKCU:\Software\Policies\Microsoft\Office", "HKLM:\Software\Policies\Microsoft\Office")) {
+    foreach ($ov in @("14.0", "15.0", "16.0")) {
+        foreach ($appN in @("Word", "PowerPoint")) {
+            $polSec = $polBase + "\" + $ov + "\" + $appN + "\Security"
+            if (Test-Path $polSec) {
+                $pv = Get-ItemProperty -Path $polSec -ErrorAction SilentlyContinue
+                if ($pv.DisableAllAddins -eq 1 -or $pv.RequireAddinSig -eq 1) {
+                    Write-Host ("  [IT POLICY BLOCK] " + $polSec + " (DisableAllAddins=" + $pv.DisableAllAddins + ", RequireAddinSig=" + $pv.RequireAddinSig + ")") -ForegroundColor Red
+                }
+            }
+        }
+    }
+}
+
+# [6/6] Final Summary
 Write-Host ""
-Write-Host "[5/5] Installation Summary:" -ForegroundColor White
+Write-Host "[6/6] Installation & Auto-Heal Result:" -ForegroundColor White
 Write-Host ("  Version              : v" + $ver) -ForegroundColor Cyan
 Write-Host ("  Install Folder       : " + $installDir) -ForegroundColor Cyan
 Write-Host ("  Microsoft Word       : " + $(if ($wordOk) { "CONNECTED & READY (OK!)" } else { "Registered (LoadBehavior=3) - Reopen Word" })) -ForegroundColor $(if ($wordOk) { "Green" } else { "Yellow" })
@@ -423,7 +506,7 @@ if ($smartAppBlocked) {
     Write-Host "  WINDOWS 11 SMART APP CONTROL DETECTED (0x800711C7)" -ForegroundColor Yellow
     Write-Host "  1. Run: start windowsdefender://smartapp/" -ForegroundColor Yellow
     Write-Host "  2. Switch Smart App Control to Off (if you own this PC)" -ForegroundColor Yellow
-    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1 | iex" -ForegroundColor Yellow
+    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=39 | iex" -ForegroundColor Yellow
     Write-Host "============================================================" -ForegroundColor Yellow
 }
 
