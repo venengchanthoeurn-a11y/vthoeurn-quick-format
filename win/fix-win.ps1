@@ -289,20 +289,50 @@ try {
     Write-Host ("  [WARN] Word COM test note: " + $_.Exception.Message) -ForegroundColor Yellow
 }
 
+$pptErr = ""
+$pptFound = $false
 try {
     $pApp = New-Object -ComObject PowerPoint.Application
     try {
         $pa = $pApp.COMAddIns | Where-Object { $_.ProgId -eq "VthoeurnPptAddin.Connect" } | Select-Object -First 1
         if ($pa) {
-            if (-not $pa.Connect) { try { $pa.Connect = $true } catch {} }
+            $pptFound = $true
+            if (-not $pa.Connect) {
+                try { $pa.Connect = $true } catch { $pptErr = $_.Exception.Message }
+            }
             $pptOk = [bool]$pa.Connect
+        } else {
+            $pptErr = "VthoeurnPptAddin.Connect not listed in PowerPoint.COMAddIns"
         }
     } finally {
-        try { $pApp.Quit() } catch {}
+        try { if ($pApp.Presentations.Count -eq 0) { $pApp.Quit() } } catch {}
         [void][System.Runtime.InteropServices.Marshal]::ReleaseComObject($pApp)
     }
 } catch {
-    Write-Host ("  [WARN] PowerPoint COM test note: " + $_.Exception.Message) -ForegroundColor Yellow
+    $pptErr = $_.Exception.Message
+    Write-Host ("  [WARN] PowerPoint COM test note: " + $pptErr) -ForegroundColor Yellow
+}
+
+# Check post-load PowerPoint LoadBehavior & Group Policy blocks
+$pptLbAfter = $null
+try {
+    $lbKey = Get-ItemProperty -Path "HKCU:\Software\Microsoft\Office\PowerPoint\Addins\VthoeurnPptAddin.Connect" -ErrorAction SilentlyContinue
+    if ($lbKey) { $pptLbAfter = $lbKey.LoadBehavior }
+} catch {}
+Write-Host ("  -> PowerPoint COM Status: Found=" + $pptFound + " | Connected=" + $pptOk + " | LoadBehavior=" + $pptLbAfter) -ForegroundColor $(if ($pptOk) { "Green" } else { "Yellow" })
+if (-not [string]::IsNullOrEmpty($pptErr)) {
+    Write-Host ("  -> PowerPoint Error Detail: " + $pptErr) -ForegroundColor Red
+}
+foreach ($polBase in @("HKCU:\Software\Policies\Microsoft\Office", "HKLM:\Software\Policies\Microsoft\Office")) {
+    foreach ($ov in @("14.0", "15.0", "16.0")) {
+        $polSec = $polBase + "\" + $ov + "\PowerPoint\Security"
+        if (Test-Path $polSec) {
+            $pv = Get-ItemProperty -Path $polSec -ErrorAction SilentlyContinue
+            if ($pv.DisableAllAddins -eq 1 -or $pv.RequireAddinSig -eq 1) {
+                Write-Host ("  [POLICY BLOCK] " + $polSec + " DisableAllAddins=" + $pv.DisableAllAddins + " RequireAddinSig=" + $pv.RequireAddinSig) -ForegroundColor Red
+            }
+        }
+    }
 }
 
 # Re-assert LoadBehavior = 3 after COM test
