@@ -1168,7 +1168,7 @@
           </div>
           <button class="btn btn-mac" onclick="copyCmd('macCmd', this)">
             <img src="./assets/logo-terminal.svg" alt="Terminal" style="width:16px;height:16px;object-fit:contain;" />
-            <span data-km="Copy កូដដំឡើង MacBook" data-en="Copy MacBook Install Command">Copy កូដដំឡើង MacBook</span>
+            <span data-km="Copy កូដដំឡើង + ជួសជុលស្វ័យប្រវត្តិ MacBook (V39)" data-en="Copy MacBook Install + Auto-Heal Command (V39)">Copy កូដដំឡើង + ជួសជុលស្វ័យប្រវត្តិ MacBook (V39)</span>
           </button>
 
           <div class="guide-title">
@@ -1258,7 +1258,7 @@
           </div>
           <button class="btn btn-win" onclick="copyCmd('winPsCmd', this)">
             <img src="./assets/logo-powershell.svg" alt="PowerShell" style="width:16px;height:16px;object-fit:contain;" />
-            <span data-km="Copy កូដដំឡើង Windows (PowerShell)" data-en="Copy Windows PowerShell Command">Copy កូដដំឡើង Windows (PowerShell)</span>
+            <span data-km="Copy កូដដំឡើង + ជួសជុលស្វ័យប្រវត្តិ Windows (V39)" data-en="Copy Windows Install + Auto-Heal Command (V39)">Copy កូដដំឡើង + ជួសជុលស្វ័យប្រវត្តិ Windows (V39)</span>
           </button>
 
           <div class="guide-title">
@@ -1460,6 +1460,15 @@
 
       <!-- Windows Commands -->
       <div class="cmd-pane active" id="cmd-pane-win">
+        <article class="cmd-card" style="border-color:#0ea5e9;background:linear-gradient(135deg,#f0f9ff,#ecfdf5);grid-column:1 / -1;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Smart Auto-Heal V39" style="border-radius:4px;" /><span data-km="★ កូដ ១ បន្ទាត់ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ (Install + Smart Auto-Heal V39)" data-en="★ 1-Line Install + Smart Auto-Heal for Word &amp; PowerPoint (V39)">★ កូដ ១ បន្ទាត់ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ (Install + Smart Auto-Heal V39)</span></span>
+            <span class="cmd-tag" style="background:#0284c7;color:#ffffff;">V39 Auto-Heal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ដំឡើង + ជួសជុលគ្រប់កំហុសស្វ័យប្រវត្តិ (Mirror បម្រុង, ថតគ្មានដកឃ្លា C:\Users\Public\VthoeurnQuickFormat, សម្អាត Ghost/DisabledItems/64+32-bit Registry &amp; តេស្ត Word/PPT Ribbon ផ្ទាល់)!" data-en="Installs &amp; auto-heals every issue automatically (mirror fallback, space-free folder, ghost &amp; DisabledItems cleanup, 64+32-bit registry &amp; live Word/PPT Ribbon verification)!">ដំឡើង + ជួសជុលគ្រប់កំហុសស្វ័យប្រវត្តិ (Mirror បម្រុង, ថតគ្មានដកឃ្លា C:\Users\Public\VthoeurnQuickFormat, សម្អាត Ghost/DisabledItems/64+32-bit Registry &amp; តេស្ត Word/PPT Ribbon ផ្ទាល់)!</p>
+          <div class="cmd-line"><code id="cmdWinInstallHeal">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=39 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinInstallHeal', this)">Copy</button></div>
+        </article>
+
         <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
           <div class="cmd-card-hdr">
             <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Check Add-in" style="border-radius:4px;" /><span data-km="★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)" data-en="★ Diagnose Why Add-in Is Not Showing (Check)">★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)</span></span>
@@ -1607,6 +1616,15 @@
 
       <!-- macOS Commands -->
       <div class="cmd-pane" id="cmd-pane-mac">
+        <article class="cmd-card" style="border-color:#0d9488;background:linear-gradient(135deg,#f0fdfa,#eff6ff);grid-column:1 / -1;">
+          <div class="cmd-card-hdr">
+            <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Mac Auto-Heal V39" style="border-radius:4px;" /><span data-km="★ កូដ ១ បន្ទាត់ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ MacBook (Offline + Auto-Heal V39)" data-en="★ 1-Line Install + Smart Auto-Heal for MacBook Word &amp; PowerPoint (V39)">★ កូដ ១ បន្ទាត់ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ MacBook (Offline + Auto-Heal V39)</span></span>
+            <span class="cmd-tag" style="background:#0f766e;color:#ffffff;">V39 Auto-Heal</span>
+          </div>
+          <p class="cmd-card-desc" data-km="ដំឡើង Offline 100% + Auto-Sync + Mirror បម្រុង + តេស្ត Local HTTPS Server ស្វ័យប្រវត្តិ និងសម្អាត WebKit/WEF Cache ឱ្យចូល Ribbon Word &amp; PowerPoint ភ្លាមៗ!" data-en="Installs 100% Offline + Auto-Sync + mirror fallback + auto-verifies Local HTTPS server &amp; clears WebKit/WEF cache for instant Word &amp; PowerPoint Ribbon display!">ដំឡើង Offline 100% + Auto-Sync + Mirror បម្រុង + តេស្ត Local HTTPS Server ស្វ័យប្រវត្តិ និងសម្អាត WebKit/WEF Cache ឱ្យចូល Ribbon Word &amp; PowerPoint ភ្លាមៗ!</p>
+          <div class="cmd-line"><code id="cmdMacInstallHeal">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=39 | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacInstallHeal', this)">Copy</button></div>
+        </article>
+
         <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
           <div class="cmd-card-hdr">
             <span class="cmd-card-title"><img src="./mac/assets/icon-80.png" alt="Check Mac Add-in" style="border-radius:4px;" /><span data-km="★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)" data-en="★ Diagnose Why Add-in Is Not Showing (Mac Check)">★ ពិនិត្យមូលហេតុ Add-in មិនចូល Word / PowerPoint (Check)</span></span>
