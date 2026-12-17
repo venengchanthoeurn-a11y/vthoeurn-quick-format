@@ -181,22 +181,6 @@
           </div>
         </div>
       </section>
-
-      <!-- 1-Line Install + Auto-Heal (V39) Quick Copy Card -->
-      <section class="card acc-card is-collapsed" data-acc="autoHealCmd">
-        <button type="button" class="card-hdr acc-toggle" aria-expanded="false">
-          <h2>⚡ កូដដំឡើង + ជួសជុលស្វ័យប្រវត្តិ (V39)</h2>
-          <span class="acc-chev">▾</span>
-        </button>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:7px;">
-          <div style="font-size:10.5px;color:#334155;font-weight:700;">Windows PowerShell (ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ):</div>
-          <code id="macPaneWinCmd" style="display:block;background:#0f172a;color:#86efac;padding:6px 8px;border-radius:6px;font-size:9.5px;word-break:break-all;user-select:all;">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=39 | iex</code>
-          <button type="button" class="btn btn-primary" onclick="(function(b){var t=document.getElementById('macPaneWinCmd').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✓ បាន Copy កូដ Windows!';setTimeout(function(){b.textContent='Copy កូដ Windows (PowerShell)';},1800);})(this)">Copy កូដ Windows (PowerShell)</button>
-          <div style="font-size:10.5px;color:#0f766e;font-weight:700;margin-top:3px;">MacBook Terminal (ដំឡើង + ជួសជុលស្វ័យប្រវត្តិ):</div>
-          <code id="macPaneMacCmd" style="display:block;background:#0f172a;color:#7dd3fc;padding:6px 8px;border-radius:6px;font-size:9.5px;word-break:break-all;user-select:all;">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=39 | bash</code>
-          <button type="button" class="btn btn-accent" onclick="(function(b){var t=document.getElementById('macPaneMacCmd').textContent;if(navigator.clipboard)navigator.clipboard.writeText(t);b.textContent='✓ បាន Copy កូដ MacBook!';setTimeout(function(){b.textContent='Copy កូដ MacBook (Terminal)';},1800);})(this)">Copy កូដ MacBook (Terminal)</button>
-        </div>
-      </section>
     </div>
 
     <!-- ==================== TAB 2: TOOLS (CLEAN AI, MATH, TOC, PAGE, MEDIA, FONT) ==================== -->
