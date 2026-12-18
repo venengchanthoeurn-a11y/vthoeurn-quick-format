@@ -38,8 +38,12 @@
     "ឈាបនកិច្ច", "ត្រៃលក្ខណ៍", "ប្រទក្សិណ", "បង្សុកូល", "សណ្តោង",
     "ស្បូវ", "ភ្លាំង", "ប្រាយ", "លាជ", "ក្រពើ", "ព្រលឹង", "បំបែក",
     "ឆ្នាំង", "រលាយ", "ធាតុ", "មរណធម៌", "អនិច្ចតា", "គតិធម៌",
-    "សាសនា", "កុសល", "អប់រំ", "ជីវិត", "បុណ្យ", "ពិធី", "ទង់"
-  ];
+    "សាសនា", "កុសល", "អប់រំ", "ជីវិត", "បុណ្យ", "ពិធី", "ទង់",
+    "អភិធម្មត្ថសង្គហៈ", "វីថិមុត្តសង្គហៈ", "ព្រះអដ្ឋកថាចារ្យ",
+    "សម្មាសម្ពុទ្ធ", "ឧប្បត្តិហេតុ", "វិសុទ្ធិមគ្គ", "ជីវិតិន្ទ្រិយ",
+    "បន្តិចបន្តួច", "ចង្កៀងប្រេង", "ពុទ្ធបរិស័ទ", "បច្ចុប្បន្ន",
+    "បាណាតិបាត", "ទ្រុឌទ្រោម", "ក៏ដោយ", "ឡើយ", "ហើយ", "ទៀត"
+  ].sort((a, b) => b.length - a.length);
 
   function isKhmerLetter(c) {
     const code = c.charCodeAt(0);
@@ -304,7 +308,7 @@
           if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
-          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 6) && containsKhmer(part.segment)) {
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 22) && containsKhmer(part.segment)) {
             splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
@@ -612,8 +616,16 @@
     return muolStyleIds;
   }
 
+  function disableSyntheticBoldForMuolRun(doc, rPr) {
+    if (!rPr) return;
+    const b = ensureOrderedWChild(doc, rPr, "b", RPR_SCHEMA_ORDER);
+    b.setAttributeNS(W_NS, "w:val", "0");
+    const bCs = ensureOrderedWChild(doc, rPr, "bCs", RPR_SCHEMA_ORDER);
+    bCs.setAttributeNS(W_NS, "w:val", "0");
+  }
+
   function applySmartKhmerFont11Run(doc, rPr, useMuolLight) {
-    // V41: Sets Khmer OS Muol Light (for Muol/Heading elements) OR Khmer OS Siemreap (for body/regular) at 11pt (sz=22) WITHOUT EVER touching <w:color>!
+    // V41: Sets Khmer OS Muol Light (for Muol/Heading elements, with synthetic bold disabled) OR Khmer OS Siemreap (for body/regular) at 11pt (sz=22) WITHOUT EVER touching <w:color>!
     const fontName = useMuolLight ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
     const rf = ensureOrderedWChild(doc, rPr, "rFonts", RPR_SCHEMA_ORDER);
     rf.setAttributeNS(W_NS, "w:ascii", fontName);
@@ -628,6 +640,9 @@
     rf.removeAttribute("w:hAnsiTheme");
     rf.removeAttribute("w:cstheme");
     rf.removeAttribute("w:eastAsiaTheme");
+    if (useMuolLight) {
+      disableSyntheticBoldForMuolRun(doc, rPr);
+    }
     const sz = ensureOrderedWChild(doc, rPr, "sz", RPR_SCHEMA_ORDER);
     sz.setAttributeNS(W_NS, "w:val", "22");
     const szCs = ensureOrderedWChild(doc, rPr, "szCs", RPR_SCHEMA_ORDER);
@@ -682,23 +697,7 @@
         continue;
       }
       const owner = owners[startIdx + Math.min(cleanPos, clean.length - 1)];
-      if (hasKh && ch === " ") {
-        let l = cleanPos - 1;
-        let r = cleanPos + 1;
-        const prev = l >= 0 ? clean[l] : "";
-        const next = r < clean.length ? clean[r] : "";
-        const prevLatin = /^[A-Za-z]$/.test(prev);
-        const nextLatin = /^[A-Za-z]$/.test(next);
-        const khNeighbor = containsKhmer(prev) || containsKhmer(next);
-        const listNumPrefix = (prev === "." || prev === ")" || prev === ":" || prev === "-") && l >= 1 && /[\u17E0-\u17E90-9]/.test(clean[l - 1]);
-        if (prev && next && !(prevLatin && nextLatin) && (khNeighbor || listNumPrefix)) {
-          out[owner] += "\u2005\u200B";
-        } else {
-          out[owner] += " ";
-        }
-      } else {
-        out[owner] += ch;
-      }
+      out[owner] += ch;
       cleanPos++;
     }
     return out;
@@ -718,29 +717,9 @@
   }
 
   function applyAntiStretchKhmerSpaces(segmented) {
-    if (!segmented || !containsKhmer(segmented)) return segmented;
-    let out = "";
-    for (let i = 0; i < segmented.length; i++) {
-      const c = segmented[i];
-      if (c === " ") {
-        let l = i - 1;
-        while (l >= 0 && segmented[l] === "\u200B") l--;
-        let r = i + 1;
-        while (r < segmented.length && segmented[r] === "\u200B") r++;
-        const prev = l >= 0 ? segmented[l] : "";
-        const next = r < segmented.length ? segmented[r] : "";
-        const prevLatin = /^[A-Za-z]$/.test(prev);
-        const nextLatin = /^[A-Za-z]$/.test(next);
-        const khNeighbor = containsKhmer(prev) || containsKhmer(next);
-        const listNumPrefix = (prev === "." || prev === ")" || prev === ":" || prev === "-") && l >= 1 && /[\u17E0-\u17E90-9]/.test(segmented[l - 1]);
-        if (prev && next && !(prevLatin && nextLatin) && (khNeighbor || listNumPrefix)) {
-          out += "\u2005\u200B";
-          continue;
-        }
-      }
-      out += c;
-    }
-    return out;
+    // V41 Deep Fix: Keep normal stretchable ASCII spaces ' ' (normalize any legacy \u2005 back to ' ')
+    // so Thai Distributed (w:jc="thaiDistribute") justifies 100% flush Left & Right without ragged edges!
+    return segmented ? String(segmented).replace(/\u2005/g, " ") : segmented;
   }
 
   function justifyBody(doc, body) {
@@ -761,9 +740,12 @@
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
       // Super Thai Distributed (w:jc="thaiDistribute") + preserves centered/right titles in Body, Shapes & Table Headers!
+      // For short spaceless narrow table cells (<40 chars, no spaces), use "both" so Thai Distribute never stretches individual Khmer consonants apart!
       if (!(preserveSpecialAlign && (curJcVal === "center" || curJcVal === "right"))) {
+        const pPlain = (p.textContent || "").trim();
+        const shortSpacelessTblCell = inTbl && pPlain.length < 40 && pPlain.indexOf(" ") === -1;
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
-        jc.setAttributeNS(W_NS, "w:val", "thaiDistribute");
+        jc.setAttributeNS(W_NS, "w:val", shortSpacelessTblCell ? "both" : "thaiDistribute");
       }
 
       // V41 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
@@ -808,6 +790,7 @@
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
         removeDirectChild(rPr, W_NS, "kern");
+        if (hasMuolFontInRPr(rPr)) disableSyntheticBoldForMuolRun(doc, rPr);
         applyNoProofRun(doc, rPr);
         for (const rk of Array.from(r.childNodes)) {
           if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) {
@@ -1056,7 +1039,7 @@
                 const pr = directTsClean[rMap[k]].parentNode;
                 if (pr && pr.localName === "r") {
                   const rPrB = ensureChild(doc, pr, W_NS, "rPr", true);
-                  ensureOrderedWChild(doc, rPrB, "b", RPR_SCHEMA_ORDER);
+                  if (!hasMuolFontInRPr(rPrB)) ensureOrderedWChild(doc, rPrB, "b", RPR_SCHEMA_ORDER);
                 }
               }
             }
@@ -1082,7 +1065,7 @@
         if (hadMdHead && !inShape) {
           for (const r of directRuns) {
             const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-            ensureOrderedWChild(doc, rPr, "b", RPR_SCHEMA_ORDER);
+            if (!hasMuolFontInRPr(rPr)) ensureOrderedWChild(doc, rPr, "b", RPR_SCHEMA_ORDER);
           }
         }
       }
@@ -1106,6 +1089,7 @@
       const fn = isMuol ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
       arPr.setAttribute("sz", "1100");
       arPr.setAttribute("noProof", "1");
+      if (isMuol) arPr.setAttribute("b", "0");
       arPr.removeAttribute("spc");
       for (const ftag of ["latin", "ea", "cs"]) {
         let fel = Array.from(arPr.childNodes).find(c => c.nodeType === 1 && c.localName === ftag && c.namespaceURI === A_NS);

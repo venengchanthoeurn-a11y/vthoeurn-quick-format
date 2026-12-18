@@ -379,7 +379,7 @@
         try { tr.font.name = targetFont; } catch (e) {}
         try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
         try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-        try { if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
+        try { if (isMuolRole) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
         try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
         try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
         try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
