@@ -576,6 +576,7 @@
 
   function scanStylesAndSuppressProofing(doc) {
     const muolStyleIds = new Set();
+    const styleBasedOn = new Map();
     try {
       const stylesNodes = Array.from(doc.getElementsByTagNameNS(W_NS, "styles"));
       for (const stRoot of stylesNodes) {
@@ -587,14 +588,24 @@
         }
         const styleEls = Array.from(stRoot.getElementsByTagNameNS(W_NS, "style"));
         for (const se of styleEls) {
-          const sid = se.getAttributeNS(W_NS, "styleId") || se.getAttribute("w:styleId") || "";
+          const sid = (se.getAttributeNS(W_NS, "styleId") || se.getAttribute("w:styleId") || "").toLowerCase();
+          const boEl = Array.from(se.childNodes).find(c => c.nodeType === 1 && c.localName === "basedOn" && c.namespaceURI === W_NS);
+          if (boEl && sid) {
+            const pId = (boEl.getAttributeNS(W_NS, "val") || boEl.getAttribute("w:val") || "").toLowerCase();
+            if (pId) styleBasedOn.set(sid, pId);
+          }
           const nmEl = Array.from(se.childNodes).find(c => c.nodeType === 1 && c.localName === "name" && c.namespaceURI === W_NS);
           const sname = nmEl ? (nmEl.getAttributeNS(W_NS, "val") || nmEl.getAttribute("w:val") || "") : "";
           const srPr = Array.from(se.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
           if (hasMuolFontInRPr(srPr) || /^heading/i.test(sname) || /^title$/i.test(sname) || /^heading/i.test(sid)) {
-            if (sid) muolStyleIds.add(sid.toLowerCase());
+            if (sid) muolStyleIds.add(sid);
           }
           if (srPr) applyNoProofRun(doc, srPr);
+        }
+      }
+      for (let pass = 0; pass < 4; pass++) {
+        for (const [k, v] of styleBasedOn.entries()) {
+          if (muolStyleIds.has(v)) muolStyleIds.add(k);
         }
       }
     } catch (e) { /* ignore */ }
@@ -749,9 +760,10 @@
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
-      if (!(preserveSpecialAlign && !inShape && !inTbl && (curJcVal === "center" || curJcVal === "right"))) {
+      // Super Thai Distributed (w:jc="thaiDistribute") + preserves centered/right titles in Body, Shapes & Table Headers!
+      if (!(preserveSpecialAlign && (curJcVal === "center" || curJcVal === "right"))) {
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
-        jc.setAttributeNS(W_NS, "w:val", "both");
+        jc.setAttributeNS(W_NS, "w:val", "thaiDistribute");
       }
 
       // V41 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
@@ -824,7 +836,10 @@
         if (ap.firstChild) ap.insertBefore(apPr, ap.firstChild);
         else ap.appendChild(apPr);
       }
-      apPr.setAttribute("algn", "just");
+      const curAlgn = apPr.getAttribute("algn") || "";
+      if (!(curAlgn === "ctr" || curAlgn === "r")) {
+        apPr.setAttribute("algn", "just");
+      }
       apPr.setAttribute("marR", "0");
       const aTs = [];
       for (const ar of Array.from(ap.childNodes)) {
