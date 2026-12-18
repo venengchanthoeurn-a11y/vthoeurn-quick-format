@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 40;
+  const CURRENT_MAC_VERSION = 41;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   let currentHost = null; // "word" | "powerpoint" | null
@@ -837,11 +837,60 @@
   async function runOoxmlTransform(fullDocument, transformFn, successMsg) {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, fullDocument);
-      const oxmlRes = target.getOoxml();
-      await context.sync();
-      const updated = transformFn(oxmlRes.value);
-      target.insertOoxml(updated, Word.InsertLocation.replace);
-      await context.sync();
+      // V41 100-500 Page Fast Chunking on Mac Word:
+      // For huge documents (> 100 paragraphs), process in safe contiguous non-table/whole-table chunks so Office.js IPC NEVER hangs or exceeds size limits!
+      let useChunked = false;
+      let paras = null;
+      if (fullDocument) {
+        try {
+          paras = context.document.body.paragraphs;
+          paras.load("items");
+          await context.sync();
+          if (paras.items && paras.items.length > 100) useChunked = true;
+        } catch (e) { useChunked = false; }
+      }
+
+      if (!useChunked) {
+        const oxmlRes = target.getOoxml();
+        await context.sync();
+        const updated = transformFn(oxmlRes.value);
+        target.insertOoxml(updated, Word.InsertLocation.replace);
+        await context.sync();
+        setStatus(successMsg, "ok");
+        return;
+      }
+
+      const items = paras.items;
+      const total = items.length;
+      const CHUNK = 65;
+      let idx = 0;
+      while (idx < total) {
+        let endIdx = Math.min(idx + CHUNK - 1, total - 1);
+        const startR = items[idx].getRange(Word.RangeLocation.start);
+        const endR = items[endIdx].getRange(Word.RangeLocation.end);
+        const chunkRange = startR.expandTo(endR);
+        try {
+          const oxmlRes = chunkRange.getOoxml();
+          await context.sync();
+          const updated = transformFn(oxmlRes.value);
+          chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
+          await context.sync();
+        } catch (chunkErr) {
+          // If a chunk straddled a table boundary, fall back safely paragraph-by-paragraph for that small slice
+          for (let j = idx; j <= endIdx; j++) {
+            try {
+              const pr = items[j].getRange();
+              const or2 = pr.getOoxml();
+              await context.sync();
+              pr.insertOoxml(transformFn(or2.value), Word.InsertLocation.replace);
+              await context.sync();
+            } catch (e2) { /* skip protected */ }
+          }
+        }
+        idx = endIdx + 1;
+        const pct = Math.min(100, Math.round((idx / total) * 100));
+        setStatus("កំពុងដំណើរការ " + pct + "% (" + idx + "/" + total + ")...", "info");
+      }
       setStatus(successMsg, "ok");
     });
   }

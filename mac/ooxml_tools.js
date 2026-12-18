@@ -34,7 +34,11 @@
     "ត្រូវ", "បាន", "មាន", "នឹង", "និង",
     "នៃ", "លើ", "នៅ", "ពី", "ទៅ",
     "មក", "ឱ្យ", "ជា", "គឺ", "មិន",
-    "ការ", "ភាព"
+    "ការ", "ភាព",
+    "ឈាបនកិច្ច", "ត្រៃលក្ខណ៍", "ប្រទក្សិណ", "បង្សុកូល", "សណ្តោង",
+    "ស្បូវ", "ភ្លាំង", "ប្រាយ", "លាជ", "ក្រពើ", "ព្រលឹង", "បំបែក",
+    "ឆ្នាំង", "រលាយ", "ធាតុ", "មរណធម៌", "អនិច្ចតា", "គតិធម៌",
+    "សាសនា", "កុសល", "អប់រំ", "ជីវិត", "បុណ្យ", "ពិធី", "ទង់"
   ];
 
   function isKhmerLetter(c) {
@@ -199,7 +203,7 @@
   }
   function splitLongUnbrokenSegment(text, start, end, breakSet) {
     const len = end - start;
-    if (len < 8) return;
+    if (len < 6) return;
 
     let pos = start;
     while (pos < end) {
@@ -223,16 +227,16 @@
       }
     }
 
-    if (len >= 10) {
+    if (len >= 6) {
       let cur = start;
       let lastSplit = start;
       while (cur < end) {
         if (breakSet.has(cur)) lastSplit = cur;
         const next = skipKhmerCluster(text, cur);
-        if (cur - lastSplit >= 5 && next < end && isValidBreakPosition(text, cur)) {
+        if (cur - lastSplit >= 4 && next < end && isValidBreakPosition(text, cur)) {
           const curHasVowel = hasVowelAfterConsonant(text, cur);
           const curHasCoeng = (cur + 2 < end && text[cur + 1] === "\u17D2");
-          if (curHasVowel || curHasCoeng) {
+          if (curHasVowel || curHasCoeng || (cur - lastSplit >= 6)) {
             breakSet.add(cur);
             lastSplit = cur;
           }
@@ -300,7 +304,7 @@
           if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
-          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 9) && containsKhmer(part.segment)) {
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 6) && containsKhmer(part.segment)) {
             splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
@@ -309,7 +313,7 @@
       }
     }
 
-    if (!usedSeg || (breakSet.size === 0 && clean.length >= 10)) {
+    if (!usedSeg || (breakSet.size === 0 && clean.length >= 6)) {
       splitLongUnbrokenSegment(clean, 0, clean.length, breakSet);
     }
 
@@ -542,20 +546,73 @@
   }
 
   function applyNoProofRun(doc, rPr) {
+    // 4-Layer Mac Red-Underline Fix: <w:noProof/> in strict CT_RPr schema order AND remove <w:lang> so macOS Word NEVER triggers missing-Khmer-dictionary red underlines!
     ensureOrderedWChild(doc, rPr, "noProof", RPR_SCHEMA_ORDER);
-    const lang = ensureOrderedWChild(doc, rPr, "lang", RPR_SCHEMA_ORDER);
-    lang.setAttributeNS(W_NS, "w:val", "km-KH");
-    lang.setAttributeNS(W_NS, "w:eastAsia", "km-KH");
-    lang.setAttributeNS(W_NS, "w:bidi", "km-KH");
+    removeDirectChild(rPr, W_NS, "lang");
   }
 
-  function applyKhmerSiemreap11Run(doc, rPr) {
-    // Sets Khmer OS Siemreap 11pt (sz=22 half-points) in strict schema order WITHOUT touching <w:color>!
+  function isMuolFontName(name) {
+    if (!name || typeof name !== "string") return false;
+    const low = name.toLowerCase();
+    return low.indexOf("muol") !== -1 || low.indexOf("moul") !== -1 || low.indexOf("khmer m1") !== -1 || low.indexOf("khmer m2") !== -1;
+  }
+
+  function hasMuolFontInRPr(rPr) {
+    if (!rPr) return false;
+    for (let i = 0; i < rPr.childNodes.length; i++) {
+      const c = rPr.childNodes[i];
+      if (c.nodeType === 1 && c.localName === "rFonts" && c.namespaceURI === W_NS) {
+        const vals = [
+          c.getAttributeNS(W_NS, "ascii"), c.getAttribute("w:ascii"),
+          c.getAttributeNS(W_NS, "hAnsi"), c.getAttribute("w:hAnsi"),
+          c.getAttributeNS(W_NS, "cs"), c.getAttribute("w:cs"),
+          c.getAttributeNS(W_NS, "eastAsia"), c.getAttribute("w:eastAsia")
+        ];
+        if (vals.some(isMuolFontName)) return true;
+      }
+    }
+    return false;
+  }
+
+  function scanStylesAndSuppressProofing(doc) {
+    const muolStyleIds = new Set();
+    try {
+      const stylesNodes = Array.from(doc.getElementsByTagNameNS(W_NS, "styles"));
+      for (const stRoot of stylesNodes) {
+        // Put <w:noProof/> inside docDefaults/rPrDefault/rPr so Mac Word suppresses spelling globally on imported OOXML
+        const docDefs = Array.from(stRoot.getElementsByTagNameNS(W_NS, "rPrDefault"));
+        for (const dd of docDefs) {
+          const rPr = ensureChild(doc, dd, W_NS, "rPr", false);
+          applyNoProofRun(doc, rPr);
+        }
+        const styleEls = Array.from(stRoot.getElementsByTagNameNS(W_NS, "style"));
+        for (const se of styleEls) {
+          const sid = se.getAttributeNS(W_NS, "styleId") || se.getAttribute("w:styleId") || "";
+          const nmEl = Array.from(se.childNodes).find(c => c.nodeType === 1 && c.localName === "name" && c.namespaceURI === W_NS);
+          const sname = nmEl ? (nmEl.getAttributeNS(W_NS, "val") || nmEl.getAttribute("w:val") || "") : "";
+          const srPr = Array.from(se.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+          if (hasMuolFontInRPr(srPr) || /^heading/i.test(sname) || /^title$/i.test(sname) || /^heading/i.test(sid)) {
+            if (sid) muolStyleIds.add(sid.toLowerCase());
+          }
+          if (srPr) applyNoProofRun(doc, srPr);
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return muolStyleIds;
+  }
+
+  function applySmartKhmerFont11Run(doc, rPr, useMuolLight) {
+    // V41: Sets Khmer OS Muol Light (for Muol/Heading elements) OR Khmer OS Siemreap (for body/regular) at 11pt (sz=22) WITHOUT EVER touching <w:color>!
+    const fontName = useMuolLight ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
     const rf = ensureOrderedWChild(doc, rPr, "rFonts", RPR_SCHEMA_ORDER);
-    rf.setAttributeNS(W_NS, "w:ascii", "Khmer OS Siemreap");
-    rf.setAttributeNS(W_NS, "w:hAnsi", "Khmer OS Siemreap");
-    rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
-    rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+    rf.setAttributeNS(W_NS, "w:ascii", fontName);
+    rf.setAttributeNS(W_NS, "w:hAnsi", fontName);
+    rf.setAttributeNS(W_NS, "w:cs", fontName);
+    rf.setAttributeNS(W_NS, "w:eastAsia", fontName);
+    try { rf.removeAttributeNS(W_NS, "asciiTheme"); } catch (e) {}
+    try { rf.removeAttributeNS(W_NS, "hAnsiTheme"); } catch (e) {}
+    try { rf.removeAttributeNS(W_NS, "cstheme"); } catch (e) {}
+    try { rf.removeAttributeNS(W_NS, "eastAsiaTheme"); } catch (e) {}
     rf.removeAttribute("w:asciiTheme");
     rf.removeAttribute("w:hAnsiTheme");
     rf.removeAttribute("w:cstheme");
@@ -564,6 +621,76 @@
     sz.setAttributeNS(W_NS, "w:val", "22");
     const szCs = ensureOrderedWChild(doc, rPr, "szCs", RPR_SCHEMA_ORDER);
     szCs.setAttributeNS(W_NS, "w:val", "22");
+  }
+
+  function segmentParagraphRunsExact(runTexts) {
+    if (!runTexts || runTexts.length === 0) return runTexts;
+    const cleanedChars = [];
+    const owners = [];
+    let prevWasSpace = false;
+
+    for (let r = 0; r < runTexts.length; r++) {
+      const s = repairKhmerPdfText(runTexts[r] || "").replace(/\u2005/g, " ");
+      for (let i = 0; i < s.length; i++) {
+        const c = s[i];
+        if (c === " ") {
+          if (prevWasSpace) continue;
+          if (cleanedChars.length > 0 && isOpeningPunct(cleanedChars[cleanedChars.length - 1])) continue;
+          prevWasSpace = true;
+        } else {
+          if (prevWasSpace && isClosingPunct(c) && cleanedChars.length > 0 && cleanedChars[cleanedChars.length - 1] === " ") {
+            cleanedChars.pop();
+            owners.pop();
+          }
+          prevWasSpace = false;
+        }
+        cleanedChars.push(c);
+        owners.push(r);
+      }
+    }
+
+    let startIdx = 0;
+    while (startIdx < cleanedChars.length && cleanedChars[startIdx] === " ") startIdx++;
+    let endIdx = cleanedChars.length;
+    while (endIdx > startIdx && cleanedChars[endIdx - 1] === " ") endIdx--;
+
+    const out = runTexts.map(() => "");
+    if (endIdx <= startIdx) return out;
+
+    const clean = cleanedChars.slice(startIdx, endIdx).join("");
+    const hasKh = containsKhmer(clean);
+    const segStr = hasKh ? segmentKhmerText(clean) : clean;
+
+    // Walk segStr aligned 1:1 with clean (skipping inserted \u200B markers) so EVERY character stays in its EXACT original <w:r> with 0% color shift!
+    let cleanPos = 0;
+    for (let i = 0; i < segStr.length; i++) {
+      const ch = segStr[i];
+      if (ch === "\u200B") {
+        const owner = owners[startIdx + Math.min(cleanPos, clean.length - 1)];
+        out[owner] += "\u200B";
+        continue;
+      }
+      const owner = owners[startIdx + Math.min(cleanPos, clean.length - 1)];
+      if (hasKh && ch === " ") {
+        let l = cleanPos - 1;
+        let r = cleanPos + 1;
+        const prev = l >= 0 ? clean[l] : "";
+        const next = r < clean.length ? clean[r] : "";
+        const prevLatin = /^[A-Za-z]$/.test(prev);
+        const nextLatin = /^[A-Za-z]$/.test(next);
+        const khNeighbor = containsKhmer(prev) || containsKhmer(next);
+        const listNumPrefix = (prev === "." || prev === ")" || prev === ":" || prev === "-") && l >= 1 && /[\u17E0-\u17E90-9]/.test(clean[l - 1]);
+        if (prev && next && !(prevLatin && nextLatin) && (khNeighbor || listNumPrefix)) {
+          out[owner] += "\u2005\u200B";
+        } else {
+          out[owner] += " ";
+        }
+      } else {
+        out[owner] += ch;
+      }
+      cleanPos++;
+    }
+    return out;
   }
 
   function suppressDocProofingInSettings(doc) {
@@ -609,28 +736,32 @@
     splitLineBreaksInBody(doc, body);
     stripProofErrNodes(doc.documentElement || body);
     suppressDocProofingInSettings(doc);
+    scanStylesAndSuppressProofing(doc);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     const preserveSpecialAlign = paragraphs.length > 1;
     for (const p of paragraphs) {
       if (isInsideMath(p)) continue;
       const inShape = isInsideShapeTextbox(p);
+      const inTbl = isInsideTable(p);
       if (isInsideMathOrDrawing(p) && !inShape) continue;
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
-      if (!(preserveSpecialAlign && !inShape && (curJcVal === "center" || curJcVal === "right"))) {
+      if (!(preserveSpecialAlign && !inShape && !inTbl && (curJcVal === "center" || curJcVal === "right"))) {
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
         jc.setAttributeNS(W_NS, "w:val", "both");
       }
 
-      // V40 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
+      // V41 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
       const spc = ensureOrderedWChild(doc, pPr, "spacing", PPR_SCHEMA_ORDER);
       spc.setAttributeNS(W_NS, "w:before", "0");
       spc.setAttributeNS(W_NS, "w:after", "0");
       spc.setAttributeNS(W_NS, "w:line", "240");
       spc.setAttributeNS(W_NS, "w:lineRule", "auto");
+      try { spc.removeAttributeNS(W_NS, "beforeAutospacing"); } catch (e) {}
+      try { spc.removeAttributeNS(W_NS, "afterAutospacing"); } catch (e) {}
       spc.removeAttribute("w:beforeAutospacing");
       spc.removeAttribute("w:afterAutospacing");
 
@@ -653,53 +784,65 @@
       const adjRight = ensureOrderedWChild(doc, pPr, "adjustRightInd", PPR_SCHEMA_ORDER);
       adjRight.setAttributeNS(W_NS, "w:val", "0");
 
-      // Strip uneven character tightening/scaling distortion and apply strict schema-ordered noProof + km-KH lang on all runs (NEVER touches <w:color>!)
-      const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
-      for (const r of runs) {
-        if (isInsideMath(r)) continue;
-        if (isInsideMathOrDrawing(r) && !isInsideShapeTextbox(r)) continue;
+      // Also put <w:noProof/> inside pPr/rPr so Mac Word NEVER re-triggers spellchecking on this paragraph!
+      const pRpr = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
+      applyNoProofRun(doc, pRpr);
+
+      // Process ONLY direct <w:r> children of this paragraph (so nested textbox runs are handled cleanly in their own paragraph!)
+      const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
+      const directTs = [];
+      for (const r of directRuns) {
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
         removeDirectChild(rPr, W_NS, "kern");
         applyNoProofRun(doc, rPr);
-      }
-
-      // Segment across ALL <w:t> runs of the paragraph (Body, Tables, Shapes & SmartArt!) + apply anti-stretch \u2005\u200B spaces
-      const allTs = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMath(t) && (!isInsideMathOrDrawing(t) || isInsideShapeTextbox(t)));
-      if (allTs.length > 0) {
-        const cleanedChunks = allTs.map(t => repairKhmerPdfText(t.textContent || "").replace(/\u2005/g, " "));
-        let joined = cleanedChunks.join("");
-        joined = joined.replace(/[ ]{2,}/g, " ");
-        joined = joined.replace(/[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])/g, "$1");
-        joined = joined.replace(/([(\[\u00AB])[ ]+/g, "$1");
-        joined = joined.replace(/^ +| +$/g, "");
-
-        const segmented = applyAntiStretchKhmerSpaces(segmentKhmerText(joined));
-        if (allTs.length === 1) {
-          allTs[0].textContent = segmented;
-          allTs[0].setAttributeNS(XML_NS, "xml:space", "preserve");
-        } else {
-          const rawTotal = cleanedChunks.reduce((acc, s) => acc + s.length, 0) || 1;
-          let cursor = 0;
-          let accRaw = 0;
-          for (let i = 0; i < allTs.length; i++) {
-            if (i === allTs.length - 1) {
-              allTs[i].textContent = segmented.slice(cursor);
-            } else {
-              accRaw += cleanedChunks[i].length;
-              let targetEnd = Math.round((accRaw / rawTotal) * segmented.length);
-              if (targetEnd < cursor) targetEnd = cursor;
-              if (targetEnd > segmented.length) targetEnd = segmented.length;
-              while (targetEnd < segmented.length && (segmented[targetEnd] === "\u17D2" || isDependentVowelOrSign(segmented[targetEnd]) || segmented[targetEnd] === "\u200B" || (targetEnd > 0 && segmented[targetEnd - 1] === "\u17D2"))) {
-                targetEnd++;
-              }
-              allTs[i].textContent = segmented.slice(cursor, targetEnd);
-              cursor = targetEnd;
-            }
-            allTs[i].setAttributeNS(XML_NS, "xml:space", "preserve");
+        for (const rk of Array.from(r.childNodes)) {
+          if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) {
+            directTs.push(rk);
           }
         }
+      }
+
+      // EXACT character-mapped segmentation across direct <w:t> runs (ZERO color bleed / bold shift!)
+      if (directTs.length > 0) {
+        const mapped = segmentParagraphRunsExact(directTs.map(t => t.textContent || ""));
+        for (let i = 0; i < directTs.length; i++) {
+          directTs[i].textContent = mapped[i];
+          directTs[i].setAttributeNS(XML_NS, "xml:space", "preserve");
+        }
+      }
+    }
+
+    // Also justify DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML!
+    const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    const aParas = Array.from(doc.getElementsByTagNameNS(A_NS, "p"));
+    for (const ap of aParas) {
+      let apPr = Array.from(ap.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr" && c.namespaceURI === A_NS);
+      if (!apPr) {
+        apPr = doc.createElementNS(A_NS, "a:pPr");
+        if (ap.firstChild) ap.insertBefore(apPr, ap.firstChild);
+        else ap.appendChild(apPr);
+      }
+      apPr.setAttribute("algn", "just");
+      apPr.setAttribute("marR", "0");
+      const aTs = [];
+      for (const ar of Array.from(ap.childNodes)) {
+        if (ar.nodeType !== 1 || ar.localName !== "r" || ar.namespaceURI !== A_NS) continue;
+        let arPr = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS);
+        if (!arPr) {
+          arPr = doc.createElementNS(A_NS, "a:rPr");
+          if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
+          else ar.appendChild(arPr);
+        }
+        arPr.setAttribute("noProof", "1");
+        arPr.removeAttribute("spc");
+        const at = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === A_NS);
+        if (at) aTs.push(at);
+      }
+      if (aTs.length > 0) {
+        const mapped = segmentParagraphRunsExact(aTs.map(t => t.textContent || ""));
+        for (let i = 0; i < aTs.length; i++) aTs[i].textContent = mapped[i];
       }
     }
   }
@@ -786,36 +929,12 @@
       }
     }
 
-    // 3. V40 Clean run & paragraph AI shading/highlights/citations/emojis/markdown
-    //    - Sets Khmer OS Siemreap size 11 across Body, Tables, Shapes & SmartArt
+    // 3. V41 Clean run & paragraph AI shading/highlights/citations/emojis/markdown
+    //    - Sets Khmer OS Muol Light (for Muol/Heading roles) OR Khmer OS Siemreap (for regular text) at size 11 across Body, Tables, Shapes & SmartArt
     //    - NEVER touches <w:color> (100% preserves user text colors on Mac & Windows!)
-    //    - Uses strict CT_RPr schema order for <w:noProof/> + <w:lang w:val="km-KH"/> + settings hideSpellingErrors (ZERO red underlines on Mac!)
+    //    - 4-Layer Mac Red-Underline Elimination (<w:noProof/> on runs + pPr/rPr + styles.xml + settings.xml, stripping proofErr & lang)
     suppressDocProofingInSettings(doc);
-    const runs = Array.from(body.getElementsByTagNameNS(W_NS, "r"));
-    for (const r of runs) {
-      if (isInsideMath(r)) continue;
-      const inShape = isInsideShapeTextbox(r);
-      const inTable = isInsideTable(r);
-      if (isInsideMathOrDrawing(r) && !inShape) continue;
-
-      const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-      removeDirectChild(rPr, W_NS, "highlight");
-      removeDirectChild(rPr, W_NS, "spacing");
-      removeDirectChild(rPr, W_NS, "w");
-      removeDirectChild(rPr, W_NS, "kern");
-      if (!inShape && !inTable) {
-        removeDirectChild(rPr, W_NS, "shd");
-      }
-      applyKhmerSiemreap11Run(doc, rPr);
-      applyNoProofRun(doc, rPr);
-
-      const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
-      for (const t of ts) {
-        const s = stripAiInlineArtifacts(t.textContent || "");
-        t.textContent = s;
-        t.setAttributeNS(XML_NS, "xml:space", "preserve");
-      }
-    }
+    const muolStyleIds = scanStylesAndSuppressProofing(doc);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
@@ -825,28 +944,161 @@
 
       const inTbl = isInsideTable(p);
       const hasVis = paragraphHasVisualObject(p);
+      const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+
+      let paraIsMuol = false;
+      const pStyle = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "pStyle" && c.namespaceURI === W_NS);
+      if (pStyle) {
+        const psVal = (pStyle.getAttributeNS(W_NS, "val") || pStyle.getAttribute("w:val") || "").toLowerCase();
+        if (muolStyleIds.has(psVal)) paraIsMuol = true;
+      }
+      const pPrRpr = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+      if (hasMuolFontInRPr(pPrRpr)) paraIsMuol = true;
+
       if (!inTbl && !inShape && !hasVis) {
-        const pPr = Array.from(p.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr" && c.namespaceURI === W_NS);
-        if (pPr) {
-          removeDirectChild(pPr, W_NS, "shd");
-          removeDirectChild(pPr, W_NS, "pBdr");
+        removeDirectChild(pPr, W_NS, "shd");
+        removeDirectChild(pPr, W_NS, "pBdr");
+      }
+
+      const pRprOrd = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
+      applySmartKhmerFont11Run(doc, pRprOrd, paraIsMuol);
+      applyNoProofRun(doc, pRprOrd);
+
+      const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
+      let firstT = null;
+      for (const r of directRuns) {
+        const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+        let runIsMuol = paraIsMuol || hasMuolFontInRPr(rPr);
+        const rStyle = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rStyle" && c.namespaceURI === W_NS);
+        if (rStyle) {
+          const rsVal = (rStyle.getAttributeNS(W_NS, "val") || rStyle.getAttribute("w:val") || "").toLowerCase();
+          if (muolStyleIds.has(rsVal)) runIsMuol = true;
+        }
+        removeDirectChild(rPr, W_NS, "highlight");
+        removeDirectChild(rPr, W_NS, "spacing");
+        removeDirectChild(rPr, W_NS, "w");
+        removeDirectChild(rPr, W_NS, "kern");
+        if (!inShape && !inTbl) {
+          removeDirectChild(rPr, W_NS, "shd");
+        }
+        applySmartKhmerFont11Run(doc, rPr, runIsMuol);
+        applyNoProofRun(doc, rPr);
+
+        for (const rk of Array.from(r.childNodes)) {
+          if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) {
+            if (!firstT) firstT = rk;
+            const s = stripAiInlineArtifacts(rk.textContent || "");
+            rk.textContent = s;
+            rk.setAttributeNS(XML_NS, "xml:space", "preserve");
+          }
         }
       }
+
+      // Cross-run AI citation & markdown (**bold**, 【...】, [Label](url), ~~, `) stripping so split Word runs are cleaned 100% without shifting colors!
+      const directTsClean = [];
+      for (const r of directRuns) {
+        for (const rk of Array.from(r.childNodes)) {
+          if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) directTsClean.push(rk);
+        }
+      }
+      if (directTsClean.length > 1) {
+        const charsByRun = directTsClean.map(t => Array.from(t.textContent || ""));
+        const keepByRun = charsByRun.map(arr => arr.map(() => true));
+        const rMap = [];
+        const lMap = [];
+        let joinedPara = "";
+        for (let rIdx = 0; rIdx < charsByRun.length; rIdx++) {
+          for (let ci = 0; ci < charsByRun[rIdx].length; ci++) {
+            joinedPara += charsByRun[rIdx][ci];
+            rMap.push(rIdx);
+            lMap.push(ci);
+          }
+        }
+        if (joinedPara) {
+          RX_AI_CITATIONS.lastIndex = 0;
+          let cm;
+          while ((cm = RX_AI_CITATIONS.exec(joinedPara)) !== null) {
+            for (let k = cm.index; k < cm.index + cm[0].length && k < rMap.length; k++) keepByRun[rMap[k]][lMap[k]] = false;
+          }
+          if (joinedPara.toLowerCase().indexOf("](http") !== -1) {
+            RX_MD_LINK.lastIndex = 0;
+            let lm;
+            while ((lm = RX_MD_LINK.exec(joinedPara)) !== null) {
+              keepByRun[rMap[lm.index]][lMap[lm.index]] = false;
+              const closeB = lm.index + 1 + lm[1].length;
+              for (let k = closeB; k < lm.index + lm[0].length && k < rMap.length; k++) keepByRun[rMap[k]][lMap[k]] = false;
+            }
+          }
+          if (joinedPara.indexOf("**") !== -1) {
+            const rxB = /\*\*([^\*\r\n]{1,200})\*\*/g;
+            let bm;
+            while ((bm = rxB.exec(joinedPara)) !== null) {
+              keepByRun[rMap[bm.index]][lMap[bm.index]] = false;
+              keepByRun[rMap[bm.index + 1]][lMap[bm.index + 1]] = false;
+              keepByRun[rMap[bm.index + bm[0].length - 2]][lMap[bm.index + bm[0].length - 2]] = false;
+              keepByRun[rMap[bm.index + bm[0].length - 1]][lMap[bm.index + bm[0].length - 1]] = false;
+              for (let k = bm.index + 2; k < bm.index + bm[0].length - 2; k++) {
+                const pr = directTsClean[rMap[k]].parentNode;
+                if (pr && pr.localName === "r") {
+                  const rPrB = ensureChild(doc, pr, W_NS, "rPr", true);
+                  ensureOrderedWChild(doc, rPrB, "b", RPR_SCHEMA_ORDER);
+                }
+              }
+            }
+          }
+          for (let rIdx = 0; rIdx < directTsClean.length; rIdx++) {
+            let rebuilt = "";
+            for (let ci = 0; ci < charsByRun[rIdx].length; ci++) {
+              if (keepByRun[rIdx][ci]) rebuilt += charsByRun[rIdx][ci];
+            }
+            directTsClean[rIdx].textContent = stripAiInlineArtifacts(rebuilt);
+            directTsClean[rIdx].setAttributeNS(XML_NS, "xml:space", "preserve");
+          }
+        }
+      }
+
       // Strip leading Markdown heading hashes (###### .. #), > blockquotes & markdown bullet * / +
-      const ts = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMath(t));
-      if (ts.length > 0) {
-        let firstTxt = ts[0].textContent || "";
+      if (firstT) {
+        let firstTxt = firstT.textContent || "";
         const hadMdHead = /^#{1,6}\s+/.test(firstTxt);
         firstTxt = firstTxt.replace(/^#{1,6}\s+/, "").replace(/^>\s+/, "");
         if (firstTxt.startsWith("* ") || firstTxt.startsWith("+ ")) firstTxt = "- " + firstTxt.slice(2);
-        ts[0].textContent = firstTxt;
+        firstT.textContent = firstTxt;
         if (hadMdHead && !inShape) {
-          for (const r of Array.from(p.getElementsByTagNameNS(W_NS, "r"))) {
+          for (const r of directRuns) {
             const rPr = ensureChild(doc, r, W_NS, "rPr", true);
             ensureOrderedWChild(doc, rPr, "b", RPR_SCHEMA_ORDER);
           }
         }
       }
+    }
+
+    // Also clean DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML (color-safe + smart Muol/Siemreap 11pt!)
+    const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    for (const ar of Array.from(doc.getElementsByTagNameNS(A_NS, "r"))) {
+      let arPr = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS);
+      if (!arPr) {
+        arPr = doc.createElementNS(A_NS, "a:rPr");
+        if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
+        else ar.appendChild(arPr);
+      }
+      let isMuol = false;
+      for (const fk of Array.from(arPr.childNodes)) {
+        if (fk.nodeType === 1 && (fk.localName === "latin" || fk.localName === "cs" || fk.localName === "ea") && isMuolFontName(fk.getAttribute("typeface"))) {
+          isMuol = true;
+        }
+      }
+      const fn = isMuol ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+      arPr.setAttribute("sz", "1100");
+      arPr.setAttribute("noProof", "1");
+      arPr.removeAttribute("spc");
+      for (const ftag of ["latin", "ea", "cs"]) {
+        let fel = Array.from(arPr.childNodes).find(c => c.nodeType === 1 && c.localName === ftag && c.namespaceURI === A_NS);
+        if (!fel) { fel = doc.createElementNS(A_NS, "a:" + ftag); arPr.appendChild(fel); }
+        fel.setAttribute("typeface", fn);
+      }
+      const at = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === A_NS);
+      if (at) at.textContent = stripAiInlineArtifacts(at.textContent || "");
     }
 
     // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math anchors!)
@@ -4331,6 +4583,7 @@
     toKhmerDigits,
     toLowerRoman,
     formatThesisPageLabel,
+    applyAntiStretchKhmerSpaces,
     adjustCharSpacingInOoxml,
     justifyKhmerOoxml,
     cleanAIOoxml,

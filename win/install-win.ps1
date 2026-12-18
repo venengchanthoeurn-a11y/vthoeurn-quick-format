@@ -1,4 +1,4 @@
-# E.C.THOEURN-Q-FORMAT v40 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
+# E.C.THOEURN-Q-FORMAT v41 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
 # PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=40 | iex
 # Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=40 | bash
 # Supports Office 2010/2013/2016/2019/2021/2024/365 (32-bit & 64-bit), No Admin required, 100% Offline Ready!
@@ -47,7 +47,7 @@ $installDir = Select-SafeInstallDir
 $ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  E.C.THOEURN-Q-FORMAT v40 - Smart Auto-Heal Installer" -ForegroundColor Cyan
+Write-Host "  E.C.THOEURN-Q-FORMAT v41 - Smart Auto-Heal Installer" -ForegroundColor Cyan
 Write-Host "  Word & PowerPoint | Auto-Fix Every Issue | Offline 100%" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -72,7 +72,7 @@ foreach ($procName in @("WINWORD", "POWERPNT")) {
             try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $ghostsKilled++ } catch {}
         } else {
             $visibleOfficeOpen = $true
-            Write-Host ("  -> Notice: " + $procName + " window is open (new v40 activates right after you close & reopen it).") -ForegroundColor DarkYellow
+            Write-Host ("  -> Notice: " + $procName + " window is open (new v41 activates right after you close & reopen it).") -ForegroundColor DarkYellow
         }
     }
 }

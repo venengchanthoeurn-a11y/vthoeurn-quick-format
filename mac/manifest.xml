@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>40.0.0.0</Version>
+  <Version>41.0.0.0</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
-  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v40: Exact Standard Smart Justify (Single / 0pt / Anti-Stretch Khmer Spacing in Body, Tables, Shapes &amp; SmartArt) + Clean AI (Khmer OS Siemreap 11, Preserves 100% Colors, Zero Red Lines on Mac) + Auto Self-Heal Installer." />
+  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v41: Ultra-Fast 500-Page Smart Justify (Single / 0pt / Anti-Gap in Body, Tables, Shapes &amp; SmartArt) + Clean AI (Khmer OS Muol Light &amp; Siemreap 11pt, 100% Color-Safe, Zero Red Lines on Mac) + Redesigned UI." />
   <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />

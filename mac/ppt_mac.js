@@ -208,7 +208,10 @@
         .replace(/[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])/g, "$1")
         .replace(/([(\[\u00AB])[ ]+/g, "$1")
         .trim();
-      return VthoeurnOoxml.segmentKhmerText(cleaned);
+      const seg = VthoeurnOoxml.segmentKhmerText(cleaned);
+      return typeof VthoeurnOoxml.applyAntiStretchKhmerSpaces === "function"
+        ? VthoeurnOoxml.applyAntiStretchKhmerSpaces(seg)
+        : seg;
     }).join("\r");
   }
 
@@ -301,9 +304,22 @@
           if (fixed !== orig) tr.text = fixed;
         } else {
           const orig = tr.text || "";
+          const savedColor = tr.font ? tr.font.color : null;
+          const savedBold = tr.font ? tr.font.bold : null;
+          const savedItalic = tr.font ? tr.font.italic : null;
+          const savedSize = tr.font ? tr.font.size : null;
+          const savedFont = tr.font ? tr.font.name : null;
           const next = cleanAndJustifyString(orig, false);
-          if (next !== orig) tr.text = next;
-          // V40 Standard: Justified + Single line spacing (1.0) without changing colors
+          if (next !== orig) {
+            tr.text = next;
+            // Restore exact original color/bold/italic/size/font immediately so Mac PowerPoint NEVER changes text color!
+            try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
+            try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
+            try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
+            try { if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
+            try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+          }
+          // V41 Standard: Justified + Single line spacing (1.0) without changing colors
           tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
           try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
         }
@@ -346,16 +362,27 @@
         const tr = sh.textFrame.textRange;
         const orig = tr.text || "";
         const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
-        const next = cleanSingleStringInPlace(orig);
-        // Clean AI noise + apply Khmer OS Siemreap + Justified + Single (preserving 100% of text colors & Shape fills!)
+        // Snapshot exact original color, bold, italic, size & font role BEFORE modifying tr.text (Mac PowerPoint resets color on tr.text=!)
+        const savedColor = tr.font ? tr.font.color : null;
+        const savedBold = tr.font ? tr.font.bold : null;
+        const savedItalic = tr.font ? tr.font.italic : null;
+        const savedSize = tr.font ? tr.font.size : null;
+        const savedFont = (tr.font && tr.font.name) ? String(tr.font.name) : "";
+        const isMuolRole = /muol|moul|khmer m1|khmer m2/i.test(savedFont);
+        const targetFont = isMuolRole ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+
+        const next = cleanAndJustifyString(orig, true);
         if (next !== normOrig) {
           tr.text = next;
           cleanedCount++;
         }
-        try { tr.font.name = "Khmer OS Siemreap"; } catch (e) {}
+        try { tr.font.name = targetFont; } catch (e) {}
+        try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
+        try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
+        try { if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
+        try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
         try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
         try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
-        try { if (typeof tr.font.noProof !== "undefined") tr.font.noProof = true; } catch (e) {}
       }
       await context.sync();
     });
