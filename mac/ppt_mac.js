@@ -303,9 +303,9 @@
           const orig = tr.text || "";
           const next = cleanAndJustifyString(orig, false);
           if (next !== orig) tr.text = next;
-          // Administrative standard justify (1.15x line spacing + clean justify without distorting characters)
+          // V40 Standard: Justified + Single line spacing (1.0) without changing colors
           tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
-          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.15; } catch (e) {}
+          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
         }
       }
       try {
@@ -347,14 +347,15 @@
         const orig = tr.text || "";
         const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
         const next = cleanSingleStringInPlace(orig);
-        // Only overwrite text if AI noise/invisible chars/markdown/broken Khmer vowels changed, keeping alignments & designs 100% intact
+        // Clean AI noise + apply Khmer OS Siemreap + Justified + Single (preserving 100% of text colors & Shape fills!)
         if (next !== normOrig) {
           tr.text = next;
           cleanedCount++;
         }
-        try {
-          if (typeof tr.font.noProof !== "undefined") tr.font.noProof = true;
-        } catch (e) { /* host API dependent */ }
+        try { tr.font.name = "Khmer OS Siemreap"; } catch (e) {}
+        try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+        try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+        try { if (typeof tr.font.noProof !== "undefined") tr.font.noProof = true; } catch (e) {}
       }
       await context.sync();
     });

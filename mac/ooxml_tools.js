@@ -497,75 +497,190 @@
     }
   }
 
+  // Exact ECMA-376 OOXML child sequence for CT_RPr & CT_PPr so Word for Mac NEVER drops <w:noProof/>, <w:lang/>, <w:rFonts/>, <w:sz/> or <w:contextualSpacing/>!
+  const RPR_SCHEMA_ORDER = [
+    "rStyle", "rFonts", "b", "bCs", "i", "iCs", "caps", "smallCaps", "strike", "dstrike",
+    "outline", "shadow", "emboss", "imprint", "noProof", "snapToGrid", "vanish", "webHidden",
+    "color", "spacing", "w", "kern", "position", "sz", "szCs", "highlight", "u", "effect",
+    "bdr", "shd", "fitText", "vertAlign", "rtl", "cs", "em", "lang", "eastAsianLayout", "specVanish", "oMath"
+  ];
+  const PPR_SCHEMA_ORDER = [
+    "pStyle", "keepNext", "keepLines", "pageBreakBefore", "framePr", "widowControl", "numPr",
+    "suppressLineNumbers", "pBdr", "shd", "tabs", "suppressAutoHyphens", "kinsoku", "wordWrap",
+    "overflowPunct", "topLinePunct", "autoSpaceDE", "autoSpaceDN", "bidi", "adjustRightInd",
+    "snapToGrid", "spacing", "ind", "contextualSpacing", "mirrorIndents", "suppressOverlap",
+    "jc", "textDirection", "textAlignment", "textboxTightWrap", "outlineLvl", "divId", "cnfStyle", "rPr", "sectPr"
+  ];
+
+  function ensureOrderedWChild(doc, parent, localName, orderList) {
+    let existing = null;
+    for (let i = 0; i < parent.childNodes.length; i++) {
+      const c = parent.childNodes[i];
+      if (c.nodeType === 1 && c.localName === localName && c.namespaceURI === W_NS) {
+        existing = c;
+        break;
+      }
+    }
+    const targetIdx = orderList.indexOf(localName);
+    const el = existing || doc.createElementNS(W_NS, "w:" + localName);
+    if (existing) parent.removeChild(existing);
+    if (targetIdx >= 0) {
+      let refNode = null;
+      for (let i = 0; i < parent.childNodes.length; i++) {
+        const c = parent.childNodes[i];
+        if (c.nodeType === 1 && c.namespaceURI === W_NS) {
+          const idx = orderList.indexOf(c.localName);
+          if (idx > targetIdx) { refNode = c; break; }
+        }
+      }
+      if (refNode) parent.insertBefore(el, refNode);
+      else parent.appendChild(el);
+    } else {
+      parent.appendChild(el);
+    }
+    return el;
+  }
+
+  function applyNoProofRun(doc, rPr) {
+    ensureOrderedWChild(doc, rPr, "noProof", RPR_SCHEMA_ORDER);
+    const lang = ensureOrderedWChild(doc, rPr, "lang", RPR_SCHEMA_ORDER);
+    lang.setAttributeNS(W_NS, "w:val", "km-KH");
+    lang.setAttributeNS(W_NS, "w:eastAsia", "km-KH");
+    lang.setAttributeNS(W_NS, "w:bidi", "km-KH");
+  }
+
+  function applyKhmerSiemreap11Run(doc, rPr) {
+    // Sets Khmer OS Siemreap 11pt (sz=22 half-points) in strict schema order WITHOUT touching <w:color>!
+    const rf = ensureOrderedWChild(doc, rPr, "rFonts", RPR_SCHEMA_ORDER);
+    rf.setAttributeNS(W_NS, "w:ascii", "Khmer OS Siemreap");
+    rf.setAttributeNS(W_NS, "w:hAnsi", "Khmer OS Siemreap");
+    rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
+    rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+    rf.removeAttribute("w:asciiTheme");
+    rf.removeAttribute("w:hAnsiTheme");
+    rf.removeAttribute("w:cstheme");
+    rf.removeAttribute("w:eastAsiaTheme");
+    const sz = ensureOrderedWChild(doc, rPr, "sz", RPR_SCHEMA_ORDER);
+    sz.setAttributeNS(W_NS, "w:val", "22");
+    const szCs = ensureOrderedWChild(doc, rPr, "szCs", RPR_SCHEMA_ORDER);
+    szCs.setAttributeNS(W_NS, "w:val", "22");
+  }
+
+  function suppressDocProofingInSettings(doc) {
+    try {
+      const settingsList = Array.from(doc.getElementsByTagNameNS(W_NS, "settings"));
+      for (const st of settingsList) {
+        const ps = ensureChild(doc, st, W_NS, "proofState", false);
+        ps.setAttributeNS(W_NS, "w:spelling", "clean");
+        ps.setAttributeNS(W_NS, "w:grammar", "clean");
+        ensureChild(doc, st, W_NS, "hideSpellingErrors", false);
+        ensureChild(doc, st, W_NS, "hideGrammaticalErrors", false);
+      }
+    } catch (e) { /* ignore */ }
+  }
+
+  function applyAntiStretchKhmerSpaces(segmented) {
+    if (!segmented || !containsKhmer(segmented)) return segmented;
+    let out = "";
+    for (let i = 0; i < segmented.length; i++) {
+      const c = segmented[i];
+      if (c === " ") {
+        let l = i - 1;
+        while (l >= 0 && segmented[l] === "\u200B") l--;
+        let r = i + 1;
+        while (r < segmented.length && segmented[r] === "\u200B") r++;
+        const prev = l >= 0 ? segmented[l] : "";
+        const next = r < segmented.length ? segmented[r] : "";
+        const prevLatin = /^[A-Za-z]$/.test(prev);
+        const nextLatin = /^[A-Za-z]$/.test(next);
+        const khNeighbor = containsKhmer(prev) || containsKhmer(next);
+        const listNumPrefix = (prev === "." || prev === ")" || prev === ":" || prev === "-") && l >= 1 && /[\u17E0-\u17E90-9]/.test(segmented[l - 1]);
+        if (prev && next && !(prevLatin && nextLatin) && (khNeighbor || listNumPrefix)) {
+          out += "\u2005\u200B";
+          continue;
+        }
+      }
+      out += c;
+    }
+    return out;
+  }
+
   function justifyBody(doc, body) {
     splitLineBreaksInBody(doc, body);
     stripProofErrNodes(doc.documentElement || body);
+    suppressDocProofingInSettings(doc);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     const preserveSpecialAlign = paragraphs.length > 1;
     for (const p of paragraphs) {
-      if (isInsideMathOrDrawing(p)) continue;
+      if (isInsideMath(p)) continue;
+      const inShape = isInsideShapeTextbox(p);
+      if (isInsideMathOrDrawing(p) && !inShape) continue;
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
-      if (!(preserveSpecialAlign && (curJcVal === "center" || curJcVal === "right"))) {
-        const jc = ensureChild(doc, pPr, W_NS, "jc", false);
+      if (!(preserveSpecialAlign && !inShape && (curJcVal === "center" || curJcVal === "right"))) {
+        const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
         jc.setAttributeNS(W_NS, "w:val", "both");
       }
 
-      // Cambodian Administrative Standard Line Spacing: 1.15x (276 twips), Before 0pt, After 5pt (100 twips), zero grid inflation
-      const spc = ensureChild(doc, pPr, W_NS, "spacing", false);
+      // V40 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
+      const spc = ensureOrderedWChild(doc, pPr, "spacing", PPR_SCHEMA_ORDER);
       spc.setAttributeNS(W_NS, "w:before", "0");
-      spc.setAttributeNS(W_NS, "w:after", "100");
-      spc.setAttributeNS(W_NS, "w:line", "276");
+      spc.setAttributeNS(W_NS, "w:after", "0");
+      spc.setAttributeNS(W_NS, "w:line", "240");
       spc.setAttributeNS(W_NS, "w:lineRule", "auto");
       spc.removeAttribute("w:beforeAutospacing");
       spc.removeAttribute("w:afterAutospacing");
 
-      const wordWrap = ensureChild(doc, pPr, W_NS, "wordWrap", false);
+      const ind = ensureOrderedWChild(doc, pPr, "ind", PPR_SCHEMA_ORDER);
+      ind.setAttributeNS(W_NS, "w:right", "0");
+      ensureOrderedWChild(doc, pPr, "contextualSpacing", PPR_SCHEMA_ORDER);
+
+      const wordWrap = ensureOrderedWChild(doc, pPr, "wordWrap", PPR_SCHEMA_ORDER);
       wordWrap.setAttributeNS(W_NS, "w:val", "1");
-      const kinsoku = ensureChild(doc, pPr, W_NS, "kinsoku", false);
+      const kinsoku = ensureOrderedWChild(doc, pPr, "kinsoku", PPR_SCHEMA_ORDER);
       kinsoku.setAttributeNS(W_NS, "w:val", "1");
-      const widow = ensureChild(doc, pPr, W_NS, "widowControl", false);
+      const widow = ensureOrderedWChild(doc, pPr, "widowControl", PPR_SCHEMA_ORDER);
       widow.setAttributeNS(W_NS, "w:val", "1");
-      const autoDE = ensureChild(doc, pPr, W_NS, "autoSpaceDE", false);
+      const autoDE = ensureOrderedWChild(doc, pPr, "autoSpaceDE", PPR_SCHEMA_ORDER);
       autoDE.setAttributeNS(W_NS, "w:val", "0");
-      const autoDN = ensureChild(doc, pPr, W_NS, "autoSpaceDN", false);
+      const autoDN = ensureOrderedWChild(doc, pPr, "autoSpaceDN", PPR_SCHEMA_ORDER);
       autoDN.setAttributeNS(W_NS, "w:val", "0");
-      const snap = ensureChild(doc, pPr, W_NS, "snapToGrid", false);
+      const snap = ensureOrderedWChild(doc, pPr, "snapToGrid", PPR_SCHEMA_ORDER);
       snap.setAttributeNS(W_NS, "w:val", "0");
-      const adjRight = ensureChild(doc, pPr, W_NS, "adjustRightInd", false);
+      const adjRight = ensureOrderedWChild(doc, pPr, "adjustRightInd", PPR_SCHEMA_ORDER);
       adjRight.setAttributeNS(W_NS, "w:val", "0");
 
-      // Strip uneven character tightening/scaling distortion and ensure noProof on all runs
+      // Strip uneven character tightening/scaling distortion and apply strict schema-ordered noProof + km-KH lang on all runs (NEVER touches <w:color>!)
       const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
       for (const r of runs) {
-        if (isInsideMathOrDrawing(r)) continue;
+        if (isInsideMath(r)) continue;
+        if (isInsideMathOrDrawing(r) && !isInsideShapeTextbox(r)) continue;
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-        ensureChild(doc, rPr, W_NS, "noProof", false);
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
         removeDirectChild(rPr, W_NS, "kern");
+        applyNoProofRun(doc, rPr);
       }
 
-      // Segment across ALL <w:t> runs of the paragraph as a single unified string so words split across runs never break wrongly
-      const allTs = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMathOrDrawing(t));
+      // Segment across ALL <w:t> runs of the paragraph (Body, Tables, Shapes & SmartArt!) + apply anti-stretch \u2005\u200B spaces
+      const allTs = Array.from(p.getElementsByTagNameNS(W_NS, "t")).filter(t => !isInsideMath(t) && (!isInsideMathOrDrawing(t) || isInsideShapeTextbox(t)));
       if (allTs.length > 0) {
-        const cleanedChunks = allTs.map(t => repairKhmerPdfText(t.textContent || ""));
+        const cleanedChunks = allTs.map(t => repairKhmerPdfText(t.textContent || "").replace(/\u2005/g, " "));
         let joined = cleanedChunks.join("");
         joined = joined.replace(/[ ]{2,}/g, " ");
         joined = joined.replace(/[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])/g, "$1");
         joined = joined.replace(/([(\[\u00AB])[ ]+/g, "$1");
         joined = joined.replace(/^ +| +$/g, "");
 
+        const segmented = applyAntiStretchKhmerSpaces(segmentKhmerText(joined));
         if (allTs.length === 1) {
-          allTs[0].textContent = segmentKhmerText(joined);
+          allTs[0].textContent = segmented;
           allTs[0].setAttributeNS(XML_NS, "xml:space", "preserve");
         } else {
-          // Map boundaries across runs using unique run-marker tokens or cumulative length ratio
           const rawTotal = cleanedChunks.reduce((acc, s) => acc + s.length, 0) || 1;
-          const segmented = segmentKhmerText(joined);
           let cursor = 0;
           let accRaw = 0;
           for (let i = 0; i < allTs.length; i++) {
@@ -576,7 +691,6 @@
               let targetEnd = Math.round((accRaw / rawTotal) * segmented.length);
               if (targetEnd < cursor) targetEnd = cursor;
               if (targetEnd > segmented.length) targetEnd = segmented.length;
-              // Advance targetEnd out of any combining Khmer cluster so runs never split inside a cluster
               while (targetEnd < segmented.length && (segmented[targetEnd] === "\u17D2" || isDependentVowelOrSign(segmented[targetEnd]) || segmented[targetEnd] === "\u200B" || (targetEnd > 0 && segmented[targetEnd - 1] === "\u17D2"))) {
                 targetEnd++;
               }
@@ -672,8 +786,11 @@
       }
     }
 
-    // 3. V39 Clean run & paragraph AI shading/highlights/gray-text/web-fonts/citations/emojis/markdown
-    //    PRESERVES 100% of Shapes, Images, SmartArt, Charts, Tables & deliberate human accent colors!
+    // 3. V40 Clean run & paragraph AI shading/highlights/citations/emojis/markdown
+    //    - Sets Khmer OS Siemreap size 11 across Body, Tables, Shapes & SmartArt
+    //    - NEVER touches <w:color> (100% preserves user text colors on Mac & Windows!)
+    //    - Uses strict CT_RPr schema order for <w:noProof/> + <w:lang w:val="km-KH"/> + settings hideSpellingErrors (ZERO red underlines on Mac!)
+    suppressDocProofingInSettings(doc);
     const runs = Array.from(body.getElementsByTagNameNS(W_NS, "r"));
     for (const r of runs) {
       if (isInsideMath(r)) continue;
@@ -682,31 +799,15 @@
       if (isInsideMathOrDrawing(r) && !inShape) continue;
 
       const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-      ensureChild(doc, rPr, W_NS, "noProof", false);
       removeDirectChild(rPr, W_NS, "highlight");
       removeDirectChild(rPr, W_NS, "spacing");
+      removeDirectChild(rPr, W_NS, "w");
+      removeDirectChild(rPr, W_NS, "kern");
       if (!inShape && !inTable) {
         removeDirectChild(rPr, W_NS, "shd");
-        // Clear washed-out AI dark-gray web text (#374151, #202123, #343541...) keeping real human accent colors!
-        const col = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "color" && c.namespaceURI === W_NS);
-        if (col) {
-          const cv = col.getAttributeNS(W_NS, "val") || col.getAttribute("w:val") || "";
-          if (isAiDarkGrayHex(cv)) rPr.removeChild(col);
-        }
-        // Replace AI web UI fonts (Sohne, Inter, Roboto, Segoe UI, Google Sans, Consolas...) with clean Khmer/Academic font
-        const rf = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rFonts" && c.namespaceURI === W_NS);
-        if (rf) {
-          const asciiF = (rf.getAttributeNS(W_NS, "ascii") || rf.getAttribute("w:ascii") || "").toLowerCase();
-          const hAnsiF = (rf.getAttributeNS(W_NS, "hAnsi") || rf.getAttribute("w:hAnsi") || "").toLowerCase();
-          if (AI_WEB_FONTS.has(asciiF) || AI_WEB_FONTS.has(hAnsiF)) {
-            const runTxt = r.textContent || "";
-            const targetF = containsKhmer(runTxt) ? "Khmer OS Siemreap" : "Times New Roman";
-            rf.setAttributeNS(W_NS, "w:ascii", targetF);
-            rf.setAttributeNS(W_NS, "w:hAnsi", targetF);
-            rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
-          }
-        }
       }
+      applyKhmerSiemreap11Run(doc, rPr);
+      applyNoProofRun(doc, rPr);
 
       const ts = Array.from(r.getElementsByTagNameNS(W_NS, "t"));
       for (const t of ts) {
@@ -742,7 +843,7 @@
         if (hadMdHead && !inShape) {
           for (const r of Array.from(p.getElementsByTagNameNS(W_NS, "r"))) {
             const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-            ensureChild(doc, rPr, W_NS, "b", false);
+            ensureOrderedWChild(doc, rPr, "b", RPR_SCHEMA_ORDER);
           }
         }
       }
@@ -767,7 +868,8 @@
       }
     }
 
-    // Preserve user/document alignments and designs (do not force justifyBody here)
+    // 5. Apply V40 Point #1 & #2 Standard (Justified, Single, Before 0pt, After 0pt, ContextualSpacing, Anti-Stretch Khmer ZWSP) across Body, Tables, Shapes & SmartArt!
+    justifyBody(doc, body);
     return serializePackage(doc);
   }
 
@@ -4225,6 +4327,7 @@
     repairKhmerPdfText,
     cleanAITextString,
     segmentKhmerText,
+    applyAntiStretchKhmerSpaces,
     toKhmerDigits,
     toLowerRoman,
     formatThesisPageLabel,

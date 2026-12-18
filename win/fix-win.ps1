@@ -62,7 +62,7 @@ foreach ($procName in @("WINWORD", "POWERPNT")) {
 function New-FixWebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinFix/36")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinFix/40")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -93,7 +93,7 @@ try {
     }
 } catch {}
 
-$ver = if ($meta -and $meta.version) { $meta.version } else { 36 }
+$ver = if ($meta -and $meta.version) { $meta.version } else { 40 }
 $wDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $pDllName = if ($meta -and $meta.pptDllName) { [string]$meta.pptDllName } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
 $wUrl = if ($meta -and $meta.wordDllUrl) { [string]$meta.wordDllUrl } else { $remoteBase + "/win/" + $wDllName }

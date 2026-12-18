@@ -1,8 +1,8 @@
-/* E.C.THOEURN-Q-FORMAT v39 — iPad, Android Tablet & Mobile Offline PWA Controller */
+/* E.C.THOEURN-Q-FORMAT v40 — iPad, Android Tablet & Mobile Offline PWA Controller */
 (function () {
   "use strict";
 
-  const APP_VERSION = 39;
+  const APP_VERSION = 40;
   const MIME_DOCX = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
   const MIME_PPTX = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
 
