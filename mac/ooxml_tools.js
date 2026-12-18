@@ -69,7 +69,7 @@
     const prev = text[pos - 1];
     const curr = text[pos];
     if (/\s/.test(prev) || /\s/.test(curr) || prev === "\u200B" || curr === "\u200B") return false;
-    if (prev === "\u17D2" || curr === "\u17D2" || isDependentVowelOrSign(curr)) return false;
+    if (prev === "\u17D2" || curr === "\u17D2" || prev === "\u17D0" || isDependentVowelOrSign(curr)) return false;
     if (isClosingPunct(curr) || isOpeningPunct(prev)) return false;
     if (isAsciiAlphaNum(prev) && isAsciiAlphaNum(curr)) return false;
     if (isKhmerDigit(prev) && isKhmerDigit(curr)) return false;

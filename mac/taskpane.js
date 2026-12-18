@@ -837,6 +837,36 @@
   async function runOoxmlTransform(fullDocument, transformFn, successMsg) {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, fullDocument);
+      // V41 TABLE-SAFE GUARD ON MAC WORD:
+      // If user selected inside a Table cell or Table, NEVER call insertOoxml on a <w:tbl> wrapper (which nests tables inside cells!).
+      // Instead transform each paragraph inside the selection cleanly so Table structure, borders, fills & column widths stay 100% intact!
+      if (!fullDocument) {
+        let inTable = false;
+        try {
+          const pTbl = target.parentTableOrNullObject;
+          pTbl.load("isNullObject");
+          await context.sync();
+          if (!pTbl.isNullObject) inTable = true;
+        } catch (e) { inTable = false; }
+
+        if (inTable) {
+          const pColl = target.paragraphs;
+          pColl.load("items");
+          await context.sync();
+          for (const p of pColl.items) {
+            try {
+              const pr = p.getRange();
+              const ox = pr.getOoxml();
+              await context.sync();
+              pr.insertOoxml(transformFn(ox.value), Word.InsertLocation.replace);
+              await context.sync();
+            } catch (pe) { /* skip empty cell marker */ }
+          }
+          setStatus(successMsg, "ok");
+          return;
+        }
+      }
+
       // V41 100-500 Page Fast Chunking on Mac Word:
       // For huge documents (> 100 paragraphs), process in safe contiguous non-table/whole-table chunks so Office.js IPC NEVER hangs or exceeds size limits!
       let useChunked = false;
