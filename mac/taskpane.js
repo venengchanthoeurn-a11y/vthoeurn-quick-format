@@ -2049,7 +2049,7 @@
           try { activeAutoSlideDialog.close(); } catch (e) { /* ignore */ }
           activeAutoSlideDialog = null;
         }
-        Office.context.ui.displayDialogAsync(dlgUrl, { height: 88, width: 64, displayInIframe: false }, (asyncResult) => {
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 74, width: 52, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
             openInlineFallback();
             return;
@@ -2116,7 +2116,7 @@
           activeThesisDialog = null;
         }
         const dlgUrl = new URL("thesis_dialog.html?v=" + CURRENT_MAC_VERSION, window.location.href).href;
-        Office.context.ui.displayDialogAsync(dlgUrl, { height: 84, width: 48, displayInIframe: false }, (asyncResult) => {
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: 70, width: 38, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
             openInlineFallback();
             return;
@@ -3013,11 +3013,11 @@
           activeFloatingToolDialog = null;
         }
         const hostParam = isPowerPoint() ? "ppt" : "word";
-        let dlgW = 68, dlgH = 86;
-        if (mode === "fontsync") { dlgW = 50; dlgH = 72; }
-        else if (mode === "lang") { dlgW = 46; dlgH = 54; }
-        else if (mode === "sync") { dlgW = 38; dlgH = 48; }
-        else if (mode === "paste") { dlgW = 54; dlgH = 66; }
+        let dlgW = 54, dlgH = 74;
+        if (mode === "fontsync") { dlgW = 34; dlgH = 38; }
+        else if (mode === "lang") { dlgW = 36; dlgH = 44; }
+        else if (mode === "sync") { dlgW = 29; dlgH = 38; }
+        else if (mode === "paste") { dlgW = 38; dlgH = 42; }
         let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42j&t=" + Date.now();
         if (extraParams && typeof extraParams === "object") {
           for (const [k, v] of Object.entries(extraParams)) {
@@ -3852,8 +3852,9 @@
           activeKhSmartDialog = null;
         }
         const modeParam = tabName === "words" ? "khwords" : (tabName === "calc" ? "khcalc" : "khdate");
-        const dlgW = tabName === "calc" ? 64 : 52;
-        const dlgH = tabName === "calc" ? 86 : 78;
+        let dlgW = 40, dlgH = 64;
+        if (tabName === "words") { dlgW = 38; dlgH = 58; }
+        else if (tabName === "calc") { dlgW = 48; dlgH = 72; }
         const dlgUrl = new URL("thesis_dialog.html?mode=" + modeParam + "&v=" + CURRENT_MAC_VERSION + "&t=" + Date.now(), window.location.href).href;
         Office.context.ui.displayDialogAsync(dlgUrl, { height: dlgH, width: dlgW, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
