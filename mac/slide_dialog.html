@@ -607,7 +607,21 @@
         sendToParent({ action: "generate", opts });
       };
 
-      function boot() { restoreSaved(); updateLivePreview(); }
+      function boot() {
+        restoreSaved();
+        updateLivePreview();
+        let lang = "kh";
+        try { lang = localStorage.getItem("vthoeurn_mac_lang") || "kh"; } catch (e) {}
+        if (lang === "en" || lang === "both") {
+          const pick = (kh, en) => (lang === "en" ? en : (kh + " / " + en));
+          const setT = (sel, kh, en) => { const el = document.querySelector(sel); if (el) el.textContent = pick(kh, en); };
+          setT(".dlg-title", "បង្កើត & រចនាស្លាយស្វ័យប្រវត្តិ (Auto Slide)", "Auto Slide Design & Redesign");
+          setT("#btnCancel", "បិទ", "Close");
+          setT("#btnUpdLayout", "↻ Update ទម្រង់", "↻ Update Layout");
+          setT("#btnUpdTpl", "↻ Update គម្រូ", "↻ Update Theme");
+          setT("#btnGenerate", "បង្កើតស្លាយស្វ័យប្រវត្តិ", "Generate Slides");
+        }
+      }
       if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(boot);
       else boot();
     })();

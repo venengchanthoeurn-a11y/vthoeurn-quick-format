@@ -54,25 +54,18 @@
   }
 
   const CMDS = {
-    // Brand & Language / Sync — Apply live immediately + show sleek centered Floating Confirmation/Update Dialog!
-    cmdLangKh: makeDialogCmd((done) => {
-      if (!global.VthoeurnMacActions) return done();
-      global.VthoeurnMacActions.setLang("kh");
-      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "kh" });
+    // Brand & Language / Sync — Direct silent execution (NO Floating popup!), syncs Taskpane live + rewrites Ribbon manifest + native macOS banner!
+    cmdLangKh: makeCmd(async () => {
+      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("kh");
     }),
-    cmdLangEn: makeDialogCmd((done) => {
-      if (!global.VthoeurnMacActions) return done();
-      global.VthoeurnMacActions.setLang("en");
-      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "en" });
+    cmdLangEn: makeCmd(async () => {
+      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("en");
     }),
-    cmdLangBoth: makeDialogCmd((done) => {
-      if (!global.VthoeurnMacActions) return done();
-      global.VthoeurnMacActions.setLang("both");
-      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "both" });
+    cmdLangBoth: makeCmd(async () => {
+      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("both");
     }),
-    cmdSyncNow: makeDialogCmd((done) => {
-      if (!global.VthoeurnMacActions) return done();
-      return global.VthoeurnMacActions.openFloatingToolDialog("sync", done);
+    cmdSyncNow: makeCmd(async () => {
+      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.syncUpdateDirect();
     }),
 
     // Group 2: Essentials (1-Click) — Word & PowerPoint

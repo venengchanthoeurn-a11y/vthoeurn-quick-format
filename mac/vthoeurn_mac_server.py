@@ -84,12 +84,183 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 36,
+    "version": 42,
     "updatedAt": "",
+    "lang": "kh",
     "lastSyncOk": False,
     "lastSyncTime": 0,
     "online": False,
 }
+
+# Exact 1-line Ribbon translations (<=12 chars, 0 wrapping spaces on large buttons!) matching Windows KH / EN / KH+EN
+RIBBON_STRINGS_EN = {
+    "B.Brand": "E.C.THOEURN",
+    "B.Lang": "Lang•v42",
+    "I.LKh": "Khmer (KH)",
+    "I.LEn": "English (EN)",
+    "I.LBo": "Khmer + English",
+    "I.Sync": "Update / Sync (v42)",
+    "B.Thesis": "Thesis",
+    "B.Just": "Justify",
+    "B.Cln": "CleanAI",
+    "B.Paste": "Smart Paste",
+    "B.Toc": "Auto TOC",
+    "B.Math": "Math AI",
+    "B.AutoSl": "Auto Slide Design",
+    "B.SlUpd": "Update Slides",
+    "I.SlLay": "Update Slide Layout",
+    "I.SlTpl": "Update Theme / Color",
+    "I.SlRed": "Redesign Old Slides",
+    "B.JustP": "Smart Justify",
+    "B.ClnP": "Clean AI Format",
+    "B.TocSl": "Agenda Slide",
+    "B.Date": "KhmerDate",
+    "I.DtNow": "Insert Today (Shape 11pt)",
+    "I.DtSel": "Convert Selected Date",
+    "I.DtDlg": "Khmer Calendar (Lunar↔Solar)",
+    "B.Num": "Num→Words",
+    "I.NmSel": "Convert Selected Number",
+    "I.NmDlg": "Open Number → Words",
+    "B.Calc": "CalcChart",
+    "B.Chr": "Char+",
+    "I.CM1": "Tighten -0.1 pt",
+    "I.CP1": "Expand +0.1 pt",
+    "I.CM2": "Tighten -0.2 pt",
+    "I.CP2": "Expand +0.2 pt",
+    "I.CM5": "Tighten -0.5 pt",
+    "I.CP5": "Expand +0.5 pt",
+    "I.CRst": "Reset Spacing (0 pt)",
+    "B.Ln": "Line+",
+    "I.L10": "Line 1.0 (Single)",
+    "I.L115": "Line 1.15",
+    "I.L125": "Line 1.25",
+    "I.L15": "Line 1.5",
+    "I.L20": "Line 2.0 (Double)",
+    "B.Pr": "Para+",
+    "I.ALft": "Align Left",
+    "I.FSpc": "Fix Extra Spaces",
+    "I.FBrk": "Fix Shift+Enter",
+    "I.PBp": "Space Before +6 pt",
+    "I.PBm": "Space Before -6 pt",
+    "I.PAp": "Space After +6 pt",
+    "I.PAm": "Space After -6 pt",
+    "I.PRst": "Reset Paragraph (0 pt)",
+    "B.ClnDoc": "CleanAll",
+    "B.ClnSl": "CleanAll",
+    "B.Pdf": "MergePDF",
+    "B.MthDoc": "MathAll",
+    "B.MthSl": "MathAll",
+    "B.TocUp": "UpdateTOC",
+    "B.Lst": "Lists",
+    "I.H1": "Level 1 (Heading 1)",
+    "I.H2": "Level 2 (Heading 2)",
+    "I.H3": "Level 3 (Heading 3)",
+    "I.H4": "Level 4 (Heading 4)",
+    "I.HRm": "Remove from TOC",
+    "I.FxL": "Fix List Indent",
+    "I.Rs1": "Restart Numbering at 1",
+    "B.Pg": "Pages+",
+    "I.Pg3": "3-Part Page Setup (Thesis)",
+    "I.PgK": "Khmer Numbers (១, ២, ៣)",
+    "I.PgR": "Roman Numbers (i, ii, iii)",
+    "I.PgA": "Arabic Numbers (1, 2, 3)",
+    "I.PgX": "Remove Page Numbers",
+    "I.Sec": "Insert Next Section",
+    "I.Lnd": "Landscape Page",
+    "B.Font": "FontSync",
+    "B.IT": "Img•Table",
+    "I.ImI": "Image In Line",
+    "I.ImT": "Image Top & Bottom",
+    "I.ImS": "Image Square Wrap",
+    "I.ImF": "Fit Image to Page",
+    "I.ImA": "Fix All Images",
+    "I.TbC": "Fix Current Table",
+    "I.TbA": "Fix All Tables",
+    "I.TbH2": "Repeat 2 Header Rows",
+    "I.TbF": "AutoFit Table 100%",
+    "B.Prf": "Speed",
+    "I.Opt": "Optimize Document Speed",
+    "I.Cmp": "Compress Images",
+    "B.TplW": "Coverbook",
+    "B.TplP": "100Slides",
+    "B.Vis": "VisualPro",
+    "I.TplW": "School Coverbooks (77)",
+    "I.TplP": "Khmer Hol Slides (100)",
+    "I.Vis": "Chart (+Excel) & SmartArt",
+    "I.All": "Open Full Taskpane",
+}
+
+RIBBON_STRINGS_BOTH = {
+    "B.Brand": "អ.ច.ធឿន",
+    "B.Lang": "KH/EN•v42",
+    "B.Thesis": "Thesis",
+    "B.Just": "តម្រឹម•Just",
+    "B.Cln": "លុបAI•Cln",
+    "B.Date": "ថ្ងៃខែ•Date",
+    "B.Num": "លេខ→Words",
+    "B.Calc": "គណនា•Calc",
+    "B.Chr": "អក្សរ•Char+",
+    "B.Ln": "បន្ទាត់•Ln+",
+    "B.Pr": "កថាខណ្ឌ+",
+    "B.ClnDoc": "សម្អាត•All",
+    "B.ClnSl": "សម្អាត•All",
+    "B.Pdf": "តភ្ជាប់PDF",
+    "B.MthDoc": "គណិត•Math",
+    "B.MthSl": "គណិត•Math",
+    "B.TocUp": "UpdateTOC",
+    "B.Lst": "លេខ•Lists",
+    "B.Pg": "ទំព័រ•Pg+",
+    "B.Font": "Font•ខ្មែរ",
+    "B.IT": "រូប•Table",
+    "B.Prf": "ល្បឿន•Spd",
+    "B.TplW": "Coverbook",
+    "B.TplP": "100Slide",
+    "B.Vis": "រចនា•Pro",
+}
+
+
+def notify_macos(title, message):
+    """Best-effort non-blocking native macOS notification banner (ZERO modal/floating window!)."""
+    if sys.platform != "darwin":
+        return
+    def _send():
+        try:
+            t_esc = str(title).replace("\\", "\\\\").replace('"', '\\"')
+            m_esc = str(message).replace("\\", "\\\\").replace('"', '\\"')
+            subprocess.run(
+                ["/usr/bin/osascript", "-e", f'display notification "{m_esc}" with title "{t_esc}"'],
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                timeout=3,
+            )
+        except Exception:
+            pass
+    threading.Thread(target=_send, daemon=True).start()
+
+
+def apply_manifest_language(mdata, lang):
+    """Translate <bt:String id="..." DefaultValue="..." /> inside manifest XML for kh / en / both."""
+    if lang not in ("en", "both"):
+        return mdata
+    table = RIBBON_STRINGS_EN if lang == "en" else RIBBON_STRINGS_BOTH
+    try:
+        text = mdata.decode("utf-8")
+        def _rep(m):
+            sid = m.group(1)
+            if sid in table:
+                val = (
+                    table[sid]
+                    .replace("&", "&amp;")
+                    .replace("<", "&lt;")
+                    .replace(">", "&gt;")
+                    .replace('"', "&quot;")
+                )
+                return f'<bt:String id="{sid}" DefaultValue="{val}" />'
+            return m.group(0)
+        translated = re.sub(r'<bt:String id="([^"]+)" DefaultValue="[^"]*"\s*/>', _rep, text)
+        return translated.encode("utf-8")
+    except Exception:
+        return mdata
 
 EXTRA_MIME = {
     ".js": "application/javascript; charset=utf-8",
@@ -131,22 +302,28 @@ def load_sync_state():
                 data = json.load(f)
                 if isinstance(data, dict):
                     st_ver = int(data.get("version", 0) or 0)
-                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 36)
+                    SYNC_STATUS["version"] = disk_ver if disk_ver > 0 else (st_ver or 42)
                     if disk_ver == 0 or st_ver == disk_ver:
                         SYNC_STATUS["updatedAt"] = str(data.get("updatedAt", ""))
+                    st_lang = str(data.get("lang", "") or "")
+                    if st_lang in ("kh", "en", "both"):
+                        SYNC_STATUS["lang"] = st_lang
     except Exception:
         pass
 
 
-def save_sync_state(ver, updated_at):
+def save_sync_state(ver, updated_at, lang=None):
     try:
         os.makedirs(WWW_DIR, exist_ok=True)
+        if lang in ("kh", "en", "both"):
+            SYNC_STATUS["lang"] = lang
         tmp = STATE_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(
                 {
                     "version": ver,
                     "updatedAt": updated_at,
+                    "lang": SYNC_STATUS.get("lang", "kh"),
                     "syncedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 },
                 f,
@@ -241,35 +418,78 @@ def check_internet_fast():
     return False
 
 
+def write_wef_manifests(mdata):
+    """Atomically write manifest bytes into existing Word & PowerPoint wef/ directories."""
+    home = os.path.expanduser("~")
+    targets = [
+        os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.PowerPoint", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
+    ]
+    updated_any = False
+    for tpath in targets:
+        try:
+            if os.path.isfile(tpath):
+                existing = open(tpath, "rb").read()
+                if existing != mdata:
+                    tmp = tpath + ".tmp"
+                    with open(tmp, "wb") as f:
+                        f.write(mdata)
+                    os.replace(tmp, tpath)
+                    updated_any = True
+        except Exception:
+            pass
+    return updated_any
+
+
 def sync_office_manifests_best_effort(ts):
-    """Best-effort update of Word/PowerPoint wef/ manifests so Ribbon button labels stay in sync."""
+    """Best-effort update of Word/PowerPoint wef/ manifests while preserving user's Ribbon language."""
     try:
         mdata = fetch_bytes(f"{REMOTE_MAC_BASE}/manifest-offline.xml?t={ts}", timeout=12)
         if b"<OfficeApp" not in mdata or b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" not in mdata:
             return False
-        home = os.path.expanduser("~")
-        targets = [
-            os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
-            os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
-            os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "vthoeurn-quick-format.xml"),
-            os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Documents", "wef", "VthoeurnQuickFormat.xml"),
-        ]
-        updated_any = False
-        for tpath in targets:
-            try:
-                if os.path.isfile(tpath):
-                    existing = open(tpath, "rb").read()
-                    if existing != mdata:
-                        tmp = tpath + ".tmp"
-                        with open(tmp, "wb") as f:
-                            f.write(mdata)
-                        os.replace(tmp, tpath)
-                        updated_any = True
-            except Exception:
-                pass
-        return updated_any
+        # Keep clean Khmer master copy in BASE_DIR so /api/set-lang works 100% offline!
+        try:
+            master_mf = os.path.join(BASE_DIR, "manifest-offline.xml")
+            tmp_m = master_mf + ".tmp"
+            with open(tmp_m, "wb") as f:
+                f.write(mdata)
+            os.replace(tmp_m, master_mf)
+        except Exception:
+            pass
+        localized = apply_manifest_language(mdata, SYNC_STATUS.get("lang", "kh"))
+        return write_wef_manifests(localized)
     except Exception:
         return False
+
+
+def apply_ribbon_language_offline(lang):
+    """Switch Word & PowerPoint wef/ Ribbon manifest to kh / en / both 100% offline!"""
+    if lang not in ("kh", "en", "both"):
+        lang = "kh"
+    save_sync_state(SYNC_STATUS.get("version", 42), SYNC_STATUS.get("updatedAt", ""), lang=lang)
+    master_mf = os.path.join(BASE_DIR, "manifest-offline.xml")
+    mdata = None
+    try:
+        if os.path.isfile(master_mf):
+            mdata = open(master_mf, "rb").read()
+    except Exception:
+        mdata = None
+    if not mdata or b"<OfficeApp" not in mdata:
+        try:
+            mdata = fetch_bytes(f"{REMOTE_MAC_BASE}/manifest-offline.xml?t={int(time.time())}", timeout=8)
+            if mdata and b"<OfficeApp" in mdata:
+                with open(master_mf, "wb") as f:
+                    f.write(mdata)
+        except Exception:
+            mdata = None
+    manifest_updated = False
+    if mdata and b"<OfficeApp" in mdata:
+        localized = apply_manifest_language(mdata, lang)
+        manifest_updated = write_wef_manifests(localized)
+    return manifest_updated
 
 
 def perform_sync(force=False):
@@ -505,10 +725,34 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             )
             return
 
+        if req_path == "/api/set-lang":
+            qs = urllib.parse.parse_qs(parsed.query)
+            lang = qs.get("lang", ["kh"])[0].lower()
+            if lang not in ("kh", "en", "both"):
+                lang = "kh"
+            silent = qs.get("silent", ["0"])[0] in ("1", "true", "yes")
+            mf_upd = apply_ribbon_language_offline(lang)
+            if not silent:
+                lbl = {"kh": "ភាសាខ្មែរ (KH)", "en": "English (EN)", "both": "ខ្មែរ + English"}[lang]
+                note = f"បានប្តូរភាសាទៅជា {lbl} រួចរាល់!" + (" (បើក Word/PPT ឡើងវិញដើម្បីប្តូរលើ Ribbon)" if mf_upd else "")
+                notify_macos("E.C.THOEURN-Q-FORMAT", note)
+            self._send_json(200, {"ok": True, "lang": lang, "manifestUpdated": mf_upd})
+            return
+
         if req_path == "/api/sync":
             qs = urllib.parse.parse_qs(parsed.query)
             force = qs.get("force", ["0"])[0] in ("1", "true", "yes")
+            do_notify = qs.get("notify", ["0"])[0] in ("1", "true", "yes")
             res = perform_sync(force=force)
+            if do_notify:
+                ver = res.get("version", SYNC_STATUS.get("version", 42))
+                if not res.get("online"):
+                    notify_macos("E.C.THOEURN-Q-FORMAT", f"ម៉ូដ Offline — កម្មវិធីនៅតែប្រើបាន ១០០% (v{ver})")
+                elif res.get("updated"):
+                    extra = " • បើក Word/PPT ឡើងវិញដើម្បីឃើញ Ribbon ថ្មី" if res.get("manifestUpdated") else ""
+                    notify_macos("E.C.THOEURN-Q-FORMAT", f"អាប់ដេតជោគជ័យ v{ver} ({res.get('files', 0)} ឯកសារ){extra}")
+                else:
+                    notify_macos("E.C.THOEURN-Q-FORMAT", f"កម្មវិធីរបស់អ្នកជាកំណែថ្មីបំផុតហើយ (v{ver})")
             self._send_json(200, res)
             return
 

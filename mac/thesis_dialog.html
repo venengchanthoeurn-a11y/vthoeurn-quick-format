@@ -1777,6 +1777,25 @@
       } else {
         document.addEventListener("DOMContentLoaded", init);
       }
+
+      // Live bilingual/English UI support reading vthoeurn_mac_lang
+      (function applyDialogLang() {
+        let lang = "kh";
+        try { lang = localStorage.getItem("vthoeurn_mac_lang") || "kh"; } catch (e) {}
+        if (lang !== "en" && lang !== "both") return;
+        const pick = (kh, en) => (lang === "en" ? en : (kh + " / " + en));
+        const setTxt = (sel, kh, en) => {
+          const el = document.querySelector(sel);
+          if (el) el.textContent = pick(kh, en);
+        };
+        setTxt("#btnApply", "Format Thesis ស្វ័យប្រវត្តិ (Apply All)", "Format Thesis (Apply All)");
+        setTxt("#btnCancel", "បិទ", "Close");
+        setTxt(".dlg-title", "Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ", "Format Thesis — Auto Academic Formatter");
+        setTxt("#ksInsertDateBtn", "បញ្ចូលថ្ងៃខែខ្មែរ", "Insert Khmer Date");
+        setTxt("#ksInsertNumBtn", "បញ្ចូលអក្សរខ្មែរ", "Insert Words");
+        setTxt("#ksInsertCalcBtn", "បញ្ចូលលទ្ធផល", "Insert Result");
+        setTxt("#ksInsertChartBtn", "បង្កើត Chart", "Insert Chart");
+      })();
     })();
   </script>
 </body>

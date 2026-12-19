@@ -888,6 +888,9 @@
         const lang = btn.getAttribute("data-lang") || "kh";
         applyLiveLanguageEverywhere(lang);
         broadcastMacBus({ type: "langChanged", lang });
+        if (IS_LOCAL_OFFLINE_HOST) {
+          fetch("/api/set-lang?lang=" + encodeURIComponent(lang) + "&silent=1&t=" + Date.now(), { cache: "no-store" }).catch(() => {});
+        }
         setStatus(t("បានប្តូរភាសារួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
       });
     });
@@ -1622,30 +1625,81 @@
     finishDone();
   }
 
+  async function safeApplyTargetOoxml(context, target, fullDoc, transformOoxmlFn) {
+    if (!fullDoc) {
+      let topTbl = null;
+      try {
+        let cur = target.parentTableOrNullObject;
+        cur.load("isNullObject");
+        await context.sync();
+        if (!cur.isNullObject) {
+          for (let depth = 0; depth < 5; depth++) {
+            const p = cur.parentTableOrNullObject;
+            p.load("isNullObject");
+            await context.sync();
+            if (p.isNullObject) break;
+            cur = p;
+          }
+          topTbl = cur;
+        }
+      } catch (e) { topTbl = null; }
+
+      if (topTbl) {
+        const oxRes = topTbl.getRange().getOoxml();
+        await context.sync();
+        const result = transformOoxmlFn(oxRes.value);
+        if (!result || result.skip) return result;
+        const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
+        await context.sync();
+        anchorP.insertOoxml(result.oxml, Word.InsertLocation.start);
+        topTbl.delete();
+        await context.sync();
+        try {
+          anchorP.load("text");
+          const nxt = anchorP.getNextOrNullObject();
+          nxt.load("isNullObject");
+          await context.sync();
+          if (!(anchorP.text || "").trim() && !nxt.isNullObject) {
+            anchorP.delete();
+            await context.sync();
+          }
+        } catch (e) {}
+        return result;
+      }
+    }
+
+    const oxRes = target.getOoxml();
+    await context.sync();
+    const result = transformOoxmlFn(oxRes.value);
+    if (!result || result.skip) return result;
+    target.insertOoxml(result.oxml, Word.InsertLocation.replace);
+    await context.sync();
+    return result;
+  }
+
   async function runMergePdfLines() {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, false);
-      const oxmlRes = target.getOoxml();
-      await context.sync();
-      const res = VthoeurnOoxml.mergeBrokenPdfLinesInOoxml(oxmlRes.value);
-      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
-      await context.sync();
-      setStatus("បានតភ្ជាប់បន្ទាត់ដាច់ចំនួន " + res.mergedCount + " កន្លែងរួចរាល់", "ok");
+      const res = await safeApplyTargetOoxml(context, target, false, (xml) => {
+        const r = VthoeurnOoxml.mergeBrokenPdfLinesInOoxml(xml);
+        return { oxml: r.oxml, mergedCount: r.mergedCount };
+      });
+      setStatus("បានតភ្ជាប់បន្ទាត់ដាច់ចំនួន " + ((res && res.mergedCount) || 0) + " កន្លែងរួចរាល់", "ok");
     });
   }
 
   async function runMathConvert(fullDocument) {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, fullDocument);
-      const oxmlRes = target.getOoxml();
-      await context.sync();
-      const res = VthoeurnOoxml.convertMathInOoxml(oxmlRes.value);
-      if (res.count === 0) {
+      const res = await safeApplyTargetOoxml(context, target, fullDocument, (xml) => {
+        const r = VthoeurnOoxml.convertMathInOoxml(xml);
+        if (r.count === 0) return { skip: true, count: 0 };
+        return { oxml: r.oxml, count: r.count };
+      });
+      if (!res || res.count === 0) {
         setStatus("រកមិនឃើញកូដរូបមន្ត LaTeX ($...$, \\frac...) ទេ");
         return;
       }
-      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
-      await context.sync();
       setStatus("បានបម្លែងរូបមន្តគណិតចំនួន " + res.count + " ទៅជា Word Equation", "ok");
     });
   }
@@ -1817,12 +1871,11 @@
   async function runFixListIndent() {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, false);
-      const oxRes = target.getOoxml();
-      await context.sync();
-      const res = VthoeurnOoxml.fixListIndentInOoxml(oxRes.value);
-      target.insertOoxml(res.oxml, Word.InsertLocation.replace);
-      await context.sync();
-      setStatus("បានតម្រឹម Indent លេខរៀងចំនួន " + res.count + " បន្ទាត់រួចរាល់", "ok");
+      const res = await safeApplyTargetOoxml(context, target, false, (xml) => {
+        const r = VthoeurnOoxml.fixListIndentInOoxml(xml);
+        return { oxml: r.oxml, count: r.count };
+      });
+      setStatus("បានតម្រឹម Indent លេខរៀងចំនួន " + ((res && res.count) || 0) + " បន្ទាត់រួចរាល់", "ok");
     });
   }
 
@@ -2554,11 +2607,9 @@
       }
       await Word.run(async (context) => {
         const target = await getTargetRange(context, fullDoc);
-        const oxRes = target.getOoxml();
-        await context.sync();
-        const updated = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(oxRes.value, opts);
-        target.insertOoxml(updated, Word.InsertLocation.replace);
-        await context.sync();
+        await safeApplyTargetOoxml(context, target, fullDoc, (xml) => ({
+          oxml: VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(xml, opts)
+        }));
         setStatus("បានផ្គូផ្គង Font ខ្មែរ (" + opts.khSize + "pt) + EN (" + opts.enSize + "pt) រួចរាល់!", "ok");
       });
     } catch (err) {
@@ -3830,6 +3881,43 @@
     openInlineFallback();
   }
 
+  async function switchLanguageDirect(lang) {
+    const cleanLang = (lang === "en" || lang === "both") ? lang : "kh";
+    applyLiveLanguageEverywhere(cleanLang);
+    broadcastMacBus({ type: "langChanged", lang: cleanLang });
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        await fetchWithTimeout("/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now(), 6000);
+      } catch (e) { /* offline-safe */ }
+    }
+  }
+
+  async function syncUpdateDirect() {
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        const r = await fetchWithTimeout("/api/sync?force=1&notify=1&t=" + Date.now(), 25000);
+        if (r && r.ok) {
+          const info = await r.json();
+          const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
+          broadcastMacBus({ type: "syncDone", version: ver, updated: !!(info && info.updated), manifestUpdated: !!(info && info.manifestUpdated) });
+          return info;
+        }
+      } catch (e) { /* offline-safe */ }
+      return { ok: true, online: false, version: CURRENT_MAC_VERSION };
+    }
+    try {
+      const resp = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + Date.now(), 8000);
+      if (resp && resp.ok) {
+        const data = await resp.json();
+        const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
+        await primeFreshAssetsForVersion(rv);
+        broadcastMacBus({ type: "syncDone", version: rv, updated: true });
+        return { ok: true, online: true, version: rv, updated: true };
+      }
+    } catch (e) { /* ignore */ }
+    return { ok: true, online: false, version: CURRENT_MAC_VERSION };
+  }
+
   // Expose unified action API for Mac Ribbon FunctionFile (commands.html / commands.js)
   window.VthoeurnMacActions = {
     handleAction,
@@ -3843,6 +3931,8 @@
     insertKhmerTextAtCursorMac,
     readSelectedTextForKhmerSmart: readCurrentSelectionTextMac,
     checkMacAutoUpdate,
+    switchLanguageDirect,
+    syncUpdateDirect,
     setLang: (lang) => {
       applyLiveLanguageEverywhere(lang);
       broadcastMacBus({ type: "langChanged", lang });
