@@ -58,6 +58,7 @@ SYNC_FILES = [
     "kbach_textures.js",
     "ume_logos.js",
     "khmer_templates.js",
+    "khmer_tools.js",
     "auto_slide_mac.js",
     "ppt_mac.js",
     "assets/icon-16.png",

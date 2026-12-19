@@ -301,7 +301,7 @@
   async function primeFreshAssetsForVersion(ver) {
     const assets = [
       "taskpane.html", "thesis_dialog.html", "slide_dialog.html", "taskpane.css", "taskpane.js",
-      "ooxml_tools.js", "khmer_templates.js", "auto_slide_mac.js", "ume_logos.js", "lang.js",
+      "ooxml_tools.js", "khmer_templates.js", "khmer_tools.js", "auto_slide_mac.js", "ume_logos.js", "lang.js",
       "icons.js", "visual_catalog.js", "visual_templates.js", "ppt_mac.js"
     ];
     const jobs = assets.map(f => {
@@ -2198,6 +2198,18 @@
         openQuickChartsPicker();
         return;
       }
+      if (action === "openKhmerDate") {
+        await openKhmerSmartModal("date");
+        return;
+      }
+      if (action === "openNumWords") {
+        await openKhmerSmartModal("words");
+        return;
+      }
+      if (action === "openSmartCalc") {
+        await openKhmerSmartModal("calc");
+        return;
+      }
       if (action === "charCustom") {
         const box = document.getElementById("customPtBox");
         if (box) box.classList.toggle("hidden");
@@ -2367,6 +2379,463 @@
     } catch (err) {
       setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
     }
+  }
+
+  // ==================== V41 KHMER SMART SUITE (DATE, NUMBER->WORDS, EXCEL CALC & CHART) ====================
+  let khSmartBound = false;
+  let khDateFmt = "single";
+  let khNumUnit = "auto";
+  let khNumStyle = "words";
+  let khCalcOp = "sum";
+  let khChartType = "column";
+  let khCalcLastInsert = "";
+  let khCalcLastPoints = [];
+  let khCalcLastSummary = null;
+
+  async function readCurrentSelectionTextMac() {
+    try {
+      if (isPowerPoint()) {
+        return await new Promise((resolve) => {
+          Office.context.document.getSelectedDataAsync(Office.CoercionType.Text, (res) => {
+            resolve(res.status === Office.AsyncResultStatus.Succeeded ? String(res.value || "").trim() : "");
+          });
+        });
+      }
+      if (typeof Word !== "undefined" && Word.run) {
+        return await Word.run(async (context) => {
+          const sel = context.document.getSelection();
+          sel.load("text");
+          await context.sync();
+          return String(sel.text || "").trim();
+        });
+      }
+    } catch (e) { /* ignore */ }
+    return "";
+  }
+
+  async function insertKhmerTextAtCursorMac(text) {
+    if (!text) return;
+    if (isPowerPoint()) {
+      await new Promise((resolve, reject) => {
+        Office.context.document.setSelectedDataAsync(text, { coercionType: Office.CoercionType.Text }, (res) => {
+          if (res.status === Office.AsyncResultStatus.Succeeded) resolve();
+          else reject(new Error(res.error ? res.error.message : "Insert failed"));
+        });
+      });
+      setStatus("បានបញ្ចូលអត្ថបទចូល PowerPoint រួចរាល់!", "ok");
+      return;
+    }
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      const inserted = sel.insertText(text, Word.InsertLocation.replace);
+      try { inserted.font.name = "Khmer OS Siemreap"; } catch (e) { /* ignore */ }
+      await context.sync();
+    });
+    setStatus("បានបញ្ចូលអត្ថបទចូល Word រួចរាល់!", "ok");
+  }
+
+  async function insertCanvasChartMac(canvasEl) {
+    if (!canvasEl) return;
+    const dataUrl = canvasEl.toDataURL("image/png");
+    const b64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+    if (isPowerPoint()) {
+      await new Promise((resolve, reject) => {
+        Office.context.document.setSelectedDataAsync(b64, { coercionType: Office.CoercionType.Image, imageWidth: 460 }, (res) => {
+          if (res.status === Office.AsyncResultStatus.Succeeded) resolve();
+          else reject(new Error(res.error ? res.error.message : "Insert chart image failed"));
+        });
+      });
+      setStatus("បានបង្កើត Chart ចូល PowerPoint រួចរាល់!", "ok");
+      return;
+    }
+    await Word.run(async (context) => {
+      const sel = context.document.getSelection();
+      const pic = sel.insertInlinePictureFromBase64(b64, Word.InsertLocation.after);
+      pic.width = 430;
+      await context.sync();
+    });
+    setStatus("បានបង្កើត Chart ចូល Word រួចរាល់!", "ok");
+  }
+
+  function renderMacChartCanvas() {
+    const canvas = document.getElementById("khChartCanvas");
+    if (!canvas || !window.VthoeurnKhmerTools) return;
+    const ctx = canvas.getContext("2d");
+    const W = canvas.width, H = canvas.height;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "#fafcff";
+    ctx.fillRect(0, 0, W, H);
+
+    const pts = khCalcLastPoints.slice(0, 12);
+    const titleEl = document.getElementById("khChartTitle");
+    const baseTitle = (titleEl && titleEl.value.trim()) ? titleEl.value.trim() : "ការវិភាគនិន្នាការទិន្នន័យ";
+    const trendSuffix = khCalcLastSummary ? (" — " + khCalcLastSummary.trendLabelKh) : "";
+
+    ctx.fillStyle = "#0f294a";
+    ctx.font = "bold 20px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText(baseTitle + trendSuffix, W / 2, 32);
+
+    if (!pts.length) return;
+    const palette = ["#0f766e", "#1d4ed8", "#0d9488", "#3b82f6", "#d97706", "#6366f1", "#e11d48"];
+    const maxV = Math.max(1, ...pts.map(p => Math.abs(p.value)));
+    const sumPos = pts.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
+
+    if (khChartType === "pie") {
+      const cx = 190, cy = 210, r = 128;
+      let ang = -Math.PI / 2;
+      pts.forEach((p, i) => {
+        const sw = (Math.abs(p.value) / sumPos) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, ang, ang + sw);
+        ctx.closePath();
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fill();
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+        ang += sw;
+
+        const ly = 72 + i * 26;
+        if (ly < H - 16) {
+          ctx.fillStyle = palette[i % palette.length];
+          ctx.fillRect(356, ly - 12, 14, 14);
+          ctx.fillStyle = "#334155";
+          ctx.font = "14px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+          ctx.textAlign = "left";
+          const pct = (Math.abs(p.value) / sumPos * 100).toFixed(1) + "%";
+          ctx.fillText(p.label + " (" + pct + ")", 378, ly);
+        }
+      });
+      return;
+    }
+
+    if (khChartType === "bar") {
+      const px = 148, py = 54, pw = 450, ph = 300;
+      const step = Math.max(24, Math.floor(ph / pts.length));
+      pts.forEach((p, i) => {
+        const y = py + i * step;
+        const bw = Math.max(8, Math.round((Math.abs(p.value) / maxV) * pw));
+        ctx.fillStyle = "#334155";
+        ctx.font = "14px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(p.label, px - 10, y + step * 0.58);
+        ctx.fillStyle = palette[i % palette.length];
+        ctx.fillRect(px, y + 4, bw, Math.max(14, step - 10));
+        ctx.fillStyle = "#0f294a";
+        ctx.textAlign = "left";
+        ctx.fillText(window.VthoeurnKhmerTools.formatNumber(p.value, "", false), px + bw + 8, y + step * 0.58);
+      });
+      return;
+    }
+
+    // Column or Line
+    const px = 42, py = 60, pw = 596, ph = 250;
+    ctx.strokeStyle = "#e2e8f0";
+    ctx.lineWidth = 1;
+    for (let g = 0; g <= 4; g++) {
+      const gy = py + (ph * g) / 4;
+      ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke();
+    }
+    const slot = pw / pts.length;
+    const coords = [];
+    pts.forEach((p, i) => {
+      const h = Math.round((Math.abs(p.value) / maxV) * (ph - 26));
+      const cx = px + i * slot + slot / 2;
+      const ty = py + ph - h;
+      coords.push({ x: cx, y: ty });
+      if (khChartType === "column") {
+        const bw = Math.max(18, Math.min(54, slot - 16));
+        const grad = ctx.createLinearGradient(0, ty, 0, py + ph);
+        grad.addColorStop(0, "#0f766e");
+        grad.addColorStop(1, "#1d4ed8");
+        ctx.fillStyle = grad;
+        ctx.fillRect(cx - bw / 2, ty, bw, Math.max(4, h));
+      }
+      ctx.fillStyle = "#0f294a";
+      ctx.font = "bold 13px 'Khmer OS Siemreap', sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(window.VthoeurnKhmerTools.formatNumber(p.value, "", false), cx, Math.max(py - 4, ty - 8));
+      ctx.fillStyle = "#475569";
+      ctx.font = "13px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+      ctx.fillText(p.label, cx, py + ph + 24);
+    });
+    if (khChartType === "line" && coords.length >= 2) {
+      ctx.strokeStyle = "#1d4ed8";
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      coords.forEach((c, i) => { if (i === 0) ctx.moveTo(c.x, c.y); else ctx.lineTo(c.x, c.y); });
+      ctx.stroke();
+      coords.forEach((c) => {
+        ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
+        ctx.fillStyle = "#0f766e"; ctx.fill();
+        ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 2; ctx.stroke();
+      });
+    }
+  }
+
+  function refreshKhDatePanel() {
+    if (!window.VthoeurnKhmerTools) return;
+    const KT = window.VthoeurnKhmerTools;
+    const pk = document.getElementById("khDatePicker");
+    const locEl = document.getElementById("khDateLoc");
+    const prevEl = document.getElementById("khDatePreview");
+    let dt = new Date();
+    if (pk && pk.value) {
+      const m = pk.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (m) dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    }
+    const loc = locEl ? locEl.value.trim() : "";
+    try { if (loc) localStorage.setItem("vthoeurn_kh_loc", loc); } catch (e) { /* ignore */ }
+    const info = KT.fromSolarDate(dt);
+    let out = "";
+    if (khDateFmt === "single") out = info.formatAdminSingleLine(loc);
+    else if (khDateFmt === "two") out = info.formatAdminTwoLines(loc);
+    else if (khDateFmt === "formal") out = info.formatFormalLunar() + "\n" + info.formatSolarLine(loc);
+    else out = info.formatBilingualSolar();
+    if (prevEl) prevEl.value = out;
+  }
+
+  function refreshKhWordsPanel() {
+    if (!window.VthoeurnKhmerTools) return;
+    const KT = window.VthoeurnKhmerTools;
+    const inp = document.getElementById("khNumInput");
+    const exactEl = document.getElementById("khNumExact");
+    const prevEl = document.getElementById("khNumPreview");
+    const enEl = document.getElementById("khNumEnHint");
+    const raw = inp ? inp.value : "";
+    const parsed = KT.parseFlexibleNumber(raw);
+    if (!parsed.isValid) {
+      if (prevEl) prevEl.value = "សូមបញ្ចូលលេខត្រឹមត្រូវ (ឧ. ១,២៣០,០០០៛ ឬ 1,240,000)";
+      if (enEl) enEl.textContent = "English: --";
+      return;
+    }
+    const kind = (khNumUnit === "auto") ? parsed.kind : khNumUnit;
+    const ex = exactEl ? exactEl.checked : true;
+    const khW = KT.numberToKhmerWords(parsed.value, kind, ex);
+    const enW = KT.numberToEnglishWords(parsed.value, kind, ex);
+    let out = khW;
+    if (khNumStyle === "both") out = raw.trim() + " (" + khW + ")";
+    else if (khNumStyle === "en") out = khW + " (" + enW + ")";
+    if (prevEl) prevEl.value = out;
+    if (enEl) enEl.textContent = "English: " + enW;
+  }
+
+  function refreshKhCalcPanel() {
+    if (!window.VthoeurnKhmerTools) return;
+    const KT = window.VthoeurnKhmerTools;
+    const inp = document.getElementById("khCalcInput");
+    const outEl = document.getElementById("khCalcOut");
+    const pctEl = document.getElementById("khCalcPct");
+    const khDigEl = document.getElementById("khCalcKhDigits");
+    const addWEl = document.getElementById("khCalcAddWords");
+    const trendEl = document.getElementById("khTrendBanner");
+
+    const extracted = KT.extractDataPoints(inp ? inp.value : "");
+    khCalcLastPoints = extracted.points;
+    const sum = KT.analyzeDataPoints(extracted.points, extracted.symbol);
+    khCalcLastSummary = sum;
+
+    if (trendEl) {
+      trendEl.textContent = "និន្នាការ៖ " + sum.trendLabelKh + "  •  អប្បបរមា: " + KT.formatNumber(sum.min, sum.currencySymbol, false) + "  •  អតិបរមា: " + KT.formatNumber(sum.max, sum.currencySymbol, false);
+      trendEl.className = "kh-trend-banner " + (sum.trendDir > 0 ? "kh-trend-up" : (sum.trendDir < 0 ? "kh-trend-down" : ""));
+    }
+
+    if (!extracted.points.length) {
+      khCalcLastInsert = "";
+      if (outEl) outEl.value = "មិនទាន់មានលេខសម្រាប់គណនាទេ — សូមវាយ ឬ Select តារាងលេខ!";
+      renderMacChartCanvas();
+      return;
+    }
+
+    const kh = khDigEl ? khDigEl.checked : false;
+    const pctRate = parseFloat(pctEl ? pctEl.value : "10") || 0;
+    let val = sum.sum, label = "ផលបូកសរុប (SUM)";
+    if (khCalcOp === "sub") { val = sum.subtractSeq; label = "ផលដក (SUB)"; }
+    else if (khCalcOp === "mul") { val = sum.product; label = "ផលគុណ (MUL)"; }
+    else if (khCalcOp === "div") { val = sum.divideSeq; label = "ផលចែក (DIV)"; }
+    else if (khCalcOp === "avg") { val = sum.average; label = "មធ្យមភាគ (AVG)"; }
+    else if (khCalcOp === "pct") { val = sum.sum * pctRate / 100; label = pctRate + "% នៃផលបូកសរុប"; }
+
+    let fmtVal = KT.formatNumber(val, sum.currencySymbol, kh);
+    if (addWEl && addWEl.checked) {
+      const uk = sum.currencySymbol === "៛" ? "riel" : (sum.currencySymbol === "$" ? "usd" : (sum.currencySymbol === "%" ? "percent" : "plain"));
+      fmtVal += " (" + KT.numberToKhmerWords(val, uk, true) + ")";
+    }
+    khCalcLastInsert = fmtVal;
+
+    const lines = [
+      "★ " + label + " = " + fmtVal,
+      "• សរុប: " + KT.formatNumber(sum.sum, sum.currencySymbol, kh) + "  |  មធ្យមភាគ: " + KT.formatNumber(sum.average, sum.currencySymbol, kh),
+      "• " + pctRate + "% នៃសរុប: " + KT.formatNumber(sum.sum * pctRate / 100, sum.currencySymbol, kh),
+      "• និន្នាការ: " + sum.trendLabelKh
+    ];
+    if (outEl) outEl.value = lines.join("\n");
+    renderMacChartCanvas();
+  }
+
+  function switchKhSmartTab(tabName) {
+    document.querySelectorAll("#khmerSmartModal .kh-tab").forEach(b => b.classList.toggle("active", b.dataset.khtab === tabName));
+    const panes = { date: "khPaneDate", words: "khPaneWords", calc: "khPaneCalc" };
+    Object.keys(panes).forEach(k => {
+      const el = document.getElementById(panes[k]);
+      if (el) el.classList.toggle("hidden", k !== tabName);
+    });
+    if (tabName === "date") refreshKhDatePanel();
+    else if (tabName === "words") refreshKhWordsPanel();
+    else refreshKhCalcPanel();
+  }
+
+  function bindKhSmartModalOnce() {
+    if (khSmartBound) return;
+    khSmartBound = true;
+    const modal = document.getElementById("khmerSmartModal");
+    const closeBtn = document.getElementById("closeKhSmartModal");
+    if (closeBtn) closeBtn.addEventListener("click", () => modal && modal.classList.add("hidden"));
+    document.querySelectorAll("#khmerSmartModal .kh-tab").forEach(b => {
+      b.addEventListener("click", () => switchKhSmartTab(b.dataset.khtab));
+    });
+
+    // Date bindings
+    const qInp = document.getElementById("khDateQuick");
+    const pkInp = document.getElementById("khDatePicker");
+    const locInp = document.getElementById("khDateLoc");
+    const todayBtn = document.getElementById("khDateTodayBtn");
+    const pad2 = n => String(n).padStart(2, "0");
+    if (qInp) qInp.addEventListener("input", () => {
+      const d = window.VthoeurnKhmerTools && window.VthoeurnKhmerTools.parseFlexibleDate(qInp.value);
+      if (d && pkInp) {
+        pkInp.value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+        refreshKhDatePanel();
+      }
+    });
+    if (pkInp) pkInp.addEventListener("change", () => refreshKhDatePanel());
+    if (locInp) locInp.addEventListener("input", () => refreshKhDatePanel());
+    if (todayBtn) todayBtn.addEventListener("click", () => {
+      const t = new Date();
+      if (pkInp) pkInp.value = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
+      if (qInp) qInp.value = window.VthoeurnKhmerTools.toKhmerDigits(pad2(t.getDate()) + " " + pad2(t.getMonth() + 1) + " " + t.getFullYear());
+      refreshKhDatePanel();
+    });
+    document.querySelectorAll("#khDateFmtGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khDateFmt = b.dataset.fmt;
+        document.querySelectorAll("#khDateFmtGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        refreshKhDatePanel();
+      });
+    });
+    const dCopy = document.getElementById("khDateCopyBtn");
+    if (dCopy) dCopy.addEventListener("click", () => {
+      const v = (document.getElementById("khDatePreview") || {}).value || "";
+      if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(() => setStatus("បានចម្លងថ្ងៃខែខ្មែរ!", "ok"));
+    });
+    const dIns = document.getElementById("khDateInsertBtn");
+    if (dIns) dIns.addEventListener("click", async () => {
+      const v = (document.getElementById("khDatePreview") || {}).value || "";
+      await insertKhmerTextAtCursorMac(v);
+      if (modal) modal.classList.add("hidden");
+    });
+
+    // Number -> Words bindings
+    const nInp = document.getElementById("khNumInput");
+    const nEx = document.getElementById("khNumExact");
+    if (nInp) nInp.addEventListener("input", refreshKhWordsPanel);
+    if (nEx) nEx.addEventListener("change", refreshKhWordsPanel);
+    document.querySelectorAll("#khNumUnitGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khNumUnit = b.dataset.unit;
+        document.querySelectorAll("#khNumUnitGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        refreshKhWordsPanel();
+      });
+    });
+    document.querySelectorAll("#khNumStyleGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khNumStyle = b.dataset.style;
+        document.querySelectorAll("#khNumStyleGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        refreshKhWordsPanel();
+      });
+    });
+    const nCopy = document.getElementById("khNumCopyBtn");
+    if (nCopy) nCopy.addEventListener("click", () => {
+      const v = (document.getElementById("khNumPreview") || {}).value || "";
+      if (v && navigator.clipboard) navigator.clipboard.writeText(v).then(() => setStatus("បានចម្លងអក្សរខ្មែរ!", "ok"));
+    });
+    const nIns = document.getElementById("khNumInsertBtn");
+    if (nIns) nIns.addEventListener("click", async () => {
+      const v = (document.getElementById("khNumPreview") || {}).value || "";
+      await insertKhmerTextAtCursorMac(v);
+      if (modal) modal.classList.add("hidden");
+    });
+
+    // Calc & Chart bindings
+    ["khCalcInput", "khCalcPct", "khCalcKhDigits", "khCalcAddWords"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener(el.type === "checkbox" ? "change" : "input", refreshKhCalcPanel);
+    });
+    const ctInp = document.getElementById("khChartTitle");
+    if (ctInp) ctInp.addEventListener("input", renderMacChartCanvas);
+    document.querySelectorAll("#khCalcOpGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khCalcOp = b.dataset.op;
+        document.querySelectorAll("#khCalcOpGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        refreshKhCalcPanel();
+      });
+    });
+    document.querySelectorAll("#khChartTypeGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khChartType = b.dataset.ctype;
+        document.querySelectorAll("#khChartTypeGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        renderMacChartCanvas();
+      });
+    });
+    const cResBtn = document.getElementById("khCalcInsertResBtn");
+    if (cResBtn) cResBtn.addEventListener("click", async () => {
+      await insertKhmerTextAtCursorMac(khCalcLastInsert);
+      if (modal) modal.classList.add("hidden");
+    });
+    const cChBtn = document.getElementById("khCalcInsertChartBtn");
+    if (cChBtn) cChBtn.addEventListener("click", async () => {
+      await insertCanvasChartMac(document.getElementById("khChartCanvas"));
+      if (modal) modal.classList.add("hidden");
+    });
+  }
+
+  async function openKhmerSmartModal(tabName) {
+    bindKhSmartModalOnce();
+    const modal = document.getElementById("khmerSmartModal");
+    if (!modal) return;
+    const selText = await readCurrentSelectionTextMac();
+    const KT = window.VthoeurnKhmerTools;
+    const pad2 = n => String(n).padStart(2, "0");
+
+    // Pre-populate Location from localStorage
+    try {
+      const savedLoc = localStorage.getItem("vthoeurn_kh_loc");
+      const locEl = document.getElementById("khDateLoc");
+      if (savedLoc && locEl) locEl.value = savedLoc;
+    } catch (e) { /* ignore */ }
+
+    if (tabName === "date") {
+      const parsedDt = (KT && selText) ? KT.parseFlexibleDate(selText) : null;
+      const dt = parsedDt || new Date();
+      const pk = document.getElementById("khDatePicker");
+      const q = document.getElementById("khDateQuick");
+      if (pk) pk.value = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+      if (q) q.value = parsedDt ? selText : (KT ? KT.toKhmerDigits(pad2(dt.getDate()) + " " + pad2(dt.getMonth() + 1) + " " + dt.getFullYear()) : "");
+    } else if (tabName === "words") {
+      const nInp = document.getElementById("khNumInput");
+      if (nInp && selText && KT && KT.parseFlexibleNumber(selText).isValid) nInp.value = selText;
+    } else if (tabName === "calc") {
+      const cInp = document.getElementById("khCalcInput");
+      if (cInp) {
+        if (selText && KT && KT.extractDataPoints(selText).points.length > 0) cInp.value = selText;
+        else if (!cInp.value.trim()) cInp.value = "មករា: 120,000\nកុម្ភៈ: 145,000\nមីនា: 138,000\nមេសា: 175,000\nឧសភា: 210,000";
+      }
+    }
+
+    switchKhSmartTab(tabName);
+    modal.classList.remove("hidden");
   }
 })();
 

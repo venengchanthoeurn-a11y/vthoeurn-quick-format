@@ -1282,3 +1282,204 @@ body[data-host="powerpoint"] .host-badge {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ==================== V41 KHMER SMART PRODUCTIVITY SUITE (OCEAN TEAL-BLUE) ==================== */
+.btn-kh-teal {
+  background: linear-gradient(135deg, #f0fdfa, #ccfbf1) !important;
+  border-color: #5eead4 !important;
+  color: #0f766e !important;
+  font-weight: 700 !important;
+}
+.btn-kh-teal:hover {
+  background: linear-gradient(135deg, #ccfbf1, #99f6e4) !important;
+}
+.btn-kh-amber {
+  background: linear-gradient(135deg, #fffbeb, #fef3c7) !important;
+  border-color: #fcd34d !important;
+  color: #b45309 !important;
+  font-weight: 700 !important;
+}
+.btn-kh-amber:hover {
+  background: linear-gradient(135deg, #fef3c7, #fde68a) !important;
+}
+.btn-kh-blue {
+  background: linear-gradient(135deg, #eff6ff, #dbeafe) !important;
+  border-color: #93c5fd !important;
+  color: #1d4ed8 !important;
+  font-weight: 700 !important;
+}
+.btn-kh-blue:hover {
+  background: linear-gradient(135deg, #dbeafe, #bfdbfe) !important;
+}
+.btn-kh-primary {
+  background: linear-gradient(135deg, #0f766e, #1d4ed8) !important;
+  border-color: #0f766e !important;
+  color: #ffffff !important;
+  font-weight: 700 !important;
+}
+.btn-kh-primary:hover {
+  filter: brightness(1.06);
+}
+.kh-smart-box {
+  max-height: 92vh;
+  display: flex;
+  flex-direction: column;
+}
+.kh-smart-hdr {
+  background: linear-gradient(135deg, #0f766e, #1d4ed8) !important;
+  color: #ffffff !important;
+}
+.kh-smart-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px 8px;
+  background: #f1f5f9;
+  border-bottom: 1px solid #cbd5e1;
+}
+.kh-tab {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #334155;
+  border-radius: 7px;
+  padding: 5px 4px;
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.kh-tab.active {
+  background: linear-gradient(135deg, #0f766e, #1d4ed8);
+  border-color: #0f766e;
+  color: #ffffff;
+}
+.kh-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.kh-card {
+  background: #ffffff;
+  border: 1px solid #dce3ee;
+  border-radius: 9px;
+  padding: 8px;
+}
+.kh-band {
+  background: #f0fdfa;
+  border: 1px solid #99f6e4;
+  border-left: 4px solid #0f766e;
+  border-radius: 6px;
+  padding: 4px 8px;
+  margin-bottom: 7px;
+  font-size: 10.8px;
+  font-weight: 700;
+  color: #0f294a;
+}
+.kh-band-blue {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  border-left-color: #1d4ed8;
+}
+.kh-band-amber {
+  background: #fffbeb;
+  border-color: #fde68a;
+  border-left-color: #d97706;
+}
+.kh-pill-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.kh-pill-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.kh-pill-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.kh-pill {
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #334155;
+  border-radius: 6px;
+  padding: 5px 6px;
+  font-family: inherit;
+  font-size: 10.2px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.kh-pill.active {
+  background: linear-gradient(135deg, #0f766e, #1d4ed8);
+  border-color: #0f766e;
+  color: #ffffff;
+}
+.kh-preview {
+  width: 100%;
+  margin-top: 6px;
+  padding: 7px 8px;
+  border: 1px solid #86efac;
+  border-radius: 7px;
+  background: #ecfdf5;
+  color: #0f294a;
+  font-family: inherit;
+  font-size: 11.4px;
+  line-height: 1.5;
+  resize: vertical;
+}
+.kh-data-box {
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  font-size: 11.2px;
+  resize: vertical;
+}
+.kh-en-hint {
+  margin-top: 4px;
+  padding: 4px 7px;
+  border-radius: 6px;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 10.4px;
+}
+.kh-trend-banner {
+  padding: 6px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #93c5fd;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+.kh-trend-up {
+  background: #ecfdf5;
+  border-color: #6ee7b7;
+  color: #047857;
+}
+.kh-trend-down {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+.kh-chart-canvas {
+  width: 100%;
+  height: auto;
+  margin-top: 6px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  background: #fafcff;
+  display: block;
+}
+.kh-actions-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-top: 7px;
+}
