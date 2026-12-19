@@ -194,7 +194,21 @@
     cmdTblFit: runAction("tableFitWindow"),
     cmdTblHdr2: runAction("tableHeader2Rows"),
     cmdOptimize: runAction("optimizeDoc"),
-    cmdCompressImg: runAction("compressImages")
+    cmdCompressImg: runAction("compressImages"),
+
+    // Group 7 & 8: Centered Floating Dialog Windows (Coverbook 77 / 100 Slides / Visual Pro / Font Sync!)
+    cmdOpenTemplates: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("templates", done);
+    }),
+    cmdOpenVisualPro: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("visual", done);
+    }),
+    cmdOpenFontSync: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("fontsync", done);
+    })
   };
 
   function registerAll() {

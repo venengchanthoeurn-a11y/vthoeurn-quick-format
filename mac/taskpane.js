@@ -5,6 +5,62 @@
   const CURRENT_MAC_VERSION = 42;
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+  const FLOATING_MODE = (() => {
+    try { return (new URLSearchParams(window.location.search || "").get("floating") || "").toLowerCase(); }
+    catch (e) { return ""; }
+  })();
+  let activeFloatingToolDialog = null;
+
+  function sendToParentDialog(payload) {
+    try {
+      if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.messageParent === "function") {
+        Office.context.ui.messageParent(JSON.stringify(payload));
+        return true;
+      }
+    } catch (e) { /* ignore */ }
+    return false;
+  }
+
+  function setupFloatingDialogChrome(mode) {
+    if (!mode || !document.body) return;
+    document.body.classList.add("is-floating-dialog", "floating-" + mode);
+    if (document.getElementById("floatingDlgHdr")) return;
+    const isPpt = isPowerPoint();
+    let title = "E.C.THOEURN-Q-FORMAT";
+    let sub = "ជ្រើសរើស និងចុចបញ្ចូលផ្ទាល់ទៅក្នុងឯកសារ";
+    if (mode === "templates") {
+      title = isPpt ? "គំរូ Slide ហូលខ្មែរ (100 ម៉ូដ)" : "គម្រប Coverbook សាលា (77 ម៉ូដ)";
+      sub = isPpt ? "ជ្រើសរើសគំរូ Slide ហូលខ្មែរដ៏ប្រណីត ហើយចុច «ដាក់»" : "ជ្រើសរើសគម្របសារណា UME / WU / ក្បាច់ខ្មែរ ហើយចុច «ដាក់»";
+    } else if (mode === "visual") {
+      title = "រចនាក្រាហ្វិក Visual Pro (Chart • SmartArt • Shapes)";
+      sub = "ជ្រើសរើស Chart (+Excel), SmartArt, Shape, Icons ឬ WordArt ដើម្បីបញ្ចូលភ្លាមៗ";
+    } else if (mode === "fontsync") {
+      title = "ផ្គូផ្គង Font ខ្មែរ + English (ស្វ័យប្រវត្តិ)";
+      sub = "កំណត់ Font និងទំហំអក្សរខ្មែរ & អង់គ្លេសឱ្យត្រូវស្តង់ដារតែម្តង";
+    }
+    const hdr = document.createElement("div");
+    hdr.id = "floatingDlgHdr";
+    hdr.className = "floating-dlg-hdr";
+    hdr.innerHTML =
+      '<div class="floating-dlg-hdr-left">' +
+        '<img class="floating-dlg-logo" src="assets/icon-80.png" alt="Logo" />' +
+        '<div>' +
+          '<div class="floating-dlg-title">' + title + '</div>' +
+          '<div class="floating-dlg-sub">' + sub + '</div>' +
+        '</div>' +
+      '</div>' +
+      '<div class="floating-dlg-hdr-right">' +
+        '<span class="floating-dlg-pill">v' + CURRENT_MAC_VERSION + ' PRO</span>' +
+        '<button type="button" id="floatingDlgCloseBtn" class="floating-dlg-close">✕ បិទ</button>' +
+      '</div>';
+    document.body.insertBefore(hdr, document.body.firstChild);
+    const closeBtn = document.getElementById("floatingDlgCloseBtn");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        if (!sendToParentDialog({ action: "floatingClose" })) window.close();
+      });
+    }
+  }
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
   let activeTemplateCat = "all";
@@ -460,6 +516,13 @@
       activeTemplateCat = "all";
       if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
         initIconsAndEvents();
+        if (FLOATING_MODE) {
+          setupFloatingDialogChrome(FLOATING_MODE);
+          if (FLOATING_MODE === "templates") switchTab("templates");
+          else if (FLOATING_MODE === "visual") switchTab("visual");
+          else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
+          return;
+        }
         try {
           const qp = new URLSearchParams(window.location.search || "");
           const wantTab = qp.get("tab");
@@ -2113,14 +2176,18 @@
 
   // ==================== FONT SYNC, COMPRESS IMAGES & OPTIMIZE ====================
 
-  async function runKhmerEnFontSync(fullDoc) {
-    const opts = {
+  async function runKhmerEnFontSync(fullDoc, overrideOpts) {
+    const opts = overrideOpts || {
       khFont: document.getElementById("fsKhFont").value,
       khSize: parseFloat(document.getElementById("fsKhSize").value) || 11,
       enFont: document.getElementById("fsEnFont").value,
       enSize: parseFloat(document.getElementById("fsEnSize").value) || 12,
       lineOpt: document.getElementById("fsLineOpt").value
     };
+    if (FLOATING_MODE && !overrideOpts) {
+      sendToParentDialog({ action: "applyFontSync", opts, fullDoc: !!fullDoc });
+      return;
+    }
     try {
       if (isPowerPoint()) {
         const msg = await VthoeurnPptMac.runFontSync(opts, fullDoc);
@@ -2177,6 +2244,10 @@
       if (spec && spec.kind === "chart" && window.VthoeurnChartEditor) {
         window.VthoeurnChartEditor.openChartDataModal(spec, isPowerPoint(), {
           onInsertWord: async (s, data) => {
+            if (FLOATING_MODE) {
+              sendToParentDialog({ action: "insertVisual", tplKey: s.id, customWaText, customChartData: data, mode: "word" });
+              return;
+            }
             try {
               await VthoeurnVisualCatalog.insertVisualInWord(s.id, customWaText, data);
               setStatus(t("បានបញ្ចូល Chart និងទិន្នន័យ Excel ជោគជ័យ!", "Inserted Chart with Excel data!"), "ok");
@@ -2185,6 +2256,10 @@
             }
           },
           onInsertPptNativeSlide: async (s, data) => {
+            if (FLOATING_MODE) {
+              sendToParentDialog({ action: "insertVisual", tplKey: s.id, customWaText, customChartData: data, mode: "nativeSlide" });
+              return;
+            }
             try {
               await VthoeurnVisualCatalog.insertVisualInPowerPoint(s.id, customWaText, data, "nativeSlide");
               setStatus(t("បានបញ្ចូល Slide ក្រាហ្វិក Excel ដើមជោគជ័យ!", "Inserted editable native Chart Slide!"), "ok");
@@ -2193,6 +2268,10 @@
             }
           },
           onInsertPptCurrentSlide: async (s, data) => {
+            if (FLOATING_MODE) {
+              sendToParentDialog({ action: "insertVisual", tplKey: s.id, customWaText, customChartData: data, mode: "currentSlide" });
+              return;
+            }
             try {
               await VthoeurnVisualCatalog.insertVisualInPowerPoint(s.id, customWaText, data, "currentSlide");
               setStatus(t("បានបញ្ចូល Chart លើ Slide បច្ចុប្បន្នជោគជ័យ!", "Inserted Chart on current slide!"), "ok");
@@ -2201,6 +2280,11 @@
             }
           }
         });
+        return;
+      }
+
+      if (FLOATING_MODE) {
+        sendToParentDialog({ action: "insertVisual", tplKey, customWaText, customChartData: null, mode: isPowerPoint() ? "ppt" : "word" });
         return;
       }
 
@@ -2316,6 +2400,10 @@
       mount.querySelectorAll("[data-slide-tpl]").forEach(btn => {
         btn.addEventListener("click", async () => {
           const id = btn.getAttribute("data-slide-tpl");
+          if (FLOATING_MODE) {
+            sendToParentDialog({ action: "insertSlideTheme", id });
+            return;
+          }
           btn.classList.add("is-loading");
           try {
             setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ (46 ទំព័រ)...", "Creating Khmer Hol Slide Deck (46 slides)..."), "busy");
@@ -2402,7 +2490,7 @@
               </span>
             </span>
             <span class="tpl-meta">
-              <span class="tpl-title">${fmt(c.label)}</span>
+              <span class="tpl-title">${(fmt(c.label).replace(/[\s\.\-\(\)\[\]0-9]+/g, "").length >= 3) ? fmt(c.label) : c.label}</span>
               <span class="tpl-sub">${subText}</span>
             </span>
             <span class="tpl-apply-tag">${t("ដាក់", "Insert")}</span>
@@ -2444,6 +2532,10 @@
     mount.querySelectorAll("[data-cover-tpl]").forEach(btn => {
       btn.addEventListener("click", async () => {
         const id = btn.getAttribute("data-cover-tpl");
+        if (FLOATING_MODE) {
+          sendToParentDialog({ action: "insertCoverBook", id });
+          return;
+        }
         btn.classList.add("is-loading");
         try {
           setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook on Page 1..."), "busy");
@@ -2482,18 +2574,88 @@
     }
   }
 
+  function openFloatingToolDialog(mode, onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
+    const fallbackInline = () => {
+      if (mode === "templates") switchTab("templates");
+      else if (mode === "visual") switchTab("visual");
+      else if (mode === "fontsync") openFontSyncInTools();
+      finishDone();
+    };
+
+    if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
+      try {
+        if (activeFloatingToolDialog) {
+          try { activeFloatingToolDialog.close(); } catch (e) {}
+          activeFloatingToolDialog = null;
+        }
+        const hostParam = isPowerPoint() ? "ppt" : "word";
+        const dlgW = mode === "fontsync" ? 50 : 68;
+        const dlgH = mode === "fontsync" ? 72 : 86;
+        const dlgUrl = new URL("taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42i&t=" + Date.now(), window.location.href).href;
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: dlgH, width: dlgW, displayInIframe: false }, (asyncResult) => {
+          if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
+            fallbackInline();
+            return;
+          }
+          const dlg = asyncResult.value;
+          activeFloatingToolDialog = dlg;
+          dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
+            try { dlg.close(); } catch (e) {}
+            activeFloatingToolDialog = null;
+            try {
+              const payload = JSON.parse(arg.message || "{}");
+              const kt = window.VthoeurnKhmerTemplates;
+              if (payload.action === "insertCoverBook" && payload.id && kt) {
+                setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook..."), "busy");
+                const msg = await kt.insertCoverBookMac(payload.id);
+                setStatus(msg, "ok");
+              } else if (payload.action === "insertSlideTheme" && payload.id && kt) {
+                setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ...", "Creating Khmer Hol Slide Deck..."), "busy");
+                const msg = await kt.insertSlideThemeMac(payload.id);
+                setStatus(msg, "ok");
+              } else if (payload.action === "insertVisual" && payload.tplKey && window.VthoeurnVisualCatalog) {
+                if (isPowerPoint()) {
+                  await window.VthoeurnVisualCatalog.insertVisualInPowerPoint(payload.tplKey, payload.customWaText || "", payload.customChartData || null, payload.mode === "nativeSlide" ? "nativeSlide" : "currentSlide");
+                } else {
+                  await window.VthoeurnVisualCatalog.insertVisualInWord(payload.tplKey, payload.customWaText || "", payload.customChartData || null);
+                }
+                setStatus(t("បានបញ្ចូលក្រាហ្វិកជោគជ័យ!", "Inserted visual successfully!"), "ok");
+              } else if (payload.action === "applyFontSync" && payload.opts) {
+                await runKhmerEnFontSync(!!payload.fullDoc, payload.opts);
+              }
+            } catch (err) {
+              setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+            } finally {
+              finishDone();
+            }
+          });
+          dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
+            activeFloatingToolDialog = null;
+            finishDone();
+          });
+        });
+        return;
+      } catch (e) {
+        fallbackInline();
+        return;
+      }
+    }
+    fallbackInline();
+  }
+
   async function handleAction(action) {
     try {
       if (action === "openTemplatesTab") {
-        switchTab("templates");
+        openFloatingToolDialog("templates");
         return;
       }
       if (action === "toggleFontSyncHome") {
-        openFontSyncInTools();
+        openFloatingToolDialog("fontsync");
         return;
       }
       if (action === "qCharts") {
-        openQuickChartsPicker();
+        openFloatingToolDialog("visual");
         return;
       }
       if (action === "openKhmerDate") {
@@ -3298,6 +3460,7 @@
     openThesisModal,
     openAutoSlideModal,
     openKhmerSmartDialog: openKhmerSmartModal,
+    openFloatingToolDialog,
     runSmartPaste,
     insertKhmerDateMac,
     insertKhmerTextAtCursorMac,

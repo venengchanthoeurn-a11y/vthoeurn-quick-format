@@ -1066,9 +1066,8 @@
                     <bt:Image size="32" resid="Ic.fontsync.32" />
                     <bt:Image size="80" resid="Ic.fontsync.80" />
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
-                    <SourceLocation resid="TP.WFnt" />
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenFontSync</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Menu" id="W.MnuIT">
@@ -1280,9 +1279,8 @@
                         <bt:Image size="32" resid="Ic.thesis.32" />
                         <bt:Image size="80" resid="Ic.thesis.80" />
                       </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.WTpl" />
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdOpenTemplates</FunctionName>
                       </Action>
                     </Item>
                     <Item id="W.ItVis">
@@ -1296,9 +1294,8 @@
                         <bt:Image size="32" resid="Ic.visual.32" />
                         <bt:Image size="80" resid="Ic.visual.80" />
                       </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.WVis" />
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdOpenVisualPro</FunctionName>
                       </Action>
                     </Item>
                     <Item id="W.ItAll">
@@ -2424,9 +2421,8 @@
                     <bt:Image size="32" resid="Ic.fontsync.32" />
                     <bt:Image size="80" resid="Ic.fontsync.80" />
                   </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
-                    <SourceLocation resid="TP.PFnt" />
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenFontSync</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Menu" id="P.MnuIT">
@@ -2638,9 +2634,8 @@
                         <bt:Image size="32" resid="Ic.autoslide.32" />
                         <bt:Image size="80" resid="Ic.autoslide.80" />
                       </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.PTpl" />
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdOpenTemplates</FunctionName>
                       </Action>
                     </Item>
                     <Item id="P.ItVis">
@@ -2654,9 +2649,8 @@
                         <bt:Image size="32" resid="Ic.visual.32" />
                         <bt:Image size="80" resid="Ic.visual.80" />
                       </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.PVis" />
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdOpenVisualPro</FunctionName>
                       </Action>
                     </Item>
                     <Item id="P.ItAll">
@@ -2761,7 +2755,7 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42h" />
+        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42i" />
         <bt:Url id="TP.W" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word" />
         <bt:Url id="TP.WTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=templates" />
         <bt:Url id="TP.WVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=visual" />
@@ -2942,7 +2936,7 @@
         <bt:String id="TI.PgX" DefaultValue="ដកលេខទំព័រចេញ" />
         <bt:String id="TI.Sec" DefaultValue="បង្កើត Section Break ថ្មី" />
         <bt:String id="TI.Lnd" DefaultValue="ប្តូរទំព័រដែល Select ទៅជាផ្តេក Landscape" />
-        <bt:String id="T.Font" DefaultValue="បើកឧបករណ៍ផ្គូផ្គង Font ខ្មែរ (Siemreap/Muol) + English (Times New Roman)" />
+        <bt:String id="T.Font" DefaultValue="បើកផ្ទាំង Floating ផ្គូផ្គង Font ខ្មែរ (Siemreap/Muol) + English (Times New Roman)" />
         <bt:String id="T.IT" DefaultValue="ជួសជុលរូបភាព និងតារាងឱ្យស្អាតពេញទំព័រដោយស្វ័យប្រវត្តិ" />
         <bt:String id="TI.ImI" DefaultValue="ដាក់រូបភាព In Line with Text" />
         <bt:String id="TI.ImT" DefaultValue="ដាក់រូបភាព Top and Bottom" />
@@ -2956,8 +2950,8 @@
         <bt:String id="TI.Opt" DefaultValue="សម្អាត XML លើស ដើម្បីឱ្យឯកសារដើរលឿន" />
         <bt:String id="TI.Cmp" DefaultValue="ណែនាំ/បង្រួមទំហំរូបភាពឱ្យឯកសារស្រាល" />
         <bt:String id="T.Vis" DefaultValue="គម្រប Coverbook 77 ម៉ូដ / 100 Slides ហូលខ្មែរ / Chart (+Excel) / SmartArt" />
-        <bt:String id="TI.Tpl" DefaultValue="បើកបណ្ណាល័យគម្រប Coverbook 77 ម៉ូដ &amp; គំរូ Slide 100 ម៉ូដ" />
-        <bt:String id="TI.Vis" DefaultValue="បើកផ្ទាំងរចនាក្រាហ្វិក Chart, SmartArt, Shapes, Icons" />
+        <bt:String id="TI.Tpl" DefaultValue="បើកផ្ទាំង Floating គម្រប Coverbook 77 ម៉ូដ &amp; គំរូ Slide 100 ម៉ូដ" />
+        <bt:String id="TI.Vis" DefaultValue="បើកផ្ទាំង Floating រចនាក្រាហ្វិក Chart, SmartArt, Shapes, Icons" />
         <bt:String id="TI.All" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ខាងស្តាំពេញលេញ" />
         <bt:String id="T.AutoSl" DefaultValue="ទម្លាក់អត្ថបទចូល បង្កើតស្លាយស្វ័យប្រវត្តិស្អាតទាក់ទាញ (Floating Window)" />
         <bt:String id="T.SlUpd" DefaultValue="Update ទម្រង់ស្លាយ, ប្តូរគំរូ/ពណ៌ស្លាយ, ឬ Redesign ស្លាយចាស់" />
