@@ -924,7 +924,8 @@
         // then insert the transformed table BEFORE that temporary paragraph (100% OUTSIDE any <w:tc>
         // AND NEVER replaces the document's final paragraph mark ¶ even if topTbl is at the very end of the document!).
         const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
-        const insertedR = anchorP.insertOoxml(updated, Word.InsertLocation.before);
+        // CRITICAL: Microsoft Word.js ONLY allows InsertLocation.before on a Range (NOT directly on Paragraph, which throws InvalidArgument!)
+        const insertedR = anchorP.getRange(Word.RangeLocation.start).insertOoxml(updated, Word.InsertLocation.before);
         topTbl.delete();
         await context.sync();
         // Clean up our temporary anchorP (and any single empty post-table spacer paragraph), never deleting doc's final paragraph or table cells!
@@ -965,7 +966,8 @@
           await context.sync();
           const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
           if (!nextP.isNullObject) {
-            p.insertOoxml(updated, Word.InsertLocation.before);
+            // CRITICAL: Call insertOoxml(Before) on a Range (p.getRange(Start)), NOT directly on Paragraph (which throws InvalidArgument)!
+            p.getRange(Word.RangeLocation.start).insertOoxml(updated, Word.InsertLocation.before);
             p.delete();
             await context.sync();
           } else {
