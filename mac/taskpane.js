@@ -916,19 +916,19 @@
       // - Inserts strictly AFTER </w:tbl> on a brand-new non-table body paragraph (0% physically possible to nest a table inside a cell!)
       // - Deletes the old table and removes any single empty post-table spacer paragraph so layout stays 100% identical!
       const swapTopLevelTableOoxml = async (topTbl) => {
-        const ox = topTbl.getRange(Word.RangeLocation.whole).getOoxml();
+        const ox = topTbl.getRange().getOoxml();
         await context.sync();
         if (!ox || !ox.value) return;
         const updated = transformFn(ox.value, { preserveSpecialAlign: true });
-        // Insert a brand-new temporary non-table body paragraph strictly AFTER </w:tbl>,
-        // then insert the transformed table BEFORE that temporary paragraph (100% OUTSIDE any <w:tc>
-        // AND NEVER replaces the document's final paragraph mark ¶ even if topTbl is at the very end of the document!).
+        // Step 1: Create a brand-new temporary non-table body paragraph strictly AFTER </w:tbl> and materialize it.
         const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
-        // CRITICAL: Microsoft Word.js ONLY allows InsertLocation.before on a Range (NOT directly on Paragraph, which throws InvalidArgument!)
-        const insertedR = anchorP.getRange(Word.RangeLocation.start).insertOoxml(updated, Word.InsertLocation.before);
+        await context.sync();
+        // Step 2: Insert the transformed table at Start of anchorP using ONLY Word.InsertLocation.start
+        // (Microsoft Word.js insertOoxml ONLY allows Replace / Start / End — NEVER Before / After!).
+        const insertedR = anchorP.insertOoxml(updated, Word.InsertLocation.start);
         topTbl.delete();
         await context.sync();
-        // Clean up our temporary anchorP (and any single empty post-table spacer paragraph), never deleting doc's final paragraph or table cells!
+        // Step 3: Clean up our temporary anchorP (and any single empty post-table spacer paragraph), never deleting doc's final paragraph or table cells!
         try {
           anchorP.load("text");
           const nextAfterAnchor = anchorP.getNextOrNullObject();
@@ -949,8 +949,8 @@
       };
 
       // Helper 3: Format a single non-table Body paragraph safely (e.g. a heading directly above a Table!)
-      // Uses insertOoxml(Before) + delete() when NOT at document tail so FULL <w:pPr> (thaiDistribute + spacing + noProof) applies cleanly
-      // WITHOUT touching the table below and WITHOUT stripping <w:sectPr>!
+      // Inserts a fresh empty holder paragraph BEFORE `p` (insertParagraph allows Before), replaces it with `updated`
+      // (insertOoxml allows Replace), then deletes old `p` — ZERO InvalidArgument and ZERO table boundary corruption!
       const formatSingleBodyParaSafe = async (p, textHint, alignHint, preserveSpecial) => {
         const plain = (textHint || "").trim();
         if (!plain) {
@@ -959,15 +959,16 @@
           return;
         }
         try {
-          const wholeR = p.getRange(Word.RangeLocation.whole);
+          const wholeR = p.getRange();
           const ox = wholeR.getOoxml();
           const nextP = p.getNextOrNullObject();
           nextP.load("isNullObject");
           await context.sync();
           const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
           if (!nextP.isNullObject) {
-            // CRITICAL: Call insertOoxml(Before) on a Range (p.getRange(Start)), NOT directly on Paragraph (which throws InvalidArgument)!
-            p.getRange(Word.RangeLocation.start).insertOoxml(updated, Word.InsertLocation.before);
+            const holderP = p.insertParagraph("", Word.InsertLocation.before);
+            await context.sync();
+            holderP.insertOoxml(updated, Word.InsertLocation.replace);
             p.delete();
             await context.sync();
           } else {
@@ -1358,7 +1359,7 @@
       } else {
         const sel = context.document.getSelection();
         const r = sel.getRange(Word.RangeLocation.start);
-        r.insertOoxml(tocOoxml, Word.InsertLocation.before);
+        r.insertOoxml(tocOoxml, Word.InsertLocation.start);
       }
       await context.sync();
       setStatus("បានបង្កើត/Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
@@ -2114,7 +2115,8 @@
         setStatus("បានផ្គូផ្គង Font ខ្មែរ (" + opts.khSize + "pt) + EN (" + opts.enSize + "pt) រួចរាល់!", "ok");
       });
     } catch (err) {
-      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+      const loc = (err && err.debugInfo && err.debugInfo.errorLocation) ? (" [" + err.debugInfo.errorLocation + "]") : "";
+      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)) + loc, "error");
     }
   }
 
@@ -2651,7 +2653,8 @@
           break;
       }
     } catch (err) {
-      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+      const loc = (err && err.debugInfo && err.debugInfo.errorLocation) ? (" [" + err.debugInfo.errorLocation + "]") : "";
+      setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)) + loc, "error");
     }
   }
 
