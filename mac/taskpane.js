@@ -325,20 +325,25 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         const info = await r.json();
         const serverVer = parseInt(info && info.version, 10) || 0;
-        const needsReload = !!(info && (info.updated || serverVer > CURRENT_MAC_VERSION));
+        const needsReload = !!(manual || (info && (info.updated || serverVer > CURRENT_MAC_VERSION)));
         if (needsReload) {
           const targetVer = Math.max(serverVer, CURRENT_MAC_VERSION);
           const guardKey = "vthoeurn_local_reload_v" + targetVer;
           const tries = parseInt(sessionStorage.getItem(guardKey) || "0", 10) || 0;
           if (manual || tries < 3) {
-            sessionStorage.setItem(guardKey, String(tries + 1));
-            setStatus(t("បានទាញយក Update ថ្មី v" + targetVer + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + targetVer + "! Reloading..."), "ok");
+            if (!manual) sessionStorage.setItem(guardKey, String(tries + 1));
+            setStatus(
+              info && info.error
+                ? t("Sync មានបញ្ហាបណ្តោះអាសន្ន — កំពុងផ្ទុកឡើងវិញ...", "Sync warning — reloading...")
+                : t("បានទាញយក Update ថ្មី v" + targetVer + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + targetVer + "! Reloading..."),
+              "ok"
+            );
             await primeFreshAssetsForVersion(targetVer);
             const url = new URL(window.location.href);
             url.searchParams.set("v", String(targetVer));
             url.searchParams.set("t", String(Date.now()));
             try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
-            setTimeout(() => window.location.replace(url.toString()), 350);
+            setTimeout(() => window.location.replace(url.toString()), 250);
             return;
           }
         }
@@ -407,7 +412,7 @@
 
   let _lastVisSyncAt = Date.now();
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && Date.now() - _lastVisSyncAt > 600000) {
+    if (!document.hidden && Date.now() - _lastVisSyncAt > 45000) {
       _lastVisSyncAt = Date.now();
       checkMacAutoUpdate(false);
     }
@@ -2613,16 +2618,74 @@
     }
   }
 
+  let khDateDir = "solar";
+
+  function populateInlineDateDropdownsOnce() {
+    const KT = window.VthoeurnKhmerTools;
+    const sD = document.getElementById("khSelDay");
+    if (!sD || sD.options.length > 0) return;
+    const sM = document.getElementById("khSelMonth"), sY = document.getElementById("khSelYear");
+    const lD = document.getElementById("khSelLDay"), lM = document.getElementById("khSelLMonth"), lB = document.getElementById("khSelLBeYear");
+    const pad2 = n => String(n).padStart(2, "0");
+    const solM = (KT && KT.SOLAR_MONTHS_KH) || ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+    const lunM = (KT && KT.LUNAR_MONTHS_KH) || ["មិគសិរ","បុស្ស","មាឃ","ផល្គុន","ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្ដិក","បឋមាសាឍ","ទុតិយាសាឍ"];
+    for (let d = 1; d <= 31; d++) { const o = document.createElement("option"); o.value = String(d); o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")"; sD.appendChild(o); }
+    for (let m = 1; m <= 12; m++) { const o = document.createElement("option"); o.value = String(m); o.textContent = (KT ? KT.toKhmerDigits(pad2(m)) : pad2(m)) + " - " + solM[m - 1]; sM.appendChild(o); }
+    for (let y = 1900; y <= 2100; y++) { const o = document.createElement("option"); o.value = String(y); o.textContent = (KT ? KT.toKhmerDigits(y) : y) + " (" + y + ")"; sY.appendChild(o); }
+    for (let d = 1; d <= 15; d++) { const o = document.createElement("option"); o.value = String(d); o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")"; lD.appendChild(o); }
+    lunM.forEach((nm, idx) => { const o = document.createElement("option"); o.value = String(idx); o.textContent = nm; lM.appendChild(o); });
+    for (let by = 2443; by <= 2644; by++) { const o = document.createElement("option"); o.value = String(by); o.textContent = (KT ? KT.toKhmerDigits(by) : by) + " (" + by + ")"; lB.appendChild(o); }
+  }
+
+  function setInlineSolarDropdowns(dt) {
+    populateInlineDateDropdownsOnce();
+    const sD = document.getElementById("khSelDay"), sM = document.getElementById("khSelMonth"), sY = document.getElementById("khSelYear");
+    if (sY) sY.value = String(Math.max(1900, Math.min(2100, dt.getFullYear())));
+    if (sM) sM.value = String(dt.getMonth() + 1);
+    if (sD) sD.value = String(dt.getDate());
+    const KT = window.VthoeurnKhmerTools;
+    if (KT) {
+      const li = KT.fromSolarDate(dt, "", "two");
+      const lB = document.getElementById("khSelLBeYear"), lD = document.getElementById("khSelLDay"), lP = document.getElementById("khSelLPhase"), lM = document.getElementById("khSelLMonth");
+      if (lB) lB.value = String(Math.max(2443, Math.min(2644, li.beYear)));
+      const mL = (li.shortLunar || "").match(/([\u17E0-\u17E9]{2})(កើត|រោច)\s+ខែ([^\s]+)/);
+      if (mL) {
+        if (lD) lD.value = String(parseInt(KT.toArabicDigits(mL[1]), 10) || 1);
+        if (lP) lP.value = mL[2] === "រោច" ? "1" : "0";
+        const mi = (KT.LUNAR_MONTHS_KH || []).indexOf(mL[3]);
+        if (lM && mi >= 0) lM.value = String(mi);
+      }
+    }
+  }
+
   function refreshKhDatePanel() {
     if (!window.VthoeurnKhmerTools) return;
+    populateInlineDateDropdownsOnce();
     const KT = window.VthoeurnKhmerTools;
-    const pk = document.getElementById("khDatePicker");
     const locEl = document.getElementById("khDateLoc");
     const prevEl = document.getElementById("khDatePreview");
     let dt = new Date();
-    if (pk && pk.value) {
-      const m = pk.value.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (m) dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+    if (khDateDir === "solar") {
+      const y = parseInt((document.getElementById("khSelYear") || {}).value, 10) || 2026;
+      const m = parseInt((document.getElementById("khSelMonth") || {}).value, 10) || 1;
+      const maxD = new Date(y, m, 0).getDate();
+      const d = Math.min(maxD, parseInt((document.getElementById("khSelDay") || {}).value, 10) || 1);
+      dt = new Date(y, m - 1, d);
+    } else {
+      const lDay = parseInt((document.getElementById("khSelLDay") || {}).value, 10) || 1;
+      const lPh = parseInt((document.getElementById("khSelLPhase") || {}).value, 10) || 0;
+      const lMon = parseInt((document.getElementById("khSelLMonth") || {}).value, 10) || 0;
+      const lBe = parseInt((document.getElementById("khSelLBeYear") || {}).value, 10) || 2570;
+      const res = KT.convertKhmerToSolar(lDay, lPh, lMon, lBe);
+      const mb = document.getElementById("khInlineLunarMatch");
+      if (!res.ok) {
+        if (mb) { mb.textContent = "⚠ " + res.errorKh; mb.style.color = "#b91c1c"; }
+        if (prevEl) prevEl.value = res.errorKh;
+        return;
+      }
+      dt = res.solarDate;
+      const pad2 = n => String(n).padStart(2, "0");
+      if (mb) { mb.textContent = "✓ សុរិយគតិ៖ " + pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear(); mb.style.color = "#047857"; }
     }
     const loc = locEl ? locEl.value.trim() : "";
     try { if (loc) localStorage.setItem("vthoeurn_kh_loc", loc); } catch (e) { /* ignore */ }
@@ -2735,25 +2798,39 @@
       b.addEventListener("click", () => switchKhSmartTab(b.dataset.khtab));
     });
 
-    // Date bindings
+    // Date bindings (Solar <-> Lunar dropdowns)
+    populateInlineDateDropdownsOnce();
     const qInp = document.getElementById("khDateQuick");
-    const pkInp = document.getElementById("khDatePicker");
     const locInp = document.getElementById("khDateLoc");
     const todayBtn = document.getElementById("khDateTodayBtn");
     const pad2 = n => String(n).padStart(2, "0");
+    document.querySelectorAll("#khDateDirGroup .kh-pill").forEach(b => {
+      b.addEventListener("click", () => {
+        khDateDir = b.dataset.dir || "solar";
+        document.querySelectorAll("#khDateDirGroup .kh-pill").forEach(x => x.classList.toggle("active", x === b));
+        const sBox = document.getElementById("khInlineSolar"), lBox = document.getElementById("khInlineLunar");
+        if (sBox) sBox.classList.toggle("hidden", khDateDir !== "solar");
+        if (lBox) lBox.classList.toggle("hidden", khDateDir !== "lunar");
+        refreshKhDatePanel();
+      });
+    });
+    ["khSelDay", "khSelMonth", "khSelYear"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => refreshKhDatePanel());
+    });
+    ["khSelLDay", "khSelLPhase", "khSelLMonth", "khSelLBeYear"].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("change", () => refreshKhDatePanel());
+    });
     if (qInp) qInp.addEventListener("input", () => {
       const d = window.VthoeurnKhmerTools && window.VthoeurnKhmerTools.parseFlexibleDate(qInp.value);
-      if (d && pkInp) {
-        pkInp.value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-        refreshKhDatePanel();
-      }
+      if (d) { setInlineSolarDropdowns(d); refreshKhDatePanel(); }
     });
-    if (pkInp) pkInp.addEventListener("change", () => refreshKhDatePanel());
     if (locInp) locInp.addEventListener("input", () => refreshKhDatePanel());
     if (todayBtn) todayBtn.addEventListener("click", () => {
       const t = new Date();
-      if (pkInp) pkInp.value = t.getFullYear() + "-" + pad2(t.getMonth() + 1) + "-" + pad2(t.getDate());
-      if (qInp) qInp.value = window.VthoeurnKhmerTools.toKhmerDigits(pad2(t.getDate()) + " " + pad2(t.getMonth() + 1) + " " + t.getFullYear());
+      setInlineSolarDropdowns(t);
+      if (qInp) qInp.value = pad2(t.getDate()) + "/" + pad2(t.getMonth() + 1) + "/" + t.getFullYear();
       refreshKhDatePanel();
     });
     document.querySelectorAll("#khDateFmtGroup .kh-pill").forEach(b => {
@@ -2857,10 +2934,9 @@
       if (tabName === "date") {
         const parsedDt = (KT && selText) ? KT.parseFlexibleDate(selText) : null;
         const dt = parsedDt || new Date();
-        const pk = document.getElementById("khDatePicker");
+        setInlineSolarDropdowns(dt);
         const q = document.getElementById("khDateQuick");
-        if (pk) pk.value = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
-        if (q) q.value = parsedDt ? selText : (KT ? KT.toKhmerDigits(pad2(dt.getDate()) + " " + pad2(dt.getMonth() + 1) + " " + dt.getFullYear()) : "");
+        if (q) q.value = parsedDt ? selText : (pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear());
       } else if (tabName === "words") {
         const nInp = document.getElementById("khNumInput");
         if (nInp && selText && KT && KT.parseFlexibleNumber(selText).isValid) nInp.value = selText;

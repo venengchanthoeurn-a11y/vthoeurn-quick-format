@@ -39,8 +39,10 @@ KEY_FILE = os.path.join(BASE_DIR, "certs", "localhost.key")
 STATE_FILE = os.path.join(WWW_DIR, ".sync_state.json")
 
 REMOTE_BASE = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+REMOTE_RAW_BASE = "https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main"
 REMOTE_VERSION_URL = REMOTE_BASE + "/version.json"
 REMOTE_MAC_BASE = REMOTE_BASE + "/mac"
+REMOTE_MAC_RAW_BASE = REMOTE_RAW_BASE + "/mac"
 
 SYNC_FILES = [
     "taskpane.html",
@@ -309,29 +311,46 @@ def perform_sync(force=False):
                 "updatedAt": SYNC_STATUS["updatedAt"],
             }
 
-        # Atomic parallel staging download (6 workers -> full sync finishes in ~2-3s!)
+        # Atomic parallel staging download with automatic retry + raw.githubusercontent.com mirror fallback!
         stage_dir = tempfile.mkdtemp(prefix="vth_sync_", dir=BASE_DIR)
         try:
             def _dl_one(rel):
-                url = f"{REMOTE_MAC_BASE}/{rel}?t={ts}"
-                data = fetch_bytes(url, timeout=20)
-                if len(data) < 32:
-                    raise RuntimeError(f"File too small: {rel}")
-                if rel.endswith(".html") and b"<html" not in data.lower():
-                    raise RuntimeError(f"Invalid HTML: {rel}")
-                dst = os.path.join(stage_dir, *rel.split("/"))
-                os.makedirs(os.path.dirname(dst), exist_ok=True)
-                with open(dst, "wb") as f:
-                    f.write(data)
-                return (rel, dst)
+                urls = [
+                    f"{REMOTE_MAC_BASE}/{rel}?t={ts}",
+                    f"{REMOTE_MAC_RAW_BASE}/{rel}?t={ts}",
+                ]
+                last_err = None
+                for u in urls:
+                    try:
+                        data = fetch_bytes(u, timeout=20)
+                        if len(data) < 32:
+                            raise RuntimeError(f"File too small: {rel}")
+                        if rel.endswith(".html") and b"<html" not in data.lower():
+                            raise RuntimeError(f"Invalid HTML: {rel}")
+                        dst = os.path.join(stage_dir, *rel.split("/"))
+                        os.makedirs(os.path.dirname(dst), exist_ok=True)
+                        with open(dst, "wb") as f:
+                            f.write(data)
+                        return (rel, dst)
+                    except Exception as ex:
+                        last_err = ex
+                raise last_err
 
             downloaded = []
+            failed = []
             with concurrent.futures.ThreadPoolExecutor(max_workers=6) as pool:
-                futs = [pool.submit(_dl_one, rel) for rel in SYNC_FILES]
-                for fut in futs:
-                    downloaded.append(fut.result())
+                fut_map = {pool.submit(_dl_one, rel): rel for rel in SYNC_FILES}
+                for fut, rel in fut_map.items():
+                    try:
+                        downloaded.append(fut.result())
+                    except Exception as ex:
+                        failed.append(f"{rel}:{ex}")
 
-            # Commit staged files atomically
+            # Commit every downloaded core file even if a non-critical icon had a transient blip
+            core_ok = any(rel == "thesis_dialog.html" for rel, _ in downloaded) and any(rel == "taskpane.js" for rel, _ in downloaded)
+            if not core_ok and failed:
+                raise RuntimeError("Core sync failed: " + "; ".join(failed[:3]))
+
             for rel, staged_path in downloaded:
                 target = os.path.join(WWW_DIR, *rel.split("/"))
                 os.makedirs(os.path.dirname(target), exist_ok=True)
@@ -390,7 +409,7 @@ def background_sync_loop():
             perform_sync(force=False)
         except Exception:
             pass
-        time.sleep(1800)  # Re-check every 30 minutes when Mac is online
+        time.sleep(180)  # Re-check every 3 minutes when Mac is online
 
 
 class VthoeurnHandler(http.server.BaseHTTPRequestHandler):

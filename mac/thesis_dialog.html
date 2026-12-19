@@ -12,12 +12,13 @@
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
+      var _cb = Date.now();
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=42"><\/script>');
-        document.write('<script src="ppt_mac.js?v=42"><\/script>');
+        document.write('<script src="khmer_templates.js?v=42&t=' + _cb + '"><\/script>');
+        document.write('<script src="ppt_mac.js?v=42&t=' + _cb + '"><\/script>');
       } else if (window.location.search.indexOf("mode=kh") !== -1) {
-        document.write('<script src="khmer_templates.js?v=42"><\/script>');
-        document.write('<script src="khmer_tools.js?v=42"><\/script>');
+        document.write('<script src="khmer_templates.js?v=42&t=' + _cb + '"><\/script>');
+        document.write('<script src="khmer_tools.js?v=42&t=' + _cb + '"><\/script>');
       }
     })();
   </script>

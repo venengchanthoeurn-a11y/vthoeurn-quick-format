@@ -602,17 +602,36 @@
         <!-- PANEL 1: KHMER DATE -->
         <div id="khPaneDate" class="kh-pane">
           <div class="kh-card">
-            <div class="kh-band">១. វាយ ឬជ្រើសថ្ងៃខែឆ្នាំ (គាំទ្រលេខខ្មែរ &amp; បារាំង)</div>
-            <div class="form-field">
-              <label for="khDateQuick">វាយរហ័ស (ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026):</label>
-              <div style="display:flex;gap:5px;">
-                <input id="khDateQuick" class="xl-title-inp" type="text" placeholder="១៩ ១២ ២០២៦" style="flex:1;" />
-                <button type="button" id="khDateTodayBtn" class="btn btn-kh-teal" style="padding:4px 8px;flex-shrink:0;">ថ្ងៃនេះ</button>
+            <div class="kh-band">១. ជ្រើសទិសដៅបម្លែង &amp; ថ្ងៃខែឆ្នាំ (លេខខ្មែរ ឬ លេខបារាំង)</div>
+            <div class="kh-pill-grid-2" id="khDateDirGroup" style="margin-bottom:6px;">
+              <button type="button" class="kh-pill active" data-dir="solar">សុរិយគតិ → ចន្ទគតិ</button>
+              <button type="button" class="kh-pill" data-dir="lunar">ចន្ទគតិ → សុរិយគតិ</button>
+            </div>
+            <div id="khInlineSolar">
+              <div class="form-field">
+                <label for="khDateQuick">វាយរហ័ស (ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026):</label>
+                <div style="display:flex;gap:5px;">
+                  <input id="khDateQuick" class="xl-title-inp" type="text" placeholder="១៩ ១២ ២០២៦" style="flex:1;" />
+                  <button type="button" id="khDateTodayBtn" class="btn btn-kh-teal" style="padding:4px 8px;flex-shrink:0;">ថ្ងៃនេះ</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:4px;margin-top:5px;">
+                <select id="khSelDay" class="xl-title-inp" title="ថ្ងៃទី"></select>
+                <select id="khSelMonth" class="xl-title-inp" title="ខែ"></select>
+                <select id="khSelYear" class="xl-title-inp" title="ឆ្នាំ"></select>
               </div>
             </div>
-            <div class="form-field" style="margin-top:5px;">
-              <label for="khDatePicker">ជ្រើសពីប្រតិទិន (សុរិយគតិ):</label>
-              <input id="khDatePicker" class="xl-title-inp" type="date" />
+            <div id="khInlineLunar" class="hidden">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
+                <select id="khSelLDay" class="xl-title-inp" title="ថ្ងៃ"></select>
+                <select id="khSelLPhase" class="xl-title-inp" title="កើត/រោច">
+                  <option value="0">កើត</option>
+                  <option value="1">រោច</option>
+                </select>
+                <select id="khSelLMonth" class="xl-title-inp" title="ខែចន្ទគតិ"></select>
+                <select id="khSelLBeYear" class="xl-title-inp" title="ឆ្នាំ ព.ស."></select>
+              </div>
+              <div id="khInlineLunarMatch" class="kh-en-hint" style="margin-top:5px;color:#047857;font-weight:700;">✓ សុរិយគតិ៖ ...</div>
             </div>
             <div class="form-field" style="margin-top:5px;">
               <label for="khDateLoc">ឈ្មោះទីតាំង (ឧ. ............... ឬ រាជធានីភ្នំពេញ):</label>
@@ -621,9 +640,9 @@
           </div>
 
           <div class="kh-card">
-            <div class="kh-band kh-band-blue">២. ជ្រើសទម្រង់ &amp; លទ្ធផលជាក់ស្តែង (Khmer OS Siemreap 11pt)</div>
+            <div class="kh-band kh-band-blue">២. ជ្រើសទម្រង់ &amp; លទ្ធផលជាក់ស្តែង (Live Preview)</div>
             <div class="kh-pill-grid-2" id="khDateFmtGroup">
-              <button type="button" class="kh-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាល (Shape)</button>
+              <button type="button" class="kh-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាលផ្លូវការ</button>
               <button type="button" class="kh-pill" data-fmt="single">១ បន្ទាត់ពេញ</button>
               <button type="button" class="kh-pill" data-fmt="formal">ផ្លូវការ ពុទ្ធសករាជ</button>
               <button type="button" class="kh-pill" data-fmt="bilingual">សុរិយគតិ ខ្មែរ+EN</button>
@@ -631,7 +650,7 @@
             <textarea id="khDatePreview" class="kh-preview" readonly rows="3"></textarea>
             <div class="kh-actions-row">
               <button type="button" id="khDateCopyBtn" class="btn btn-secondary">ចម្លង (Copy)</button>
-              <button type="button" id="khDateInsertBtn" class="btn btn-kh-primary">បញ្ចូលត្រង់ចំណុច Mouse</button>
+              <button type="button" id="khDateInsertBtn" class="btn btn-kh-primary">បញ្ចូលថ្ងៃខែ (Insert)</button>
             </div>
           </div>
         </div>
