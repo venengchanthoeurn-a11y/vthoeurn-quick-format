@@ -895,25 +895,124 @@
       const cellTransformFn = tableCellTransformFn ||
         (isCleanAi ? VthoeurnOoxml.cleanAITableCellOoxml : VthoeurnOoxml.justifyTableCellOoxml);
 
+      // Helper 1: Walk up to outermost top-level Word.Table in <w:body> (so swap is ALWAYS outside any <w:tc>!)
+      const resolveTopLevelTable = async (tbl) => {
+        let cur = tbl;
+        for (let depth = 0; depth < 5; depth++) {
+          try {
+            const p = cur.parentTableOrNullObject;
+            p.load("isNullObject");
+            await context.sync();
+            if (p.isNullObject) return cur;
+            cur = p;
+          } catch (e) { return cur; }
+        }
+        return cur;
+      };
+
+      // Helper 2: V42 WHOLE-TABLE OUTSIDE-THE-TABLE SWAP ENGINE FOR WORD FOR MAC
+      // - Exports the 100% intact Flat OPC package of the table (preserving <w:tblPr>, <w:tcPr>, #EEF2F8 shading, borders, widths, colors, superscripts & <w:sectPr>!)
+      // - Transforms with FULL thaiDistribute + Khmer ICU ZWSP + <w:noProof/> + Khmer OS Siemreap/Muol Light 11pt!
+      // - Inserts strictly AFTER </w:tbl> on a brand-new non-table body paragraph (0% physically possible to nest a table inside a cell!)
+      // - Deletes the old table and removes any single empty post-table spacer paragraph so layout stays 100% identical!
+      const swapTopLevelTableOoxml = async (topTbl) => {
+        const ox = topTbl.getRange(Word.RangeLocation.whole).getOoxml();
+        await context.sync();
+        if (!ox || !ox.value) return;
+        const updated = transformFn(ox.value, { preserveSpecialAlign: true });
+        // Insert a brand-new temporary non-table body paragraph strictly AFTER </w:tbl>,
+        // then insert the transformed table BEFORE that temporary paragraph (100% OUTSIDE any <w:tc>
+        // AND NEVER replaces the document's final paragraph mark ¶ even if topTbl is at the very end of the document!).
+        const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
+        const insertedR = anchorP.insertOoxml(updated, Word.InsertLocation.before);
+        topTbl.delete();
+        await context.sync();
+        // Clean up our temporary anchorP (and any single empty post-table spacer paragraph), never deleting doc's final paragraph or table cells!
+        try {
+          anchorP.load("text");
+          const nextAfterAnchor = anchorP.getNextOrNullObject();
+          nextAfterAnchor.load("isNullObject");
+          const tailP = insertedR.paragraphs.getLastOrNullObject();
+          tailP.load("isNullObject,text");
+          const tailPt = tailP.parentTableOrNullObject;
+          tailPt.load("isNullObject");
+          await context.sync();
+          if (!tailP.isNullObject && tailPt.isNullObject && !(tailP.text || "").trim()) {
+            try { tailP.delete(); } catch (e) {}
+          }
+          if (!(anchorP.text || "").trim() && !nextAfterAnchor.isNullObject) {
+            try { anchorP.delete(); } catch (e) {}
+          }
+          await context.sync();
+        } catch (tailErr) { /* harmless */ }
+      };
+
+      // Helper 3: Format a single non-table Body paragraph safely (e.g. a heading directly above a Table!)
+      // Uses insertOoxml(Before) + delete() when NOT at document tail so FULL <w:pPr> (thaiDistribute + spacing + noProof) applies cleanly
+      // WITHOUT touching the table below and WITHOUT stripping <w:sectPr>!
+      const formatSingleBodyParaSafe = async (p, textHint, alignHint, preserveSpecial) => {
+        const plain = (textHint || "").trim();
+        if (!plain) {
+          try { p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0; } catch (e) {}
+          await context.sync();
+          return;
+        }
+        try {
+          const wholeR = p.getRange(Word.RangeLocation.whole);
+          const ox = wholeR.getOoxml();
+          const nextP = p.getNextOrNullObject();
+          nextP.load("isNullObject");
+          await context.sync();
+          const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
+          if (!nextP.isNullObject) {
+            p.insertOoxml(updated, Word.InsertLocation.before);
+            p.delete();
+            await context.sync();
+          } else {
+            const cr = p.getRange(Word.RangeLocation.content);
+            cr.insertOoxml(updated, Word.InsertLocation.replace);
+            try {
+              p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0;
+              if (!preserveSpecial || (alignHint !== "Centered" && alignHint !== "Right")) {
+                p.alignment = Word.Alignment.justified;
+              }
+            } catch (e) {}
+            await context.sync();
+          }
+        } catch (singleErr) {
+          // Emergency fallback keeping <w:sectPr> intact
+          try {
+            const cr2 = p.getRange(Word.RangeLocation.content);
+            const ox2 = cr2.getOoxml();
+            await context.sync();
+            const upd2 = cellTransformFn(ox2.value, { forceInTable: false, preserveSpecialAlign: preserveSpecial });
+            if (upd2 && upd2.indexOf("<w:tbl") === -1) {
+              cr2.insertOoxml(upd2, Word.InsertLocation.replace);
+            }
+            await context.sync();
+          } catch (e2) { /* skip protected */ }
+        }
+      };
+
       // 1. Inspect whether target is inside a Table, contains any Tables, or spans many paragraphs (100-500 pages!)
       let targetInTable = false;
-      let targetHasTables = false;
-      let paras = null;
+      let targetParentTbl = null;
+      let targetTables = [];
       let paraItems = [];
       try {
-        const pTbl = target.parentTableOrNullObject;
-        pTbl.load("isNullObject");
+        targetParentTbl = target.parentTableOrNullObject;
+        targetParentTbl.load("isNullObject");
         const tTbls = target.tables;
         tTbls.load("items");
-        paras = target.paragraphs;
+        const paras = target.paragraphs;
         paras.load("items");
         await context.sync();
-        targetInTable = !pTbl.isNullObject;
-        targetHasTables = !!(tTbls.items && tTbls.items.length > 0);
+        targetInTable = !targetParentTbl.isNullObject;
+        targetTables = (tTbls && tTbls.items) ? tTbls.items : [];
         paraItems = (paras && paras.items) ? paras.items : [];
       } catch (probeErr) {
         try {
-          paras = target.paragraphs;
+          const paras = target.paragraphs;
           paras.load("items");
           await context.sync();
           paraItems = (paras && paras.items) ? paras.items : [];
@@ -922,11 +1021,19 @@
 
       const totalParas = paraItems.length;
 
-      // 2. FAST PATH: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call (< 0.1s)
-      if (!targetInTable && !targetHasTables && totalParas <= 75) {
+      // 2. FAST PATH A: Selection is PURELY INSIDE 1 Table (e.g. 1x1 Callout Box or 5x2 Timeline Table!)
+      //    -> 1 SINGLE Whole-Table Outside-Swap (< 0.2s, ZERO nested tables, FULL thaiDistribute + ZWSP + noProof!)
+      if (!fullDocument && targetInTable && targetTables.length <= 1) {
+        const topTbl = await resolveTopLevelTable(targetParentTbl);
+        await swapTopLevelTableOoxml(topTbl);
+        setStatus(successMsg, "ok");
+        return;
+      }
+
+      // 3. FAST PATH B: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call (< 0.1s)
+      if (!targetInTable && targetTables.length === 0 && totalParas <= 75) {
         const oxmlRes = target.getOoxml();
         await context.sync();
-        // Extra safety check: if Word's exported OOXML unexpectedly contains a <w:tbl> while !fullDocument, fall through to Table-Safe Engine!
         if (fullDocument || !oxmlRes.value || oxmlRes.value.indexOf("<w:tbl") === -1) {
           const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
           target.insertOoxml(updated, Word.InsertLocation.replace);
@@ -936,11 +1043,10 @@
         }
       }
 
-      // 3. V42 UNIFIED TABLE-SAFE PARTITIONED & BATCHED ENGINE (100% Windows V41 Parity on Mac Word!):
-      //    - Works flawlessly on 1x1 Callout Tables, Multi-Row Tables, Mixed Body+Tables, and 100-500 Page Selections!
-      //    - NEVER calls insertOoxml with a <w:tbl> inside any table cell (0% nested tables EVER!)
-      //    - NEVER merges a heading right above a table into Cell (1,1)!
-      //    - Uses batched context.sync() so 100-500 pages finish smoothly & fast!
+      // 4. V42 UNIFIED TABLE-SAFE PARTITIONED ENGINE (100-500 Pages, Mixed Body + Multiple Tables!):
+      //    Phase 1: Identify all non-table body spans & all top-level tables
+      //    Phase 2: Format all non-table body spans bottom-to-top in fast 70-para chunks (boundary para uses Before-Swap!)
+      //    Phase 3: Swap every top-level table bottom-to-top via Whole-Table Outside-Swap (0% nested tables, 100% thaiDistribute + ZWSP + noProof!)
       const meta = new Array(totalParas);
       const META_BATCH = 180;
       for (let i = 0; i < totalParas; i += META_BATCH) {
@@ -957,252 +1063,122 @@
           ptProxies.push(pt);
         }
         await context.sync();
-
-        // Second lightweight pass ONLY for paragraphs that are inside a table -> get rowCount / rowIndex / cellCount
-        const cellMetaJobs = [];
         for (let k = i; k < end; k++) {
           const pt = ptProxies[k - i];
-          const inTbl = !!(pt && !pt.isNullObject);
           meta[k] = {
             p: paraItems[k],
             text: paraItems[k].text || "",
             alignment: String(paraItems[k].alignment || ""),
-            inTable: inTbl,
-            isSingleCell: false,
-            isHeaderRow: false
+            inTable: !!(pt && !pt.isNullObject)
           };
-          if (inTbl) {
-            try {
-              pt.load("rowCount");
-              const pc = paraItems[k].parentTableCellOrNullObject;
-              pc.load("isNullObject,rowIndex");
-              cellMetaJobs.push({ idx: k, pt, pc, rowProxy: null });
-            } catch (e) { /* safe fallback */ }
-          }
-        }
-        if (cellMetaJobs.length > 0) {
-          try {
-            await context.sync();
-            const singleRowChecks = [];
-            for (const cm of cellMetaJobs) {
-              const rc = cm.pt.rowCount || 0;
-              const ri = (!cm.pc.isNullObject && typeof cm.pc.rowIndex === "number") ? cm.pc.rowIndex : -1;
-              if (rc === 1) {
-                try {
-                  const prow = cm.pc.parentRow;
-                  prow.load("cellCount");
-                  singleRowChecks.push({ idx: cm.idx, prow });
-                } catch (e) {
-                  meta[cm.idx].isSingleCell = true;
-                }
-              } else if (rc > 1 && ri === 0) {
-                meta[cm.idx].isHeaderRow = true;
-              }
-            }
-            if (singleRowChecks.length > 0) {
-              try {
-                await context.sync();
-                for (const sc of singleRowChecks) {
-                  const cc = sc.prow.cellCount || 1;
-                  if (cc === 1) meta[sc.idx].isSingleCell = true;
-                  else meta[sc.idx].isHeaderRow = true;
-                }
-              } catch (e) {
-                for (const sc of singleRowChecks) meta[sc.idx].isSingleCell = true;
-              }
-            }
-          } catch (e) { /* keep safe defaults */ }
         }
       }
 
-      // Partition paragraphs into contiguous NON-TABLE Body spans vs TABLE Cell groups
-      const segments = [];
+      // Collect unique top-level tables touched by this document/selection BEFORE mutating body spans
+      let topTables = [];
+      try {
+        if (fullDocument) {
+          const bTbls = context.document.body.tables;
+          bTbls.load("items");
+          await context.sync();
+          topTables = (bTbls && bTbls.items) ? bTbls.items.slice() : [];
+        } else {
+          const rawTbls = targetTables.slice();
+          if (targetInTable && targetParentTbl) rawTbls.unshift(targetParentTbl);
+          // Filter to top-level tables (parentTableOrNullObject.isNullObject === true)
+          const pChecks = [];
+          for (const t of rawTbls) {
+            try {
+              const pt = t.parentTableOrNullObject;
+              pt.load("isNullObject");
+              pChecks.push({ t, pt });
+            } catch (e) { pChecks.push({ t, pt: null }); }
+          }
+          if (pChecks.length > 0) await context.sync();
+          for (const pc of pChecks) {
+            if (!pc.pt || pc.pt.isNullObject) topTables.push(pc.t);
+          }
+          if (topTables.length === 0 && rawTbls.length > 0) {
+            topTables.push(await resolveTopLevelTable(rawTbls[0]));
+          }
+        }
+      } catch (e) { topTables = []; }
+
+      // Partition non-table Body spans
+      const bodySpans = [];
       let curIdx = 0;
       while (curIdx < totalParas) {
-        const isTblSeg = meta[curIdx].inTable;
+        if (meta[curIdx].inTable) { curIdx++; continue; }
         const startIdx = curIdx;
-        while (curIdx < totalParas && meta[curIdx].inTable === isTblSeg) curIdx++;
+        while (curIdx < totalParas && !meta[curIdx].inTable) curIdx++;
         const endIdx = curIdx - 1;
-        segments.push({
-          type: isTblSeg ? "table" : "body",
+        bodySpans.push({
           startIdx,
           endIdx,
           nextIsTable: (curIdx < totalParas && meta[curIdx].inTable)
         });
       }
 
-      const applyNativeParaStandard = (p, info, allowJustify, forceLeftHeader) => {
-        try { p.spaceBefore = 0; } catch (e) {}
-        try { p.spaceAfter = 0; } catch (e) {}
-        try { p.lineSpacing = 12; } catch (e) {}
-        try { p.rightIndent = 0; } catch (e) {}
-        if (forceLeftHeader) {
-          if (info.alignment === "Justified") {
-            try { p.alignment = Word.Alignment.left; } catch (e) {}
-          }
-        } else if (allowJustify) {
-          try { p.alignment = Word.Alignment.justified; } catch (e) {}
-        }
-      };
-
-      const processTableCellSlice = async (sliceMetas) => {
-        const jobs = [];
-        for (const info of sliceMetas) {
-          const p = info.p;
-          const plain = (info.text || "").trim();
-          const keepSpecial = (info.alignment === "Centered" || info.alignment === "Right") && (totalParas > 1);
-          const isHdr = info.isHeaderRow && !info.isSingleCell;
-          if (!plain) {
-            // Empty spacer paragraph inside a table cell -> fix spacing only, NEVER call insertOoxml!
-            applyNativeParaStandard(p, info, false, false);
-            continue;
-          }
-          try {
-            const cr = p.getRange(Word.RangeLocation.content);
-            jobs.push({ info, p, cr, ox: cr.getOoxml(), keepSpecial, isHdr });
-          } catch (e) { /* skip protected cell */ }
-        }
-        if (jobs.length === 0) {
-          await context.sync();
-          return;
-        }
-        await context.sync();
-
-        for (const job of jobs) {
-          const updated = cellTransformFn(job.ox.value, {
-            isHeaderRow: job.isHdr,
-            isSingleCell: job.info.isSingleCell,
-            preserveSpecialAlign: totalParas > 1
-          });
-          // 1) Set native Word.js spacing & alignment BEFORE insertOoxml so even if Word ignores <w:pPr> on Content range,
-          //    paragraph spacing/alignment are 100% applied — and if Word applies <w:pPr>, it upgrades to thaiDistribute!
-          applyNativeParaStandard(job.p, job.info, (!job.keepSpecial && !job.isHdr), job.isHdr);
-          // 2) HARD INVARIANT: NEVER pass any <w:tbl> into a table cell!
-          if (updated && updated.indexOf("<w:tbl") === -1) {
-            job.cr.insertOoxml(updated, Word.InsertLocation.replace);
-          }
-        }
-        try {
-          await context.sync();
-        } catch (batchErr) {
-          // Graceful per-paragraph retry inside the small slice (still 100% unwrapped & table-safe!)
-          for (const job of jobs) {
-            try {
-              const cr2 = job.p.getRange(Word.RangeLocation.content);
-              const ox2 = cr2.getOoxml();
-              await context.sync();
-              const upd2 = cellTransformFn(ox2.value, {
-                isHeaderRow: job.isHdr,
-                isSingleCell: job.info.isSingleCell,
-                preserveSpecialAlign: totalParas > 1
-              });
-              applyNativeParaStandard(job.p, job.info, (!job.keepSpecial && !job.isHdr), job.isHdr);
-              if (upd2 && upd2.indexOf("<w:tbl") === -1) {
-                cr2.insertOoxml(upd2, Word.InsertLocation.replace);
-              }
-              await context.sync();
-            } catch (singleErr) { /* skip locked cell */ }
-          }
-        }
-      };
-
-      const processSingleBodyParaSafe = async (info) => {
-        const plain = (info.text || "").trim();
-        const keepSpecial = (info.alignment === "Centered" || info.alignment === "Right") && (totalParas > 1);
-        if (!plain) {
-          applyNativeParaStandard(info.p, info, false, false);
-          await context.sync();
-          return;
-        }
-        try {
-          const cr = info.p.getRange(Word.RangeLocation.content);
-          const ox = cr.getOoxml();
-          await context.sync();
-          const upd = cellTransformFn(ox.value, {
-            forceInTable: false,
-            isHeaderRow: false,
-            isSingleCell: false,
-            preserveSpecialAlign: totalParas > 1
-          });
-          applyNativeParaStandard(info.p, info, !keepSpecial, false);
-          if (upd && upd.indexOf("<w:tbl") === -1) {
-            cr.insertOoxml(upd, Word.InsertLocation.replace);
-          }
-          await context.sync();
-        } catch (e) { /* skip protected */ }
-      };
-
-      // Execute segments in reverse order (bottom-to-top) so any line-break split or blank-line removal NEVER shifts upper indices!
-      let processedCount = 0;
+      const totalWorkUnits = bodySpans.reduce((acc, s) => acc + (s.endIdx - s.startIdx + 1), 0) + topTables.length * 10;
+      let doneWorkUnits = 0;
       const BODY_CHUNK = 70;
-      const TABLE_BATCH = 30;
 
-      for (let sIdx = segments.length - 1; sIdx >= 0; sIdx--) {
-        const seg = segments[sIdx];
-        if (seg.type === "table") {
-          const segMetas = meta.slice(seg.startIdx, seg.endIdx + 1);
-          for (let i = segMetas.length; i > 0; i -= TABLE_BATCH) {
-            const sliceStart = Math.max(0, i - TABLE_BATCH);
-            const slice = segMetas.slice(sliceStart, i);
-            await processTableCellSlice(slice);
-            processedCount += slice.length;
-            if (totalParas > 60) {
-              const pct = Math.min(99, Math.round((processedCount / totalParas) * 100));
-              setStatus("កំពុងដំណើរការ " + pct + "% (" + processedCount + "/" + totalParas + ")...", "info");
+      // Phase 2: Format all non-table Body spans bottom-to-top
+      for (let sIdx = bodySpans.length - 1; sIdx >= 0; sIdx--) {
+        const seg = bodySpans[sIdx];
+        let chunkEnd = seg.endIdx;
+        while (chunkEnd >= seg.startIdx) {
+          const chunkStart = Math.max(seg.startIdx, chunkEnd - BODY_CHUNK + 1);
+          const touchesTableAfter = (chunkEnd === seg.endIdx && seg.nextIsTable);
+          const isDocTail = (chunkEnd === totalParas - 1);
+
+          if (chunkStart === chunkEnd) {
+            await formatSingleBodyParaSafe(meta[chunkStart].p, meta[chunkStart].text, meta[chunkStart].alignment, totalParas > 1);
+          } else {
+            let effectiveEnd = chunkEnd;
+            if (touchesTableAfter) {
+              await formatSingleBodyParaSafe(meta[chunkEnd].p, meta[chunkEnd].text, meta[chunkEnd].alignment, totalParas > 1);
+              effectiveEnd = chunkEnd - 1;
             }
-          }
-        } else {
-          // Non-table Body span -> process bottom-to-top in chunks of up to BODY_CHUNK paragraphs!
-          let chunkEnd = seg.endIdx;
-          while (chunkEnd >= seg.startIdx) {
-            const chunkStart = Math.max(seg.startIdx, chunkEnd - BODY_CHUNK + 1);
-            const touchesTableAfter = (chunkEnd === seg.endIdx && seg.nextIsTable);
-            const isDocTail = (chunkEnd === totalParas - 1);
-
-            if (chunkStart === chunkEnd) {
-              await processSingleBodyParaSafe(meta[chunkStart]);
-            } else {
-              // If this body chunk sits immediately above a Table, format the final boundary paragraph in-place first
-              // so the separating \r right before the table is NEVER touched (exact Windows V41 protection!)
-              let effectiveEnd = chunkEnd;
-              if (touchesTableAfter) {
-                await processSingleBodyParaSafe(meta[chunkEnd]);
-                effectiveEnd = chunkEnd - 1;
-              }
-              if (effectiveEnd === chunkStart) {
-                await processSingleBodyParaSafe(meta[chunkStart]);
-              } else if (effectiveEnd > chunkStart) {
-                try {
-                  const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
-                  const endLoc = (touchesTableAfter || isDocTail) ? Word.RangeLocation.content : Word.RangeLocation.end;
-                  const endR = paraItems[effectiveEnd].getRange(endLoc);
-                  const chunkRange = startR.expandTo(endR);
-                  const oxmlRes = chunkRange.getOoxml();
-                  await context.sync();
-                  const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
-                  if (endLoc === Word.RangeLocation.content) {
-                    const lastInfo = meta[effectiveEnd];
-                    const keepSp = (lastInfo.alignment === "Centered" || lastInfo.alignment === "Right") && (totalParas > 1);
-                    applyNativeParaStandard(lastInfo.p, lastInfo, !keepSp, false);
-                  }
-                  chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
-                  await context.sync();
-                } catch (chunkErr) {
-                  // Safe per-paragraph fallback (NEVER inserts <w:tbl>!)
-                  for (let j = effectiveEnd; j >= chunkStart; j--) {
-                    await processSingleBodyParaSafe(meta[j]);
-                  }
+            if (effectiveEnd === chunkStart) {
+              await formatSingleBodyParaSafe(meta[chunkStart].p, meta[chunkStart].text, meta[chunkStart].alignment, totalParas > 1);
+            } else if (effectiveEnd > chunkStart) {
+              try {
+                const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
+                const endLoc = (touchesTableAfter || isDocTail) ? Word.RangeLocation.content : Word.RangeLocation.end;
+                const endR = paraItems[effectiveEnd].getRange(endLoc);
+                const chunkRange = startR.expandTo(endR);
+                const oxmlRes = chunkRange.getOoxml();
+                await context.sync();
+                const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
+                chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
+                await context.sync();
+              } catch (chunkErr) {
+                for (let j = effectiveEnd; j >= chunkStart; j--) {
+                  await formatSingleBodyParaSafe(meta[j].p, meta[j].text, meta[j].alignment, totalParas > 1);
                 }
               }
             }
-
-            processedCount += (chunkEnd - chunkStart + 1);
-            chunkEnd = chunkStart - 1;
-            if (totalParas > 60) {
-              const pct = Math.min(99, Math.round((processedCount / totalParas) * 100));
-              setStatus("កំពុងដំណើរការ " + pct + "% (" + processedCount + "/" + totalParas + ")...", "info");
-            }
           }
+
+          doneWorkUnits += (chunkEnd - chunkStart + 1);
+          chunkEnd = chunkStart - 1;
+          if (totalWorkUnits > 60) {
+            const pct = Math.min(99, Math.round((doneWorkUnits / Math.max(1, totalWorkUnits)) * 100));
+            setStatus("កំពុងដំណើរការ " + pct + "%...", "info");
+          }
+        }
+      }
+
+      // Phase 3: Swap every top-level Table bottom-to-top via Whole-Table Outside-Swap (100% thaiDistribute + ZWSP + noProof + ZERO nested tables!)
+      for (let t = topTables.length - 1; t >= 0; t--) {
+        try {
+          await swapTopLevelTableOoxml(topTables[t]);
+        } catch (tblSwapErr) { /* skip protected/nested table */ }
+        doneWorkUnits += 10;
+        if (totalWorkUnits > 60) {
+          const pct = Math.min(99, Math.round((doneWorkUnits / Math.max(1, totalWorkUnits)) * 100));
+          setStatus("កំពុងដំណើរការ " + pct + "%...", "info");
         }
       }
 

@@ -489,22 +489,18 @@
     return { inTable: true, isHeaderRow, isSingleCell };
   }
 
-  // V42 MAC TABLE-CELL-SAFE UNWRAPPER:
-  // When Word for Mac exports getOoxml() on a range INSIDE a Table cell, it wraps the paragraph in
-  // <w:tbl><w:tr><w:tc><w:p>...</w:p></w:tc></w:tr></w:tbl> + a dummy trailing <w:p/> + <w:sectPr/>.
-  // Inserting that <w:tbl> back into the cell causes catastrophic NESTED TABLES!
-  // This helper extracts ONLY the clean <w:p> content and strips ALL <w:tbl>/<w:tr>/<w:tc>/<w:sectPr>
-  // so insertOoxml(Replace) on RangeLocation.content can NEVER nest a table or add extra blank lines!
+  // V42 MAC TABLE-CELL-SAFE UNWRAPPER (Emergency fallback when whole-table swap isn't used):
+  // Preserves <w:sectPr> at the end of <w:body> so Word for Mac's Flat OPC schema validator ALWAYS accepts the package!
   function unwrapOoxmlTablesForCellInsert(doc, body) {
     if (!body) return;
     const directChildren = Array.from(body.childNodes);
+    const savedSectPr = directChildren.find(c => c.nodeType === 1 && c.localName === "sectPr" && c.namespaceURI === W_NS) || null;
     const directTbls = directChildren.filter(c => c.nodeType === 1 && c.localName === "tbl" && c.namespaceURI === W_NS);
     if (directTbls.length > 0) {
       const extractedParas = [];
       for (const tbl of directTbls) {
         const cells = Array.from(tbl.getElementsByTagNameNS(W_NS, "tc"));
         for (const tc of cells) {
-          // Only take direct <w:p> children of <w:tc> (preserving exact order)
           for (const ch of Array.from(tc.childNodes)) {
             if (ch.nodeType === 1 && ch.localName === "p" && ch.namespaceURI === W_NS) {
               extractedParas.push(ch);
@@ -512,23 +508,14 @@
           }
         }
       }
-      // Clear <w:body> completely (removes <w:tbl>, Word's dummy post-table <w:p/>, and <w:sectPr>)
       while (body.firstChild) body.removeChild(body.firstChild);
       if (extractedParas.length > 0) {
         for (const ep of extractedParas) body.appendChild(ep);
       } else {
         body.appendChild(doc.createElementNS(W_NS, "w:p"));
       }
-    } else {
-      // Even without <w:tbl>, remove <w:sectPr> so inserting into a table cell NEVER injects a section/paragraph break
-      for (let i = body.childNodes.length - 1; i >= 0; i--) {
-        const c = body.childNodes[i];
-        if (c.nodeType === 1 && c.localName === "sectPr" && c.namespaceURI === W_NS) {
-          body.removeChild(c);
-        }
-      }
+      if (savedSectPr) body.appendChild(savedSectPr);
     }
-    // Hard safety guard: guarantee ZERO <w:tbl> elements remain anywhere inside <w:body>
     const strayTbls = Array.from(body.getElementsByTagNameNS(W_NS, "tbl"));
     for (const st of strayTbls) {
       if (st.parentNode) st.parentNode.removeChild(st);
@@ -847,10 +834,11 @@
 
       // Super Thai Distributed (w:jc="thaiDistribute") — 100% Windows V41 Parity:
       // 1. Always preserve Centered/Right alignment inside Shapes, and preserve Centered/Right in multi-para selections/tables
-      // 2. Preserve Table Header Row 1 & short Muol labels (<22 chars) in multi-cell tables (never stretch column headers!)
-      // 3. For short spaceless narrow table/shape labels (<40 chars, no spaces), use "both" so individual consonants never stretch apart!
+      // 2. Preserve ONLY short Table Header Row 1 labels (<35 chars, e.g. ល.រ / បរិយាយ) & short Muol labels (<22 chars) in multi-cell tables
+      //    so 5-row Timeline/Info tables whose Row 1 contains full prose (>=35 chars) STILL get razor-sharp Thai Distributed!
+      // 3. For short spaceless narrow table/shape labels (<35 chars, no spaces), use "both" so individual consonants never stretch apart!
       const keepCenterRight = (curJcVal === "center" || curJcVal === "right") && (preserveSpecialAlign || inShape);
-      const keepHeaderOrShortMuol = inTbl && !tblMeta.isSingleCell && (tblMeta.isHeaderRow || (pHasMuol && pPlain.length < 22));
+      const keepHeaderOrShortMuol = inTbl && !tblMeta.isSingleCell && ((tblMeta.isHeaderRow && pPlain.length < 35) || (pHasMuol && pPlain.length < 22));
       const keepShortImplicitShape = inShape && !curJcVal && pPlain.length < 30;
       if (keepHeaderOrShortMuol) {
         if (curJcVal === "thaiDistribute" || curJcVal === "distribute") {
@@ -858,7 +846,7 @@
           jc.setAttributeNS(W_NS, "w:val", "left");
         }
       } else if (!keepCenterRight && !keepShortImplicitShape) {
-        const shortSpaceless = (inTbl || inShape) && pPlain.length < 40 && pPlain.indexOf(" ") === -1;
+        const shortSpaceless = (inTbl || inShape) && pPlain.length < 35 && pPlain.indexOf(" ") === -1;
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
         jc.setAttributeNS(W_NS, "w:val", shortSpaceless ? "both" : "thaiDistribute");
       }
