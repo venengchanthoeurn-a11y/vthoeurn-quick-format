@@ -87,22 +87,23 @@ SYNC_STATUS = {
     "version": 42,
     "updatedAt": "",
     "lang": "kh",
+    "ribbonSeq": 1,
     "lastSyncOk": False,
     "lastSyncTime": 0,
     "online": False,
 }
 
-# Exact 1-line Ribbon translations (<=12 chars, 0 wrapping spaces on large buttons!) matching Windows KH / EN / KH+EN
+# Exact 1-line Ribbon translations (<=12 chars, crisp 1-line!) matching Windows KH / EN / KH+EN
 RIBBON_STRINGS_EN = {
     "B.Brand": "E.C.THOEURN",
     "B.Lang": "Lang•v42",
     "I.LKh": "Khmer (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "Khmer + English",
-    "I.Sync": "Update / Sync (v42)",
+    "I.Sync": "Update / System Info (v42)",
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
-    "B.Cln": "CleanAI",
+    "B.Cln": "Clean AI",
     "B.Paste": "Smart Paste",
     "B.Toc": "Auto TOC",
     "B.Math": "Math AI",
@@ -112,7 +113,7 @@ RIBBON_STRINGS_EN = {
     "I.SlTpl": "Update Theme / Color",
     "I.SlRed": "Redesign Old Slides",
     "B.JustP": "Smart Justify",
-    "B.ClnP": "Clean AI Format",
+    "B.ClnP": "Clean AI",
     "B.TocSl": "Agenda Slide",
     "B.Date": "KhmerDate",
     "I.DtNow": "Insert Today (Shape 11pt)",
@@ -195,7 +196,7 @@ RIBBON_STRINGS_BOTH = {
     "B.Lang": "KH/EN•v42",
     "B.Thesis": "Thesis",
     "B.Just": "តម្រឹម•Just",
-    "B.Cln": "លុបAI•Cln",
+    "B.Cln": "លុប•CleanAI",
     "B.Date": "ថ្ងៃខែ•Date",
     "B.Num": "លេខ→Words",
     "B.Calc": "គណនា•Calc",
@@ -219,6 +220,47 @@ RIBBON_STRINGS_BOTH = {
 }
 
 
+def get_macos_device_info():
+    """Collect real macOS version, build number, chip & device name for System Info dialog."""
+    os_ver = ""
+    os_build = ""
+    dev_name = ""
+    arch = platform.machine() or "arm64"
+    chip = "Apple Silicon (arm64)" if "arm" in arch.lower() else f"Intel ({arch})"
+    if sys.platform == "darwin":
+        for cmd, target in [
+            (["/usr/bin/sw_vers", "-productVersion"], "ver"),
+            (["/usr/bin/sw_vers", "-buildVersion"], "build"),
+            (["/usr/sbin/scutil", "--get", "ComputerName"], "name"),
+        ]:
+            try:
+                out = subprocess.check_output(cmd, stderr=subprocess.DEVNULL, timeout=2).decode("utf-8", errors="ignore").strip()
+                if target == "ver" and out:
+                    os_ver = out
+                elif target == "build" and out:
+                    os_build = out
+                elif target == "name" and out:
+                    dev_name = out
+            except Exception:
+                pass
+    if not os_ver:
+        try:
+            os_ver = platform.mac_ver()[0] or ""
+        except Exception:
+            os_ver = ""
+    if not dev_name:
+        dev_name = platform.node() or "MacBook"
+    os_lbl = f"macOS {os_ver} ({arch})" if os_ver else f"macOS ({arch})"
+    return {
+        "osLabel": os_lbl,
+        "osVersion": f"macOS {os_ver}" if os_ver else "macOS",
+        "osBuild": f"{os_build} (64-bit)" if os_build else f"64-bit ({arch})",
+        "deviceName": dev_name,
+        "chip": chip,
+        "arch": arch,
+    }
+
+
 def notify_macos(title, message):
     """Best-effort non-blocking native macOS notification banner (ZERO modal/floating window!)."""
     if sys.platform != "darwin":
@@ -238,27 +280,103 @@ def notify_macos(title, message):
     threading.Thread(target=_send, daemon=True).start()
 
 
-def apply_manifest_language(mdata, lang):
-    """Translate <bt:String id="..." DefaultValue="..." /> inside manifest XML for kh / en / both."""
-    if lang not in ("en", "both"):
-        return mdata
-    table = RIBBON_STRINGS_EN if lang == "en" else RIBBON_STRINGS_BOTH
+def clear_office_wef_caches():
+    """Clear macOS Word & PowerPoint WEF Ribbon caches so new Ribbon language/labels load immediately on reopen!"""
+    home = os.path.expanduser("~")
+    cache_dirs = [
+        os.path.join(home, "Library", "Containers", "com.microsoft.Word", "Data", "Library", "Application Support", "Microsoft", "Office", "16.0", "Wef"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.Powerpoint", "Data", "Library", "Application Support", "Microsoft", "Office", "16.0", "Wef"),
+        os.path.join(home, "Library", "Containers", "com.microsoft.PowerPoint", "Data", "Library", "Application Support", "Microsoft", "Office", "16.0", "Wef"),
+        os.path.join(home, "Library", "Group Containers", "UBF8T346G9.Office", "Wef"),
+    ]
+    cleared = 0
+    for cdir in cache_dirs:
+        if not os.path.isdir(cdir):
+            continue
+        try:
+            for entry in os.listdir(cdir):
+                ep = os.path.join(cdir, entry)
+                try:
+                    if os.path.isdir(ep):
+                        shutil.rmtree(ep, ignore_errors=True)
+                    else:
+                        os.remove(ep)
+                    cleared += 1
+                except Exception:
+                    pass
+        except Exception:
+            pass
+    return cleared
+
+
+def prompt_reopen_office_for_ribbon(lang):
+    """Non-blocking native macOS 1-click prompt to reopen Word/PowerPoint so the translated Ribbon labels appear immediately!"""
+    if sys.platform != "darwin":
+        return
+    lbl = {"kh": "ភាសាខ្មែរ (KH)", "en": "English (EN)", "both": "ខ្មែរ + English"}[lang]
+    ex_txt = {"kh": "លុបAI, តម្រឹមស្អាត, ថ្ងៃខែខ្មែរ...", "en": "Clean AI, Justify, KhmerDate...", "both": "លុប•CleanAI, តម្រឹម•Just..."}[lang]
+    def _run():
+        try:
+            msg = (
+                f"បានប្តូរភាសាទៅជា {lbl} រួចរាល់!\\n\\n"
+                f"ចុច «បើកឡើងវិញឥឡូវ» ដើម្បីឱ្យប៊ូតុងលើ Ribbon ({ex_txt}) ប្តូរភាសាភ្លាមៗ។\\n"
+                f"(Word/PowerPoint នឹងសួររក្សាទុក បើមានឯកសារមិនទាន់ Save)"
+            )
+            script = (
+                f'display dialog "{msg}" with title "E.C.THOEURN-Q-FORMAT" '
+                'buttons {"ពេលក្រោយ", "បើកឡើងវិញឥឡូវ"} default button "បើកឡើងវិញឥឡូវ" '
+                'with icon note giving up after 25'
+            )
+            res = subprocess.run(["/usr/bin/osascript", "-e", script], stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30)
+            out = res.stdout.decode("utf-8", errors="ignore")
+            if "បើកឡើងវិញឥឡូវ" not in out:
+                return
+            apps_to_reopen = []
+            for app_name in ("Microsoft Word", "Microsoft PowerPoint"):
+                chk = subprocess.run(["/usr/bin/pgrep", "-x", app_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                if chk.returncode == 0:
+                    apps_to_reopen.append(app_name)
+                    subprocess.run(["/usr/bin/osascript", "-e", f'tell application "{app_name}" to quit saving ask'], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=10)
+            # Wait up to 8s for graceful exit
+            for _ in range(16):
+                still_running = False
+                for app_name in apps_to_reopen:
+                    if subprocess.run(["/usr/bin/pgrep", "-x", app_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode == 0:
+                        still_running = True
+                if not still_running:
+                    break
+                time.sleep(0.5)
+            clear_office_wef_caches()
+            for app_name in apps_to_reopen:
+                subprocess.run(["/usr/bin/open", "-a", app_name], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=5)
+        except Exception:
+            pass
+    threading.Thread(target=_run, daemon=True).start()
+
+
+def apply_manifest_language(mdata, lang, seq=None):
+    """Translate <bt:String id="..." DefaultValue="..." /> inside manifest XML for kh / en / both + bump 4th build digit to defeat macOS Wef cache!"""
     try:
         text = mdata.decode("utf-8")
-        def _rep(m):
-            sid = m.group(1)
-            if sid in table:
-                val = (
-                    table[sid]
-                    .replace("&", "&amp;")
-                    .replace("<", "&lt;")
-                    .replace(">", "&gt;")
-                    .replace('"', "&quot;")
-                )
-                return f'<bt:String id="{sid}" DefaultValue="{val}" />'
-            return m.group(0)
-        translated = re.sub(r'<bt:String id="([^"]+)" DefaultValue="[^"]*"\s*/>', _rep, text)
-        return translated.encode("utf-8")
+        if seq is not None:
+            build_num = max(1, int(seq) % 65000)
+            text = re.sub(r"<Version>\s*42\.0\.0\.\d+\s*</Version>", f"<Version>42.0.0.{build_num}</Version>", text, count=1)
+        if lang in ("en", "both"):
+            table = RIBBON_STRINGS_EN if lang == "en" else RIBBON_STRINGS_BOTH
+            def _rep(m):
+                sid = m.group(1)
+                if sid in table:
+                    val = (
+                        table[sid]
+                        .replace("&", "&amp;")
+                        .replace("<", "&lt;")
+                        .replace(">", "&gt;")
+                        .replace('"', "&quot;")
+                    )
+                    return f'<bt:String id="{sid}" DefaultValue="{val}" />'
+                return m.group(0)
+            text = re.sub(r'<bt:String id="([^"]+)" DefaultValue="[^"]*"\s*/>', _rep, text)
+        return text.encode("utf-8")
     except Exception:
         return mdata
 
@@ -308,15 +426,20 @@ def load_sync_state():
                     st_lang = str(data.get("lang", "") or "")
                     if st_lang in ("kh", "en", "both"):
                         SYNC_STATUS["lang"] = st_lang
+                    st_seq = int(data.get("ribbonSeq", 0) or 0)
+                    if st_seq > 0:
+                        SYNC_STATUS["ribbonSeq"] = st_seq
     except Exception:
         pass
 
 
-def save_sync_state(ver, updated_at, lang=None):
+def save_sync_state(ver, updated_at, lang=None, ribbon_seq=None):
     try:
         os.makedirs(WWW_DIR, exist_ok=True)
         if lang in ("kh", "en", "both"):
             SYNC_STATUS["lang"] = lang
+        if ribbon_seq is not None and int(ribbon_seq) > 0:
+            SYNC_STATUS["ribbonSeq"] = int(ribbon_seq)
         tmp = STATE_FILE + ".tmp"
         with open(tmp, "w", encoding="utf-8") as f:
             json.dump(
@@ -324,6 +447,7 @@ def save_sync_state(ver, updated_at, lang=None):
                     "version": ver,
                     "updatedAt": updated_at,
                     "lang": SYNC_STATUS.get("lang", "kh"),
+                    "ribbonSeq": SYNC_STATUS.get("ribbonSeq", 1),
                     "syncedAt": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
                 },
                 f,
@@ -459,17 +583,21 @@ def sync_office_manifests_best_effort(ts):
             os.replace(tmp_m, master_mf)
         except Exception:
             pass
-        localized = apply_manifest_language(mdata, SYNC_STATUS.get("lang", "kh"))
-        return write_wef_manifests(localized)
+        localized = apply_manifest_language(mdata, SYNC_STATUS.get("lang", "kh"), seq=SYNC_STATUS.get("ribbonSeq", 1))
+        changed = write_wef_manifests(localized)
+        if changed:
+            clear_office_wef_caches()
+        return changed
     except Exception:
         return False
 
 
 def apply_ribbon_language_offline(lang):
-    """Switch Word & PowerPoint wef/ Ribbon manifest to kh / en / both 100% offline!"""
+    """Switch Word & PowerPoint wef/ Ribbon manifest to kh / en / both 100% offline + bust Office Wef cache!"""
     if lang not in ("kh", "en", "both"):
         lang = "kh"
-    save_sync_state(SYNC_STATUS.get("version", 42), SYNC_STATUS.get("updatedAt", ""), lang=lang)
+    next_seq = int(SYNC_STATUS.get("ribbonSeq", 1) or 1) + 1
+    save_sync_state(SYNC_STATUS.get("version", 42), SYNC_STATUS.get("updatedAt", ""), lang=lang, ribbon_seq=next_seq)
     master_mf = os.path.join(BASE_DIR, "manifest-offline.xml")
     mdata = None
     try:
@@ -487,8 +615,9 @@ def apply_ribbon_language_offline(lang):
             mdata = None
     manifest_updated = False
     if mdata and b"<OfficeApp" in mdata:
-        localized = apply_manifest_language(mdata, lang)
+        localized = apply_manifest_language(mdata, lang, seq=next_seq)
         manifest_updated = write_wef_manifests(localized)
+        clear_office_wef_caches()
     return manifest_updated
 
 
@@ -691,13 +820,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
         req_path = urllib.parse.unquote(parsed.path or "/")
 
         if req_path == "/api/health":
-            mac_v = ""
-            try:
-                mac_v = platform.mac_ver()[0] or ""
-            except Exception:
-                mac_v = ""
-            arch = platform.machine() or ""
-            os_lbl = ("macOS " + mac_v + (" (" + arch + ")" if arch else "")) if mac_v else "macOS"
+            dev = get_macos_device_info()
             self._send_json(
                 200,
                 {
@@ -705,9 +828,14 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     "mode": "offline",
                     "version": SYNC_STATUS["version"],
                     "updatedAt": SYNC_STATUS["updatedAt"],
+                    "lang": SYNC_STATUS.get("lang", "kh"),
                     "online": SYNC_STATUS["online"],
                     "lastSyncOk": SYNC_STATUS["lastSyncOk"],
-                    "osLabel": os_lbl,
+                    "osLabel": dev["osLabel"],
+                    "osVersion": dev["osVersion"],
+                    "osBuild": dev["osBuild"],
+                    "deviceName": dev["deviceName"],
+                    "chip": dev["chip"],
                 },
             )
             return
@@ -733,9 +861,11 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             silent = qs.get("silent", ["0"])[0] in ("1", "true", "yes")
             mf_upd = apply_ribbon_language_offline(lang)
             if not silent:
-                lbl = {"kh": "ភាសាខ្មែរ (KH)", "en": "English (EN)", "both": "ខ្មែរ + English"}[lang]
-                note = f"បានប្តូរភាសាទៅជា {lbl} រួចរាល់!" + (" (បើក Word/PPT ឡើងវិញដើម្បីប្តូរលើ Ribbon)" if mf_upd else "")
-                notify_macos("E.C.THOEURN-Q-FORMAT", note)
+                if mf_upd:
+                    prompt_reopen_office_for_ribbon(lang)
+                else:
+                    lbl = {"kh": "ភាសាខ្មែរ (KH)", "en": "English (EN)", "both": "ខ្មែរ + English"}[lang]
+                    notify_macos("E.C.THOEURN-Q-FORMAT", f"បានប្តូរភាសាទៅជា {lbl} រួចរាល់!")
             self._send_json(200, {"ok": True, "lang": lang, "manifestUpdated": mf_upd})
             return
 

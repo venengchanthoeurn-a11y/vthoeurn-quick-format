@@ -198,42 +198,69 @@
 
   async function renderFloatingSyncPanel() {
     const mount = ensureFloatingCustomMount();
+    const hostApp = isPowerPoint() ? "Microsoft PowerPoint (Mac)" : "Microsoft Word (Mac)";
+    const ua = navigator.userAgent || "";
+    const mUa = ua.match(/Mac OS X (\d+[._]\d+(?:[._]\d+)?)/i);
+    const fallbackOs = mUa ? ("macOS " + mUa[1].replace(/_/g, ".")) : "macOS";
+
     mount.innerHTML =
-      '<div class="fcp-card">' +
-        '<div class="fcp-status-box is-busy" id="fcpSyncStatus">⏳ ' + t("កំពុងពិនិត្យ និងទាញយកការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking & syncing latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
-        '<div class="fcp-meta-grid">' +
-          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("កំណែកម្មវិធី", "Add-in Version") + '</div><div class="fcp-meta-val" id="fcpSyncVer">v' + CURRENT_MAC_VERSION + '</div></div>' +
-          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("ស្ថានភាពអ៊ីនធឺណិត", "Connection") + '</div><div class="fcp-meta-val" id="fcpSyncNet">...</div></div>' +
-          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("ប្រព័ន្ធម៉ាស៊ីន", "System") + '</div><div class="fcp-meta-val" id="fcpSyncOs">macOS</div></div>' +
-          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("លទ្ធផល Sync", "Sync Result") + '</div><div class="fcp-meta-val" id="fcpSyncFiles">...</div></div>' +
+      '<div class="sysinfo-shell">' +
+        '<div class="sysinfo-titlebar">' +
+          '<span id="sysInfoWinTitle">E.C.THOEURN-Q-FORMAT v' + CURRENT_MAC_VERSION + ' — ' + fallbackOs + '</span>' +
+          '<button type="button" id="sysInfoCloseX" class="sysinfo-close-x" aria-label="Close">✕</button>' +
         '</div>' +
-        '<div class="fcp-note" id="fcpSyncNote">' + t("ម៉ាស៊ីន MacBook របស់អ្នកដំណើរការ Offline 100% និង Auto-Sync រៀងរាល់ពេលមានអ៊ីនធឺណិត។", "Your MacBook runs 100% Offline and Auto-Syncs automatically whenever online.") + '</div>' +
-        '<div class="fcp-actions">' +
-          '<button type="button" id="fcpSyncRetryBtn" class="btn btn-secondary">↻ ' + t("ពិនិត្យម្តងទៀត", "Check Again") + '</button>' +
-          '<button type="button" id="fcpSyncCloseBtn" class="btn btn-primary">✓ ' + t("បិទ", "Close") + '</button>' +
+        '<div class="sysinfo-body">' +
+          '<div class="sysinfo-ico" aria-hidden="true">i</div>' +
+          '<div class="sysinfo-content">' +
+            '<div class="sysinfo-heading">' + t("ព័ត៌មានប្រព័ន្ធម៉ាស៊ីន (Device & System Info)", "Device & System Info") + '</div>' +
+            '<hr class="sysinfo-divider" />' +
+            '<ul class="sysinfo-list">' +
+              '<li>• macOS Version: <span id="sysOsVer">' + fallbackOs + '</span></li>' +
+              '<li>• OS Build: <span id="sysOsBuild">64-bit</span></li>' +
+              '<li>• Device Name: <span id="sysDevName">MacBook</span></li>' +
+              '<li>• Chip / CPU: <span id="sysChip">Apple Silicon / Intel</span></li>' +
+              '<li>• Host App: <span>' + hostApp + '</span></li>' +
+              '<li>• Sync Mode: <span id="sysNetMode">...</span></li>' +
+              '<li>• Add-in: <strong>E.C.THOEURN-Q-FORMAT v<span id="sysAddinVer">' + CURRENT_MAC_VERSION + '</span></strong></li>' +
+            '</ul>' +
+            '<div id="fcpSyncStatus" class="sysinfo-status-pill is-busy">⏳ ' + t("កំពុងពិនិត្យការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking for latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sysinfo-footer">' +
+          '<button type="button" id="fcpSyncRetryBtn" class="sysinfo-btn-sec">↻ ' + t("ពិនិត្យ Update", "Check Update") + '</button>' +
+          '<button type="button" id="fcpSyncCloseBtn" class="sysinfo-btn-ok">OK</button>' +
         '</div>' +
       '</div>';
 
-    const statusEl = document.getElementById("fcpSyncStatus");
-    const verEl = document.getElementById("fcpSyncVer");
-    const netEl = document.getElementById("fcpSyncNet");
-    const osEl = document.getElementById("fcpSyncOs");
-    const filesEl = document.getElementById("fcpSyncFiles");
-    const noteEl = document.getElementById("fcpSyncNote");
-    const retryBtn = document.getElementById("fcpSyncRetryBtn");
+    const closeAll = () => { if (!sendToParentDialog({ action: "floatingClose" })) window.close(); };
+    const closeX = document.getElementById("sysInfoCloseX");
     const closeBtn = document.getElementById("fcpSyncCloseBtn");
-
-    if (closeBtn) closeBtn.addEventListener("click", () => {
-      if (!sendToParentDialog({ action: "floatingClose" })) window.close();
-    });
+    const retryBtn = document.getElementById("fcpSyncRetryBtn");
+    if (closeX) closeX.addEventListener("click", closeAll);
+    if (closeBtn) closeBtn.addEventListener("click", closeAll);
     if (retryBtn) retryBtn.addEventListener("click", () => renderFloatingSyncPanel());
+
+    const titleEl = document.getElementById("sysInfoWinTitle");
+    const osVerEl = document.getElementById("sysOsVer");
+    const osBuildEl = document.getElementById("sysOsBuild");
+    const devNameEl = document.getElementById("sysDevName");
+    const chipEl = document.getElementById("sysChip");
+    const netEl = document.getElementById("sysNetMode");
+    const verEl = document.getElementById("sysAddinVer");
+    const statusEl = document.getElementById("fcpSyncStatus");
 
     if (IS_LOCAL_OFFLINE_HOST) {
       try {
         const h = await fetchWithTimeout("/api/health?t=" + Date.now(), 3000);
         if (h && h.ok) {
           const hd = await h.json();
-          if (hd && hd.osLabel && osEl) osEl.textContent = hd.osLabel;
+          if (hd) {
+            if (hd.osVersion && osVerEl) osVerEl.textContent = hd.osVersion;
+            if (hd.osBuild && osBuildEl) osBuildEl.textContent = hd.osBuild;
+            if (hd.deviceName && devNameEl) devNameEl.textContent = hd.deviceName;
+            if (hd.chip && chipEl) chipEl.textContent = hd.chip;
+            if (hd.osLabel && titleEl) titleEl.textContent = "E.C.THOEURN-Q-FORMAT v" + CURRENT_MAC_VERSION + " — " + hd.osLabel;
+          }
         }
       } catch (e) {}
 
@@ -242,59 +269,46 @@
         if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "ERR"));
         const info = await r.json();
         const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
-        if (verEl) verEl.textContent = "v" + ver + (info && info.updatedAt ? (" (" + String(info.updatedAt).slice(0, 10) + ")") : "");
-        if (netEl) netEl.textContent = (info && info.online) ? "Online (GitHub Auto-Sync)" : "Offline (100% Ready)";
+        if (verEl) verEl.textContent = String(ver);
+        if (netEl) netEl.textContent = (info && info.online) ? "Offline 100% + Auto-Sync (Online)" : "Offline 100% (No Internet)";
         if (info && info.error) {
-          statusEl.className = "fcp-status-box is-warn";
-          statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Temporary sync warning: ") + info.error;
-          if (filesEl) filesEl.textContent = t("ប្រើកំណែក្នុងម៉ាស៊ីន", "Using local files");
+          statusEl.className = "sysinfo-status-pill is-warn";
+          statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Sync warning: ") + info.error;
         } else if (info && !info.online) {
-          statusEl.className = "fcp-status-box is-warn";
-          statusEl.textContent = "📡 " + t("គ្មានអ៊ីនធឺណិត (Offline) — កម្មវិធីនៅតែប្រើបាន ១០០%", "Offline — Add-in works 100% locally");
-          if (filesEl) filesEl.textContent = t("Offline Ready", "Offline Ready");
+          statusEl.className = "sysinfo-status-pill is-warn";
+          statusEl.textContent = "📡 " + t("ម៉ូដ Offline — កម្មវិធីនៅតែប្រើបាន ១០០% (v" + ver + ")", "Offline Mode — 100% Ready (v" + ver + ")");
         } else if (info && info.updated) {
-          statusEl.className = "fcp-status-box";
-          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! បានទាញយកកំណែថ្មីបំផុត (v" + ver + ")", "Updated successfully to latest v" + ver + "!");
-          if (filesEl) filesEl.textContent = (info.files || 0) + " " + t("ឯកសារ", "files synced");
-          if (info.manifestUpdated && noteEl) {
-            noteEl.textContent = t(
-              "★ Ribbon Manifest ត្រូវបានអាប់ដេតថ្មី! សូមបិទ Word/PowerPoint (Cmd+Q) ហើយបើកឡើងវិញ ១ ដង ដើម្បីឃើញប៊ូតុង Ribbon ថ្មីបំផុត។",
-              "★ Ribbon Manifest updated! Please quit (Cmd+Q) and reopen Word/PowerPoint once to load the updated Ribbon."
-            );
-          }
+          statusEl.className = "sysinfo-status-pill";
+          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! v" + ver + " (" + (info.files || 0) + " ឯកសារ)", "Updated to latest v" + ver + " (" + (info.files || 0) + " files)") + (info.manifestUpdated ? t(" • បើក Word/PPT ឡើងវិញដើម្បីឃើញ Ribbon ថ្មី", " • Reopen Office to apply new Ribbon") : "");
           broadcastMacBus({ type: "syncDone", version: ver });
         } else {
-          statusEl.className = "fcp-status-box";
-          statusEl.textContent = "✅ " + t("កម្មវិធីរបស់អ្នកជាកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "Your add-in is already up to date (v" + ver + ")!");
-          if (filesEl) filesEl.textContent = t("ថ្មីបំផុតហើយ", "Up to date");
+          statusEl.className = "sysinfo-status-pill";
+          statusEl.textContent = "✅ " + t("កម្មវិធីរបស់អ្នកជាកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "Up to date (v" + ver + ")!");
         }
       } catch (err) {
-        statusEl.className = "fcp-status-box is-warn";
-        statusEl.textContent = "📡 " + t("កំពុងប្រើម៉ូដ Offline 100% (v" + CURRENT_MAC_VERSION + ")", "Running in 100% Offline mode (v" + CURRENT_MAC_VERSION + ")");
-        if (netEl) netEl.textContent = "Offline";
-        if (filesEl) filesEl.textContent = t("រួចរាល់", "Ready");
+        statusEl.className = "sysinfo-status-pill is-warn";
+        statusEl.textContent = "📡 " + t("ម៉ូដ Offline 100% (v" + CURRENT_MAC_VERSION + ")", "Offline Mode 100% (v" + CURRENT_MAC_VERSION + ")");
+        if (netEl) netEl.textContent = "Offline 100%";
       }
       return;
     }
 
-    // Cloud mode sync check
+    // Cloud mode
     try {
       const resp = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + Date.now(), 8000);
       if (!resp || !resp.ok) throw new Error("Offline");
       const data = await resp.json();
       const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
       await primeFreshAssetsForVersion(rv);
-      if (verEl) verEl.textContent = "v" + rv;
-      if (netEl) netEl.textContent = "Online (Cloud)";
-      if (filesEl) filesEl.textContent = t("បានផ្ទុកថ្មីរួចរាល់", "Refreshed");
-      statusEl.className = "fcp-status-box";
-      statusEl.textContent = "✅ " + t("បានពិនិត្យ & ផ្ទុកកំណែថ្មីបំផុត v" + rv + " ជោគជ័យ!", "Checked & loaded latest v" + rv + "!");
+      if (verEl) verEl.textContent = String(rv);
+      if (netEl) netEl.textContent = "Cloud Mode (Online)";
+      statusEl.className = "sysinfo-status-pill";
+      statusEl.textContent = "✅ " + t("កំណែថ្មីបំផុត v" + rv + " រួចរាល់!", "Latest version v" + rv + " ready!");
       broadcastMacBus({ type: "syncDone", version: rv });
     } catch (e) {
-      statusEl.className = "fcp-status-box is-err";
+      statusEl.className = "sysinfo-status-pill is-warn";
       statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ", "Unable to reach update server");
       if (netEl) netEl.textContent = "Offline";
-      if (filesEl) filesEl.textContent = "--";
     }
   }
 
@@ -3002,7 +3016,7 @@
         let dlgW = 68, dlgH = 86;
         if (mode === "fontsync") { dlgW = 50; dlgH = 72; }
         else if (mode === "lang") { dlgW = 46; dlgH = 54; }
-        else if (mode === "sync") { dlgW = 48; dlgH = 58; }
+        else if (mode === "sync") { dlgW = 38; dlgH = 48; }
         else if (mode === "paste") { dlgW = 54; dlgH = 66; }
         let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42j&t=" + Date.now();
         if (extraParams && typeof extraParams === "object") {

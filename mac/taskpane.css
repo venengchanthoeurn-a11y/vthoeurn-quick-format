@@ -1752,3 +1752,160 @@ body.is-floating-dialog.floating-paste .main-wrap {
   padding: 8px 14px;
   font-size: 12.5px;
 }
+
+/* Compact Windows-Style Device & System Info + Update Dialog (floating=sync) */
+body.is-floating-dialog.floating-sync {
+  background: #ffffff !important;
+  overflow: hidden;
+}
+body.is-floating-dialog.floating-sync .floating-dlg-hdr {
+  display: none !important;
+}
+body.is-floating-dialog.floating-sync .floating-custom-panel {
+  max-width: 100%;
+  margin: 0;
+  padding: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.sysinfo-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: #ffffff;
+  color: #111827;
+}
+.sysinfo-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  background: #0078d4;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+.sysinfo-close-x {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.sysinfo-close-x:hover {
+  background: rgba(255, 255, 255, 0.2);
+}
+.sysinfo-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 18px 20px 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+}
+.sysinfo-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #0078d4;
+  color: #ffffff;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 22px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.sysinfo-content {
+  flex: 1;
+  min-width: 0;
+}
+.sysinfo-heading {
+  font-size: 14px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.45;
+}
+.sysinfo-divider {
+  border: none;
+  border-top: 1.5px dashed #64748b;
+  margin: 7px 0 9px;
+  opacity: 0.7;
+}
+.sysinfo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.6px;
+  line-height: 1.5;
+  color: #1e293b;
+}
+.sysinfo-status-pill {
+  margin-top: 10px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #065f46;
+}
+.sysinfo-status-pill.is-busy {
+  background: #eff6ff;
+  border-color: #bfdbfe;
+  color: #1e40af;
+}
+.sysinfo-status-pill.is-warn {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.sysinfo-footer {
+  flex-shrink: 0;
+  background: #f3f4f6;
+  border-top: 1px solid #e5e7eb;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.sysinfo-btn-sec {
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #1e293b;
+  padding: 5px 12px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sysinfo-btn-sec:hover {
+  background: #f8fafc;
+}
+.sysinfo-btn-ok {
+  border: 1.5px solid #0078d4;
+  background: #ffffff;
+  color: #0f172a;
+  min-width: 76px;
+  padding: 5px 18px;
+  border-radius: 5px;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sysinfo-btn-ok:hover {
+  background: #eff6ff;
+}

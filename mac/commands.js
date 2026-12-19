@@ -64,8 +64,9 @@
     cmdLangBoth: makeCmd(async () => {
       if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("both");
     }),
-    cmdSyncNow: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.syncUpdateDirect();
+    cmdSyncNow: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("sync", done);
     }),
 
     // Group 2: Essentials (1-Click) — Word & PowerPoint
