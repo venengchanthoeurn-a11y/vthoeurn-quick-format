@@ -292,7 +292,9 @@ EOF
 fi
 
 if [ "$OFFLINE_READY" -eq 1 ]; then
-  cp -f "$APP_HOME/manifest-offline.xml" "$TMP_MANIFEST"
+  # Prepare active-manifest.xml inside Application Support so APFS hard-links in wef/ stay synced with ZERO macOS Python TCC prompts!
+  cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
+  cp -f "$APP_HOME/active-manifest.xml" "$TMP_MANIFEST"
   echo "✓ ៣. ម៉ាស៊ីនមេ Local Offline HTTPS (https://localhost:$PORT) ដំណើរការជោគជ័យ 100%!"
   echo "✓    Auto-Sync នឹងទាញយក Update ថ្មីស្វ័យប្រវត្តិរៀងរាល់ពេលមានអ៊ីនធឺណិត!"
 else
@@ -345,7 +347,15 @@ install_into_wef() {
   local wef_dir="$2"
   local container_dir="$3"
 
-  if mkdir -p "$wef_dir" 2>/dev/null && cp -f "$TMP_MANIFEST" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
+  local link_ok=0
+  if mkdir -p "$wef_dir" 2>/dev/null; then
+    if [ "$OFFLINE_READY" -eq 1 ] && [ -f "$APP_HOME/active-manifest.xml" ] && ln -f "$APP_HOME/active-manifest.xml" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
+      link_ok=1
+    elif cp -f "$TMP_MANIFEST" "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null; then
+      link_ok=1
+    fi
+  fi
+  if [ "$link_ok" -eq 1 ]; then
     # Remove any legacy duplicate manifest filename (same Add-in Id in 2 XMLs causes PowerPoint Mac to reject both!)
     rm -f "$wef_dir/VthoeurnQuickFormat.xml" "$wef_dir/manifest.xml" 2>/dev/null || true
     chmod 644 "$wef_dir/vthoeurn-quick-format.xml" 2>/dev/null || true

@@ -2832,14 +2832,14 @@
         <bt:String id="H.BtnLbl" DefaultValue="E.C.THOEURN-Q-FORMAT" />
         <bt:String id="G.Brand" DefaultValue="អ.ច.ធឿន" />
         <bt:String id="B.Brand" DefaultValue="អ.ច.ធឿន" />
-        <bt:String id="B.Lang" DefaultValue="ភាសា•v42" />
+        <bt:String id="B.Lang" DefaultValue="ភាសា" />
         <bt:String id="I.LKh" DefaultValue="ភាសាខ្មែរ (KH)" />
         <bt:String id="I.LEn" DefaultValue="English (EN)" />
         <bt:String id="I.LBo" DefaultValue="ខ្មែរ + English" />
         <bt:String id="I.Sync" DefaultValue="Update / Sync (v42)" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
         <bt:String id="B.Thesis" DefaultValue="Thesis" />
-        <bt:String id="B.Just" DefaultValue="តម្រឹមស្អាត" />
+        <bt:String id="B.Just" DefaultValue="តម្រឹម" />
         <bt:String id="B.Cln" DefaultValue="លុបAI" />
         <bt:String id="B.Paste" DefaultValue="Paste ស្អាត" />
         <bt:String id="B.Toc" DefaultValue="មាតិកាស្វ័យប្រវត្តិ" />
