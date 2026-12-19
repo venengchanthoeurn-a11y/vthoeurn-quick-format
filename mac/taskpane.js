@@ -1577,15 +1577,18 @@
     }
   }
 
-  async function openAutoSlideModal() {
+  async function openAutoSlideModal(onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     if (!isPowerPoint()) {
       setStatus(t("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ", "Auto Slide Design is only available in Microsoft PowerPoint"), "error");
+      finishDone();
       return;
     }
 
     const openInlineFallback = () => {
       const modal = document.getElementById("autoSlideModal");
       if (modal) modal.classList.remove("hidden");
+      finishDone();
     };
 
     // Launch real centered macOS floating dialog window (identical UX to Windows!)
@@ -1632,10 +1635,13 @@
               try { dlg.close(); } catch (e) { /* ignore */ }
               activeAutoSlideDialog = null;
               setStatus("កំហុស Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
+            } finally {
+              finishDone();
             }
           });
           dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
             activeAutoSlideDialog = null;
+            finishDone();
           });
         });
         return;
@@ -1648,15 +1654,18 @@
     openInlineFallback();
   }
 
-  function openThesisModal() {
+  function openThesisModal(onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     if (isPowerPoint()) {
       setStatus(t("មុខងារ Format Thesis មានសម្រាប់តែ Microsoft Word ប៉ុណ្ណោះ", "Format Thesis is only available in Microsoft Word"), "error");
+      finishDone();
       return;
     }
 
     const openInlineFallback = () => {
       const modal = document.getElementById("thesisModal");
       if (modal) modal.classList.remove("hidden");
+      finishDone();
     };
 
     // Launch real centered macOS floating dialog window (identical UX to Windows!) via Office Dialog API
@@ -1684,10 +1693,13 @@
               }
             } catch (err) {
               setStatus("កំហុស Format Thesis៖ " + (err && err.message ? err.message : String(err)), "error");
+            } finally {
+              finishDone();
             }
           });
           dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
             activeThesisDialog = null;
+            finishDone();
           });
         });
         return;
@@ -3193,14 +3205,15 @@
     });
   }
 
-  async function openKhmerSmartModal(tabName) {
+  async function openKhmerSmartModal(tabName, onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     const selText = await readCurrentSelectionTextMac();
     try { localStorage.setItem("vthoeurn_kh_init_sel", selText || ""); } catch (e) { /* ignore */ }
 
     const openInlineFallback = () => {
       bindKhSmartModalOnce();
       const modal = document.getElementById("khmerSmartModal");
-      if (!modal) return;
+      if (!modal) { finishDone(); return; }
       const KT = window.VthoeurnKhmerTools;
       const pad2 = n => String(n).padStart(2, "0");
       try {
@@ -3260,10 +3273,13 @@
               }
             } catch (err) {
               setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+            } finally {
+              finishDone();
             }
           });
           dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
             activeKhSmartDialog = null;
+            finishDone();
           });
         });
         return;

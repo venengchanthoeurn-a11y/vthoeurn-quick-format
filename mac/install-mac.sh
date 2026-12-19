@@ -332,9 +332,10 @@ if [ ! -d "$PPT_CONTAINER/Data" ] && [ -d "$PPT_CONTAINER_ALT/Data" ]; then
   PPT_WEF="$PPT_CONTAINER/Data/Documents/wef"
 fi
 
-# 4. Enable Office Web Add-in Developer Sideloading flags
-defaults write com.microsoft.Word OfficeWebAddinDeveloperExtras -bool true 2>/dev/null || true
-defaults write com.microsoft.Powerpoint OfficeWebAddinDeveloperExtras -bool true 2>/dev/null || true
+# 4. Disable OfficeWebAddinDeveloperExtras so macOS Word & PowerPoint NEVER pop up a blank white "Developer Window" when clicking Ribbon 1-Click buttons!
+defaults write com.microsoft.Word OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
+defaults write com.microsoft.Powerpoint OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
+defaults write com.microsoft.PowerPoint OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
 
 INSTALLED_COUNT=0
 TCC_BLOCKED=0

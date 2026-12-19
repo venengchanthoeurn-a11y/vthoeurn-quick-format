@@ -2762,7 +2762,7 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42g" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42h" />
         <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word" />
         <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates" />
         <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual" />

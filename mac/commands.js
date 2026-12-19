@@ -4,14 +4,44 @@
 
   function makeCmd(runner) {
     return async function (event) {
-      try {
-        await runner(event);
-      } catch (err) {
-        try { console.error("[E.C.THOEURN Ribbon]", err); } catch (e) {}
-      } finally {
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
         try {
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
+      };
+      try {
+        await runner(event, done);
+      } catch (err) {
+        try { console.error("[E.C.THOEURN Ribbon]", err); } catch (e) {}
+      } finally {
+        done();
+      }
+    };
+  }
+
+  // Official Microsoft Office.js pattern for FunctionFile Floating Dialogs:
+  // Keep FunctionFile alive until DialogMessageReceived completes OR user closes the dialog, THEN call event.completed()!
+  function makeDialogCmd(openFn) {
+    return function (event) {
+      let finished = false;
+      const done = () => {
+        if (finished) return;
+        finished = true;
+        try {
+          if (event && typeof event.completed === "function") event.completed();
+        } catch (e) {}
+      };
+      try {
+        const ret = openFn(done);
+        if (ret && typeof ret.catch === "function") {
+          ret.catch(() => done());
+        }
+      } catch (err) {
+        try { console.error("[E.C.THOEURN Dialog Cmd]", err); } catch (e) {}
+        done();
       }
     };
   }
@@ -24,22 +54,24 @@
   }
 
   const CMDS = {
-    // Brand & Language / Sync
+    // Brand & Language / Sync (NEVER reloads commands.html so event.completed() ALWAYS fires cleanly!)
     cmdLangKh: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("kh"); }),
     cmdLangEn: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("en"); }),
     cmdLangBoth: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("both"); }),
     cmdSyncNow: makeCmd(async () => {
-      if (global.VthoeurnMacActions && typeof global.VthoeurnMacActions.checkMacAutoUpdate === "function") {
-        await global.VthoeurnMacActions.checkMacAutoUpdate(true);
-      }
+      try {
+        await fetch("/api/sync?force=1&t=" + Date.now(), { cache: "no-store" });
+      } catch (e) { /* offline-safe */ }
     }),
 
     // Group 2: Essentials (1-Click) — Word & PowerPoint
-    cmdOpenThesis: makeCmd(async () => {
-      if (global.VthoeurnMacActions) global.VthoeurnMacActions.openThesisModal();
+    cmdOpenThesis: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openThesisModal(done);
     }),
-    cmdOpenAutoSlide: makeCmd(async () => {
-      if (global.VthoeurnMacActions) global.VthoeurnMacActions.openAutoSlideModal();
+    cmdOpenAutoSlide: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openAutoSlideModal(done);
     }),
     cmdSlideUpdLayout: makeCmd(async () => {
       if (global.VthoeurnAutoSlideMac && typeof global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac === "function") {
@@ -51,8 +83,9 @@
         await global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac("template");
       }
     }),
-    cmdSlideRedesign: makeCmd(async () => {
-      if (global.VthoeurnMacActions) global.VthoeurnMacActions.openAutoSlideModal();
+    cmdSlideRedesign: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openAutoSlideModal(done);
     }),
     cmdJustify: runAction("justify"),
     cmdCleanAISel: runAction("cleanAISel"),
@@ -78,25 +111,29 @@
       const fmt = KT.convertSolarToKhmer(dt, "...............", "twoLines").text;
       await global.VthoeurnMacActions.insertKhmerDateMac(fmt, true);
     }),
-    cmdOpenKhDate: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.openKhmerSmartDialog("date");
+    cmdOpenKhDate: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openKhmerSmartDialog("date", done);
     }),
-    cmdNumWordsQuick: makeCmd(async () => {
+    cmdNumWordsQuick: makeDialogCmd(async (done) => {
       const KT = global.VthoeurnKhmerTools;
-      if (!KT || !global.VthoeurnMacActions) return;
+      if (!KT || !global.VthoeurnMacActions) return done();
       const sel = await global.VthoeurnMacActions.readSelectedTextForKhmerSmart();
       const res = sel ? KT.convertNumberToWords(sel, "auto", true, "words") : null;
       if (res && res.text) {
         await global.VthoeurnMacActions.insertKhmerTextAtCursorMac(res.text);
+        done();
       } else {
-        await global.VthoeurnMacActions.openKhmerSmartDialog("words");
+        return global.VthoeurnMacActions.openKhmerSmartDialog("words", done);
       }
     }),
-    cmdOpenNumWords: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.openKhmerSmartDialog("words");
+    cmdOpenNumWords: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openKhmerSmartDialog("words", done);
     }),
-    cmdOpenCalcChart: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.openKhmerSmartDialog("calc");
+    cmdOpenCalcChart: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openKhmerSmartDialog("calc", done);
     }),
 
     // Group 4: Character / Line / Paragraph Spacing & Alignment
@@ -172,7 +209,15 @@
   }
 
   registerAll();
-  if (global.Office && typeof global.Office.onReady === "function") {
-    global.Office.onReady(() => registerAll());
+  if (global.Office) {
+    // Define BOTH Office.initialize (required by legacy macOS FunctionFile host) AND Office.onReady!
+    global.Office.initialize = function () {
+      registerAll();
+    };
+    if (typeof global.Office.onReady === "function") {
+      global.Office.onReady(function () {
+        registerAll();
+      });
+    }
   }
 })(window);
