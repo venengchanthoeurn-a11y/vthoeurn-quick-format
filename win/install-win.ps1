@@ -1,6 +1,6 @@
 # E.C.THOEURN-Q-FORMAT v42 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
-# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=40 | iex
-# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=40 | bash
+# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=42 | iex
+# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=42 | bash
 # Supports Office 2010/2013/2016/2019/2021/2024/365 (32-bit & 64-bit), No Admin required, 100% Offline Ready!
 
 $ErrorActionPreference = "Stop"
@@ -86,7 +86,7 @@ try { Get-ChildItem -Path $installDir -Filter "*.prev_*.dll" -ErrorAction Silent
 function New-WebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/40")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/42")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -114,9 +114,14 @@ function Get-Sha256Hex {
     } finally { $fs.Dispose(); $sha.Dispose() }
 }
 
+try {
+    Add-Type -Namespace VthWin32 -Name MotwHelper -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet=System.Runtime.InteropServices.CharSet.Unicode, SetLastError=true)] public static extern bool DeleteFileW(string lpFileName);' -ErrorAction SilentlyContinue
+} catch {}
+
 function Remove-Motw {
     param([string]$FilePath)
     try { if (Get-Command Unblock-File -ErrorAction SilentlyContinue) { Unblock-File -Path $FilePath -ErrorAction SilentlyContinue } } catch {}
+    try { [void][VthWin32.MotwHelper]::DeleteFileW($FilePath + ":Zone.Identifier") } catch {}
     try {
         $zonePath = $FilePath + ":Zone.Identifier"
         if (Test-Path -LiteralPath $zonePath -ErrorAction SilentlyContinue) { Remove-Item -LiteralPath $zonePath -Force -ErrorAction SilentlyContinue }
@@ -141,7 +146,7 @@ foreach ($baseCandidate in @($remotePrimary, $remoteMirror)) {
     if ($meta) { break }
 }
 
-$ver = if ($meta -and $meta.version) { $meta.version } else { 40 }
+$ver = if ($meta -and $meta.version) { $meta.version } else { 42 }
 $wordDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $pptDllName  = if ($meta -and $meta.pptDllName)  { [string]$meta.pptDllName }  else { "VthoeurnPptAddin_v" + $ver + ".dll" }
 $wordSha     = if ($meta -and $meta.wordDllSha256) { [string]$meta.wordDllSha256 } else { "" }
@@ -295,6 +300,20 @@ function Register-ComAddin {
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\ProgId"); $k.SetValue("", $ProgId); $k.Close()
             $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}"); $k.Close()
 
+            # Explicit WOW6432Node CLSID mirror for 32-bit Office on 64-bit Windows 7 / 8 / 8.1 / 10 / 11
+            if ($is64Os -and $rv -eq [Microsoft.Win32.RegistryView]::Registry64) {
+                try {
+                    $wk = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid); $wk.SetValue("", $ProgId); $wk.Close()
+                    $wi = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\InprocServer32")
+                    $wi.SetValue("", "mscoree.dll"); $wi.SetValue("ThreadingModel", "Both"); $wi.SetValue("Class", $ProgId)
+                    $wi.SetValue("Assembly", $asmFullName); $wi.SetValue("RuntimeVersion", "v4.0.30319"); $wi.SetValue("CodeBase", $codeBase); $wi.Close()
+                    $wiv = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\InprocServer32\" + $asmVersion)
+                    $wiv.SetValue("Class", $ProgId); $wiv.SetValue("Assembly", $asmFullName); $wiv.SetValue("RuntimeVersion", "v4.0.30319"); $wiv.SetValue("CodeBase", $codeBase); $wiv.Close()
+                    $wp = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\ProgId"); $wp.SetValue("", $ProgId); $wp.Close()
+                    $wc = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}"); $wc.Close()
+                } catch {}
+            }
+
             $ak = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)
             $ak.SetValue("Description", $Description)
             $ak.SetValue("FriendlyName", $FriendlyName)
@@ -347,6 +366,7 @@ function Register-ComAddin {
                     $sec = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Security")
                     if ($sec.GetValue("DisableAllAddins") -eq 1) { $sec.SetValue("DisableAllAddins", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
                     if ($sec.GetValue("RequireAddinSig") -eq 1) { $sec.SetValue("RequireAddinSig", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                    if ($sec.GetValue("DisableAddinUI") -eq 1) { $sec.SetValue("DisableAddinUI", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
                     $sec.Close()
                 } catch {}
                 try {
@@ -354,6 +374,14 @@ function Register-ComAddin {
                     if ($cg) {
                         if ($cg.GetValue("DisableAllAddins") -eq 1) { $cg.SetValue("DisableAllAddins", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
                         $cg.Close()
+                    }
+                } catch {}
+                try {
+                    $polHkcu = $hkcu.OpenSubKey("Software\Policies\Microsoft\Office\" + $officeVer + "\" + $OfficeAppName + "\Security", $true)
+                    if ($polHkcu) {
+                        if ($polHkcu.GetValue("DisableAllAddins") -eq 1) { $polHkcu.SetValue("DisableAllAddins", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                        if ($polHkcu.GetValue("RequireAddinSig") -eq 1) { $polHkcu.SetValue("RequireAddinSig", 0, [Microsoft.Win32.RegistryValueKind]::DWord) }
+                        $polHkcu.Close()
                     }
                 } catch {}
             }
@@ -382,6 +410,23 @@ function Register-ComAddin {
 
 Register-ComAddin -DllPath $wordDllPath -Clsid "{7A4E9C21-5F8B-4D3A-9E12-6C3B8A9F4D10}" -ProgId "QuickFormatWordAddin.Connect" -OfficeAppName "Word" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft Word" -FriendlyName "E.C.THOEURN-Q-FORMAT"
 Register-ComAddin -DllPath $pptDllPath  -Clsid "{8B5F0D32-6A9C-4E4B-AF23-7D4C9BA05E21}" -ProgId "VthoeurnPptAddin.Connect" -OfficeAppName "PowerPoint" -Description "E.C.THOEURN-Q-FORMAT Add-in for Microsoft PowerPoint" -FriendlyName "E.C.THOEURN-Q-FORMAT"
+
+# Auto-unhide tabQuickFormat / tabVthoeurnPpt if user previously hid the tab in Word.officeUI / PowerPoint.officeUI
+try {
+    $officeUiDir = Join-Path $localApp "Microsoft\Office"
+    foreach ($uiName in @("Word.officeUI", "PowerPoint.officeUI")) {
+        $uiPath = Join-Path $officeUiDir $uiName
+        if (Test-Path $uiPath) {
+            $uiTxt = [System.IO.File]::ReadAllText($uiPath, [System.Text.Encoding]::UTF8)
+            if ($uiTxt -match '(tabQuickFormat|tabVthoeurnPpt)[^>]*visible="false"') {
+                $uiFixed = [System.Text.RegularExpressions.Regex]::Replace($uiTxt, '((?:tabQuickFormat|tabVthoeurnPpt)[^>]*)visible="false"', '$1visible="true"')
+                [System.IO.File]::WriteAllText($uiPath, $uiFixed, [System.Text.UTF8Encoding]::new($false))
+                Write-Host ("  -> Auto-restored hidden E.C.THOEURN-Q-FORMAT Ribbon tab in " + $uiName) -ForegroundColor Green
+            }
+        }
+    }
+} catch {}
+
 Write-Host ("  -> Word DLL : " + $wordDllPath) -ForegroundColor Green
 Write-Host ("  -> PPT  DLL : " + $pptDllPath) -ForegroundColor Green
 
@@ -506,7 +551,7 @@ if ($smartAppBlocked) {
     Write-Host "  WINDOWS 11 SMART APP CONTROL DETECTED (0x800711C7)" -ForegroundColor Yellow
     Write-Host "  1. Run: start windowsdefender://smartapp/" -ForegroundColor Yellow
     Write-Host "  2. Switch Smart App Control to Off (if you own this PC)" -ForegroundColor Yellow
-    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=40 | iex" -ForegroundColor Yellow
+    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=42 | iex" -ForegroundColor Yellow
     Write-Host "============================================================" -ForegroundColor Yellow
 }
 

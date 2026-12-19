@@ -14,7 +14,8 @@ Write-Host "  Fixes LoadBehavior, DisabledItems, 32/64-bit, Trust Center" -Foreg
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
 
-$remoteBase = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+$remoteBase   = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+$remoteMirror = "https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main"
 $localApp = if ($env:LOCALAPPDATA) { $env:LOCALAPPDATA } else { [Environment]::GetFolderPath("LocalApplicationData") }
 $installDir = Join-Path $localApp "VthoeurnQuickFormat"
 $candidates = @()
@@ -62,7 +63,7 @@ foreach ($procName in @("WINWORD", "POWERPNT")) {
 function New-FixWebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinFix/40")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinFix/42")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -83,17 +84,21 @@ function Remove-MotwFile {
 # 2. Ensure canonical Word & PowerPoint DLLs exist locally (auto-download if missing or damaged)
 Write-Host "[2/6] Verifying Add-in DLL files..." -ForegroundColor Yellow
 $meta = $null
-try {
-    $wc = New-FixWebClient
-    $mTxt = $wc.DownloadString($remoteBase + "/version.json?t=" + $ts)
-    $wc.Dispose()
-    if ($mTxt -and $mTxt.Length -gt 0 -and [int]$mTxt[0] -eq 0xFEFF) { $mTxt = $mTxt.Substring(1) }
-    if (Get-Command ConvertFrom-Json -ErrorAction SilentlyContinue) {
-        $meta = $mTxt | ConvertFrom-Json
-    }
-} catch {}
+foreach ($mb in @($remoteBase, $remoteMirror)) {
+    try {
+        $wc = New-FixWebClient
+        $mTxt = $wc.DownloadString($mb + "/version.json?t=" + $ts)
+        $wc.Dispose()
+        if ($mTxt -and $mTxt.Length -gt 0 -and [int]$mTxt[0] -eq 0xFEFF) { $mTxt = $mTxt.Substring(1) }
+        if (Get-Command ConvertFrom-Json -ErrorAction SilentlyContinue) {
+            $meta = $mTxt | ConvertFrom-Json
+            $remoteBase = $mb
+            break
+        }
+    } catch {}
+}
 
-$ver = if ($meta -and $meta.version) { $meta.version } else { 40 }
+$ver = if ($meta -and $meta.version) { $meta.version } else { 42 }
 $wDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $pDllName = if ($meta -and $meta.pptDllName) { [string]$meta.pptDllName } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
 $wUrl = if ($meta -and $meta.wordDllUrl) { [string]$meta.wordDllUrl } else { $remoteBase + "/win/" + $wDllName }
@@ -200,6 +205,20 @@ function Force-RegisterInView {
 
         $k = $hkcu.CreateSubKey("Software\Classes\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}")
         $k.Close()
+
+        # Explicit WOW6432Node CLSID mirror for 32-bit Office on 64-bit Windows 7 / 8 / 10 / 11
+        if ([Environment]::Is64BitOperatingSystem -and $View -eq [Microsoft.Win32.RegistryView]::Registry64) {
+            try {
+                $wk = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid); $wk.SetValue("", $ProgId); $wk.Close()
+                $wi = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\InprocServer32")
+                $wi.SetValue("", "mscoree.dll"); $wi.SetValue("ThreadingModel", "Both"); $wi.SetValue("Class", $ProgId)
+                $wi.SetValue("Assembly", $asmFullName); $wi.SetValue("RuntimeVersion", "v4.0.30319"); $wi.SetValue("CodeBase", $codeBase); $wi.Close()
+                $wiv = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\InprocServer32\" + $asmVersion)
+                $wiv.SetValue("Class", $ProgId); $wiv.SetValue("Assembly", $asmFullName); $wiv.SetValue("RuntimeVersion", "v4.0.30319"); $wiv.SetValue("CodeBase", $codeBase); $wiv.Close()
+                $wp = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\ProgId"); $wp.SetValue("", $ProgId); $wp.Close()
+                $wc2 = $hkcu.CreateSubKey("Software\Classes\WOW6432Node\CLSID\" + $Clsid + "\Implemented Categories\{62C8FE65-4EBB-45e7-B440-6E39B2CDBF29}"); $wc2.Close()
+            } catch {}
+        }
 
         # Office Addins key (LoadBehavior = 3)
         $ak = $hkcu.CreateSubKey("Software\Microsoft\Office\" + $OfficeAppName + "\Addins\" + $ProgId)

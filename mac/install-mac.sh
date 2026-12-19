@@ -5,8 +5,25 @@
 # Pass --cloud to install Cloud-only mode (zero password prompt, requires Internet).
 
 REMOTE_BASE="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
+REMOTE_RAW_BASE="https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main"
 REMOTE_MAC_BASE="$REMOTE_BASE/mac"
+REMOTE_MAC_RAW_BASE="$REMOTE_RAW_BASE/mac"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]:-$0}")" 2>/dev/null && pwd || pwd)"
+
+dl_mac_file() {
+  local rel="$1"
+  local dst="$2"
+  local ts_now
+  ts_now="$(date +%s)"
+  if curl -fsSL --retry 2 --retry-delay 1 --max-time 25 "$REMOTE_MAC_BASE/$rel?t=$ts_now" -o "$dst" 2>/dev/null && [ -s "$dst" ]; then
+    return 0
+  fi
+  if curl -fsSL --retry 2 --retry-delay 1 --max-time 25 "$REMOTE_MAC_RAW_BASE/$rel?t=$ts_now" -o "$dst" 2>/dev/null && [ -s "$dst" ]; then
+    return 0
+  fi
+  rm -f "$dst" 2>/dev/null || true
+  return 1
+}
 
 APP_HOME="$HOME/Library/Application Support/VthoeurnQuickFormat"
 WWW_DIR="$APP_HOME/www"
@@ -81,7 +98,7 @@ if [ "$MODE" = "offline" ]; then
     mkdir -p "$(dirname "$dst")"
     if [ -f "$SCRIPT_DIR/$rel" ]; then
       cp -f "$SCRIPT_DIR/$rel" "$dst"
-    elif curl -fsSL --max-time 25 "$REMOTE_MAC_BASE/$rel?t=$(date +%s)" -o "$dst" 2>/dev/null; then
+    elif dl_mac_file "$rel" "$dst"; then
       :
     else
       echo "  ⚠ មិនអាចទាញយក $rel បានទេ"
@@ -94,7 +111,7 @@ if [ "$MODE" = "offline" ]; then
     dst="$APP_HOME/$srv"
     if [ -f "$SCRIPT_DIR/$srv" ]; then
       cp -f "$SCRIPT_DIR/$srv" "$dst"
-    elif curl -fsSL --max-time 20 "$REMOTE_MAC_BASE/$srv?t=$(date +%s)" -o "$dst" 2>/dev/null; then
+    elif dl_mac_file "$srv" "$dst"; then
       :
     else
       COPY_OK=0
@@ -108,8 +125,10 @@ if [ "$MODE" = "offline" ]; then
     # Save initial sync_state.json if online
     if curl -fsSL --max-time 8 "$REMOTE_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
       :
+    elif curl -fsSL --max-time 8 "$REMOTE_RAW_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
+      :
     elif [ ! -f "$WWW_DIR/.sync_state.json" ]; then
-      printf '{"version":36,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
+      printf '{"version":42,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
     fi
 
     # 2b. Generate 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)
@@ -165,13 +184,13 @@ EOF
       fi
     fi
 
-    # 2d. Create smart launcher (prefers Python 3 with ssl; seamlessly falls back to built-in macOS /usr/bin/ruby!)
+    # 2d. Create smart launcher (finds Python 3 anywhere on Mac; falls back to Ruby if WEBrick available)
     if [ "$CERT_TRUSTED" -eq 1 ]; then
       cat > "$APP_HOME/start-server.sh" <<'EOF'
 #!/bin/bash
 export VTHOEURN_HOME="$HOME/Library/Application Support/VthoeurnQuickFormat"
 export VTHOEURN_PORT="47821"
-for PY in /opt/homebrew/bin/python3 /usr/local/bin/python3; do
+for PY in /opt/homebrew/bin/python3 /usr/local/bin/python3 /Library/Frameworks/Python.framework/Versions/Current/bin/python3 /Library/Frameworks/Python.framework/Versions/3.*/bin/python3; do
   if [ -x "$PY" ] && "$PY" -c "import ssl, http.server" >/dev/null 2>&1; then
     exec "$PY" "$VTHOEURN_HOME/vthoeurn_mac_server.py"
   fi
@@ -179,12 +198,16 @@ done
 if xcode-select -p >/dev/null 2>&1 && [ -x /usr/bin/python3 ] && /usr/bin/python3 -c "import ssl, http.server" >/dev/null 2>&1; then
   exec /usr/bin/python3 "$VTHOEURN_HOME/vthoeurn_mac_server.py"
 fi
-exec /usr/bin/ruby "$VTHOEURN_HOME/vthoeurn_mac_server.rb"
+if [ -x /usr/bin/ruby ] && /usr/bin/ruby -r webrick -r webrick/https -e '' >/dev/null 2>&1; then
+  exec /usr/bin/ruby "$VTHOEURN_HOME/vthoeurn_mac_server.rb"
+fi
+exit 1
 EOF
       chmod +x "$APP_HOME/start-server.sh"
 
-      # Remove legacy plist if present & install LaunchAgent
+      # Remove legacy plist, kill any stale process hogging port 47821 & install LaunchAgent
       rm -f "$OLD_PLIST" 2>/dev/null || true
+      lsof -ti :"$PORT" 2>/dev/null | xargs kill -9 2>/dev/null || true
       cat > "$AGENT_PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -309,17 +332,18 @@ if [ -d "$PPT_CONTAINER_ALT/Data" ] && [ "$PPT_CONTAINER_ALT" != "$PPT_CONTAINER
   install_into_wef "PowerPoint (Alt)" "$PPT_CONTAINER_ALT/Data/Documents/wef" "$PPT_CONTAINER_ALT"
 fi
 
-# Clear stale Office Add-in WKWebView & WEF caches so Mac Word & PowerPoint load the brand-new manifest immediately!
+# Clear stale Office Add-in WKWebView & WEF caches so Mac Word & PowerPoint load the brand-new v42 UI immediately!
 rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" "$WORD_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" "$PPT_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" "$PPT_CONTAINER_ALT/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+rm -rf "$HOME/Library/Group Containers/UBF8T346G9.Office/Wef/"* 2>/dev/null || true
 rm -f "$TMP_MANIFEST" 2>/dev/null || true
 
 # Auto-verify Offline HTTPS taskpane & auto-restart LaunchAgent once if not yet responding
 if [ "$OFFLINE_READY" -eq 1 ]; then
   if ! curl -fsSk --max-time 3 "https://localhost:$PORT/taskpane.html" 2>/dev/null | grep -qi "E\.C\.THOEURN"; then
     echo "• កំពុងជួសជុលស្វ័យប្រវត្តិ (Restart Local Offline Server)..."
-    launchctl kickstart -k "gui/$(id -u)/com.vthoeurn.quickformat.server" >/dev/null 2>&1 || true
+    launchctl kickstart -k "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1 || true
     sleep 2
   fi
 fi
@@ -348,9 +372,10 @@ else
   echo "============================================================"
   if [ "$TCC_BLOCKED" -eq 1 ]; then
     echo "⚠ macOS ត្រូវការសិទ្ធិ «Full Disk Access» សម្រាប់ Terminal៖"
-    echo "   ១. បើក System Settings -> Privacy & Security -> Full Disk Access"
+    echo "   ១. កំពុងបើក System Settings -> Privacy & Security -> Full Disk Access ជូនអ្នក..."
     echo "   ២. បើក (Turn ON) សម្រាប់ Terminal"
-    echo "   ៣. បិទ Terminal ហើយចុច Install-Mac.command ម្តងទៀត!"
+    echo "   ៣. បិទ Terminal ហើយរត់កូដដំឡើងម្តងទៀត!"
+    open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2>/dev/null || true
   else
     echo "⚠ សូមបើក Microsoft Word ឬ PowerPoint ១ ដងសិន រួចចុច Install-Mac.command ម្តងទៀត។"
   fi
