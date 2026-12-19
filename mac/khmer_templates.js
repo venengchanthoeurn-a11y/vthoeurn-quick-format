@@ -3123,17 +3123,21 @@ if (typeof window === 'undefined' || !window.VthoeurnKhmerTools) {
     return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
 
+  function isLikelyKhmerDateText(raw) {
+    const s = String(raw || "");
+    return s.includes("ព.ស.") || s.includes("ពុទ្ធសករាជ") || ((s.includes("កើត") || s.includes("រោច")) && s.includes("ខែ")) || /ថ្ងៃទី\s*[\u17E0-\u17E90-9]{1,2}\s*ខែ/.test(s);
+  }
+
   function buildKhmerDateTextBoxOoxml(text) {
     const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").filter(l => l.trim().length > 0);
     const isMulti = lines.length >= 2;
-    const cxEmu = isMulti ? 4300000 : 5400000; // ~11.9cm / ~15cm wide
-    const cyEmu = isMulti ? 760000 : 460000;   // ~2.1cm / ~1.3cm tall
+    const cxEmu = isMulti ? 4450000 : 5600000;
+    const cyEmu = isMulti ? 760000 : 460000;
     const uid = Math.floor(10000 + Math.random() * 80000);
+    const rPrXml = `<w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:eastAsia="Khmer OS Siemreap" w:cs="Khmer OS Siemreap" w:hint="cs"/><w:b w:val="0"/><w:bCs w:val="0"/><w:color w:val="000000"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:lang w:val="km-KH" w:eastAsia="km-KH" w:bidi="km-KH"/><w:noProof/></w:rPr>`;
     const parasXml = lines.map(ln =>
-      `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>` +
-      `<w:r><w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:cs="Khmer OS Siemreap"/>` +
-      `<w:color w:val="000000"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:noProof/></w:rPr>` +
-      `<w:t xml:space="preserve">${escXml(ln)}</w:t></w:r></w:p>`
+      `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/><w:jc w:val="center"/>${rPrXml}</w:pPr>` +
+      `<w:r>${rPrXml}<w:t xml:space="preserve">${escXml(ln)}</w:t></w:r></w:p>`
     ).join("");
 
     return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
@@ -3143,6 +3147,23 @@ if (typeof window === 'undefined' || !window.VthoeurnKhmerTools) {
       <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
         <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
       </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/styles.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml">
+    <pkg:xmlData>
+      <w:styles xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+        <w:docDefaults>
+          <w:rPrDefault>${rPrXml}</w:rPrDefault>
+          <w:pPrDefault><w:pPr><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/></w:pPr></w:pPrDefault>
+        </w:docDefaults>
+      </w:styles>
     </pkg:xmlData>
   </pkg:part>
   <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
@@ -3207,6 +3228,7 @@ if (typeof window === 'undefined' || !window.VthoeurnKhmerTools) {
     formatCalcNum,
     formatNumber: formatCalcNum,
     renderChartToCanvas,
+    isLikelyKhmerDateText,
     buildKhmerDateTextBoxOoxml,
     SOLAR_MONTHS_KH
   };
