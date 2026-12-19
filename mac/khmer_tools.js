@@ -248,6 +248,40 @@
     return convertSolarToKhmer(dateObj, location, formatKind || "twoLines");
   }
 
+  // Exact Reverse Converter: Khmer Lunar (ថ្ងៃ កើត/រោច ខែ ព.ស.) -> Solar Date!
+  function convertKhmerToSolar(lunarDay1To15, moonStatus0Kaeut1Roch, lunarMonthIdx0To13, beYear) {
+    const approxY = beYear - 544;
+    if (approxY < 1899 || approxY > 2101) {
+      return { ok: false, errorKh: "ឆ្នាំ ព.ស. ត្រូវនៅចន្លោះ ២៤៤៣ ដល់ ២៦៤៤" };
+    }
+    const startY = Math.max(1900, approxY);
+    const endY = Math.min(2100, approxY + 2);
+    const d = new Date(startY, 0, 1);
+    const endDt = new Date(endY, 0, 1);
+    let foundMonthInBe = false;
+    while (d < endDt) {
+      const raw = findLunarDateRaw(d);
+      const vis = getVisakhaBochea(d.getFullYear());
+      const curBe = daysDiff(d, vis) > 0 ? d.getFullYear() + 544 : d.getFullYear() + 543;
+      if (curBe === beYear && raw.month === lunarMonthIdx0To13) {
+        foundMonthInBe = true;
+        const curPhase = raw.day > 14 ? 1 : 0;
+        const curDay = (raw.day % 15) + 1;
+        if (curPhase === moonStatus0Kaeut1Roch && curDay === lunarDay1To15) {
+          return { ok: true, solarDate: new Date(d.getFullYear(), d.getMonth(), d.getDate()) };
+        }
+      }
+      d.setDate(d.getDate() + 1);
+    }
+    if (!foundMonthInBe && (lunarMonthIdx0To13 === 12 || lunarMonthIdx0To13 === 13)) {
+      return { ok: false, errorKh: `ឆ្នាំ ព.ស.${toKhmerDigits(beYear)} មិនមានខែ${LUNAR_MONTHS_KH[lunarMonthIdx0To13]} ទេ (មិនមែនឆ្នាំលើកខែ)` };
+    }
+    if (moonStatus0Kaeut1Roch === 1 && lunarDay1To15 === 15) {
+      return { ok: false, errorKh: `ខែ${LUNAR_MONTHS_KH[lunarMonthIdx0To13]} ព.ស.${toKhmerDigits(beYear)} មានត្រឹម ១៤រោច ទេ (គ្មាន ១៥រោច)` };
+    }
+    return { ok: false, errorKh: "រកមិនឃើញថ្ងៃសុរិយគតិត្រូវគ្នាសម្រាប់ថ្ងៃចន្ទគតិនេះទេ" };
+  }
+
   function parseFlexibleDate(raw) {
     if (!raw || !String(raw).trim()) return null;
     const s = toArabicDigits(String(raw)).replace(/[\u200B\u00A0]/g, " ").trim();
@@ -654,6 +688,7 @@
     toKhmerDigits,
     toArabicDigits,
     convertSolarToKhmer,
+    convertKhmerToSolar,
     fromSolarDate,
     parseFlexibleDate,
     parseFlexibleNumber,
@@ -667,6 +702,8 @@
     renderChartToCanvas,
     isLikelyKhmerDateText,
     buildKhmerDateTextBoxOoxml,
-    SOLAR_MONTHS_KH
+    SOLAR_MONTHS_KH,
+    LUNAR_MONTHS_KH,
+    WEEKDAYS_KH
   };
 })(typeof window !== "undefined" ? window : globalThis);

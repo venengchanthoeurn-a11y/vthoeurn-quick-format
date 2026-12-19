@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>41.0.0.0</Version>
+  <Version>42.0.0.0</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
-  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v41 Offline + Auto-Sync: Ultra-Fast 500-Page Smart Justify + Color-Safe Clean AI (Khmer OS Muol Light &amp; Siemreap 11pt, Zero Red Lines on Mac) + Redesigned UI." />
+  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v42 Offline + Auto-Sync: Khmer Lunar/Solar Bidirectional Calendar, Number &amp; Currency to Khmer Words, Excel Calculator &amp; Chart, Format Thesis, Auto Slide AI &amp; Smart Justify." />
   <IconUrl DefaultValue="https://localhost:47821/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://localhost:47821/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://localhost:47821/taskpane.html" />

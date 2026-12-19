@@ -6,18 +6,18 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT (v41)</title>
+  <title>&nbsp;</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=41"><\/script>');
-        document.write('<script src="ppt_mac.js?v=41"><\/script>');
+        document.write('<script src="khmer_templates.js?v=42"><\/script>');
+        document.write('<script src="ppt_mac.js?v=42"><\/script>');
       } else if (window.location.search.indexOf("mode=kh") !== -1) {
-        document.write('<script src="khmer_templates.js?v=41"><\/script>');
-        document.write('<script src="khmer_tools.js?v=41"><\/script>');
+        document.write('<script src="khmer_templates.js?v=42"><\/script>');
+        document.write('<script src="khmer_tools.js?v=42"><\/script>');
       }
     })();
   </script>
@@ -92,14 +92,16 @@
     .as-err { color: #b91c1c; font-size: 10.8px; font-weight: 600; margin-top: 4px; display: none; }
     .as-err.show { display: block; }
 
-    /* V41 Khmer Smart Suite (Exact Windows-Identical Compact 64px Ocean Teal-to-Royal-Blue UI) */
-    .ks-hdr { height: 64px; padding: 8px 16px !important; background: linear-gradient(115deg, #0f766e 0%, #165e91 52%, #1d4ed8 100%) !important; border-bottom: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14) !important; }
+    /* V42 Khmer Smart Suite (macOS Safari Khmer-Safe Header — ZERO vertical clipping!) */
+    .ks-hdr { min-height: 70px; height: auto !important; padding: 10px 16px !important; background: linear-gradient(115deg, #0f766e 0%, #165e91 52%, #1d4ed8 100%) !important; border-bottom: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14) !important; overflow: visible !important; }
     .ks-hdr-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
     .ks-avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e0f2fe; object-fit: cover; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
-    .ks-hdr-txt { min-width: 0; flex: 1; }
-    .ks-title { margin: 0; font-size: 13.8px; line-height: 1.3; font-weight: 700; color: #ffffff; font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .ks-sub { margin: 2px 0 0; font-size: 10.6px; line-height: 1.25; color: #e0f2fe; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .ks-hdr-txt { min-width: 0; flex: 1; overflow: visible; }
+    .ks-title { margin: 0; padding: 2px 0; font-size: 13.5px; line-height: 1.6; font-weight: 700; color: #ffffff; font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", sans-serif; overflow: visible; }
+    .ks-sub { margin: 1px 0 0; font-size: 10.6px; line-height: 1.45; color: #e0f2fe; overflow: visible; }
     .ks-badge { padding: 4px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); border: 1.2px solid rgba(255, 255, 255, 0.55); color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.2px; }
+    .ks-match-bar { margin-top: 7px; padding: 6px 10px; border-radius: 7px; background: #ecfdf5; border: 1px solid #86efac; color: #047857; font-size: 11.2px; font-weight: 700; }
+    .ks-match-bar.err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
     .ks-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 7px 16px; background: #edf3f9; border-bottom: 1px solid #d7e2f0; flex-shrink: 0; }
     .ks-tab { border: 1.3px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 11.2px; font-weight: 700; cursor: pointer; transition: all .14s; }
     .ks-tab:hover { border-color: #1d4ed8; background: #eff6ff; }
@@ -839,44 +841,71 @@
     </footer>
   </div>
 
-  <!-- ==================== V41 KHMER SMART SUITE (WINDOWS-IDENTICAL EXECUTIVE UI) ==================== -->
+  <!-- ==================== V42 KHMER SMART SUITE (WINDOWS-IDENTICAL EXECUTIVE UI) ==================== -->
   <div class="dlg-shell" id="khmerSmartShell" style="display:none;">
     <header class="dlg-hdr ks-hdr">
       <div class="ks-hdr-left">
         <img src="assets/icon-80.png" class="ks-avatar" alt="E.C.THOEURN" />
         <div class="ks-hdr-txt">
           <h1 class="ks-title" id="ksHdrTitle">ប្រតិទិនខ្មែរ — បង្កើត &amp; បម្លែងថ្ងៃខែស្វ័យប្រវត្តិ</h1>
-          <p class="ks-sub" id="ksHdrSub">ចន្ទគតិ ព.ស. + សុរិយគតិ • ជា Shape TextBox ទាញដាក់បាន • Khmer OS Siemreap 11pt</p>
+          <p class="ks-sub" id="ksHdrSub">ចន្ទគតិ ព.ស. ↔ សុរិយគតិ • គាំទ្រលេខខ្មែរ &amp; លេខបារាំង</p>
         </div>
       </div>
-      <span class="ks-badge">v41 PRO</span>
+      <span class="ks-badge">v42 PRO</span>
     </header>
 
     <div class="ks-tabs">
-      <button type="button" class="ks-tab active" data-kstab="date">ថ្ងៃខែខ្មែរ (Shape)</button>
+      <button type="button" class="ks-tab active" data-kstab="date">ប្រតិទិនខ្មែរ (ចន្ទគតិ ↔ សុរិយគតិ)</button>
       <button type="button" class="ks-tab" data-kstab="words">លេខ → អក្សរខ្មែរ</button>
       <button type="button" class="ks-tab" data-kstab="calc">គណនា Excel &amp; Chart</button>
     </div>
 
     <main class="dlg-body" style="flex:1;overflow-y:auto;padding:10px 16px;">
-      <!-- TAB 1: KHMER LUNAR & SOLAR DATE -->
+      <!-- TAB 1: KHMER LUNAR <-> SOLAR DATE -->
       <div id="ksPaneDate">
         <section class="card">
-          <div class="ks-band">១. ជ្រើសថ្ងៃខែឆ្នាំ ឬវាយផ្ទាល់ (លេខខ្មែរ ឬ លេខបារាំង)</div>
-          <div class="ks-row" style="margin-bottom:7px;">
-            <span class="ks-lbl-inline">វាយរហ័ស (ថ្ងៃ ខែ ឆ្នាំ):</span>
-            <input id="ksDateQuick" class="ks-inp" type="text" placeholder="ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026" style="flex:1;min-width:155px;" />
-            <button type="button" id="ksDateToday" class="btn ks-btn-blue" style="padding:5.5px 11px;">ថ្ងៃនេះ (Today)</button>
-            <button type="button" id="ksDateTmr" class="btn ks-btn-teal" style="padding:5.5px 11px;">ថ្ងៃស្អែក (+1)</button>
+          <div class="ks-band">១. ជ្រើសទិសដៅបម្លែង &amp; ថ្ងៃខែឆ្នាំ (លេខខ្មែរ ឬ លេខបារាំង)</div>
+          <div class="ks-grid-2" id="ksDateDirGrp" style="margin-bottom:8px;">
+            <button type="button" class="ks-pill active" data-dir="solar">សុរិយគតិ → ចន្ទគតិ (Solar → Khmer)</button>
+            <button type="button" class="ks-pill" data-dir="lunar">ចន្ទគតិ → សុរិយគតិ (Khmer → Solar)</button>
           </div>
-          <div class="ks-row" style="margin-bottom:7px;">
-            <span class="ks-lbl-inline">ជ្រើសពីប្រតិទិន:</span>
-            <input id="ksDatePicker" class="ks-inp" type="date" style="width:170px;" />
-            <span class="ks-ex-lbl">ឧទាហរណ៍៖</span>
-            <button type="button" class="ks-ex-chip" data-exdate="១៨ ១២ ២០២៦">១៨ ១២ ២០២៦</button>
-            <button type="button" class="ks-ex-chip" data-exdate="19/12/2026">19/12/2026</button>
+
+          <!-- SUB-PANEL A: Solar -> Lunar (with exact Windows ថ្ងៃទី / ខែ / ឆ្នាំ dropdowns!) -->
+          <div id="ksSubSolar">
+            <div class="ks-row" style="margin-bottom:7px;">
+              <span class="ks-lbl-inline">វាយរហ័ស (ថ្ងៃ ខែ ឆ្នាំ):</span>
+              <input id="ksDateQuick" class="ks-inp" type="text" placeholder="ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026" style="flex:1;min-width:155px;" />
+              <button type="button" id="ksDateToday" class="btn ks-btn-blue" style="padding:5.5px 11px;">ថ្ងៃនេះ (Today)</button>
+              <button type="button" id="ksDateTmr" class="btn ks-btn-teal" style="padding:5.5px 11px;">ថ្ងៃស្អែក (+1)</button>
+            </div>
+            <div class="ks-row" style="margin-bottom:7px;">
+              <span class="ks-lbl-inline">ថ្ងៃទី:</span>
+              <select id="ksSelDay" class="ks-inp" style="width:94px;"></select>
+              <span class="ks-lbl-inline">ខែ:</span>
+              <select id="ksSelMonth" class="ks-inp" style="flex:1;min-width:140px;"></select>
+              <span class="ks-lbl-inline">ឆ្នាំ:</span>
+              <select id="ksSelYear" class="ks-inp" style="width:138px;"></select>
+            </div>
           </div>
-          <div class="ks-row">
+
+          <!-- SUB-PANEL B: Lunar -> Solar (ចន្ទគតិ → សុរិយគតិ) -->
+          <div id="ksSubLunar" style="display:none;">
+            <div class="ks-row" style="margin-bottom:6px;">
+              <span class="ks-lbl-inline">ថ្ងៃ:</span>
+              <select id="ksSelLDay" class="ks-inp" style="width:86px;"></select>
+              <select id="ksSelLPhase" class="ks-inp" style="width:84px;">
+                <option value="0">កើត</option>
+                <option value="1">រោច</option>
+              </select>
+              <span class="ks-lbl-inline">ខែ:</span>
+              <select id="ksSelLMonth" class="ks-inp" style="flex:1;min-width:130px;"></select>
+              <span class="ks-lbl-inline">ព.ស.:</span>
+              <select id="ksSelLBeYear" class="ks-inp" style="width:136px;"></select>
+            </div>
+            <div id="ksLunarMatchBar" class="ks-match-bar">✓ សុរិយគតិត្រូវនឹង៖ ...</div>
+          </div>
+
+          <div class="ks-row" style="margin-top:7px;">
             <span class="ks-lbl-inline">ឈ្មោះទីតាំង:</span>
             <input id="ksDateLoc" class="ks-inp" type="text" value="..............." placeholder="ឧ. ............... ឬ រាជធានីភ្នំពេញ" style="flex:1;" />
             <select id="ksDateLocPreset" class="ks-inp" style="width:195px;">
@@ -895,7 +924,7 @@
         <section class="card">
           <div class="ks-band ks-band-blue">២. ទម្រង់បង្ហាញថ្ងៃខែ (ចុចជ្រើសតាមតម្រូវការ — ភ្ជាប់ពាក្យ «ថ្ងៃ» ជានិច្ច)</div>
           <div class="ks-grid-2" id="ksDateFmtGrp">
-            <button type="button" class="ks-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាល (ស្តង់ដារ Shape)</button>
+            <button type="button" class="ks-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាលផ្លូវការ</button>
             <button type="button" class="ks-pill" data-fmt="single">១ បន្ទាត់ពេញ (ចន្ទគតិ+សុរិយគតិ)</button>
             <button type="button" class="ks-pill" data-fmt="formal">ចន្ទគតិពេញ (ពុទ្ធសករាជ)</button>
             <button type="button" class="ks-pill" data-fmt="bilingual">សុរិយគតិ ខ្មែរ + English</button>
@@ -903,10 +932,8 @@
         </section>
 
         <section class="card">
-          <div class="ks-band ks-band-blue">៣. គំរូ Shape TextBox ជាក់ស្តែង (Khmer OS Siemreap — Size 11pt)</div>
+          <div class="ks-band ks-band-blue">៣. លទ្ធផលជាក់ស្តែង (Live Preview)</div>
           <div class="ks-shape-preview" id="ksDatePreview">
-            <span class="ks-dot d-tl"></span><span class="ks-dot d-tc"></span><span class="ks-dot d-tr"></span>
-            <span class="ks-dot d-bl"></span><span class="ks-dot d-bc"></span><span class="ks-dot d-br"></span>
             <span id="ksDatePreviewText">...</span>
           </div>
         </section>
@@ -1004,13 +1031,13 @@
     <footer class="dlg-ftr">
       <div class="ftr-actions">
         <label class="as-chk" id="ksDateShapeWrap" style="color:#0f766e;font-weight:700;">
-          <input type="checkbox" id="ksChkAsShape" checked /> ជា Shape TextBox ទាញដាក់បាន (11pt)
+          <input type="checkbox" id="ksChkAsShape" checked /> បញ្ចូលជាប្រអប់អាចទាញដាក់បាន
         </label>
         <button type="button" id="ksBtnCopy" class="btn ks-btn-blue" style="padding:7px 14px;">ចម្លង (Copy)</button>
       </div>
       <div class="ftr-actions">
         <button type="button" id="ksBtnCancel" class="btn btn-cancel">បិទ</button>
-        <button type="button" id="ksBtnInsertText" class="btn ks-btn-pri">បញ្ចូល Shape ថ្ងៃខែ (Insert)</button>
+        <button type="button" id="ksBtnInsertText" class="btn ks-btn-pri">បញ្ចូលថ្ងៃខែ (Insert)</button>
         <button type="button" id="ksBtnInsertChart" class="btn ks-btn-pri" style="display:none;">បង្កើត Chart ក្នុងឯកសារ</button>
       </div>
     </footer>
@@ -1038,13 +1065,14 @@
         document.getElementById("thesisShell").style.display = "none";
         document.getElementById("autoSlideShell").style.display = "none";
         document.getElementById("khmerSmartShell").style.display = "flex";
-        document.title = "E.C.THOEURN-Q-FORMAT — ប្រតិទិនខ្មែរ • លេខ→អក្សរ • គណនា & Chart (v41)";
+        document.title = "\u00A0";
 
         const KT = window.VthoeurnKhmerTools;
         const $ = (id) => document.getElementById(id);
         const pad2 = n => String(n).padStart(2, "0");
 
         let activeTab = QS.indexOf("mode=khwords") !== -1 ? "words" : (QS.indexOf("mode=khcalc") !== -1 ? "calc" : "date");
+        let dateDir = "solar"; // "solar" (Solar->Lunar) or "lunar" (Lunar->Solar)
         let dateFmt = "two";
         let numUnit = "auto";
         let numStyle = "words";
@@ -1056,6 +1084,41 @@
         let curPoints = [];
         let curSummary = null;
 
+        // Populate exact Windows-style Solar (ថ្ងៃទី/ខែ/ឆ្នាំ) & Lunar (ថ្ងៃ/ខែចន្ទគតិ/ព.ស.) Dropdowns!
+        const sDayEl = $("ksSelDay"), sMonEl = $("ksSelMonth"), sYrEl = $("ksSelYear");
+        for (let d = 1; d <= 31; d++) {
+          const o = document.createElement("option"); o.value = String(d);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")";
+          sDayEl.appendChild(o);
+        }
+        const solMonths = (KT && KT.SOLAR_MONTHS_KH) || ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+        for (let m = 1; m <= 12; m++) {
+          const o = document.createElement("option"); o.value = String(m);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(m)) : pad2(m)) + " - " + solMonths[m - 1];
+          sMonEl.appendChild(o);
+        }
+        for (let y = 1900; y <= 2100; y++) {
+          const o = document.createElement("option"); o.value = String(y);
+          o.textContent = (KT ? KT.toKhmerDigits(y) : y) + " (" + y + ")";
+          sYrEl.appendChild(o);
+        }
+        const lDayEl = $("ksSelLDay"), lPhaseEl = $("ksSelLPhase"), lMonEl = $("ksSelLMonth"), lBeEl = $("ksSelLBeYear");
+        for (let d = 1; d <= 15; d++) {
+          const o = document.createElement("option"); o.value = String(d);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")";
+          lDayEl.appendChild(o);
+        }
+        const lunMonths = (KT && KT.LUNAR_MONTHS_KH) || ["មិគសិរ","បុស្ស","មាឃ","ផល្គុន","ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្ដិក","បឋមាសាឍ","ទុតិយាសាឍ"];
+        lunMonths.forEach((nm, idx) => {
+          const o = document.createElement("option"); o.value = String(idx); o.textContent = nm;
+          lMonEl.appendChild(o);
+        });
+        for (let by = 2443; by <= 2644; by++) {
+          const o = document.createElement("option"); o.value = String(by);
+          o.textContent = (KT ? KT.toKhmerDigits(by) : by) + " (" + by + ")";
+          lBeEl.appendChild(o);
+        }
+
         let initSel = "";
         try { initSel = localStorage.getItem("vthoeurn_kh_init_sel") || ""; } catch (e) { /* ignore */ }
         try {
@@ -1063,11 +1126,34 @@
           if (svLoc) $("ksDateLoc").value = svLoc;
         } catch (e) { /* ignore */ }
 
-        // Initialize date pickers from selection or Today
+        function setSolarDropdowns(dt, updateQuick) {
+          sYrEl.value = String(Math.max(1900, Math.min(2100, dt.getFullYear())));
+          sMonEl.value = String(dt.getMonth() + 1);
+          sDayEl.value = String(dt.getDate());
+          if (updateQuick) {
+            $("ksDateQuick").value = pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear();
+          }
+          if (KT) {
+            const li = KT.fromSolarDate(dt, "", "two");
+            const rawDt = dt;
+            // Sync lunar pickers to match this solar date
+            const probe = KT.convertKhmerToSolar ? null : null;
+            // Parse lunar day/phase/month from shortLunar or compute via findLunar
+            lBeEl.value = String(Math.max(2443, Math.min(2644, li.beYear)));
+            const mL = (li.shortLunar || "").match(/([\u17E0-\u17E9]{2})(កើត|រោច)\s+ខែ([^\s]+)/);
+            if (mL) {
+              lDayEl.value = String(parseInt(KT.toArabicDigits(mL[1]), 10) || 1);
+              lPhaseEl.value = mL[2] === "រោច" ? "1" : "0";
+              const mi = lunMonths.indexOf(mL[3]);
+              if (mi >= 0) lMonEl.value = String(mi);
+            }
+          }
+        }
+
         const parsedSelDate = (KT && initSel) ? KT.parseFlexibleDate(initSel) : null;
         const startDt = parsedSelDate || new Date();
-        $("ksDatePicker").value = startDt.getFullYear() + "-" + pad2(startDt.getMonth() + 1) + "-" + pad2(startDt.getDate());
-        $("ksDateQuick").value = parsedSelDate ? initSel : (KT ? KT.toKhmerDigits(pad2(startDt.getDate()) + " " + pad2(startDt.getMonth() + 1) + " " + startDt.getFullYear()) : "");
+        setSolarDropdowns(startDt, !parsedSelDate);
+        if (parsedSelDate) $("ksDateQuick").value = initSel;
 
         const isDateText = KT && typeof KT.isLikelyKhmerDateText === "function" && KT.isLikelyKhmerDateText(initSel);
         if (KT && initSel && !isDateText && KT.parseFlexibleNumber(initSel).isValid) {
@@ -1080,8 +1166,31 @@
         function refreshDate() {
           if (!KT) return;
           let dt = new Date();
-          const m = ($("ksDatePicker").value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
-          if (m) dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+          if (dateDir === "solar") {
+            const y = parseInt(sYrEl.value, 10) || 2026;
+            const m = parseInt(sMonEl.value, 10) || 1;
+            const maxD = new Date(y, m, 0).getDate();
+            const d = Math.min(maxD, parseInt(sDayEl.value, 10) || 1);
+            dt = new Date(y, m - 1, d);
+          } else {
+            const lDay = parseInt(lDayEl.value, 10) || 1;
+            const lPhase = parseInt(lPhaseEl.value, 10) || 0;
+            const lMon = parseInt(lMonEl.value, 10) || 0;
+            const lBe = parseInt(lBeEl.value, 10) || 2570;
+            const res = KT.convertKhmerToSolar(lDay, lPhase, lMon, lBe);
+            const mb = $("ksLunarMatchBar");
+            if (!res.ok) {
+              mb.className = "ks-match-bar err";
+              mb.textContent = "⚠ " + res.errorKh;
+              curDateOut = res.errorKh;
+              $("ksDatePreviewText").textContent = curDateOut;
+              return;
+            }
+            dt = res.solarDate;
+            const wKh = (KT.WEEKDAYS_KH || ["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"])[dt.getDay()];
+            mb.className = "ks-match-bar";
+            mb.textContent = "✓ សុរិយគតិត្រូវនឹង៖ ថ្ងៃ" + wKh + " ទី" + KT.toKhmerDigits(pad2(dt.getDate())) + " ខែ" + solMonths[dt.getMonth()] + " ឆ្នាំ" + KT.toKhmerDigits(dt.getFullYear()) + " (" + pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear() + ")";
+          }
           const loc = ($("ksDateLoc").value || "").trim() || "...............";
           try { localStorage.setItem("vthoeurn_kh_loc", loc); } catch (e) { /* ignore */ }
           const info = KT.fromSolarDate(dt, loc, dateFmt);
@@ -1241,8 +1350,8 @@
           $("ksBtnInsertChart").style.display = (t === "calc") ? "inline-flex" : "none";
           if (t === "date") {
             $("ksHdrTitle").textContent = "ប្រតិទិនខ្មែរ — បង្កើត & បម្លែងថ្ងៃខែស្វ័យប្រវត្តិ";
-            $("ksHdrSub").textContent = "ចន្ទគតិ ព.ស. + សុរិយគតិ • ជា Shape TextBox ទាញដាក់បាន • Khmer OS Siemreap 11pt";
-            $("ksBtnInsertText").textContent = "បញ្ចូល Shape ថ្ងៃខែ (Insert)";
+            $("ksHdrSub").textContent = "ចន្ទគតិ ព.ស. ↔ សុរិយគតិ • គាំទ្រលេខខ្មែរ & លេខបារាំង";
+            $("ksBtnInsertText").textContent = "បញ្ចូលថ្ងៃខែ (Insert)";
             refreshDate();
           } else if (t === "words") {
             $("ksHdrTitle").textContent = "បម្លែងលេខទៅជាអក្សរខ្មែរ (ប្រាក់រៀល • ដុល្លារ • ចំនួនលេខ)";
@@ -1257,11 +1366,22 @@
           }
         }
 
-        document.querySelectorAll("[data-exdate]").forEach(btn => btn.addEventListener("click", () => {
-          $("ksDateQuick").value = btn.getAttribute("data-exdate") || "";
-          const d = KT && KT.parseFlexibleDate($("ksDateQuick").value);
-          if (d) { $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); refreshDate(); }
+        document.querySelectorAll("#ksDateDirGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          dateDir = b.dataset.dir;
+          document.querySelectorAll("#ksDateDirGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          $("ksSubSolar").style.display = dateDir === "solar" ? "block" : "none";
+          $("ksSubLunar").style.display = dateDir === "lunar" ? "block" : "none";
+          refreshDate();
         }));
+        [sDayEl, sMonEl, sYrEl].forEach(el => el.addEventListener("change", () => {
+          const y = parseInt(sYrEl.value, 10) || 2026;
+          const m = parseInt(sMonEl.value, 10) || 1;
+          const maxD = new Date(y, m, 0).getDate();
+          const d = Math.min(maxD, parseInt(sDayEl.value, 10) || 1);
+          setSolarDropdowns(new Date(y, m - 1, d), true);
+          refreshDate();
+        }));
+        [lDayEl, lPhaseEl, lMonEl, lBeEl].forEach(el => el.addEventListener("change", refreshDate));
         document.querySelectorAll("[data-exnum]").forEach(btn => btn.addEventListener("click", () => {
           $("ksNumInput").value = btn.getAttribute("data-exnum") || "";
           refreshWords();
@@ -1279,23 +1399,19 @@
         document.querySelectorAll("#khmerSmartShell .ks-tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.kstab)));
         $("ksDateQuick").addEventListener("input", () => {
           const d = KT && KT.parseFlexibleDate($("ksDateQuick").value);
-          if (d) { $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); refreshDate(); }
+          if (d) { setSolarDropdowns(d, false); refreshDate(); }
         });
-        $("ksDatePicker").addEventListener("change", refreshDate);
         $("ksDateLoc").addEventListener("input", refreshDate);
         $("ksDateLocPreset").addEventListener("change", () => {
           if ($("ksDateLocPreset").value) { $("ksDateLoc").value = $("ksDateLocPreset").value; refreshDate(); }
         });
         $("ksDateToday").addEventListener("click", () => {
-          const d = new Date();
-          $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-          $("ksDateQuick").value = KT ? KT.toKhmerDigits(pad2(d.getDate()) + " " + pad2(d.getMonth() + 1) + " " + d.getFullYear()) : "";
+          setSolarDropdowns(new Date(), true);
           refreshDate();
         });
         $("ksDateTmr").addEventListener("click", () => {
           const d = new Date(); d.setDate(d.getDate() + 1);
-          $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
-          $("ksDateQuick").value = KT ? KT.toKhmerDigits(pad2(d.getDate()) + " " + pad2(d.getMonth() + 1) + " " + d.getFullYear()) : "";
+          setSolarDropdowns(d, true);
           refreshDate();
         });
         document.querySelectorAll("#ksDateFmtGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
