@@ -44,11 +44,20 @@ REMOTE_VERSION_URL = REMOTE_BASE + "/version.json"
 REMOTE_MAC_BASE = REMOTE_BASE + "/mac"
 REMOTE_MAC_RAW_BASE = REMOTE_RAW_BASE + "/mac"
 
+RIBBON_ICON_KEYS = [
+    "thesis", "autoslide", "slideupd", "justify", "cleanai", "paste",
+    "toc", "math", "khdate", "numword", "calc", "char", "line", "para",
+    "mergepdf", "tocupd", "list", "pagenum", "fontsync", "imgtbl", "perf",
+    "visual", "lang",
+]
+
 SYNC_FILES = [
     "taskpane.html",
+    "commands.html",
     "thesis_dialog.html",
     "slide_dialog.html",
     "taskpane.js",
+    "commands.js",
     "taskpane.css",
     "icons.js",
     "lang.js",
@@ -67,6 +76,10 @@ SYNC_FILES = [
     "assets/icon-32.png",
     "assets/icon-80.png",
     "assets/wu_logo.png",
+] + [
+    f"assets/ribbon/r_{k}_{sz}.png"
+    for k in RIBBON_ICON_KEYS
+    for sz in (16, 32, 80)
 ]
 
 SYNC_LOCK = threading.Lock()

@@ -458,15 +458,25 @@
         }
       }
       activeTemplateCat = "all";
-      initIconsAndEvents();
-      if (currentHost === "word") {
-        setStatus(t("បានភ្ជាប់ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
-      } else if (currentHost === "powerpoint") {
-        setStatus(t("បានភ្ជាប់ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
-      } else {
-        setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ (v" + CURRENT_MAC_VERSION + ")", "Ready to use (v" + CURRENT_MAC_VERSION + ")"), "ok");
+      if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
+        initIconsAndEvents();
+        try {
+          const qp = new URLSearchParams(window.location.search || "");
+          const wantTab = qp.get("tab");
+          const wantOpen = qp.get("open");
+          if (wantTab) switchTab(wantTab);
+          if (wantOpen === "fontsync") openFontSyncInTools();
+          else if (wantOpen === "paste") runSmartPaste();
+        } catch (e) { /* ignore */ }
+        if (currentHost === "word") {
+          setStatus(t("បានភ្ជាប់ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
+        } else if (currentHost === "powerpoint") {
+          setStatus(t("បានភ្ជាប់ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
+        } else {
+          setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ (v" + CURRENT_MAC_VERSION + ")", "Ready to use (v" + CURRENT_MAC_VERSION + ")"), "ok");
+        }
+        checkMacAutoUpdate(false);
       }
-      checkMacAutoUpdate(false);
     });
   }
 
@@ -3265,6 +3275,26 @@
 
     openInlineFallback();
   }
+
+  // Expose unified action API for Mac Ribbon FunctionFile (commands.html / commands.js)
+  window.VthoeurnMacActions = {
+    handleAction,
+    openThesisModal,
+    openAutoSlideModal,
+    openKhmerSmartDialog: openKhmerSmartModal,
+    runSmartPaste,
+    insertKhmerDateMac,
+    insertKhmerTextAtCursorMac,
+    readSelectedTextForKhmerSmart: readCurrentSelectionTextMac,
+    checkMacAutoUpdate,
+    setLang: (lang) => {
+      if (window.VthoeurnMacI18n && typeof window.VthoeurnMacI18n.setLang === "function") {
+        window.VthoeurnMacI18n.setLang(lang);
+      } else {
+        try { localStorage.setItem("vthoeurn_mac_lang", lang); } catch (e) {}
+      }
+    }
+  };
 })();
 
 

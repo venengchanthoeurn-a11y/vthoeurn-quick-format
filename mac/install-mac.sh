@@ -78,10 +78,10 @@ TMP_MANIFEST="/tmp/vthoeurn-quick-format.$$.xml"
 
 if [ "$MODE" = "offline" ]; then
   echo "• ១. កំពុងរៀបចំឯកសារម៉ូដ Offline ក្នុងម៉ាស៊ីន..."
-  mkdir -p "$WWW_DIR/assets" "$WWW_DIR/officejs/en-us" "$WWW_DIR/officejs/telemetry" "$CERT_DIR" "$LAUNCH_DIR"
+  mkdir -p "$WWW_DIR/assets/ribbon" "$WWW_DIR/officejs/en-us" "$WWW_DIR/officejs/telemetry" "$CERT_DIR" "$LAUNCH_DIR"
 
   CORE_FILES=(
-    "taskpane.html" "thesis_dialog.html" "slide_dialog.html" "taskpane.js" "taskpane.css"
+    "taskpane.html" "commands.html" "thesis_dialog.html" "slide_dialog.html" "taskpane.js" "commands.js" "taskpane.css"
     "icons.js" "lang.js" "chart_editor.js" "ooxml_tools.js" "math_omml.js"
     "visual_templates.js" "visual_catalog.js" "kbach_textures.js"
     "ume_logos.js" "khmer_templates.js" "khmer_tools.js" "auto_slide_mac.js" "ppt_mac.js"
@@ -91,6 +91,17 @@ if [ "$MODE" = "offline" ]; then
     "officejs/word-mac-16.00.js" "officejs/powerpoint-mac-16.00.js"
     "officejs/en-us/office_strings.js" "officejs/telemetry/oteljs_agave.js"
   )
+  RIBBON_KEYS=(
+    "thesis" "autoslide" "slideupd" "justify" "cleanai" "paste"
+    "toc" "math" "khdate" "numword" "calc" "char" "line" "para"
+    "mergepdf" "tocupd" "list" "pagenum" "fontsync" "imgtbl" "perf"
+    "visual" "lang"
+  )
+  for rk in "${RIBBON_KEYS[@]}"; do
+    for rsz in 16 32 80; do
+      CORE_FILES+=("assets/ribbon/r_${rk}_${rsz}.png")
+    done
+  done
 
   COPY_OK=1
   for rel in "${CORE_FILES[@]}"; do
