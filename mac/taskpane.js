@@ -366,11 +366,16 @@
       if (!resp.ok) throw new Error("HTTP " + resp.status);
       const data = await resp.json();
       const remoteVer = parseInt(data.version, 10) || 0;
-      if (remoteVer > CURRENT_MAC_VERSION) {
-        const key = "vthoeurn_reload_tries_v" + remoteVer;
+      const remoteUpd = String(data.updatedAt || "");
+      const savedUpd = (function () { try { return localStorage.getItem("vthoeurn_mac_upd_v" + CURRENT_MAC_VERSION) || ""; } catch (e) { return ""; } })();
+      const sameVerNewBuild = (remoteVer === CURRENT_MAC_VERSION && remoteUpd && savedUpd && remoteUpd !== savedUpd);
+      if (remoteUpd && !savedUpd) { try { localStorage.setItem("vthoeurn_mac_upd_v" + CURRENT_MAC_VERSION, remoteUpd); } catch (e) { /* ignore */ } }
+      if (remoteVer > CURRENT_MAC_VERSION || sameVerNewBuild) {
+        const key = "vthoeurn_reload_tries_v" + remoteVer + "_" + remoteUpd;
         const tries = parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
-        if (manual || tries < 3) {
+        if (manual || tries < 2) {
           sessionStorage.setItem(key, String(tries + 1));
+          try { if (remoteUpd) localStorage.setItem("vthoeurn_mac_upd_v" + CURRENT_MAC_VERSION, remoteUpd); } catch (e) { /* ignore */ }
           setStatus(t("កំពុង Auto-Update ទៅកំណែថ្មី v" + remoteVer + "...", "Auto-updating to v" + remoteVer + "..."), "busy");
           await primeFreshAssetsForVersion(remoteVer);
           const url = new URL(window.location.href);
@@ -2381,9 +2386,10 @@
     }
   }
 
-  // ==================== V41 KHMER SMART SUITE (DATE, NUMBER->WORDS, EXCEL CALC & CHART) ====================
+  // ==================== V41 KHMER SMART SUITE (FLOATING MAC DIALOG + DRAGGABLE TEXTBOX) ====================
+  let activeKhSmartDialog = null;
   let khSmartBound = false;
-  let khDateFmt = "single";
+  let khDateFmt = "two";
   let khNumUnit = "auto";
   let khNumStyle = "words";
   let khCalcOp = "sum";
@@ -2413,6 +2419,31 @@
     return "";
   }
 
+  async function insertKhmerDateMac(text, asShape) {
+    if (!text) return;
+    if (isPowerPoint()) {
+      await new Promise((resolve, reject) => {
+        Office.context.document.setSelectedDataAsync(text, { coercionType: Office.CoercionType.Text }, (res) => {
+          if (res.status === Office.AsyncResultStatus.Succeeded) resolve();
+          else reject(new Error(res.error ? res.error.message : "Insert failed"));
+        });
+      });
+      setStatus("បានបញ្ចូលថ្ងៃខែខ្មែរចូល PowerPoint រួចរាល់!", "ok");
+      return;
+    }
+    if (asShape && window.VthoeurnKhmerTools && typeof window.VthoeurnKhmerTools.buildKhmerDateTextBoxOoxml === "function") {
+      const ooxml = window.VthoeurnKhmerTools.buildKhmerDateTextBoxOoxml(text);
+      await Word.run(async (context) => {
+        const sel = context.document.getSelection();
+        sel.insertOoxml(ooxml, Word.InsertLocation.replace);
+        await context.sync();
+      });
+      setStatus("បានបញ្ចូល Shape TextBox ថ្ងៃខែខ្មែរ (Khmer OS Siemreap 11pt) — អាចទាញដាក់គ្រប់កន្លែង!", "ok");
+      return;
+    }
+    await insertKhmerTextAtCursorMac(text);
+  }
+
   async function insertKhmerTextAtCursorMac(text) {
     if (!text) return;
     if (isPowerPoint()) {
@@ -2428,16 +2459,17 @@
     await Word.run(async (context) => {
       const sel = context.document.getSelection();
       const inserted = sel.insertText(text, Word.InsertLocation.replace);
-      try { inserted.font.name = "Khmer OS Siemreap"; } catch (e) { /* ignore */ }
+      try {
+        inserted.font.name = "Khmer OS Siemreap";
+        inserted.font.size = 11;
+      } catch (e) { /* ignore */ }
       await context.sync();
     });
-    setStatus("បានបញ្ចូលអត្ថបទចូល Word រួចរាល់!", "ok");
+    setStatus("បានបញ្ចូលអត្ថបទចូល Word (Khmer OS Siemreap 11pt) រួចរាល់!", "ok");
   }
 
-  async function insertCanvasChartMac(canvasEl) {
-    if (!canvasEl) return;
-    const dataUrl = canvasEl.toDataURL("image/png");
-    const b64 = dataUrl.replace(/^data:image\/png;base64,/, "");
+  async function insertBase64ChartMac(b64) {
+    if (!b64) return;
     if (isPowerPoint()) {
       await new Promise((resolve, reject) => {
         Office.context.document.setSelectedDataAsync(b64, { coercionType: Office.CoercionType.Image, imageWidth: 460 }, (res) => {
@@ -2455,6 +2487,12 @@
       await context.sync();
     });
     setStatus("បានបង្កើត Chart ចូល Word រួចរាល់!", "ok");
+  }
+
+  async function insertCanvasChartMac(canvasEl) {
+    if (!canvasEl) return;
+    const b64 = canvasEl.toDataURL("image/png").replace(/^data:image\/png;base64,/, "");
+    await insertBase64ChartMac(b64);
   }
 
   function renderMacChartCanvas() {
@@ -2733,7 +2771,7 @@
     const dIns = document.getElementById("khDateInsertBtn");
     if (dIns) dIns.addEventListener("click", async () => {
       const v = (document.getElementById("khDatePreview") || {}).value || "";
-      await insertKhmerTextAtCursorMac(v);
+      await insertKhmerDateMac(v, true);
       if (modal) modal.classList.add("hidden");
     });
 
@@ -2802,40 +2840,87 @@
   }
 
   async function openKhmerSmartModal(tabName) {
-    bindKhSmartModalOnce();
-    const modal = document.getElementById("khmerSmartModal");
-    if (!modal) return;
     const selText = await readCurrentSelectionTextMac();
-    const KT = window.VthoeurnKhmerTools;
-    const pad2 = n => String(n).padStart(2, "0");
+    try { localStorage.setItem("vthoeurn_kh_init_sel", selText || ""); } catch (e) { /* ignore */ }
 
-    // Pre-populate Location from localStorage
-    try {
-      const savedLoc = localStorage.getItem("vthoeurn_kh_loc");
-      const locEl = document.getElementById("khDateLoc");
-      if (savedLoc && locEl) locEl.value = savedLoc;
-    } catch (e) { /* ignore */ }
+    const openInlineFallback = () => {
+      bindKhSmartModalOnce();
+      const modal = document.getElementById("khmerSmartModal");
+      if (!modal) return;
+      const KT = window.VthoeurnKhmerTools;
+      const pad2 = n => String(n).padStart(2, "0");
+      try {
+        const savedLoc = localStorage.getItem("vthoeurn_kh_loc");
+        const locEl = document.getElementById("khDateLoc");
+        if (savedLoc && locEl) locEl.value = savedLoc;
+      } catch (e) { /* ignore */ }
+      if (tabName === "date") {
+        const parsedDt = (KT && selText) ? KT.parseFlexibleDate(selText) : null;
+        const dt = parsedDt || new Date();
+        const pk = document.getElementById("khDatePicker");
+        const q = document.getElementById("khDateQuick");
+        if (pk) pk.value = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
+        if (q) q.value = parsedDt ? selText : (KT ? KT.toKhmerDigits(pad2(dt.getDate()) + " " + pad2(dt.getMonth() + 1) + " " + dt.getFullYear()) : "");
+      } else if (tabName === "words") {
+        const nInp = document.getElementById("khNumInput");
+        if (nInp && selText && KT && KT.parseFlexibleNumber(selText).isValid) nInp.value = selText;
+      } else if (tabName === "calc") {
+        const cInp = document.getElementById("khCalcInput");
+        if (cInp) {
+          if (selText && KT && KT.extractDataPoints(selText).points.length > 0) cInp.value = selText;
+          else if (!cInp.value.trim()) cInp.value = "មករា: 120,000\nកុម្ភៈ: 145,000\nមីនា: 138,000\nមេសា: 175,000\nឧសភា: 210,000";
+        }
+      }
+      switchKhSmartTab(tabName);
+      modal.classList.remove("hidden");
+    };
 
-    if (tabName === "date") {
-      const parsedDt = (KT && selText) ? KT.parseFlexibleDate(selText) : null;
-      const dt = parsedDt || new Date();
-      const pk = document.getElementById("khDatePicker");
-      const q = document.getElementById("khDateQuick");
-      if (pk) pk.value = dt.getFullYear() + "-" + pad2(dt.getMonth() + 1) + "-" + pad2(dt.getDate());
-      if (q) q.value = parsedDt ? selText : (KT ? KT.toKhmerDigits(pad2(dt.getDate()) + " " + pad2(dt.getMonth() + 1) + " " + dt.getFullYear()) : "");
-    } else if (tabName === "words") {
-      const nInp = document.getElementById("khNumInput");
-      if (nInp && selText && KT && KT.parseFlexibleNumber(selText).isValid) nInp.value = selText;
-    } else if (tabName === "calc") {
-      const cInp = document.getElementById("khCalcInput");
-      if (cInp) {
-        if (selText && KT && KT.extractDataPoints(selText).points.length > 0) cInp.value = selText;
-        else if (!cInp.value.trim()) cInp.value = "មករា: 120,000\nកុម្ភៈ: 145,000\nមីនា: 138,000\nមេសា: 175,000\nឧសភា: 210,000";
+    // Launch REAL centered macOS Floating Dialog Window (identical UX to Windows!) via Office Dialog API!
+    if (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
+      try {
+        if (activeKhSmartDialog) {
+          try { activeKhSmartDialog.close(); } catch (e) { /* ignore */ }
+          activeKhSmartDialog = null;
+        }
+        const modeParam = tabName === "words" ? "khwords" : (tabName === "calc" ? "khcalc" : "khdate");
+        const dlgW = tabName === "calc" ? 64 : 52;
+        const dlgH = tabName === "calc" ? 86 : 78;
+        const dlgUrl = new URL("thesis_dialog.html?mode=" + modeParam + "&v=" + CURRENT_MAC_VERSION + "&t=" + Date.now(), window.location.href).href;
+        Office.context.ui.displayDialogAsync(dlgUrl, { height: dlgH, width: dlgW, displayInIframe: false }, (asyncResult) => {
+          if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
+            openInlineFallback();
+            return;
+          }
+          const dlg = asyncResult.value;
+          activeKhSmartDialog = dlg;
+          dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
+            try { dlg.close(); } catch (e) { /* ignore */ }
+            activeKhSmartDialog = null;
+            try {
+              const payload = JSON.parse(arg.message || "{}");
+              if (payload.action === "khDateInsert" && payload.text) {
+                await insertKhmerDateMac(payload.text, payload.asShape !== false);
+              } else if (payload.action === "khTextInsert" && payload.text) {
+                await insertKhmerTextAtCursorMac(payload.text);
+              } else if (payload.action === "khChartInsert" && payload.pngBase64) {
+                await insertBase64ChartMac(payload.pngBase64);
+              }
+            } catch (err) {
+              setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
+            }
+          });
+          dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
+            activeKhSmartDialog = null;
+          });
+        });
+        return;
+      } catch (e) {
+        openInlineFallback();
+        return;
       }
     }
 
-    switchKhSmartTab(tabName);
-    modal.classList.remove("hidden");
+    openInlineFallback();
   }
 })();
 

@@ -13,8 +13,11 @@
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=40"><\/script>');
-        document.write('<script src="ppt_mac.js?v=40"><\/script>');
+        document.write('<script src="khmer_templates.js?v=41"><\/script>');
+        document.write('<script src="ppt_mac.js?v=41"><\/script>');
+      } else if (window.location.search.indexOf("mode=kh") !== -1) {
+        document.write('<script src="khmer_templates.js?v=41"><\/script>');
+        document.write('<script src="khmer_tools.js?v=41"><\/script>');
       }
     })();
   </script>
@@ -88,6 +91,40 @@
     .as-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-lt); flex-shrink: 0; }
     .as-err { color: #b91c1c; font-size: 10.8px; font-weight: 600; margin-top: 4px; display: none; }
     .as-err.show { display: block; }
+
+    /* V41 Floating Khmer Smart Suite (Ocean Teal-to-Royal-Blue Executive UI) */
+    .ks-hdr { background: linear-gradient(125deg, #0f766e 0%, #165e91 52%, #1d4ed8 100%) !important; border-bottom: 2px solid rgba(255,255,255,0.22) !important; }
+    .ks-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 9px 14px; background: #eef4fa; border-bottom: 1px solid #d7e2f0; flex-shrink: 0; }
+    .ks-tab { border: 1.4px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 9px; padding: 7px 8px; font-family: inherit; font-size: 11.4px; font-weight: 700; cursor: pointer; transition: all .15s; }
+    .ks-tab:hover { border-color: #1d4ed8; background: #eff6ff; }
+    .ks-tab.active { background: linear-gradient(135deg, #0f766e, #1d4ed8); border-color: #0f766e; color: #ffffff; box-shadow: 0 3px 10px rgba(15,118,110,.22); }
+    .ks-band { background: #f0fdfa; border: 1px solid #99f6e4; border-left: 4px solid #0f766e; border-radius: 7px; padding: 5px 9px; margin-bottom: 8px; font-size: 11.4px; font-weight: 700; color: #0f294a; }
+    .ks-band-blue { background: #eff6ff; border-color: #bfdbfe; border-left-color: #1d4ed8; }
+    .ks-band-amber { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+    .ks-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .ks-inp { width: 100%; padding: 6.5px 9px; border: 1.3px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #0f172a; font-family: inherit; font-size: 11.8px; }
+    .ks-inp:focus { outline: none; border-color: #1d4ed8; background: #ffffff; box-shadow: 0 0 0 2.5px rgba(29,78,216,.14); }
+    .ks-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .ks-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .ks-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .ks-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .ks-pill { border: 1.3px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 7px; padding: 6px 7px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .14s; }
+    .ks-pill:hover { border-color: #1d4ed8; background: #eff6ff; }
+    .ks-pill.active { background: linear-gradient(135deg, #0f766e, #1d4ed8); border-color: #0f766e; color: #ffffff; }
+    .ks-shape-preview { position: relative; border: 1.5px dashed #64748b; background: #f0fdf8; border-radius: 4px; padding: 13px 16px; text-align: center; font-family: "Khmer OS Siemreap", sans-serif; font-size: 14.5px; line-height: 1.65; color: #0f172a; white-space: pre-line; min-height: 68px; display: flex; align-items: center; justify-content: center; }
+    .ks-shape-preview .ks-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: #ffffff; border: 1.5px solid #475569; }
+    .ks-shape-preview .d-tl { top: -4px; left: -4px; } .ks-shape-preview .d-tc { top: -4px; left: calc(50% - 3.5px); } .ks-shape-preview .d-tr { top: -4px; right: -4px; }
+    .ks-shape-preview .d-bl { bottom: -4px; left: -4px; } .ks-shape-preview .d-bc { bottom: -4px; left: calc(50% - 3.5px); } .ks-shape-preview .d-br { bottom: -4px; right: -4px; }
+    .ks-out { width: 100%; padding: 8px 10px; border: 1.3px solid #86efac; border-radius: 8px; background: #ecfdf5; color: #0f294a; font-family: inherit; font-size: 12.2px; line-height: 1.55; resize: vertical; }
+    .ks-en-box { margin-top: 6px; padding: 6px 9px; border-radius: 7px; background: #f1f5f9; color: #475569; font-size: 11.2px; }
+    .ks-calc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 10px; }
+    @media (max-width: 660px) { .ks-calc-split { grid-template-columns: 1fr; } .ks-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .ks-trend { padding: 7px 10px; border-radius: 8px; font-size: 11.6px; font-weight: 700; border: 1.2px solid #93c5fd; background: #eff6ff; color: #1d4ed8; margin-bottom: 7px; }
+    .ks-trend.up { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .ks-trend.down { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .ks-canvas { width: 100%; height: auto; display: block; margin-top: 7px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fafcff; }
+    .ks-btn-pri { background: linear-gradient(135deg, #0f766e, #1d4ed8) !important; color: #ffffff !important; border: 0 !important; }
+    .ks-btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; color: #ffffff !important; border: 0 !important; }
 
     /* ==================== HEADER BANNER ==================== */
     .dlg-hdr {
@@ -789,9 +826,163 @@
     </footer>
   </div>
 
+  <!-- ==================== V41 FLOATING KHMER SMART SUITE (MACOS CENTERED WINDOW) ==================== -->
+  <div class="dlg-shell" id="khmerSmartShell" style="display:none;">
+    <header class="dlg-hdr ks-hdr">
+      <div class="hdr-left">
+        <img src="assets/icon-80.png" class="hdr-avatar" alt="E.C.THOEURN" />
+        <div>
+          <h1 class="hdr-title" id="ksHdrTitle">ប្រតិទិនខ្មែរ • លេខ→អក្សរ • គណនា Excel &amp; Chart</h1>
+          <p class="hdr-sub" id="ksHdrSub">E.C.THOEURN-Q-FORMAT • Floating Window • Offline 100% (Khmer OS Siemreap 11pt)</p>
+        </div>
+      </div>
+      <span class="hdr-badge">v41 PRO</span>
+    </header>
+
+    <div class="ks-tabs">
+      <button type="button" class="ks-tab active" data-kstab="date">📅 ថ្ងៃខែខ្មែរ (Shape)</button>
+      <button type="button" class="ks-tab" data-kstab="words">🔢 លេខ → អក្សរខ្មែរ</button>
+      <button type="button" class="ks-tab" data-kstab="calc">📊 គណនា Excel &amp; Chart</button>
+    </div>
+
+    <main class="dlg-body" style="flex:1;overflow-y:auto;padding:10px 14px;">
+      <!-- TAB 1: KHMER LUNAR & SOLAR DATE -->
+      <div id="ksPaneDate">
+        <section class="card">
+          <div class="ks-band">១. ជ្រើសថ្ងៃខែឆ្នាំ ឬវាយផ្ទាល់ (គាំទ្រលេខខ្មែរ «១៩ ១២ ២០២៦» និង លេខបារាំង «19/12/2026»)</div>
+          <div class="ks-row" style="margin-bottom:7px;">
+            <input id="ksDateQuick" class="ks-inp" type="text" placeholder="ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026" style="flex:1;min-width:160px;" />
+            <input id="ksDatePicker" class="ks-inp" type="date" style="width:155px;" />
+            <button type="button" id="ksDateToday" class="btn ks-btn-blue" style="padding:6px 11px;">ថ្ងៃនេះ</button>
+            <button type="button" id="ksDateTmr" class="btn" style="padding:6px 11px;background:#0d9488;color:#fff;border:0;">ថ្ងៃស្អែក (+1)</button>
+          </div>
+          <div class="ks-row">
+            <input id="ksDateLoc" class="ks-inp" type="text" value="..............." placeholder="ឈ្មោះទីតាំង ឧ. រាជធានីភ្នំពេញ" style="flex:1;" />
+            <select id="ksDateLocPreset" class="ks-inp" style="width:195px;">
+              <option value="">ជ្រើសទីតាំងរហ័ស...</option>
+              <option value="...............">...............</option>
+              <option value="រាជធានីភ្នំពេញ">រាជធានីភ្នំពេញ</option>
+              <option value="ខេត្តបាត់ដំបង">ខេត្តបាត់ដំបង</option>
+              <option value="ខេត្តសៀមរាប">ខេត្តសៀមរាប</option>
+              <option value="ខេត្តកំពង់ចាម">ខេត្តកំពង់ចាម</option>
+              <option value="ខេត្តបន្ទាយមានជ័យ">ខេត្តបន្ទាយមានជ័យ</option>
+              <option value="វត្តថ្មគោល">វត្តថ្មគោល</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">២. ទម្រង់បង្ហាញថ្ងៃខែ (ភ្ជាប់ពាក្យ «ថ្ងៃ» ជានិច្ច)</div>
+          <div class="ks-grid-2" id="ksDateFmtGrp">
+            <button type="button" class="ks-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាល (ស្តង់ដារ Shape)</button>
+            <button type="button" class="ks-pill" data-fmt="single">១ បន្ទាត់ពេញ (ចន្ទគតិ+សុរិយគតិ)</button>
+            <button type="button" class="ks-pill" data-fmt="formal">ចន្ទគតិពេញ (ពុទ្ធសករាជ)</button>
+            <button type="button" class="ks-pill" data-fmt="bilingual">សុរិយគតិ ខ្មែរ + English</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">៣. គំរូ Shape TextBox ជាក់ស្តែង (Khmer OS Siemreap — Size 11pt • អាចទាញដាក់គ្រប់កន្លែង)</div>
+          <div class="ks-shape-preview" id="ksDatePreview">
+            <span class="ks-dot d-tl"></span><span class="ks-dot d-tc"></span><span class="ks-dot d-tr"></span>
+            <span class="ks-dot d-bl"></span><span class="ks-dot d-bc"></span><span class="ks-dot d-br"></span>
+            <span id="ksDatePreviewText">...</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: NUMBER TO KHMER WORDS -->
+      <div id="ksPaneWords" style="display:none;">
+        <section class="card">
+          <div class="ks-band ks-band-amber">១. បញ្ចូលចំនួនលេខ ឬទឹកប្រាក់ (ស្វ័យប្រវត្តិពីអត្ថបទដែលបាន Select)</div>
+          <div class="ks-row" style="margin-bottom:8px;">
+            <input id="ksNumInput" class="ks-inp" type="text" value="១,២៣០,០០០៛" style="flex:1;font-size:14px;font-weight:600;" />
+            <label class="as-chk"><input type="checkbox" id="ksNumExact" checked /> បន្ថែមពាក្យ «គត់» (ប្រាក់)</label>
+          </div>
+          <div class="ks-grid-5" id="ksNumUnitGrp">
+            <button type="button" class="ks-pill active" data-unit="auto">ស្វ័យប្រវត្តិ</button>
+            <button type="button" class="ks-pill" data-unit="plain">លេខធម្មតា</button>
+            <button type="button" class="ks-pill" data-unit="riel">ប្រាក់រៀល (៛)</button>
+            <button type="button" class="ks-pill" data-unit="usd">ដុល្លារ ($)</button>
+            <button type="button" class="ks-pill" data-unit="percent">ភាគរយ (%)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">២. ជ្រើសទម្រង់បញ្ចូល &amp; លទ្ធផលជាក់ស្តែង</div>
+          <div class="ks-grid-3" id="ksNumStyleGrp" style="margin-bottom:8px;">
+            <button type="button" class="ks-pill active" data-style="words">អក្សរខ្មែរតែម្តង</button>
+            <button type="button" class="ks-pill" data-style="both">លេខ + (អក្សរខ្មែរ)</button>
+            <button type="button" class="ks-pill" data-style="en">ខ្មែរ + English Words</button>
+          </div>
+          <textarea id="ksNumPreview" class="ks-out" rows="3" readonly></textarea>
+          <div id="ksNumEnHint" class="ks-en-box">English: --</div>
+        </section>
+      </div>
+
+      <!-- TAB 3: EXCEL CALCULATOR + TREND + CHART -->
+      <div id="ksPaneCalc" style="display:none;">
+        <div class="ks-calc-split">
+          <section class="card" style="margin:0;">
+            <div class="ks-band">១. ទិន្នន័យលេខ (ស្វ័យប្រវត្តិពី Select / តារាង)</div>
+            <textarea id="ksCalcInput" class="ks-inp" rows="5" style="resize:vertical;">មករា: 120,000
+កុម្ភៈ: 145,000
+មីនា: 138,000
+មេសា: 175,000
+ឧសភា: 210,000</textarea>
+            <div class="ks-grid-2" id="ksCalcOpGrp" style="margin-top:7px;">
+              <button type="button" class="ks-pill active" data-op="sum">➕ បូកសរុប (SUM)</button>
+              <button type="button" class="ks-pill" data-op="sub">➖ ដក (SUB −)</button>
+              <button type="button" class="ks-pill" data-op="mul">✖ គុណ (MUL ×)</button>
+              <button type="button" class="ks-pill" data-op="div">➗ ចែក (DIV ÷)</button>
+              <button type="button" class="ks-pill" data-op="avg">📊 មធ្យមភាគ (AVG)</button>
+              <button type="button" class="ks-pill" data-op="pct">💯 ភាគរយ (%)</button>
+            </div>
+            <div class="ks-row" style="margin-top:7px;">
+              <span style="font-size:11px;font-weight:600;color:#475569;">គណនា %:</span>
+              <input id="ksCalcPct" class="ks-inp" type="number" step="0.5" value="10" style="width:68px;padding:4px 6px;" />
+              <label class="as-chk"><input type="checkbox" id="ksCalcKhDig" /> លេខខ្មែរ</label>
+              <label class="as-chk"><input type="checkbox" id="ksCalcAddW" /> ភ្ជាប់អក្សរខ្មែរ</label>
+            </div>
+            <textarea id="ksCalcOut" class="ks-out" rows="4" readonly style="margin-top:7px;"></textarea>
+          </section>
+
+          <section class="card" style="margin:0;">
+            <div class="ks-band ks-band-blue">២. វិភាគនិន្នាការ (ឡើង/ចុះ/ស្មើ) &amp; គំរូ Chart</div>
+            <div id="ksTrendBanner" class="ks-trend">និន្នាការ៖ --</div>
+            <div class="ks-grid-4" id="ksChartTypeGrp" style="margin-bottom:6px;">
+              <button type="button" class="ks-pill active" data-ctype="column">សសរ (Col)</button>
+              <button type="button" class="ks-pill" data-ctype="line">បន្ទាត់ (Line)</button>
+              <button type="button" class="ks-pill" data-ctype="bar">ផ្តេក (Bar)</button>
+              <button type="button" class="ks-pill" data-ctype="pie">វង់មូល (Pie)</button>
+            </div>
+            <input id="ksChartTitle" class="ks-inp" type="text" value="ការវិភាគនិន្នាការទិន្នន័យ" />
+            <canvas id="ksChartCanvas" width="680" height="390" class="ks-canvas"></canvas>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="dlg-ftr">
+      <div class="ftr-actions">
+        <label class="as-chk" id="ksDateShapeWrap" style="color:#0f766e;font-weight:700;">
+          <input type="checkbox" id="ksChkAsShape" checked /> បញ្ចូលជា Shape TextBox ទាញដាក់បាន (11pt)
+        </label>
+        <button type="button" id="ksBtnCopy" class="btn ks-btn-blue" style="padding:7px 13px;">ចម្លង (Copy)</button>
+      </div>
+      <div class="ftr-actions">
+        <button type="button" id="ksBtnCancel" class="btn btn-cancel">បិទ</button>
+        <button type="button" id="ksBtnInsertText" class="btn ks-btn-pri">បញ្ចូល Shape ថ្ងៃខែ (Insert)</button>
+        <button type="button" id="ksBtnInsertChart" class="btn ks-btn-pri" style="display:none;">📊 បង្កើត Chart ក្នុងឯកសារ</button>
+      </div>
+    </footer>
+  </div>
+
   <script>
     (function () {
-      const IS_AUTOSLIDE = window.location.search.indexOf("mode=autoslide") !== -1;
+      const QS = window.location.search || "";
+      const IS_AUTOSLIDE = QS.indexOf("mode=autoslide") !== -1;
+      const IS_KHMER_SMART = QS.indexOf("mode=kh") !== -1;
 
       function sendToParent(payload) {
         const msg = JSON.stringify(payload);
@@ -803,6 +994,285 @@
         } else if (window.parent && window.parent !== window) {
           window.parent.postMessage(msg, "*");
         }
+      }
+
+      if (IS_KHMER_SMART) {
+        document.getElementById("thesisShell").style.display = "none";
+        document.getElementById("autoSlideShell").style.display = "none";
+        document.getElementById("khmerSmartShell").style.display = "flex";
+        document.title = "E.C.THOEURN-Q-FORMAT — ប្រតិទិនខ្មែរ • លេខ→អក្សរ • គណនា & Chart (v41)";
+
+        const KT = window.VthoeurnKhmerTools;
+        const $ = (id) => document.getElementById(id);
+        const pad2 = n => String(n).padStart(2, "0");
+
+        let activeTab = QS.indexOf("mode=khwords") !== -1 ? "words" : (QS.indexOf("mode=khcalc") !== -1 ? "calc" : "date");
+        let dateFmt = "two";
+        let numUnit = "auto";
+        let numStyle = "words";
+        let calcOp = "sum";
+        let chartType = "column";
+        let curDateOut = "";
+        let curWordsOut = "";
+        let curCalcOut = "";
+        let curPoints = [];
+        let curSummary = null;
+
+        let initSel = "";
+        try { initSel = localStorage.getItem("vthoeurn_kh_init_sel") || ""; } catch (e) { /* ignore */ }
+        try {
+          const svLoc = localStorage.getItem("vthoeurn_kh_loc");
+          if (svLoc) $("ksDateLoc").value = svLoc;
+        } catch (e) { /* ignore */ }
+
+        // Initialize date pickers from selection or Today
+        const parsedSelDate = (KT && initSel) ? KT.parseFlexibleDate(initSel) : null;
+        const startDt = parsedSelDate || new Date();
+        $("ksDatePicker").value = startDt.getFullYear() + "-" + pad2(startDt.getMonth() + 1) + "-" + pad2(startDt.getDate());
+        $("ksDateQuick").value = parsedSelDate ? initSel : (KT ? KT.toKhmerDigits(pad2(startDt.getDate()) + " " + pad2(startDt.getMonth() + 1) + " " + startDt.getFullYear()) : "");
+
+        if (KT && initSel && KT.parseFlexibleNumber(initSel).isValid) {
+          $("ksNumInput").value = initSel;
+        }
+        if (KT && initSel && KT.extractDataPoints(initSel).points.length > 0) {
+          $("ksCalcInput").value = initSel;
+        }
+
+        function refreshDate() {
+          if (!KT) return;
+          let dt = new Date();
+          const m = ($("ksDatePicker").value || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+          if (m) dt = new Date(parseInt(m[1], 10), parseInt(m[2], 10) - 1, parseInt(m[3], 10));
+          const loc = ($("ksDateLoc").value || "").trim() || "...............";
+          try { localStorage.setItem("vthoeurn_kh_loc", loc); } catch (e) { /* ignore */ }
+          const info = KT.fromSolarDate(dt, loc, dateFmt);
+          if (dateFmt === "two") curDateOut = info.formatAdminTwoLines(loc);
+          else if (dateFmt === "single") curDateOut = info.formatAdminSingleLine(loc);
+          else if (dateFmt === "formal") curDateOut = info.formatFormalLunar() + "\n" + info.formatSolarLine(loc);
+          else curDateOut = info.formatBilingualSolar();
+          $("ksDatePreviewText").textContent = curDateOut;
+        }
+
+        function refreshWords() {
+          if (!KT) return;
+          const raw = $("ksNumInput").value || "";
+          const p = KT.parseFlexibleNumber(raw);
+          if (!p.isValid) {
+            curWordsOut = "";
+            $("ksNumPreview").value = "សូមបញ្ចូលលេខត្រឹមត្រូវ (ឧ. ១,២៣០,០០០៛ ឬ 1,240,000)";
+            $("ksNumEnHint").textContent = "English: --";
+            return;
+          }
+          const kind = numUnit === "auto" ? p.kind : numUnit;
+          const ex = !!$("ksNumExact").checked;
+          const khW = KT.numberToKhmerWords(p.value, kind, ex);
+          const enW = KT.numberToEnglishWords(p.value, kind, ex);
+          if (numStyle === "both") curWordsOut = raw.trim() + " (" + khW + ")";
+          else if (numStyle === "en") curWordsOut = khW + " (" + enW + ")";
+          else curWordsOut = khW;
+          $("ksNumPreview").value = curWordsOut;
+          $("ksNumEnHint").textContent = "English: " + enW;
+        }
+
+        function drawChart() {
+          const canvas = $("ksChartCanvas");
+          if (!canvas || !KT) return;
+          const ctx = canvas.getContext("2d");
+          const W = canvas.width, H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#fafcff";
+          ctx.fillRect(0, 0, W, H);
+          const pts = curPoints.slice(0, 12);
+          const titleStr = (($("ksChartTitle").value || "").trim() || "ការវិភាគនិន្នាការទិន្នន័យ") + (curSummary ? (" — " + curSummary.trendLabelKh) : "");
+          ctx.fillStyle = "#0f294a";
+          ctx.font = "bold 18px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(titleStr, W / 2, 30);
+          if (!pts.length) return;
+          const palette = ["#0f766e", "#1d4ed8", "#0d9488", "#3b82f6", "#d97706", "#6366f1", "#e11d48"];
+          const maxV = Math.max(1, ...pts.map(p => Math.abs(p.value)));
+          const sumPos = pts.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
+          if (chartType === "pie") {
+            const cx = 188, cy = 212, r = 128;
+            let ang = -Math.PI / 2;
+            pts.forEach((p, i) => {
+              const sw = (Math.abs(p.value) / sumPos) * Math.PI * 2;
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, ang, ang + sw); ctx.closePath();
+              ctx.fillStyle = palette[i % palette.length]; ctx.fill();
+              ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
+              ang += sw;
+              const ly = 72 + i * 26;
+              if (ly < H - 16) {
+                ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(354, ly - 12, 14, 14);
+                ctx.fillStyle = "#334155"; ctx.font = "14px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "left";
+                ctx.fillText(p.label + " (" + (Math.abs(p.value) / sumPos * 100).toFixed(1) + "%)", 376, ly);
+              }
+            });
+            return;
+          }
+          if (chartType === "bar") {
+            const px = 144, py = 54, pw = 450, ph = 305;
+            const step = Math.max(24, Math.floor(ph / pts.length));
+            pts.forEach((p, i) => {
+              const y = py + i * step;
+              const bw = Math.max(8, Math.round((Math.abs(p.value) / maxV) * pw));
+              ctx.fillStyle = "#334155"; ctx.font = "14px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "right";
+              ctx.fillText(p.label, px - 10, y + step * 0.58);
+              ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(px, y + 4, bw, Math.max(14, step - 10));
+              ctx.fillStyle = "#0f294a"; ctx.textAlign = "left";
+              ctx.fillText(KT.formatNumber(p.value, "", false), px + bw + 8, y + step * 0.58);
+            });
+            return;
+          }
+          const px = 42, py = 58, pw = 596, ph = 258;
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+          for (let g = 0; g <= 4; g++) { const gy = py + (ph * g) / 4; ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke(); }
+          const slot = pw / pts.length, coords = [];
+          pts.forEach((p, i) => {
+            const h = Math.round((Math.abs(p.value) / maxV) * (ph - 26));
+            const cx = px + i * slot + slot / 2, ty = py + ph - h;
+            coords.push({ x: cx, y: ty });
+            if (chartType === "column") {
+              const bw = Math.max(18, Math.min(54, slot - 16));
+              const grd = ctx.createLinearGradient(0, ty, 0, py + ph);
+              grd.addColorStop(0, "#0f766e"); grd.addColorStop(1, "#1d4ed8");
+              ctx.fillStyle = grd; ctx.fillRect(cx - bw / 2, ty, bw, Math.max(4, h));
+            }
+            ctx.fillStyle = "#0f294a"; ctx.font = "bold 13px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(KT.formatNumber(p.value, "", false), cx, Math.max(py - 4, ty - 8));
+            ctx.fillStyle = "#475569"; ctx.font = "13px 'Khmer OS Siemreap', sans-serif";
+            ctx.fillText(p.label, cx, py + ph + 24);
+          });
+          if (chartType === "line" && coords.length >= 2) {
+            ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 3.5; ctx.beginPath();
+            coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+            ctx.stroke();
+            coords.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2); ctx.fillStyle = "#0f766e"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); });
+          }
+        }
+
+        function refreshCalc() {
+          if (!KT) return;
+          const ex = KT.extractDataPoints($("ksCalcInput").value || "");
+          curPoints = ex.points;
+          curSummary = KT.analyzeDataPoints(ex.points, ex.symbol);
+          const tb = $("ksTrendBanner");
+          tb.textContent = "និន្នាការ៖ " + curSummary.trendLabelKh + "  •  ចំនួន: " + curSummary.count + "  •  អប្បបរមា: " + KT.formatNumber(curSummary.min, curSummary.currencySymbol, false) + "  •  អតិបរមា: " + KT.formatNumber(curSummary.max, curSummary.currencySymbol, false);
+          tb.className = "ks-trend " + (curSummary.trendDir > 0 ? "up" : (curSummary.trendDir < 0 ? "down" : ""));
+          if (!ex.points.length) {
+            curCalcOut = "";
+            $("ksCalcOut").value = "មិនទាន់មានលេខសម្រាប់គណនាទេ — សូមវាយ ឬ Select តារាងលេខ!";
+            drawChart(); return;
+          }
+          const kh = !!$("ksCalcKhDig").checked;
+          const pct = parseFloat($("ksCalcPct").value || "10") || 0;
+          let val = curSummary.sum, lbl = "ផលបូកសរុប (SUM)";
+          if (calcOp === "sub") { val = curSummary.subtractSeq; lbl = "ផលដក (SUB)"; }
+          else if (calcOp === "mul") { val = curSummary.product; lbl = "ផលគុណ (MUL)"; }
+          else if (calcOp === "div") { val = curSummary.divideSeq; lbl = "ផលចែក (DIV)"; }
+          else if (calcOp === "avg") { val = curSummary.average; lbl = "មធ្យមភាគ (AVG)"; }
+          else if (calcOp === "pct") { val = curSummary.sum * pct / 100; lbl = pct + "% នៃសរុប"; }
+          let fmt = KT.formatNumber(val, curSummary.currencySymbol, kh);
+          if ($("ksCalcAddW").checked) {
+            const uk = curSummary.currencySymbol === "៛" ? "riel" : (curSummary.currencySymbol === "$" ? "usd" : (curSummary.currencySymbol === "%" ? "percent" : "plain"));
+            fmt += " (" + KT.numberToKhmerWords(val, uk, true) + ")";
+          }
+          curCalcOut = fmt;
+          $("ksCalcOut").value = [
+            "★ " + lbl + " = " + fmt,
+            "• សរុប: " + KT.formatNumber(curSummary.sum, curSummary.currencySymbol, kh) + "  |  មធ្យមភាគ: " + KT.formatNumber(curSummary.average, curSummary.currencySymbol, kh),
+            "• " + pct + "% នៃសរុប: " + KT.formatNumber(curSummary.sum * pct / 100, curSummary.currencySymbol, kh),
+            "• និន្នាការ: " + curSummary.trendLabelKh
+          ].join("\n");
+          drawChart();
+        }
+
+        function setTab(t) {
+          activeTab = t;
+          document.querySelectorAll("#khmerSmartShell .ks-tab").forEach(b => b.classList.toggle("active", b.dataset.kstab === t));
+          $("ksPaneDate").style.display = (t === "date") ? "block" : "none";
+          $("ksPaneWords").style.display = (t === "words") ? "block" : "none";
+          $("ksPaneCalc").style.display = (t === "calc") ? "block" : "none";
+          $("ksDateShapeWrap").style.display = (t === "date") ? "inline-flex" : "none";
+          $("ksBtnInsertChart").style.display = (t === "calc") ? "inline-flex" : "none";
+          $("ksBtnInsertText").textContent = (t === "date") ? "បញ្ចូល Shape ថ្ងៃខែ (Insert)" : ((t === "words") ? "បញ្ចូលអក្សរខ្មែរ (Insert)" : "បញ្ចូលលទ្ធផល");
+          if (t === "date") refreshDate();
+          else if (t === "words") refreshWords();
+          else refreshCalc();
+        }
+
+        document.querySelectorAll("#khmerSmartShell .ks-tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.kstab)));
+        $("ksDateQuick").addEventListener("input", () => {
+          const d = KT && KT.parseFlexibleDate($("ksDateQuick").value);
+          if (d) { $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); refreshDate(); }
+        });
+        $("ksDatePicker").addEventListener("change", refreshDate);
+        $("ksDateLoc").addEventListener("input", refreshDate);
+        $("ksDateLocPreset").addEventListener("change", () => {
+          if ($("ksDateLocPreset").value) { $("ksDateLoc").value = $("ksDateLocPreset").value; refreshDate(); }
+        });
+        $("ksDateToday").addEventListener("click", () => {
+          const d = new Date();
+          $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+          $("ksDateQuick").value = KT ? KT.toKhmerDigits(pad2(d.getDate()) + " " + pad2(d.getMonth() + 1) + " " + d.getFullYear()) : "";
+          refreshDate();
+        });
+        $("ksDateTmr").addEventListener("click", () => {
+          const d = new Date(); d.setDate(d.getDate() + 1);
+          $("ksDatePicker").value = d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+          $("ksDateQuick").value = KT ? KT.toKhmerDigits(pad2(d.getDate()) + " " + pad2(d.getMonth() + 1) + " " + d.getFullYear()) : "";
+          refreshDate();
+        });
+        document.querySelectorAll("#ksDateFmtGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          dateFmt = b.dataset.fmt;
+          document.querySelectorAll("#ksDateFmtGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshDate();
+        }));
+        $("ksNumInput").addEventListener("input", refreshWords);
+        $("ksNumExact").addEventListener("change", refreshWords);
+        document.querySelectorAll("#ksNumUnitGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          numUnit = b.dataset.unit;
+          document.querySelectorAll("#ksNumUnitGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshWords();
+        }));
+        document.querySelectorAll("#ksNumStyleGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          numStyle = b.dataset.style;
+          document.querySelectorAll("#ksNumStyleGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshWords();
+        }));
+        ["ksCalcInput", "ksCalcPct", "ksCalcKhDig", "ksCalcAddW"].forEach(id => $(id).addEventListener($(id).type === "checkbox" ? "change" : "input", refreshCalc));
+        $("ksChartTitle").addEventListener("input", drawChart);
+        document.querySelectorAll("#ksCalcOpGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          calcOp = b.dataset.op;
+          document.querySelectorAll("#ksCalcOpGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshCalc();
+        }));
+        document.querySelectorAll("#ksChartTypeGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          chartType = b.dataset.ctype;
+          document.querySelectorAll("#ksChartTypeGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          drawChart();
+        }));
+        $("ksBtnCopy").addEventListener("click", () => {
+          const txt = activeTab === "date" ? curDateOut : (activeTab === "words" ? curWordsOut : curCalcOut);
+          if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { $("ksBtnCopy").textContent = "✓ បានចម្លង!"; setTimeout(() => { $("ksBtnCopy").textContent = "ចម្លង (Copy)"; }, 1400); });
+        });
+        $("ksBtnCancel").addEventListener("click", () => sendToParent({ action: "cancel" }));
+        $("ksBtnInsertText").addEventListener("click", () => {
+          if (activeTab === "date") {
+            sendToParent({ action: "khDateInsert", text: curDateOut, asShape: !!$("ksChkAsShape").checked });
+          } else if (activeTab === "words") {
+            sendToParent({ action: "khTextInsert", text: curWordsOut });
+          } else {
+            sendToParent({ action: "khTextInsert", text: curCalcOut });
+          }
+        });
+        $("ksBtnInsertChart").addEventListener("click", () => {
+          const b64 = $("ksChartCanvas").toDataURL("image/png").replace(/^data:image\/png;base64,/, "");
+          sendToParent({ action: "khChartInsert", pngBase64: b64 });
+        });
+
+        setTab(activeTab);
+        return;
       }
 
       if (IS_AUTOSLIDE) {

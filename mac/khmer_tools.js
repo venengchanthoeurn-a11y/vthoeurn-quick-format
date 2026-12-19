@@ -222,18 +222,30 @@
     const beKh = toKhmerDigits(beYear);
     const sDay2 = toKhmerDigits(String(dt.getDate()).padStart(2, "0"));
     const sYrKh = toKhmerDigits(dt.getFullYear());
-    const loc = (location && location.trim()) ? location.trim() : "''ទុកដាក់ឈ្មោះទីតាំង''";
+    const loc = (location && location.trim()) ? location.trim() : "...............";
 
-    const shortLunar = `${wKh} ${lDay2}${mStat} ខែ${lMon} ឆ្នាំ${aKh} ${eKh} ព.ស.${beKh}`;
+    const shortLunar = `ថ្ងៃ${wKh} ${lDay2}${mStat} ខែ${lMon} ឆ្នាំ${aKh} ${eKh} ព.ស.${beKh}`;
     const formalLunar = `ថ្ងៃ${wKh} ${lDay2}${mStat} ខែ${lMon} ឆ្នាំ${aKh} ${eKh} ពុទ្ធសករាជ ${beKh}`;
     const solarLine = `${loc} ថ្ងៃទី${sDay2} ខែ${sMon} ឆ្នាំ${sYrKh}`;
     const bilingualSolar = `ថ្ងៃទី${sDay2} ខែ${sMon} ឆ្នាំ${sYrKh} (${sMonEn} ${dt.getDate()}, ${dt.getFullYear()})`;
 
-    let text = `${shortLunar} ${solarLine}`;
-    if (formatKind === "twoLines") text = `${shortLunar}\n${solarLine}`;
-    else if (formatKind === "formalLunar") text = formalLunar;
+    let text = `${shortLunar}\n${solarLine}`;
+    if (formatKind === "singleLine" || formatKind === "single") text = `${shortLunar} ${solarLine}`;
+    else if (formatKind === "twoLines" || formatKind === "two") text = `${shortLunar}\n${solarLine}`;
+    else if (formatKind === "formalLunar" || formatKind === "formal") text = `${formalLunar}\n${solarLine}`;
     else if (formatKind === "bilingual") text = bilingualSolar;
-    return { text, shortLunar, formalLunar, solarLine, bilingualSolar, beYear, solarDate: dt };
+    return {
+      text, shortLunar, formalLunar, solarLine, bilingualSolar, beYear, solarDate: dt,
+      formatAdminTwoLines: (l) => `${shortLunar}\n${((l && l.trim()) ? l.trim() : "...............")} ថ្ងៃទី${sDay2} ខែ${sMon} ឆ្នាំ${sYrKh}`,
+      formatAdminSingleLine: (l) => `${shortLunar} ${((l && l.trim()) ? l.trim() : "...............")} ថ្ងៃទី${sDay2} ខែ${sMon} ឆ្នាំ${sYrKh}`,
+      formatFormalLunar: () => formalLunar,
+      formatSolarLine: (l) => `${((l && l.trim()) ? l.trim() : "...............")} ថ្ងៃទី${sDay2} ខែ${sMon} ឆ្នាំ${sYrKh}`,
+      formatBilingualSolar: () => bilingualSolar
+    };
+  }
+
+  function fromSolarDate(dateObj, location, formatKind) {
+    return convertSolarToKhmer(dateObj, location, formatKind || "twoLines");
   }
 
   function parseFlexibleDate(raw) {
@@ -354,6 +366,22 @@
     return { text, kh, en, value: val, kind };
   }
 
+  function parseFlexibleNumber(raw) {
+    const res = convertNumberToWords(raw, "auto", true, "words");
+    if (!res) return { isValid: false, value: 0, kind: "plain" };
+    return { isValid: true, value: res.value, kind: res.kind };
+  }
+
+  function numberToKhmerWords(val, kind, addExact) {
+    const res = convertNumberToWords(String(val), kind || "plain", addExact !== false, "words");
+    return res ? res.kh : "";
+  }
+
+  function numberToEnglishWords(val, kind, addExact) {
+    const res = convertNumberToWords(String(val), kind || "plain", addExact !== false, "words");
+    return res ? res.en : "";
+  }
+
   // ==================== EXCEL-STYLE DATA CALC & TREND ANALYZER ====================
   function extractDataPoints(rawText) {
     const norm = toArabicDigits(String(rawText || "")).replace(/\r\n?/g, "\n");
@@ -385,12 +413,18 @@
         }
       }
     }
-    return { points: pts, sym };
+    return { points: pts, sym, symbol: sym };
   }
 
   function analyzeDataPoints(points, sym) {
+    const cSym = sym || "";
     if (!points || points.length === 0) {
-      return { count: 0, sum: 0, sub: 0, mul: 0, div: 0, avg: 0, min: 0, max: 0, growthPct: 0, trendDir: 0, trendKh: "▬ មិនទាន់មានទិន្នន័យ", sym: sym || "" };
+      return {
+        count: 0, sum: 0, sub: 0, subtractSeq: 0, mul: 0, product: 0, div: 0, divideSeq: 0,
+        avg: 0, average: 0, min: 0, max: 0, growthPct: 0, trendDir: 0,
+        trendKh: "▬ មិនទាន់មានទិន្នន័យ", trendLabelKh: "▬ មិនទាន់មានទិន្នន័យ",
+        sym: cSym, currencySymbol: cSym
+      };
     }
     let sum = 0, sub = points[0].value, mul = points[0].value, div = points[0].value;
     let min = points[0].value, max = points[0].value;
@@ -410,7 +444,11 @@
       if (delta > 0) { trendDir = 1; trendKh = `▲ កើនឡើង (+${growthPct.toFixed(1)}%)`; }
       else { trendDir = -1; trendKh = `▼ ថយចុះ (${growthPct.toFixed(1)}%)`; }
     }
-    return { count: points.length, sum, sub, mul, div, avg, min, max, growthPct, trendDir, trendKh, sym: sym || "" };
+    return {
+      count: points.length, sum, sub, subtractSeq: sub, mul, product: mul, div, divideSeq: div,
+      avg, average: avg, min, max, growthPct, trendDir,
+      trendKh, trendLabelKh: trendKh, sym: cSym, currencySymbol: cSym
+    };
   }
 
   function formatCalcNum(val, sym, useKhDigits) {
@@ -518,16 +556,95 @@
     return canvas.toDataURL("image/png");
   }
 
+  function escXml(s) {
+    return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function buildKhmerDateTextBoxOoxml(text) {
+    const lines = String(text || "").replace(/\r\n?/g, "\n").split("\n").filter(l => l.trim().length > 0);
+    const isMulti = lines.length >= 2;
+    const cxEmu = isMulti ? 4300000 : 5400000; // ~11.9cm / ~15cm wide
+    const cyEmu = isMulti ? 760000 : 460000;   // ~2.1cm / ~1.3cm tall
+    const uid = Math.floor(10000 + Math.random() * 80000);
+    const parasXml = lines.map(ln =>
+      `<w:p><w:pPr><w:spacing w:before="0" w:after="0" w:line="276" w:lineRule="auto"/><w:jc w:val="center"/></w:pPr>` +
+      `<w:r><w:rPr><w:rFonts w:ascii="Khmer OS Siemreap" w:hAnsi="Khmer OS Siemreap" w:cs="Khmer OS Siemreap"/>` +
+      `<w:color w:val="000000"/><w:sz w:val="22"/><w:szCs w:val="22"/><w:noProof/></w:rPr>` +
+      `<w:t xml:space="preserve">${escXml(ln)}</w:t></w:r></w:p>`
+    ).join("");
+
+    return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">
+  <pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">
+    <pkg:xmlData>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+      </Relationships>
+    </pkg:xmlData>
+  </pkg:part>
+  <pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">
+    <pkg:xmlData>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+        xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+        xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+        xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006">
+        <w:body>
+          <w:p>
+            <w:r>
+              <w:rPr><w:noProof/></w:rPr>
+              <w:drawing>
+                <wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="251660000" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1">
+                  <wp:simplePos x="0" y="0"/>
+                  <wp:positionH relativeFrom="column"><wp:align>right</wp:align></wp:positionH>
+                  <wp:positionV relativeFrom="paragraph"><wp:posOffset>0</wp:posOffset></wp:positionV>
+                  <wp:extent cx="${cxEmu}" cy="${cyEmu}"/>
+                  <wp:effectExtent l="0" t="0" r="0" b="0"/>
+                  <wp:wrapNone/>
+                  <wp:docPr id="${uid}" name="VTHOEURN_KH_DATE_${uid}"/>
+                  <wp:cNvGraphicFramePr/>
+                  <a:graphic>
+                    <a:graphicData uri="http://schemas.microsoft.com/office/word/2010/wordprocessingShape">
+                      <wps:wsp>
+                        <wps:cNvSpPr txBox="1"/>
+                        <wps:spPr>
+                          <a:xfrm><a:off x="0" y="0"/><a:ext cx="${cxEmu}" cy="${cyEmu}"/></a:xfrm>
+                          <a:prstGeom prst="rect"><a:avLst/></a:prstGeom>
+                          <a:noFill/>
+                          <a:ln><a:noFill/></a:ln>
+                        </wps:spPr>
+                        <wps:txbx><w:txbxContent>${parasXml}</w:txbxContent></wps:txbx>
+                        <wps:bodyPr rot="0" vert="horz" wrap="square" lIns="45720" tIns="22860" rIns="45720" bIns="22860" anchor="t"><a:spAutoFit/></wps:bodyPr>
+                      </wps:wsp>
+                    </a:graphicData>
+                  </a:graphic>
+                </wp:anchor>
+              </w:drawing>
+            </w:r>
+          </w:p>
+        </w:body>
+      </w:document>
+    </pkg:xmlData>
+  </pkg:part>
+</pkg:package>`;
+  }
+
   global.VthoeurnKhmerTools = {
     toKhmerDigits,
     toArabicDigits,
     convertSolarToKhmer,
+    fromSolarDate,
     parseFlexibleDate,
+    parseFlexibleNumber,
     convertNumberToWords,
+    numberToKhmerWords,
+    numberToEnglishWords,
     extractDataPoints,
     analyzeDataPoints,
     formatCalcNum,
+    formatNumber: formatCalcNum,
     renderChartToCanvas,
+    buildKhmerDateTextBoxOoxml,
     SOLAR_MONTHS_KH
   };
 })(typeof window !== "undefined" ? window : globalThis);
