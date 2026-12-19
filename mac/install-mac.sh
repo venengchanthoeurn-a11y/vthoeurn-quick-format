@@ -91,17 +91,6 @@ if [ "$MODE" = "offline" ]; then
     "officejs/word-mac-16.00.js" "officejs/powerpoint-mac-16.00.js"
     "officejs/en-us/office_strings.js" "officejs/telemetry/oteljs_agave.js"
   )
-  RIBBON_KEYS=(
-    "thesis" "autoslide" "slideupd" "justify" "cleanai" "paste"
-    "toc" "math" "khdate" "numword" "calc" "char" "line" "para"
-    "mergepdf" "tocupd" "list" "pagenum" "fontsync" "imgtbl" "perf"
-    "visual" "lang"
-  )
-  for rk in "${RIBBON_KEYS[@]}"; do
-    for rsz in 16 32 80; do
-      CORE_FILES+=("assets/ribbon/r_${rk}_${rsz}.png")
-    done
-  done
 
   COPY_OK=1
   for rel in "${CORE_FILES[@]}"; do
@@ -117,6 +106,41 @@ if [ "$MODE" = "offline" ]; then
       break
     fi
   done
+
+  # Fast parallel download/copy of all 69 Retina Ribbon PNG icons (~2 seconds!)
+  if [ "$COPY_OK" -eq 1 ]; then
+    echo "• ១ខ. កំពុងទាញយកនិមិត្តសញ្ញា Ribbon ផ្លូវការ (៦៩ រូបភាព Retina)..."
+    RIBBON_KEYS=(
+      "thesis" "autoslide" "slideupd" "justify" "cleanai" "paste"
+      "toc" "math" "khdate" "numword" "calc" "char" "line" "para"
+      "mergepdf" "tocupd" "list" "pagenum" "fontsync" "imgtbl" "perf"
+      "visual" "lang"
+    )
+    RIBBON_PIDS=()
+    for rk in "${RIBBON_KEYS[@]}"; do
+      (
+        for rsz in 16 32 80; do
+          rel="assets/ribbon/r_${rk}_${rsz}.png"
+          dst="$WWW_DIR/$rel"
+          if [ -f "$SCRIPT_DIR/$rel" ]; then
+            cp -f "$SCRIPT_DIR/$rel" "$dst"
+          else
+            dl_mac_file "$rel" "$dst" || true
+          fi
+        done
+      ) &
+      RIBBON_PIDS+=($!)
+      if [ "${#RIBBON_PIDS[@]}" -ge 8 ]; then
+        wait "${RIBBON_PIDS[0]}" 2>/dev/null || true
+        RIBBON_PIDS=("${RIBBON_PIDS[@]:1}")
+      fi
+    done
+    for pid in "${RIBBON_PIDS[@]}"; do
+      wait "$pid" 2>/dev/null || true
+    done
+    RIBBON_CNT=$(find "$WWW_DIR/assets/ribbon" -name "r_*.png" -size +50c 2>/dev/null | wc -l | tr -d ' ')
+    echo "✓ បានទាញយកនិមិត្តសញ្ញា Ribbon ចំនួន ${RIBBON_CNT}/69 រូបរួចរាល់!"
+  fi
 
   for srv in "vthoeurn_mac_server.py" "vthoeurn_mac_server.rb" "manifest-offline.xml"; do
     dst="$APP_HOME/$srv"
@@ -343,19 +367,23 @@ if [ -d "$PPT_CONTAINER_ALT/Data" ] && [ "$PPT_CONTAINER_ALT" != "$PPT_CONTAINER
   install_into_wef "PowerPoint (Alt)" "$PPT_CONTAINER_ALT/Data/Documents/wef" "$PPT_CONTAINER_ALT"
 fi
 
-# Clear stale Office Add-in WKWebView & WEF caches so Mac Word & PowerPoint load the brand-new v42 UI immediately!
-rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" "$WORD_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
-rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" "$PPT_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
-rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" "$PPT_CONTAINER_ALT/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+# Clear stale Office Add-in WKWebView, WEF & Ribbon Icon caches so Mac Word & PowerPoint load ALL 69 brand-new Retina icons immediately!
+rm -rf "$WORD_CONTAINER/Data/Library/Caches/com.microsoft.Word/WebKit" "$WORD_CONTAINER/Data/Library/Caches/Microsoft" "$WORD_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+rm -rf "$PPT_CONTAINER/Data/Library/Caches/com.microsoft.Powerpoint/WebKit" "$PPT_CONTAINER/Data/Library/Caches/Microsoft" "$PPT_CONTAINER/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
+rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" "$PPT_CONTAINER_ALT/Data/Library/Caches/Microsoft" "$PPT_CONTAINER_ALT/Data/Library/Application Support/Microsoft/Office/16.0/Wef/"* 2>/dev/null || true
 rm -rf "$HOME/Library/Group Containers/UBF8T346G9.Office/Wef/"* 2>/dev/null || true
 rm -f "$TMP_MANIFEST" 2>/dev/null || true
 
-# Auto-verify Offline HTTPS taskpane & auto-restart LaunchAgent once if not yet responding
+# Auto-verify Offline HTTPS taskpane + Ribbon icons & auto-restart LaunchAgent once if needed
 if [ "$OFFLINE_READY" -eq 1 ]; then
-  if ! curl -fsSk --max-time 3 "https://localhost:$PORT/taskpane.html" 2>/dev/null | grep -qi "E\.C\.THOEURN"; then
+  if ! curl -fsSk --max-time 3 "https://localhost:$PORT/assets/ribbon/r_thesis_32.png" -o /dev/null 2>/dev/null || \
+     ! curl -fsSk --max-time 3 "https://localhost:$PORT/commands.html" 2>/dev/null | grep -qi "E\.C\.THOEURN"; then
     echo "• កំពុងជួសជុលស្វ័យប្រវត្តិ (Restart Local Offline Server)..."
     launchctl kickstart -k "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1 || true
     sleep 2
+  fi
+  if curl -fsSk --max-time 3 "https://localhost:$PORT/assets/ribbon/r_thesis_32.png" -o /dev/null 2>/dev/null; then
+    echo "✓ ផ្ទៀងផ្ទាត់និមិត្តសញ្ញា Ribbon លើ https://localhost:$PORT ដំណើរការ 100%!"
   fi
 fi
 

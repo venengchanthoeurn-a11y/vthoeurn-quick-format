@@ -382,6 +382,8 @@ def perform_sync(force=False):
                             with open(tmp_srv, "wb") as f:
                                 f.write(srv_bytes)
                             os.replace(tmp_srv, srv_path)
+                            # Let macOS LaunchAgent (KeepAlive=true) restart with the updated server code & new SYNC_FILES
+                            threading.Timer(1.8, lambda: os._exit(0)).start()
             except Exception:
                 pass
 
@@ -535,6 +537,24 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             elif lower_norm.startswith("officejs/telemetry/") and lower_norm.endswith(".js"):
                 self._send_bytes(200, "application/javascript; charset=utf-8", b"/* offline telemetry stub */\n")
                 return
+
+        # On-demand auto-fetch & permanent offline cache for any newly added ribbon icon / command file
+        if not os.path.isfile(full):
+            ext_try = os.path.splitext(norm)[1].lower()
+            if ext_try in (".png", ".jpg", ".jpeg", ".svg", ".js", ".html", ".css"):
+                ts_now = int(time.time())
+                for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
+                    try:
+                        fetched = fetch_bytes(f"{base_u}/{norm}?t={ts_now}", timeout=8)
+                        if len(fetched) >= 32 and (ext_try != ".png" or fetched[:4] == b"\x89PNG"):
+                            os.makedirs(os.path.dirname(full), exist_ok=True)
+                            tmp_f = full + ".tmp"
+                            with open(tmp_f, "wb") as wf:
+                                wf.write(fetched)
+                            os.replace(tmp_f, full)
+                            break
+                    except Exception:
+                        continue
 
         if not os.path.isfile(full):
             self._send_bytes(404, "text/plain; charset=utf-8", b"Not Found")
