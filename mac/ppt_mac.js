@@ -767,21 +767,24 @@
         return;
       }
 
+      const toKhmer = (num) => String(num).replace(/[0-9]/g, d => String.fromCharCode(0x17E0 + parseInt(d, 10)));
       const slides = context.presentation.slides;
       slides.load("items");
       await context.sync();
       for (let i = 1; i < slides.items.length; i++) {
         const sl = slides.items[i];
-        const label = fmt === "lowerRoman" ? toRoman(i) : String(i);
+        const label = fmt === "lowerRoman" ? toRoman(i) : (fmt === "khmer" ? toKhmer(i) : String(i));
         const tb = sl.shapes.addTextBox(label, { left: 860, top: 495, width: 70, height: 30 });
-        tb.textFrame.textRange.font.name = "Times New Roman";
+        tb.textFrame.textRange.font.name = fmt === "khmer" ? "Khmer OS Siemreap" : "Times New Roman";
         tb.textFrame.textRange.font.size = 12;
         tb.textFrame.textRange.font.color = "#475569";
         tb.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.right;
       }
       await context.sync();
     });
-    return fmt === "none" ? "បានលុបលេខ Slide បច្ចុប្បន្នរួចរាល់" : "បានដាក់លេខ Slide (" + (fmt === "lowerRoman" ? "i, ii" : "1, 2") + ") លើកលែងគម្រប!";
+    return fmt === "none"
+      ? "បានលុបលេខ Slide បច្ចុប្បន្នរួចរាល់"
+      : "បានដាក់លេខ Slide (" + (fmt === "lowerRoman" ? "i, ii" : (fmt === "khmer" ? "១, ២, ៣" : "1, 2")) + ") លើកលែងគម្រប!";
   }
 
   async function runInsertSectionSlide() {

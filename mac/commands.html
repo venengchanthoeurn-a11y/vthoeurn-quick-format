@@ -3,23 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <title>E.C.THOEURN-Q-FORMAT Ribbon Commands</title>
-  <script>window.__VTHOEURN_HEADLESS_COMMANDS__ = true;</script>
-  <script src="officejs/office.js"></script>
+  <script>
+    window.__VTHOEURN_HEADLESS_COMMANDS__ = true;
+    (function () {
+      var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
+      var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
+      document.write('<script src="' + src + '"><\/script>');
+    })();
+  </script>
 </head>
 <body>
-  <script src="lang.js?v=42i"></script>
-  <script src="math_omml.js?v=42i"></script>
-  <script src="ooxml_tools.js?v=42i"></script>
-  <script src="khmer_tools.js?v=42i"></script>
-  <script src="ume_logos.js?v=42i"></script>
-  <script src="kbach_textures.js?v=42i"></script>
-  <script src="khmer_templates.js?v=42i"></script>
-  <script src="visual_templates.js?v=42i"></script>
-  <script src="chart_editor.js?v=42i"></script>
-  <script src="visual_catalog.js?v=42i"></script>
-  <script src="auto_slide_mac.js?v=42i"></script>
-  <script src="ppt_mac.js?v=42i"></script>
-  <script src="taskpane.js?v=42i"></script>
-  <script src="commands.js?v=42i"></script>
+  <script src="lang.js?v=42j"></script>
+  <script src="math_omml.js?v=42j"></script>
+  <script src="ooxml_tools.js?v=42j"></script>
+  <script src="khmer_tools.js?v=42j"></script>
+  <script src="ume_logos.js?v=42j"></script>
+  <script src="kbach_textures.js?v=42j"></script>
+  <script src="khmer_templates.js?v=42j"></script>
+  <script src="visual_templates.js?v=42j"></script>
+  <script src="chart_editor.js?v=42j"></script>
+  <script src="visual_catalog.js?v=42j"></script>
+  <script src="auto_slide_mac.js?v=42j"></script>
+  <script src="ppt_mac.js?v=42j"></script>
+  <script src="taskpane.js?v=42j"></script>
+  <script src="commands.js?v=42j"></script>
 </body>
 </html>

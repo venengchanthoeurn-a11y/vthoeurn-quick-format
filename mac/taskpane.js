@@ -10,6 +10,35 @@
     catch (e) { return ""; }
   })();
   let activeFloatingToolDialog = null;
+  let macEventBus = null;
+  try {
+    if (typeof BroadcastChannel !== "undefined") macEventBus = new BroadcastChannel("vthoeurn_mac_bus");
+  } catch (e) { macEventBus = null; }
+
+  function broadcastMacBus(msg) {
+    try { if (macEventBus) macEventBus.postMessage(msg); } catch (e) {}
+  }
+
+  function applyLiveLanguageEverywhere(lang) {
+    if (lang !== "kh" && lang !== "en" && lang !== "both") lang = "kh";
+    if (window.VthoeurnMacI18n && typeof window.VthoeurnMacI18n.setLang === "function") {
+      window.VthoeurnMacI18n.setLang(lang);
+    } else {
+      try { localStorage.setItem("vthoeurn_mac_lang", lang); } catch (e) {}
+    }
+    if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
+      try { applyHostChrome(); } catch (e) {}
+      try { renderKhmerTemplatesUI(); } catch (e) {}
+      try {
+        if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
+          window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
+        }
+      } catch (e) {}
+      if (FLOATING_MODE) {
+        try { updateFloatingDialogHeaderText(FLOATING_MODE); } catch (e) {}
+      }
+    }
+  }
 
   function sendToParentDialog(payload) {
     try {
@@ -21,23 +50,68 @@
     return false;
   }
 
+  function getFloatingHeaderMeta(mode) {
+    const isPpt = isPowerPoint();
+    if (mode === "templates") {
+      return {
+        title: isPpt ? t("គំរូ Slide ហូលខ្មែរ (100 ម៉ូដ)", "Khmer Hol Slides (100 Themes)") : t("គម្រប Coverbook សាលា (77 ម៉ូដ)", "School Coverbooks (77 Templates)"),
+        sub: isPpt ? t("ជ្រើសរើសគំរូ Slide ហូលខ្មែរដ៏ប្រណីត ហើយចុច «ប្រើ»", "Pick any Khmer Hol slide theme and click Apply") : t("ជ្រើសរើសគម្របសារណា UME / WU / ក្បាច់ខ្មែរ ហើយចុច «ដាក់»", "Pick any UME / WU / Khmer Kbach cover and click Insert")
+      };
+    }
+    if (mode === "visual") {
+      return {
+        title: t("រចនាក្រាហ្វិក Visual Pro (Chart • SmartArt • Shapes)", "Visual Design Pro (Chart • SmartArt • Shapes)"),
+        sub: t("ជ្រើសរើស Chart (+Excel), SmartArt, Shape, Icons ឬ WordArt ដើម្បីបញ្ចូលភ្លាមៗ", "Choose Chart (+Excel), SmartArt, Shapes, Icons or WordArt to insert")
+      };
+    }
+    if (mode === "fontsync") {
+      return {
+        title: t("ផ្គូផ្គង Font ខ្មែរ + English (ស្វ័យប្រវត្តិ)", "Sync Khmer + English Fonts (Auto)"),
+        sub: t("កំណត់ Font និងទំហំអក្សរខ្មែរ & អង់គ្លេសឱ្យត្រូវស្តង់ដារតែម្តង", "Standardize Khmer & English fonts and sizes in one click")
+      };
+    }
+    if (mode === "sync") {
+      return {
+        title: t("ពិនិត្យ & អាប់ដេតកម្មវិធី (Auto-Sync v" + CURRENT_MAC_VERSION + ")", "Check & Sync Updates (Auto-Sync v" + CURRENT_MAC_VERSION + ")"),
+        sub: t("ពិនិត្យកំណែថ្មីបំផុតពី GitHub និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ", "Check latest GitHub release and sync local offline files automatically")
+      };
+    }
+    if (mode === "lang") {
+      return {
+        title: t("ប្តូរភាសាកម្មវិធី (KH / EN / KH+EN)", "Interface Language (KH / EN / KH+EN)"),
+        sub: t("ជ្រើសរើសភាសាសម្រាប់ផ្ទាំងការងារ និងផ្ទាំង Floating ទាំងអស់", "Switch language for Taskpane and all Floating Dialogs instantly")
+      };
+    }
+    if (mode === "paste") {
+      return {
+        title: t("Paste ស្អាត (Web / PDF / AI)", "Smart Paste Clean (Web / PDF / AI)"),
+        sub: t("ចុច Cmd+V ទម្លាក់អត្ថបទខាងក្រោម ដើម្បីលុប Format លើស & ជួសជុលជើងខ្មែរ", "Press Cmd+V below to strip junk formatting & repair Khmer/PDF line breaks")
+      };
+    }
+    return {
+      title: "E.C.THOEURN-Q-FORMAT",
+      sub: t("ជ្រើសរើស និងចុចបញ្ចូលផ្ទាល់ទៅក្នុងឯកសារ", "Choose and insert directly into your document")
+    };
+  }
+
+  function updateFloatingDialogHeaderText(mode) {
+    const meta = getFloatingHeaderMeta(mode);
+    const tEl = document.querySelector("#floatingDlgHdr .floating-dlg-title");
+    const sEl = document.querySelector("#floatingDlgHdr .floating-dlg-sub");
+    const cEl = document.getElementById("floatingDlgCloseBtn");
+    if (tEl) tEl.textContent = meta.title;
+    if (sEl) sEl.textContent = meta.sub;
+    if (cEl) cEl.textContent = "✕ " + t("បិទ", "Close");
+  }
+
   function setupFloatingDialogChrome(mode) {
     if (!mode || !document.body) return;
     document.body.classList.add("is-floating-dialog", "floating-" + mode);
-    if (document.getElementById("floatingDlgHdr")) return;
-    const isPpt = isPowerPoint();
-    let title = "E.C.THOEURN-Q-FORMAT";
-    let sub = "ជ្រើសរើស និងចុចបញ្ចូលផ្ទាល់ទៅក្នុងឯកសារ";
-    if (mode === "templates") {
-      title = isPpt ? "គំរូ Slide ហូលខ្មែរ (100 ម៉ូដ)" : "គម្រប Coverbook សាលា (77 ម៉ូដ)";
-      sub = isPpt ? "ជ្រើសរើសគំរូ Slide ហូលខ្មែរដ៏ប្រណីត ហើយចុច «ដាក់»" : "ជ្រើសរើសគម្របសារណា UME / WU / ក្បាច់ខ្មែរ ហើយចុច «ដាក់»";
-    } else if (mode === "visual") {
-      title = "រចនាក្រាហ្វិក Visual Pro (Chart • SmartArt • Shapes)";
-      sub = "ជ្រើសរើស Chart (+Excel), SmartArt, Shape, Icons ឬ WordArt ដើម្បីបញ្ចូលភ្លាមៗ";
-    } else if (mode === "fontsync") {
-      title = "ផ្គូផ្គង Font ខ្មែរ + English (ស្វ័យប្រវត្តិ)";
-      sub = "កំណត់ Font និងទំហំអក្សរខ្មែរ & អង់គ្លេសឱ្យត្រូវស្តង់ដារតែម្តង";
+    if (document.getElementById("floatingDlgHdr")) {
+      updateFloatingDialogHeaderText(mode);
+      return;
     }
+    const meta = getFloatingHeaderMeta(mode);
     const hdr = document.createElement("div");
     hdr.id = "floatingDlgHdr";
     hdr.className = "floating-dlg-hdr";
@@ -45,13 +119,13 @@
       '<div class="floating-dlg-hdr-left">' +
         '<img class="floating-dlg-logo" src="assets/icon-80.png" alt="Logo" />' +
         '<div>' +
-          '<div class="floating-dlg-title">' + title + '</div>' +
-          '<div class="floating-dlg-sub">' + sub + '</div>' +
+          '<div class="floating-dlg-title">' + meta.title + '</div>' +
+          '<div class="floating-dlg-sub">' + meta.sub + '</div>' +
         '</div>' +
       '</div>' +
       '<div class="floating-dlg-hdr-right">' +
         '<span class="floating-dlg-pill">v' + CURRENT_MAC_VERSION + ' PRO</span>' +
-        '<button type="button" id="floatingDlgCloseBtn" class="floating-dlg-close">✕ បិទ</button>' +
+        '<button type="button" id="floatingDlgCloseBtn" class="floating-dlg-close">✕ ' + t("បិទ", "Close") + '</button>' +
       '</div>';
     document.body.insertBefore(hdr, document.body.firstChild);
     const closeBtn = document.getElementById("floatingDlgCloseBtn");
@@ -60,6 +134,222 @@
         if (!sendToParentDialog({ action: "floatingClose" })) window.close();
       });
     }
+  }
+
+  function ensureFloatingCustomMount() {
+    let el = document.getElementById("floatingCustomPanel");
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "floatingCustomPanel";
+      el.className = "floating-custom-panel";
+      document.body.appendChild(el);
+    }
+    return el;
+  }
+
+  function renderFloatingLangPanel(applyUrlParam) {
+    if (applyUrlParam) {
+      const qp = new URLSearchParams(window.location.search || "");
+      const reqLang = qp.get("setLang");
+      if (reqLang === "kh" || reqLang === "en" || reqLang === "both") {
+        applyLiveLanguageEverywhere(reqLang);
+        broadcastMacBus({ type: "langChanged", lang: reqLang });
+      }
+    }
+    const cur = (window.VthoeurnMacI18n && window.VthoeurnMacI18n.getLang()) || "kh";
+    const names = { kh: "ភាសាខ្មែរ (KH)", en: "English (EN)", both: "ខ្មែរ + English (KH+EN)" };
+    const mount = ensureFloatingCustomMount();
+    mount.innerHTML =
+      '<div class="fcp-card">' +
+        '<div class="fcp-status-box" id="fcpLangStatus">✅ ' + t("ភាសាបច្ចុប្បន្ន៖ ", "Active Language: ") + (names[cur] || cur) + '</div>' +
+        '<div class="fcp-lang-grid">' +
+          '<button type="button" class="fcp-lang-btn' + (cur === "kh" ? " active" : "") + '" data-pick-lang="kh"><span>ភាសាខ្មែរ</span><span class="fcp-lang-sub">Khmer (KH)</span></button>' +
+          '<button type="button" class="fcp-lang-btn' + (cur === "en" ? " active" : "") + '" data-pick-lang="en"><span>English</span><span class="fcp-lang-sub">English (EN)</span></button>' +
+          '<button type="button" class="fcp-lang-btn' + (cur === "both" ? " active" : "") + '" data-pick-lang="both"><span>ខ្មែរ + EN</span><span class="fcp-lang-sub">Bilingual</span></button>' +
+        '</div>' +
+        '<div class="fcp-note">' +
+          t(
+            "ការផ្លាស់ប្តូរភាសានេះត្រូវបានអនុវត្តភ្លាមៗលើផ្ទាំង Taskpane និងផ្ទាំង Floating ទាំងអស់ (Coverbook, 100 Slides, Visual Pro, Font Sync)។ (ចំណាំ៖ ឈ្មោះប៊ូតុងលើ Ribbon ខាងលើត្រូវរក្សាជាភាសាខ្មែរតាមស្តង់ដារ Microsoft Office Mac)។",
+            "Language updated immediately for the Taskpane and all Floating Dialogs (Coverbook, 100 Slides, Visual Pro, Font Sync). (Note: macOS Office Ribbon labels are fixed by the manifest)."
+          ) +
+        '</div>' +
+        '<div class="fcp-actions">' +
+          '<button type="button" id="fcpLangDoneBtn" class="btn btn-primary">✓ ' + t("យល់ព្រម & បិទ", "Done & Close") + '</button>' +
+        '</div>' +
+      '</div>';
+
+    mount.querySelectorAll("[data-pick-lang]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("data-pick-lang") || "kh";
+        applyLiveLanguageEverywhere(next);
+        broadcastMacBus({ type: "langChanged", lang: next });
+        sendToParentDialog({ action: "langChanged", lang: next, keepOpen: true });
+        renderFloatingLangPanel(false);
+      });
+    });
+    const doneBtn = document.getElementById("fcpLangDoneBtn");
+    if (doneBtn) {
+      doneBtn.addEventListener("click", () => {
+        const finalLang = (window.VthoeurnMacI18n && window.VthoeurnMacI18n.getLang()) || "kh";
+        if (!sendToParentDialog({ action: "langChanged", lang: finalLang, keepOpen: false })) window.close();
+      });
+    }
+  }
+
+  async function renderFloatingSyncPanel() {
+    const mount = ensureFloatingCustomMount();
+    mount.innerHTML =
+      '<div class="fcp-card">' +
+        '<div class="fcp-status-box is-busy" id="fcpSyncStatus">⏳ ' + t("កំពុងពិនិត្យ និងទាញយកការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking & syncing latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
+        '<div class="fcp-meta-grid">' +
+          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("កំណែកម្មវិធី", "Add-in Version") + '</div><div class="fcp-meta-val" id="fcpSyncVer">v' + CURRENT_MAC_VERSION + '</div></div>' +
+          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("ស្ថានភាពអ៊ីនធឺណិត", "Connection") + '</div><div class="fcp-meta-val" id="fcpSyncNet">...</div></div>' +
+          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("ប្រព័ន្ធម៉ាស៊ីន", "System") + '</div><div class="fcp-meta-val" id="fcpSyncOs">macOS</div></div>' +
+          '<div class="fcp-meta-item"><div class="fcp-meta-lbl">' + t("លទ្ធផល Sync", "Sync Result") + '</div><div class="fcp-meta-val" id="fcpSyncFiles">...</div></div>' +
+        '</div>' +
+        '<div class="fcp-note" id="fcpSyncNote">' + t("ម៉ាស៊ីន MacBook របស់អ្នកដំណើរការ Offline 100% និង Auto-Sync រៀងរាល់ពេលមានអ៊ីនធឺណិត។", "Your MacBook runs 100% Offline and Auto-Syncs automatically whenever online.") + '</div>' +
+        '<div class="fcp-actions">' +
+          '<button type="button" id="fcpSyncRetryBtn" class="btn btn-secondary">↻ ' + t("ពិនិត្យម្តងទៀត", "Check Again") + '</button>' +
+          '<button type="button" id="fcpSyncCloseBtn" class="btn btn-primary">✓ ' + t("បិទ", "Close") + '</button>' +
+        '</div>' +
+      '</div>';
+
+    const statusEl = document.getElementById("fcpSyncStatus");
+    const verEl = document.getElementById("fcpSyncVer");
+    const netEl = document.getElementById("fcpSyncNet");
+    const osEl = document.getElementById("fcpSyncOs");
+    const filesEl = document.getElementById("fcpSyncFiles");
+    const noteEl = document.getElementById("fcpSyncNote");
+    const retryBtn = document.getElementById("fcpSyncRetryBtn");
+    const closeBtn = document.getElementById("fcpSyncCloseBtn");
+
+    if (closeBtn) closeBtn.addEventListener("click", () => {
+      if (!sendToParentDialog({ action: "floatingClose" })) window.close();
+    });
+    if (retryBtn) retryBtn.addEventListener("click", () => renderFloatingSyncPanel());
+
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        const h = await fetchWithTimeout("/api/health?t=" + Date.now(), 3000);
+        if (h && h.ok) {
+          const hd = await h.json();
+          if (hd && hd.osLabel && osEl) osEl.textContent = hd.osLabel;
+        }
+      } catch (e) {}
+
+      try {
+        const r = await fetchWithTimeout("/api/sync?force=1&t=" + Date.now(), 25000);
+        if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "ERR"));
+        const info = await r.json();
+        const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
+        if (verEl) verEl.textContent = "v" + ver + (info && info.updatedAt ? (" (" + String(info.updatedAt).slice(0, 10) + ")") : "");
+        if (netEl) netEl.textContent = (info && info.online) ? "Online (GitHub Auto-Sync)" : "Offline (100% Ready)";
+        if (info && info.error) {
+          statusEl.className = "fcp-status-box is-warn";
+          statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Temporary sync warning: ") + info.error;
+          if (filesEl) filesEl.textContent = t("ប្រើកំណែក្នុងម៉ាស៊ីន", "Using local files");
+        } else if (info && !info.online) {
+          statusEl.className = "fcp-status-box is-warn";
+          statusEl.textContent = "📡 " + t("គ្មានអ៊ីនធឺណិត (Offline) — កម្មវិធីនៅតែប្រើបាន ១០០%", "Offline — Add-in works 100% locally");
+          if (filesEl) filesEl.textContent = t("Offline Ready", "Offline Ready");
+        } else if (info && info.updated) {
+          statusEl.className = "fcp-status-box";
+          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! បានទាញយកកំណែថ្មីបំផុត (v" + ver + ")", "Updated successfully to latest v" + ver + "!");
+          if (filesEl) filesEl.textContent = (info.files || 0) + " " + t("ឯកសារ", "files synced");
+          if (info.manifestUpdated && noteEl) {
+            noteEl.textContent = t(
+              "★ Ribbon Manifest ត្រូវបានអាប់ដេតថ្មី! សូមបិទ Word/PowerPoint (Cmd+Q) ហើយបើកឡើងវិញ ១ ដង ដើម្បីឃើញប៊ូតុង Ribbon ថ្មីបំផុត។",
+              "★ Ribbon Manifest updated! Please quit (Cmd+Q) and reopen Word/PowerPoint once to load the updated Ribbon."
+            );
+          }
+          broadcastMacBus({ type: "syncDone", version: ver });
+        } else {
+          statusEl.className = "fcp-status-box";
+          statusEl.textContent = "✅ " + t("កម្មវិធីរបស់អ្នកជាកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "Your add-in is already up to date (v" + ver + ")!");
+          if (filesEl) filesEl.textContent = t("ថ្មីបំផុតហើយ", "Up to date");
+        }
+      } catch (err) {
+        statusEl.className = "fcp-status-box is-warn";
+        statusEl.textContent = "📡 " + t("កំពុងប្រើម៉ូដ Offline 100% (v" + CURRENT_MAC_VERSION + ")", "Running in 100% Offline mode (v" + CURRENT_MAC_VERSION + ")");
+        if (netEl) netEl.textContent = "Offline";
+        if (filesEl) filesEl.textContent = t("រួចរាល់", "Ready");
+      }
+      return;
+    }
+
+    // Cloud mode sync check
+    try {
+      const resp = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + Date.now(), 8000);
+      if (!resp || !resp.ok) throw new Error("Offline");
+      const data = await resp.json();
+      const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
+      await primeFreshAssetsForVersion(rv);
+      if (verEl) verEl.textContent = "v" + rv;
+      if (netEl) netEl.textContent = "Online (Cloud)";
+      if (filesEl) filesEl.textContent = t("បានផ្ទុកថ្មីរួចរាល់", "Refreshed");
+      statusEl.className = "fcp-status-box";
+      statusEl.textContent = "✅ " + t("បានពិនិត្យ & ផ្ទុកកំណែថ្មីបំផុត v" + rv + " ជោគជ័យ!", "Checked & loaded latest v" + rv + "!");
+      broadcastMacBus({ type: "syncDone", version: rv });
+    } catch (e) {
+      statusEl.className = "fcp-status-box is-err";
+      statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ", "Unable to reach update server");
+      if (netEl) netEl.textContent = "Offline";
+      if (filesEl) filesEl.textContent = "--";
+    }
+  }
+
+  function renderFloatingPastePanel() {
+    const mount = ensureFloatingCustomMount();
+    mount.innerHTML =
+      '<div class="fcp-card">' +
+        '<div class="fcp-note">' +
+          t(
+            "សូមចុច Cmd+V ដើម្បី Paste អត្ថបទពី PDF / Web / AI ចូលប្រអប់ខាងក្រោម រួចចុច «បញ្ចូលស្អាត» — កម្មវិធីនឹងតភ្ជាប់បន្ទាត់ដាច់ ជួសជុលជើងខ្មែរ និងរៀប Font Khmer OS Siemreap 11pt ដោយស្វ័យប្រវត្តិ!",
+            "Press Cmd+V to paste text from PDF / Web / AI below, then click Insert Clean — broken PDF lines & Khmer rendering will be repaired automatically!"
+          ) +
+        '</div>' +
+        '<textarea id="fcpPasteInput" class="fcp-paste-ta" placeholder="' + t("ចុច Cmd+V ទម្លាក់អត្ថបទនៅទីនេះ...", "Press Cmd+V to paste text here...") + '"></textarea>' +
+        '<div class="fcp-actions">' +
+          '<button type="button" id="fcpPasteCancelBtn" class="btn btn-secondary">' + t("បិទ", "Close") + '</button>' +
+          '<button type="button" id="fcpPasteApplyBtn" class="btn btn-primary">✓ ' + t("បញ្ចូលស្អាត (Insert Clean)", "Insert Clean") + '</button>' +
+        '</div>' +
+      '</div>';
+
+    const ta = document.getElementById("fcpPasteInput");
+    if (ta) setTimeout(() => ta.focus(), 60);
+    const cancelBtn = document.getElementById("fcpPasteCancelBtn");
+    if (cancelBtn) cancelBtn.addEventListener("click", () => {
+      if (!sendToParentDialog({ action: "floatingClose" })) window.close();
+    });
+    const applyBtn = document.getElementById("fcpPasteApplyBtn");
+    if (applyBtn) applyBtn.addEventListener("click", () => {
+      const txt = ta ? ta.value : "";
+      if (!txt.trim()) {
+        if (ta) { ta.style.borderColor = "#dc2626"; ta.focus(); }
+        return;
+      }
+      if (!sendToParentDialog({ action: "insertCleanPaste", text: txt })) {
+        insertCleanMergedText(txt);
+      }
+    });
+  }
+
+  // Live cross-window language & sync listener (syncs Ribbon clicks -> open Taskpane instantly!)
+  window.addEventListener("storage", function (ev) {
+    if (ev && ev.key === "vthoeurn_mac_lang" && ev.newValue) {
+      applyLiveLanguageEverywhere(ev.newValue);
+    }
+  });
+  if (macEventBus) {
+    macEventBus.onmessage = function (ev) {
+      const d = ev && ev.data;
+      if (!d) return;
+      if (d.type === "langChanged" && d.lang) {
+        applyLiveLanguageEverywhere(d.lang);
+      } else if (d.type === "syncDone" && !window.__VTHOEURN_HEADLESS_COMMANDS__ && !FLOATING_MODE) {
+        setStatus(t("បានអាប់ដេតកំណែថ្មី v" + (d.version || CURRENT_MAC_VERSION) + " ជោគជ័យ!", "Updated to latest v" + (d.version || CURRENT_MAC_VERSION) + "!"), "ok");
+      }
+    };
   }
   let currentHost = null; // "word" | "powerpoint" | null
   let previewHostOverride = null; // used ONLY when opened outside Office in a plain browser
@@ -475,6 +765,9 @@
   });
 
   function initIconsAndEvents() {
+    if (FLOATING_MODE && document.body) {
+      document.body.classList.add("is-floating-dialog", "floating-" + FLOATING_MODE);
+    }
     applyHostChrome();
     if (window.VthoeurnIcons) {
       window.VthoeurnIcons.decorateAll();
@@ -521,6 +814,9 @@
           if (FLOATING_MODE === "templates") switchTab("templates");
           else if (FLOATING_MODE === "visual") switchTab("visual");
           else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
+          else if (FLOATING_MODE === "lang") renderFloatingLangPanel(true);
+          else if (FLOATING_MODE === "sync") renderFloatingSyncPanel();
+          else if (FLOATING_MODE === "paste") renderFloatingPastePanel();
           return;
         }
         try {
@@ -566,7 +862,13 @@
 
     document.querySelectorAll(".tab-btn").forEach(btn => {
       btn.addEventListener("click", () => {
-        switchTab(btn.getAttribute("data-tab") || "home");
+        const tab = btn.getAttribute("data-tab") || "home";
+        if (!FLOATING_MODE && (tab === "templates" || tab === "visual") &&
+            typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function") {
+          openFloatingToolDialog(tab);
+          return;
+        }
+        switchTab(tab);
       });
     });
 
@@ -584,14 +886,8 @@
     document.querySelectorAll(".lang-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         const lang = btn.getAttribute("data-lang") || "kh";
-        if (window.VthoeurnMacI18n) {
-          window.VthoeurnMacI18n.setLang(lang);
-        }
-        applyHostChrome();
-        renderKhmerTemplatesUI();
-        if (window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
-          window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
-        }
+        applyLiveLanguageEverywhere(lang);
+        broadcastMacBus({ type: "langChanged", lang });
         setStatus(t("បានប្តូរភាសារួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
       });
     });
@@ -1299,24 +1595,31 @@
     });
   }
 
-  async function runSmartPaste() {
+  async function runSmartPaste(onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     if (navigator.clipboard && typeof navigator.clipboard.readText === "function") {
       try {
         const text = await navigator.clipboard.readText();
         if (text && text.trim()) {
           await insertCleanMergedText(text);
+          finishDone();
           return;
         }
       } catch (e) {
-        // Clipboard permission blocked in WebView; show clean inline paste box
+        // Clipboard permission blocked in WKWebView; open clean Floating Paste dialog!
       }
+    }
+    if (window.__VTHOEURN_HEADLESS_COMMANDS__ || (typeof Office !== "undefined" && Office.context && Office.context.ui && typeof Office.context.ui.displayDialogAsync === "function")) {
+      openFloatingToolDialog("paste", finishDone);
+      return;
     }
     switchTab("home");
     const box = document.getElementById("pasteFallbackBox");
-    box.classList.remove("hidden");
+    if (box) box.classList.remove("hidden");
     const ta = document.getElementById("pasteFallbackInput");
-    ta.focus();
+    if (ta) ta.focus();
     setStatus("សូមចុច Cmd+V ក្នុងប្រអប់ខាងក្រោម រួចចុច «បញ្ចូលស្អាត»");
+    finishDone();
   }
 
   async function runMergePdfLines() {
@@ -1613,19 +1916,22 @@
     }
   }
 
-  async function runAutoSlideQuickUpdate(cycleTemplate) {
+  async function runAutoSlideQuickUpdate(cycleTemplate, onDone) {
+    const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     if (!isPowerPoint()) {
       setStatus(t("មុខងារបង្កើតស្លាយស្វ័យប្រវត្តិ ប្រើបានតែក្នុង Microsoft PowerPoint ប៉ុណ្ណោះ", "Auto Slide Design is only available in Microsoft PowerPoint"), "error");
+      finishDone();
       return;
     }
     if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.updateLastAutoSlidesMac !== "function") {
       setStatus("កំហុស៖ មិនទាន់ផ្ទុក Auto Slide Engine ទេ សូមចុច Reload ↻!", "error");
+      finishDone();
       return;
     }
     const saved = typeof window.VthoeurnAutoSlideMac.loadLastAutoSlideOpts === "function"
       ? window.VthoeurnAutoSlideMac.loadLastAutoSlideOpts() : null;
     if (!saved || !String(saved.rawText || "").trim()) {
-      await openAutoSlideModal();
+      await openAutoSlideModal(finishDone);
       return;
     }
     setStatus(t(
@@ -1637,6 +1943,8 @@
       setStatus(msg, "ok");
     } catch (err) {
       setStatus("កំហុស Update Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
+    } finally {
+      finishDone();
     }
   }
 
@@ -1682,10 +1990,12 @@
           const dlg = asyncResult.value;
           activeAutoSlideDialog = dlg;
           dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
+            let keepOpen = false;
             try {
               const payload = JSON.parse(arg.message || "{}");
               if ((payload.action === "updateLayout" || payload.action === "updateTemplate") && payload.opts) {
                 // Keep floating dialog open so user can keep clicking Update until 100% satisfied!
+                keepOpen = true;
                 await runAutoSlideGenerate(payload.opts);
                 return;
               }
@@ -1699,7 +2009,7 @@
               activeAutoSlideDialog = null;
               setStatus("កំហុស Auto Slide៖ " + (err && err.message ? err.message : String(err)), "error");
             } finally {
-              finishDone();
+              if (!keepOpen) finishDone();
             }
           });
           dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
@@ -2160,6 +2470,54 @@
 
   async function runTableFix(mode, fullDoc, label) {
     await Word.run(async (context) => {
+      if (!fullDoc) {
+        const sel = context.document.getSelection();
+        let topTbl = null;
+        try {
+          let cur = sel.parentTableOrNullObject;
+          cur.load("isNullObject");
+          await context.sync();
+          if (!cur.isNullObject) {
+            for (let depth = 0; depth < 5; depth++) {
+              const p = cur.parentTableOrNullObject;
+              p.load("isNullObject");
+              await context.sync();
+              if (p.isNullObject) break;
+              cur = p;
+            }
+            topTbl = cur;
+          }
+        } catch (e) { topTbl = null; }
+
+        if (topTbl) {
+          const oxRes = topTbl.getRange().getOoxml();
+          await context.sync();
+          const res = VthoeurnOoxml.fixTablesInOoxml(oxRes.value, mode);
+          if (res.count === 0) {
+            setStatus("រកមិនឃើញតារាងទេ (សូមដាក់ Cursor ឬ Select តារាងជាមុន)", "error");
+            return;
+          }
+          // Whole-Table Outside-Swap (ZERO nested-table corruption on Word for Mac!)
+          const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
+          await context.sync();
+          anchorP.insertOoxml(res.oxml, Word.InsertLocation.start);
+          topTbl.delete();
+          await context.sync();
+          try {
+            anchorP.load("text");
+            const nxt = anchorP.getNextOrNullObject();
+            nxt.load("isNullObject");
+            await context.sync();
+            if (!(anchorP.text || "").trim() && !nxt.isNullObject) {
+              anchorP.delete();
+              await context.sync();
+            }
+          } catch (e) {}
+          setStatus(label + " (" + res.count + " តារាង)", "ok");
+          return;
+        }
+      }
+
       const target = fullDoc ? context.document.body.getRange() : context.document.getSelection();
       const oxRes = target.getOoxml();
       await context.sync();
@@ -2574,7 +2932,7 @@
     }
   }
 
-  function openFloatingToolDialog(mode, onDone) {
+  function openFloatingToolDialog(mode, onDone, extraParams) {
     const finishDone = () => { try { if (typeof onDone === "function") onDone(); } catch (e) {} };
     const fallbackInline = () => {
       if (mode === "templates") switchTab("templates");
@@ -2590,9 +2948,18 @@
           activeFloatingToolDialog = null;
         }
         const hostParam = isPowerPoint() ? "ppt" : "word";
-        const dlgW = mode === "fontsync" ? 50 : 68;
-        const dlgH = mode === "fontsync" ? 72 : 86;
-        const dlgUrl = new URL("taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42i&t=" + Date.now(), window.location.href).href;
+        let dlgW = 68, dlgH = 86;
+        if (mode === "fontsync") { dlgW = 50; dlgH = 72; }
+        else if (mode === "lang") { dlgW = 46; dlgH = 54; }
+        else if (mode === "sync") { dlgW = 48; dlgH = 58; }
+        else if (mode === "paste") { dlgW = 54; dlgH = 66; }
+        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42j&t=" + Date.now();
+        if (extraParams && typeof extraParams === "object") {
+          for (const [k, v] of Object.entries(extraParams)) {
+            if (v !== undefined && v !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(v));
+          }
+        }
+        const dlgUrl = new URL(qs, window.location.href).href;
         Office.context.ui.displayDialogAsync(dlgUrl, { height: dlgH, width: dlgW, displayInIframe: false }, (asyncResult) => {
           if (asyncResult.status !== Office.AsyncResultStatus.Succeeded) {
             fallbackInline();
@@ -2601,10 +2968,16 @@
           const dlg = asyncResult.value;
           activeFloatingToolDialog = dlg;
           dlg.addEventHandler(Office.EventType.DialogMessageReceived, async (arg) => {
-            try { dlg.close(); } catch (e) {}
-            activeFloatingToolDialog = null;
+            let keepOpen = false;
             try {
               const payload = JSON.parse(arg.message || "{}");
+              if (payload.action === "langChanged" && payload.lang) {
+                applyLiveLanguageEverywhere(payload.lang);
+                broadcastMacBus({ type: "langChanged", lang: payload.lang });
+                if (payload.keepOpen) { keepOpen = true; return; }
+              }
+              try { dlg.close(); } catch (e) {}
+              activeFloatingToolDialog = null;
               const kt = window.VthoeurnKhmerTemplates;
               if (payload.action === "insertCoverBook" && payload.id && kt) {
                 setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook..."), "busy");
@@ -2623,11 +2996,13 @@
                 setStatus(t("បានបញ្ចូលក្រាហ្វិកជោគជ័យ!", "Inserted visual successfully!"), "ok");
               } else if (payload.action === "applyFontSync" && payload.opts) {
                 await runKhmerEnFontSync(!!payload.fullDoc, payload.opts);
+              } else if (payload.action === "insertCleanPaste" && payload.text) {
+                await insertCleanMergedText(payload.text);
               }
             } catch (err) {
               setStatus("កំហុស៖ " + (err && err.message ? err.message : String(err)), "error");
             } finally {
-              finishDone();
+              if (!keepOpen) finishDone();
             }
           });
           dlg.addEventHandler(Office.EventType.DialogEventReceived, () => {
@@ -2738,6 +3113,7 @@
           case "listRestart1": msg = await VthoeurnPptMac.runListHelper("restart"); break;
 
           case "pageSetup3Parts": msg = await VthoeurnPptMac.runSlideNumbers("decimal"); break;
+          case "pageNumKhmer": msg = await VthoeurnPptMac.runSlideNumbers("khmer"); break;
           case "pageNumRoman": msg = await VthoeurnPptMac.runSlideNumbers("lowerRoman"); break;
           case "pageNumArabic": msg = await VthoeurnPptMac.runSlideNumbers("decimal"); break;
           case "pageNumRemove": msg = await VthoeurnPptMac.runSlideNumbers("none"); break;
@@ -3459,6 +3835,7 @@
     handleAction,
     openThesisModal,
     openAutoSlideModal,
+    runAutoSlideQuickUpdate,
     openKhmerSmartDialog: openKhmerSmartModal,
     openFloatingToolDialog,
     runSmartPaste,
@@ -3467,11 +3844,8 @@
     readSelectedTextForKhmerSmart: readCurrentSelectionTextMac,
     checkMacAutoUpdate,
     setLang: (lang) => {
-      if (window.VthoeurnMacI18n && typeof window.VthoeurnMacI18n.setLang === "function") {
-        window.VthoeurnMacI18n.setLang(lang);
-      } else {
-        try { localStorage.setItem("vthoeurn_mac_lang", lang); } catch (e) {}
-      }
+      applyLiveLanguageEverywhere(lang);
+      broadcastMacBus({ type: "langChanged", lang });
     }
   };
 })();

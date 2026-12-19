@@ -1187,6 +1187,21 @@
                         <FunctionName>cmdTblAll</FunctionName>
                       </Action>
                     </Item>
+                    <Item id="W.ItTbH2">
+                      <Label resid="I.TbH2" />
+                      <Supertip>
+                        <Title resid="I.TbH2" />
+                        <Description resid="TI.TbH2" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.imgtbl.16" />
+                        <bt:Image size="32" resid="Ic.imgtbl.32" />
+                        <bt:Image size="80" resid="Ic.imgtbl.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdTblHdr2</FunctionName>
+                      </Action>
+                    </Item>
                     <Item id="W.ItTbF">
                       <Label resid="I.TbF" />
                       <Supertip>
@@ -1256,6 +1271,21 @@
                   <bt:Image size="32" resid="Ic.visual.32" />
                   <bt:Image size="80" resid="Ic.visual.80" />
                 </Icon>
+                <Control xsi:type="Button" id="W.BtnTpl">
+                  <Label resid="B.TplW" />
+                  <Supertip>
+                    <Title resid="B.TplW" />
+                    <Description resid="T.TplBtn" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.thesis.16" />
+                    <bt:Image size="32" resid="Ic.thesis.32" />
+                    <bt:Image size="80" resid="Ic.thesis.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenTemplates</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Menu" id="W.MnuVis">
                   <Label resid="B.Vis" />
                   <Supertip>
@@ -1538,9 +1568,9 @@
                   </Items>
                 </Control>
                 <Control xsi:type="Button" id="P.BtnJust">
-                  <Label resid="B.Just" />
+                  <Label resid="B.JustP" />
                   <Supertip>
-                    <Title resid="B.Just" />
+                    <Title resid="B.JustP" />
                     <Description resid="T.Just" />
                   </Supertip>
                   <Icon>
@@ -1553,9 +1583,9 @@
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="P.BtnCln">
-                  <Label resid="B.Cln" />
+                  <Label resid="B.ClnP" />
                   <Supertip>
-                    <Title resid="B.Cln" />
+                    <Title resid="B.ClnP" />
                     <Description resid="T.Cln" />
                   </Supertip>
                   <Icon>
@@ -2542,6 +2572,21 @@
                         <FunctionName>cmdTblAll</FunctionName>
                       </Action>
                     </Item>
+                    <Item id="P.ItTbH2">
+                      <Label resid="I.TbH2" />
+                      <Supertip>
+                        <Title resid="I.TbH2" />
+                        <Description resid="TI.TbH2" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.imgtbl.16" />
+                        <bt:Image size="32" resid="Ic.imgtbl.32" />
+                        <bt:Image size="80" resid="Ic.imgtbl.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdTblHdr2</FunctionName>
+                      </Action>
+                    </Item>
                     <Item id="P.ItTbF">
                       <Label resid="I.TbF" />
                       <Supertip>
@@ -2611,6 +2656,21 @@
                   <bt:Image size="32" resid="Ic.visual.32" />
                   <bt:Image size="80" resid="Ic.visual.80" />
                 </Icon>
+                <Control xsi:type="Button" id="P.BtnTpl">
+                  <Label resid="B.TplP" />
+                  <Supertip>
+                    <Title resid="B.TplP" />
+                    <Description resid="T.TplBtn" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.autoslide.16" />
+                    <bt:Image size="32" resid="Ic.autoslide.32" />
+                    <bt:Image size="80" resid="Ic.autoslide.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenTemplates</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Menu" id="P.MnuVis">
                   <Label resid="B.Vis" />
                   <Supertip>
@@ -2755,15 +2815,15 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42i" />
-        <bt:Url id="TP.W" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=templates" />
-        <bt:Url id="TP.WVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=visual" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync" />
-        <bt:Url id="TP.P" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=templates" />
-        <bt:Url id="TP.PVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=visual" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync" />
+        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42j" />
+        <bt:Url id="TP.W" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;v=42j" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=templates&amp;v=42j" />
+        <bt:Url id="TP.WVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=visual&amp;v=42j" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42j" />
+        <bt:Url id="TP.P" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;v=42j" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=templates&amp;v=42j" />
+        <bt:Url id="TP.PVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=visual&amp;v=42j" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42j" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -2772,15 +2832,15 @@
         <bt:String id="H.BtnLbl" DefaultValue="E.C.THOEURN-Q-FORMAT" />
         <bt:String id="G.Brand" DefaultValue="អ.ច.ធឿន" />
         <bt:String id="B.Brand" DefaultValue="អ.ច.ធឿន" />
-        <bt:String id="B.Lang" DefaultValue="ភាសា &amp; v42" />
+        <bt:String id="B.Lang" DefaultValue="ភាសា•v42" />
         <bt:String id="I.LKh" DefaultValue="ភាសាខ្មែរ (KH)" />
         <bt:String id="I.LEn" DefaultValue="English (EN)" />
         <bt:String id="I.LBo" DefaultValue="ខ្មែរ + English" />
         <bt:String id="I.Sync" DefaultValue="Update / Sync (v42)" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
-        <bt:String id="B.Thesis" DefaultValue="Format Thesis" />
-        <bt:String id="B.Just" DefaultValue="តម្រឹមសងខាងស្អាត" />
-        <bt:String id="B.Cln" DefaultValue="លុប Format AI" />
+        <bt:String id="B.Thesis" DefaultValue="Thesis" />
+        <bt:String id="B.Just" DefaultValue="តម្រឹមស្អាត" />
+        <bt:String id="B.Cln" DefaultValue="លុបAI" />
         <bt:String id="B.Paste" DefaultValue="Paste ស្អាត" />
         <bt:String id="B.Toc" DefaultValue="មាតិកាស្វ័យប្រវត្តិ" />
         <bt:String id="B.Math" DefaultValue="គណិត AI" />
@@ -2792,9 +2852,9 @@
         <bt:String id="B.Num" DefaultValue="លេខ→អក្សរ" />
         <bt:String id="I.NmSel" DefaultValue="បំលែងលេខដែល Select ភ្លាម" />
         <bt:String id="I.NmDlg" DefaultValue="បើកផ្ទាំង លេខ→អក្សរខ្មែរ" />
-        <bt:String id="B.Calc" DefaultValue="គណនា Chart" />
+        <bt:String id="B.Calc" DefaultValue="គណនា" />
         <bt:String id="G.Txt" DefaultValue="គម្លាត តម្រឹម" />
-        <bt:String id="B.Chr" DefaultValue="គម្លាតតួអក្សរ+" />
+        <bt:String id="B.Chr" DefaultValue="តួអក្សរ+" />
         <bt:String id="I.CM1" DefaultValue="បង្រួម -0.1 pt" />
         <bt:String id="I.CP1" DefaultValue="ពង្រីក +0.1 pt" />
         <bt:String id="I.CM2" DefaultValue="បង្រួម -0.2 pt" />
@@ -2802,7 +2862,7 @@
         <bt:String id="I.CM5" DefaultValue="បង្រួម -0.5 pt" />
         <bt:String id="I.CP5" DefaultValue="ពង្រីក +0.5 pt" />
         <bt:String id="I.CRst" DefaultValue="ស្ដារដើម (0 pt)" />
-        <bt:String id="B.Ln" DefaultValue="គម្លាតបន្ទាត់+" />
+        <bt:String id="B.Ln" DefaultValue="បន្ទាត់+" />
         <bt:String id="I.L10" DefaultValue="បន្ទាត់ 1.0 (Single)" />
         <bt:String id="I.L115" DefaultValue="បន្ទាត់ 1.15" />
         <bt:String id="I.L125" DefaultValue="បន្ទាត់ 1.25" />
@@ -2818,12 +2878,12 @@
         <bt:String id="I.PAm" DefaultValue="គម្លាតក្រោយ -6 pt" />
         <bt:String id="I.PRst" DefaultValue="ស្ដារកថាខណ្ឌ (0 pt)" />
         <bt:String id="G.Cln" DefaultValue="សម្អាត គណិត AI" />
-        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតទាំងឯកសារ" />
-        <bt:String id="B.Pdf" DefaultValue="តភ្ជាប់បន្ទាត់ PDF" />
-        <bt:String id="B.MthDoc" DefaultValue="គណិតទាំងឯកសារ" />
+        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតAI" />
+        <bt:String id="B.Pdf" DefaultValue="តភ្ជាប់PDF" />
+        <bt:String id="B.MthDoc" DefaultValue="គណិតAI+" />
         <bt:String id="G.Toc" DefaultValue="មាតិកា ទំព័រ" />
-        <bt:String id="B.TocUp" DefaultValue="Update មាតិកា" />
-        <bt:String id="B.Lst" DefaultValue="មាតិកា លេខរៀង" />
+        <bt:String id="B.TocUp" DefaultValue="UpdateTOC" />
+        <bt:String id="B.Lst" DefaultValue="លេខរៀង" />
         <bt:String id="I.H1" DefaultValue="កម្រិត ១ (Heading 1)" />
         <bt:String id="I.H2" DefaultValue="កម្រិត ២ (Heading 2)" />
         <bt:String id="I.H3" DefaultValue="កម្រិត ៣ (Heading 3)" />
@@ -2831,7 +2891,7 @@
         <bt:String id="I.HRm" DefaultValue="ដកចេញពីមាតិកា" />
         <bt:String id="I.FxL" DefaultValue="តម្រៀបបញ្ជីស្អាត" />
         <bt:String id="I.Rs1" DefaultValue="ចាប់ផ្តើមលេខ ១ វិញ" />
-        <bt:String id="B.Pg" DefaultValue="ទំព័រ Section" />
+        <bt:String id="B.Pg" DefaultValue="ទំព័រ+" />
         <bt:String id="I.Pg3" DefaultValue="លេខទំព័រ ៣ ផ្នែក (សារណា)" />
         <bt:String id="I.PgK" DefaultValue="លេខទំព័រខ្មែរ (១, ២, ៣)" />
         <bt:String id="I.PgR" DefaultValue="លេខទំព័ររ៉ូមាំង (i, ii, iii)" />
@@ -2840,8 +2900,8 @@
         <bt:String id="I.Sec" DefaultValue="បំបែក Section ថ្មី" />
         <bt:String id="I.Lnd" DefaultValue="ទំព័រផ្តេក (Landscape)" />
         <bt:String id="G.Med" DefaultValue="រូបភាព តារាង ខ្មែរ" />
-        <bt:String id="B.Font" DefaultValue="ផ្គូផ្គង Font ខ្មែរ+EN" />
-        <bt:String id="B.IT" DefaultValue="រូបភាព តារាង" />
+        <bt:String id="B.Font" DefaultValue="Fontខ្មែរ" />
+        <bt:String id="B.IT" DefaultValue="រូប•តារាង" />
         <bt:String id="I.ImI" DefaultValue="រូបភាព In Line" />
         <bt:String id="I.ImT" DefaultValue="រូបភាព Top &amp; Bottom" />
         <bt:String id="I.ImS" DefaultValue="រូបភាព Square" />
@@ -2849,12 +2909,14 @@
         <bt:String id="I.ImA" DefaultValue="ជួសជុលរូបទាំងឯកសារ" />
         <bt:String id="I.TbC" DefaultValue="ជួសជុលតារាងបច្ចុប្បន្ន" />
         <bt:String id="I.TbA" DefaultValue="ជួសជុលតារាងទាំងអស់" />
+        <bt:String id="I.TbH2" DefaultValue="ក្បាលតារាង ២ ជួរ" />
         <bt:String id="I.TbF" DefaultValue="តម្រូវតារាងពេញទំព័រ" />
-        <bt:String id="B.Prf" DefaultValue="Portability ល្បឿន" />
+        <bt:String id="B.Prf" DefaultValue="ល្បឿន" />
         <bt:String id="I.Opt" DefaultValue="បង្កើនល្បឿនឯកសារ" />
         <bt:String id="I.Cmp" DefaultValue="បង្រួមទំហំរូបភាព" />
         <bt:String id="G.Vis" DefaultValue="រចនា ក្រាហ្វិក (Visual Pro)" />
-        <bt:String id="B.Vis" DefaultValue="រចនា ក្រាហ្វិក" />
+        <bt:String id="B.TplW" DefaultValue="Coverbook" />
+        <bt:String id="B.Vis" DefaultValue="ក្រាហ្វិក" />
         <bt:String id="I.TplW" DefaultValue="គម្រប Coverbook 77 ម៉ូដ" />
         <bt:String id="I.Vis" DefaultValue="Chart (+Excel) &amp; SmartArt" />
         <bt:String id="I.All" DefaultValue="បើកផ្ទាំងពេញ (Taskpane)" />
@@ -2863,10 +2925,13 @@
         <bt:String id="I.SlLay" DefaultValue="Update ទម្រង់ស្លាយ" />
         <bt:String id="I.SlTpl" DefaultValue="Update គំរូ/ពណ៌ស្លាយ" />
         <bt:String id="I.SlRed" DefaultValue="Redesign ស្លាយចាស់" />
+        <bt:String id="B.JustP" DefaultValue="តម្រឹមសងខាងស្អាត" />
+        <bt:String id="B.ClnP" DefaultValue="លុប Format AI" />
         <bt:String id="B.TocSl" DefaultValue="មាតិកា Slide" />
-        <bt:String id="B.ClnSl" DefaultValue="សម្អាតទាំង Slide" />
-        <bt:String id="B.MthSl" DefaultValue="គណិតទាំង Slide" />
+        <bt:String id="B.ClnSl" DefaultValue="សម្អាតAI" />
+        <bt:String id="B.MthSl" DefaultValue="គណិតAI+" />
         <bt:String id="G.TocSl" DefaultValue="មាតិកា Slide" />
+        <bt:String id="B.TplP" DefaultValue="100Slide" />
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
       </bt:ShortStrings>
       <bt:LongStrings>
@@ -2879,7 +2944,7 @@
         <bt:String id="TI.LEn" DefaultValue="Switch interface language to English" />
         <bt:String id="TI.LBo" DefaultValue="បង្ហាញទាំងភាសាខ្មែរ និងអង់គ្លេស" />
         <bt:String id="TI.Sync" DefaultValue="ពិនិត្យ និងទាញយកការអាប់ដេតថ្មីបំផុត (v42) ស្វ័យប្រវត្តិ" />
-        <bt:String id="T.Thesis" DefaultValue="រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
+        <bt:String id="T.Thesis" DefaultValue="Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
         <bt:String id="T.Just" DefaultValue="តម្រឹមសងខាងស្មើស្អាត និងកាត់ពាក្យខ្មែរលើ Slide (រក្សាពណ៌ និង Shape)" />
         <bt:String id="T.Cln" DefaultValue="លុប Format AI លើ Slide ដោយរក្សាពណ៌ និងទ្រង់ទ្រាយដើម" />
         <bt:String id="T.Paste" DefaultValue="Paste អត្ថបទពី PDF/Web/AI ស្អាតចូល Slide" />
@@ -2945,10 +3010,12 @@
         <bt:String id="TI.ImA" DefaultValue="ជួសជុលរូបភាពទាំងអស់ក្នុងឯកសារ" />
         <bt:String id="TI.TbC" DefaultValue="ជួសជុលស៊ុម និងជួរក្បាលតារាងបច្ចុប្បន្ន" />
         <bt:String id="TI.TbA" DefaultValue="ជួសជុលតារាងទាំងអស់ក្នុងឯកសារ" />
+        <bt:String id="TI.TbH2" DefaultValue="កំណត់ក្បាលតារាង ២ ជួរដដែលគ្រប់ទំព័រ" />
         <bt:String id="TI.TbF" DefaultValue="តម្រូវទទឹងតារាងឱ្យស្មើនឹងទំព័រ" />
         <bt:String id="T.Prf" DefaultValue="បង្កើនល្បឿនឯកសារ និងបង្រួមទំហំរូបភាព" />
         <bt:String id="TI.Opt" DefaultValue="សម្អាត XML លើស ដើម្បីឱ្យឯកសារដើរលឿន" />
         <bt:String id="TI.Cmp" DefaultValue="ណែនាំ/បង្រួមទំហំរូបភាពឱ្យឯកសារស្រាល" />
+        <bt:String id="T.TplBtn" DefaultValue="បើកផ្ទាំង Floating គម្រប Coverbook 77 ម៉ូដ (Word) / គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ (PowerPoint)" />
         <bt:String id="T.Vis" DefaultValue="គម្រប Coverbook 77 ម៉ូដ / 100 Slides ហូលខ្មែរ / Chart (+Excel) / SmartArt" />
         <bt:String id="TI.Tpl" DefaultValue="បើកផ្ទាំង Floating គម្រប Coverbook 77 ម៉ូដ &amp; គំរូ Slide 100 ម៉ូដ" />
         <bt:String id="TI.Vis" DefaultValue="បើកផ្ទាំង Floating រចនាក្រាហ្វិក Chart, SmartArt, Shapes, Icons" />

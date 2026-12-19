@@ -54,14 +54,25 @@
   }
 
   const CMDS = {
-    // Brand & Language / Sync (NEVER reloads commands.html so event.completed() ALWAYS fires cleanly!)
-    cmdLangKh: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("kh"); }),
-    cmdLangEn: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("en"); }),
-    cmdLangBoth: makeCmd(async () => { if (global.VthoeurnMacActions) global.VthoeurnMacActions.setLang("both"); }),
-    cmdSyncNow: makeCmd(async () => {
-      try {
-        await fetch("/api/sync?force=1&t=" + Date.now(), { cache: "no-store" });
-      } catch (e) { /* offline-safe */ }
+    // Brand & Language / Sync — Apply live immediately + show sleek centered Floating Confirmation/Update Dialog!
+    cmdLangKh: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      global.VthoeurnMacActions.setLang("kh");
+      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "kh" });
+    }),
+    cmdLangEn: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      global.VthoeurnMacActions.setLang("en");
+      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "en" });
+    }),
+    cmdLangBoth: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      global.VthoeurnMacActions.setLang("both");
+      return global.VthoeurnMacActions.openFloatingToolDialog("lang", done, { setLang: "both" });
+    }),
+    cmdSyncNow: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("sync", done);
     }),
 
     // Group 2: Essentials (1-Click) — Word & PowerPoint
@@ -73,15 +84,13 @@
       if (!global.VthoeurnMacActions) return done();
       return global.VthoeurnMacActions.openAutoSlideModal(done);
     }),
-    cmdSlideUpdLayout: makeCmd(async () => {
-      if (global.VthoeurnAutoSlideMac && typeof global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac === "function") {
-        await global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac("layout");
-      }
+    cmdSlideUpdLayout: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.runAutoSlideQuickUpdate(false, done);
     }),
-    cmdSlideUpdTpl: makeCmd(async () => {
-      if (global.VthoeurnAutoSlideMac && typeof global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac === "function") {
-        await global.VthoeurnAutoSlideMac.updateLastAutoSlidesMac("template");
-      }
+    cmdSlideUpdTpl: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.runAutoSlideQuickUpdate(true, done);
     }),
     cmdSlideRedesign: makeDialogCmd((done) => {
       if (!global.VthoeurnMacActions) return done();
@@ -89,8 +98,9 @@
     }),
     cmdJustify: runAction("justify"),
     cmdCleanAISel: runAction("cleanAISel"),
-    cmdSmartPaste: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.runSmartPaste();
+    cmdSmartPaste: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.runSmartPaste(done);
     }),
     cmdTocAuto: runAction("tocAuto"),
     cmdMathSel: runAction("mathSel"),
@@ -99,16 +109,20 @@
     cmdKhDateToday: makeCmd(async () => {
       const KT = global.VthoeurnKhmerTools;
       if (!KT || !global.VthoeurnMacActions) return;
+      let loc = "...............";
+      try { loc = localStorage.getItem("vthoeurn_kh_loc") || loc; } catch (e) {}
       const now = new Date();
-      const fmt = KT.convertSolarToKhmer(now, "...............", "twoLines").text;
+      const fmt = KT.convertSolarToKhmer(now, loc, "twoLines").text;
       await global.VthoeurnMacActions.insertKhmerDateMac(fmt, true);
     }),
     cmdKhDateConvert: makeCmd(async () => {
       const KT = global.VthoeurnKhmerTools;
       if (!KT || !global.VthoeurnMacActions) return;
+      let loc = "...............";
+      try { loc = localStorage.getItem("vthoeurn_kh_loc") || loc; } catch (e) {}
       const sel = await global.VthoeurnMacActions.readSelectedTextForKhmerSmart();
       const dt = (sel && KT.parseFlexibleDate(sel)) || new Date();
-      const fmt = KT.convertSolarToKhmer(dt, "...............", "twoLines").text;
+      const fmt = KT.convertSolarToKhmer(dt, loc, "twoLines").text;
       await global.VthoeurnMacActions.insertKhmerDateMac(fmt, true);
     }),
     cmdOpenKhDate: makeDialogCmd((done) => {
