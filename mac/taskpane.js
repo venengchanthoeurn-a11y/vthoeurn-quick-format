@@ -2490,7 +2490,7 @@
               </span>
             </span>
             <span class="tpl-meta">
-              <span class="tpl-title">${(fmt(c.label).replace(/[\s\.\-\(\)\[\]0-9]+/g, "").length >= 3) ? fmt(c.label) : c.label}</span>
+              <span class="tpl-title">${(fmt(c.label) && !/^[\s\.\-]+/.test(fmt(c.label).trim()) && fmt(c.label).replace(/[\s\.\-\(\)\[\]0-9]+/g, "").length >= 4) ? fmt(c.label) : c.label}</span>
               <span class="tpl-sub">${subText}</span>
             </span>
             <span class="tpl-apply-tag">${t("ដាក់", "Insert")}</span>
