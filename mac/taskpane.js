@@ -789,11 +789,55 @@
   async function runCharSpacing(deltaTwips, absTwips) {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, false);
-      const oxmlRes = target.getOoxml();
+      let inTable = false;
+      let hasTables = false;
+      try {
+        const pTbl = target.parentTableOrNullObject;
+        pTbl.load("isNullObject");
+        const tbls = target.tables;
+        tbls.load("items");
+        await context.sync();
+        inTable = !pTbl.isNullObject;
+        hasTables = !!(tbls.items && tbls.items.length > 0);
+      } catch (e) { /* fallback */ }
+
+      if (!inTable && !hasTables) {
+        const oxmlRes = target.getOoxml();
+        await context.sync();
+        const updated = VthoeurnOoxml.adjustCharSpacingInOoxml(oxmlRes.value, deltaTwips, absTwips);
+        target.insertOoxml(updated, Word.InsertLocation.replace);
+        await context.sync();
+        setStatus("បានកែគម្លាតតួអក្សរជោគជ័យ", "ok");
+        return;
+      }
+
+      // Table-safe character spacing (never inserts <w:tbl> inside a table cell!)
+      const paras = target.paragraphs;
+      paras.load("items");
       await context.sync();
-      const updated = VthoeurnOoxml.adjustCharSpacingInOoxml(oxmlRes.value, deltaTwips, absTwips);
-      target.insertOoxml(updated, Word.InsertLocation.replace);
-      await context.sync();
+      const BATCH = 30;
+      for (let i = 0; i < paras.items.length; i += BATCH) {
+        const slice = paras.items.slice(i, i + BATCH);
+        const jobs = [];
+        for (const p of slice) {
+          p.load("text");
+        }
+        await context.sync();
+        for (const p of slice) {
+          if (!(p.text || "").trim()) continue;
+          const cr = p.getRange(Word.RangeLocation.content);
+          jobs.push({ cr, ox: cr.getOoxml() });
+        }
+        if (jobs.length === 0) continue;
+        await context.sync();
+        for (const job of jobs) {
+          const updated = VthoeurnOoxml.adjustCharSpacingTableCellOoxml(job.ox.value, deltaTwips, absTwips);
+          if (updated && updated.indexOf("<w:tbl") === -1) {
+            job.cr.insertOoxml(updated, Word.InsertLocation.replace);
+          }
+        }
+        await context.sync();
+      }
       setStatus("បានកែគម្លាតតួអក្សរជោគជ័យ", "ok");
     });
   }
@@ -844,93 +888,324 @@
     });
   }
 
-  async function runOoxmlTransform(fullDocument, transformFn, successMsg) {
+  async function runOoxmlTransform(fullDocument, transformFn, successMsg, tableCellTransformFn) {
     await Word.run(async (context) => {
       const target = await getTargetRange(context, fullDocument);
-      // V41 TABLE-SAFE GUARD ON MAC WORD:
-      // If user selected inside a Table cell or Table, NEVER call insertOoxml on a <w:tbl> wrapper (which nests tables inside cells!).
-      // Instead transform each paragraph inside the selection cleanly so Table structure, borders, fills & column widths stay 100% intact!
-      if (!fullDocument) {
-        let inTable = false;
-        try {
-          const pTbl = target.parentTableOrNullObject;
-          pTbl.load("isNullObject");
-          await context.sync();
-          if (!pTbl.isNullObject) inTable = true;
-        } catch (e) { inTable = false; }
+      const isCleanAi = (transformFn === VthoeurnOoxml.cleanAIOoxml);
+      const cellTransformFn = tableCellTransformFn ||
+        (isCleanAi ? VthoeurnOoxml.cleanAITableCellOoxml : VthoeurnOoxml.justifyTableCellOoxml);
 
-        if (inTable) {
-          const pColl = target.paragraphs;
-          pColl.load("items");
+      // 1. Inspect whether target is inside a Table, contains any Tables, or spans many paragraphs (100-500 pages!)
+      let targetInTable = false;
+      let targetHasTables = false;
+      let paras = null;
+      let paraItems = [];
+      try {
+        const pTbl = target.parentTableOrNullObject;
+        pTbl.load("isNullObject");
+        const tTbls = target.tables;
+        tTbls.load("items");
+        paras = target.paragraphs;
+        paras.load("items");
+        await context.sync();
+        targetInTable = !pTbl.isNullObject;
+        targetHasTables = !!(tTbls.items && tTbls.items.length > 0);
+        paraItems = (paras && paras.items) ? paras.items : [];
+      } catch (probeErr) {
+        try {
+          paras = target.paragraphs;
+          paras.load("items");
           await context.sync();
-          for (const p of pColl.items) {
-            try {
-              const pr = p.getRange();
-              const ox = pr.getOoxml();
-              await context.sync();
-              pr.insertOoxml(transformFn(ox.value), Word.InsertLocation.replace);
-              await context.sync();
-            } catch (pe) { /* skip empty cell marker */ }
-          }
+          paraItems = (paras && paras.items) ? paras.items : [];
+        } catch (e2) { paraItems = []; }
+      }
+
+      const totalParas = paraItems.length;
+
+      // 2. FAST PATH: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call (< 0.1s)
+      if (!targetInTable && !targetHasTables && totalParas <= 75) {
+        const oxmlRes = target.getOoxml();
+        await context.sync();
+        // Extra safety check: if Word's exported OOXML unexpectedly contains a <w:tbl> while !fullDocument, fall through to Table-Safe Engine!
+        if (fullDocument || !oxmlRes.value || oxmlRes.value.indexOf("<w:tbl") === -1) {
+          const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
+          target.insertOoxml(updated, Word.InsertLocation.replace);
+          await context.sync();
           setStatus(successMsg, "ok");
           return;
         }
       }
 
-      // V41 100-500 Page Fast Chunking on Mac Word:
-      // For huge documents (> 100 paragraphs), process in safe contiguous non-table/whole-table chunks so Office.js IPC NEVER hangs or exceeds size limits!
-      let useChunked = false;
-      let paras = null;
-      if (fullDocument) {
-        try {
-          paras = context.document.body.paragraphs;
-          paras.load("items");
-          await context.sync();
-          if (paras.items && paras.items.length > 100) useChunked = true;
-        } catch (e) { useChunked = false; }
-      }
-
-      if (!useChunked) {
-        const oxmlRes = target.getOoxml();
+      // 3. V42 UNIFIED TABLE-SAFE PARTITIONED & BATCHED ENGINE (100% Windows V41 Parity on Mac Word!):
+      //    - Works flawlessly on 1x1 Callout Tables, Multi-Row Tables, Mixed Body+Tables, and 100-500 Page Selections!
+      //    - NEVER calls insertOoxml with a <w:tbl> inside any table cell (0% nested tables EVER!)
+      //    - NEVER merges a heading right above a table into Cell (1,1)!
+      //    - Uses batched context.sync() so 100-500 pages finish smoothly & fast!
+      const meta = new Array(totalParas);
+      const META_BATCH = 180;
+      for (let i = 0; i < totalParas; i += META_BATCH) {
+        const end = Math.min(i + META_BATCH, totalParas);
+        const ptProxies = [];
+        for (let k = i; k < end; k++) {
+          const p = paraItems[k];
+          p.load("text,alignment");
+          let pt = null;
+          try {
+            pt = p.parentTableOrNullObject;
+            pt.load("isNullObject");
+          } catch (e) { pt = null; }
+          ptProxies.push(pt);
+        }
         await context.sync();
-        const updated = transformFn(oxmlRes.value);
-        target.insertOoxml(updated, Word.InsertLocation.replace);
-        await context.sync();
-        setStatus(successMsg, "ok");
-        return;
-      }
 
-      const items = paras.items;
-      const total = items.length;
-      const CHUNK = 65;
-      let idx = 0;
-      while (idx < total) {
-        let endIdx = Math.min(idx + CHUNK - 1, total - 1);
-        const startR = items[idx].getRange(Word.RangeLocation.start);
-        const endR = items[endIdx].getRange(Word.RangeLocation.end);
-        const chunkRange = startR.expandTo(endR);
-        try {
-          const oxmlRes = chunkRange.getOoxml();
-          await context.sync();
-          const updated = transformFn(oxmlRes.value);
-          chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
-          await context.sync();
-        } catch (chunkErr) {
-          // If a chunk straddled a table boundary, fall back safely paragraph-by-paragraph for that small slice
-          for (let j = idx; j <= endIdx; j++) {
+        // Second lightweight pass ONLY for paragraphs that are inside a table -> get rowCount / rowIndex / cellCount
+        const cellMetaJobs = [];
+        for (let k = i; k < end; k++) {
+          const pt = ptProxies[k - i];
+          const inTbl = !!(pt && !pt.isNullObject);
+          meta[k] = {
+            p: paraItems[k],
+            text: paraItems[k].text || "",
+            alignment: String(paraItems[k].alignment || ""),
+            inTable: inTbl,
+            isSingleCell: false,
+            isHeaderRow: false
+          };
+          if (inTbl) {
             try {
-              const pr = items[j].getRange();
-              const or2 = pr.getOoxml();
-              await context.sync();
-              pr.insertOoxml(transformFn(or2.value), Word.InsertLocation.replace);
-              await context.sync();
-            } catch (e2) { /* skip protected */ }
+              pt.load("rowCount");
+              const pc = paraItems[k].parentTableCellOrNullObject;
+              pc.load("isNullObject,rowIndex");
+              cellMetaJobs.push({ idx: k, pt, pc, rowProxy: null });
+            } catch (e) { /* safe fallback */ }
           }
         }
-        idx = endIdx + 1;
-        const pct = Math.min(100, Math.round((idx / total) * 100));
-        setStatus("កំពុងដំណើរការ " + pct + "% (" + idx + "/" + total + ")...", "info");
+        if (cellMetaJobs.length > 0) {
+          try {
+            await context.sync();
+            const singleRowChecks = [];
+            for (const cm of cellMetaJobs) {
+              const rc = cm.pt.rowCount || 0;
+              const ri = (!cm.pc.isNullObject && typeof cm.pc.rowIndex === "number") ? cm.pc.rowIndex : -1;
+              if (rc === 1) {
+                try {
+                  const prow = cm.pc.parentRow;
+                  prow.load("cellCount");
+                  singleRowChecks.push({ idx: cm.idx, prow });
+                } catch (e) {
+                  meta[cm.idx].isSingleCell = true;
+                }
+              } else if (rc > 1 && ri === 0) {
+                meta[cm.idx].isHeaderRow = true;
+              }
+            }
+            if (singleRowChecks.length > 0) {
+              try {
+                await context.sync();
+                for (const sc of singleRowChecks) {
+                  const cc = sc.prow.cellCount || 1;
+                  if (cc === 1) meta[sc.idx].isSingleCell = true;
+                  else meta[sc.idx].isHeaderRow = true;
+                }
+              } catch (e) {
+                for (const sc of singleRowChecks) meta[sc.idx].isSingleCell = true;
+              }
+            }
+          } catch (e) { /* keep safe defaults */ }
+        }
       }
+
+      // Partition paragraphs into contiguous NON-TABLE Body spans vs TABLE Cell groups
+      const segments = [];
+      let curIdx = 0;
+      while (curIdx < totalParas) {
+        const isTblSeg = meta[curIdx].inTable;
+        const startIdx = curIdx;
+        while (curIdx < totalParas && meta[curIdx].inTable === isTblSeg) curIdx++;
+        const endIdx = curIdx - 1;
+        segments.push({
+          type: isTblSeg ? "table" : "body",
+          startIdx,
+          endIdx,
+          nextIsTable: (curIdx < totalParas && meta[curIdx].inTable)
+        });
+      }
+
+      const applyNativeParaStandard = (p, info, allowJustify, forceLeftHeader) => {
+        try { p.spaceBefore = 0; } catch (e) {}
+        try { p.spaceAfter = 0; } catch (e) {}
+        try { p.lineSpacing = 12; } catch (e) {}
+        try { p.rightIndent = 0; } catch (e) {}
+        if (forceLeftHeader) {
+          if (info.alignment === "Justified") {
+            try { p.alignment = Word.Alignment.left; } catch (e) {}
+          }
+        } else if (allowJustify) {
+          try { p.alignment = Word.Alignment.justified; } catch (e) {}
+        }
+      };
+
+      const processTableCellSlice = async (sliceMetas) => {
+        const jobs = [];
+        for (const info of sliceMetas) {
+          const p = info.p;
+          const plain = (info.text || "").trim();
+          const keepSpecial = (info.alignment === "Centered" || info.alignment === "Right") && (totalParas > 1);
+          const isHdr = info.isHeaderRow && !info.isSingleCell;
+          if (!plain) {
+            // Empty spacer paragraph inside a table cell -> fix spacing only, NEVER call insertOoxml!
+            applyNativeParaStandard(p, info, false, false);
+            continue;
+          }
+          try {
+            const cr = p.getRange(Word.RangeLocation.content);
+            jobs.push({ info, p, cr, ox: cr.getOoxml(), keepSpecial, isHdr });
+          } catch (e) { /* skip protected cell */ }
+        }
+        if (jobs.length === 0) {
+          await context.sync();
+          return;
+        }
+        await context.sync();
+
+        for (const job of jobs) {
+          const updated = cellTransformFn(job.ox.value, {
+            isHeaderRow: job.isHdr,
+            isSingleCell: job.info.isSingleCell,
+            preserveSpecialAlign: totalParas > 1
+          });
+          // 1) Set native Word.js spacing & alignment BEFORE insertOoxml so even if Word ignores <w:pPr> on Content range,
+          //    paragraph spacing/alignment are 100% applied — and if Word applies <w:pPr>, it upgrades to thaiDistribute!
+          applyNativeParaStandard(job.p, job.info, (!job.keepSpecial && !job.isHdr), job.isHdr);
+          // 2) HARD INVARIANT: NEVER pass any <w:tbl> into a table cell!
+          if (updated && updated.indexOf("<w:tbl") === -1) {
+            job.cr.insertOoxml(updated, Word.InsertLocation.replace);
+          }
+        }
+        try {
+          await context.sync();
+        } catch (batchErr) {
+          // Graceful per-paragraph retry inside the small slice (still 100% unwrapped & table-safe!)
+          for (const job of jobs) {
+            try {
+              const cr2 = job.p.getRange(Word.RangeLocation.content);
+              const ox2 = cr2.getOoxml();
+              await context.sync();
+              const upd2 = cellTransformFn(ox2.value, {
+                isHeaderRow: job.isHdr,
+                isSingleCell: job.info.isSingleCell,
+                preserveSpecialAlign: totalParas > 1
+              });
+              applyNativeParaStandard(job.p, job.info, (!job.keepSpecial && !job.isHdr), job.isHdr);
+              if (upd2 && upd2.indexOf("<w:tbl") === -1) {
+                cr2.insertOoxml(upd2, Word.InsertLocation.replace);
+              }
+              await context.sync();
+            } catch (singleErr) { /* skip locked cell */ }
+          }
+        }
+      };
+
+      const processSingleBodyParaSafe = async (info) => {
+        const plain = (info.text || "").trim();
+        const keepSpecial = (info.alignment === "Centered" || info.alignment === "Right") && (totalParas > 1);
+        if (!plain) {
+          applyNativeParaStandard(info.p, info, false, false);
+          await context.sync();
+          return;
+        }
+        try {
+          const cr = info.p.getRange(Word.RangeLocation.content);
+          const ox = cr.getOoxml();
+          await context.sync();
+          const upd = cellTransformFn(ox.value, {
+            forceInTable: false,
+            isHeaderRow: false,
+            isSingleCell: false,
+            preserveSpecialAlign: totalParas > 1
+          });
+          applyNativeParaStandard(info.p, info, !keepSpecial, false);
+          if (upd && upd.indexOf("<w:tbl") === -1) {
+            cr.insertOoxml(upd, Word.InsertLocation.replace);
+          }
+          await context.sync();
+        } catch (e) { /* skip protected */ }
+      };
+
+      // Execute segments in reverse order (bottom-to-top) so any line-break split or blank-line removal NEVER shifts upper indices!
+      let processedCount = 0;
+      const BODY_CHUNK = 70;
+      const TABLE_BATCH = 30;
+
+      for (let sIdx = segments.length - 1; sIdx >= 0; sIdx--) {
+        const seg = segments[sIdx];
+        if (seg.type === "table") {
+          const segMetas = meta.slice(seg.startIdx, seg.endIdx + 1);
+          for (let i = segMetas.length; i > 0; i -= TABLE_BATCH) {
+            const sliceStart = Math.max(0, i - TABLE_BATCH);
+            const slice = segMetas.slice(sliceStart, i);
+            await processTableCellSlice(slice);
+            processedCount += slice.length;
+            if (totalParas > 60) {
+              const pct = Math.min(99, Math.round((processedCount / totalParas) * 100));
+              setStatus("កំពុងដំណើរការ " + pct + "% (" + processedCount + "/" + totalParas + ")...", "info");
+            }
+          }
+        } else {
+          // Non-table Body span -> process bottom-to-top in chunks of up to BODY_CHUNK paragraphs!
+          let chunkEnd = seg.endIdx;
+          while (chunkEnd >= seg.startIdx) {
+            const chunkStart = Math.max(seg.startIdx, chunkEnd - BODY_CHUNK + 1);
+            const touchesTableAfter = (chunkEnd === seg.endIdx && seg.nextIsTable);
+            const isDocTail = (chunkEnd === totalParas - 1);
+
+            if (chunkStart === chunkEnd) {
+              await processSingleBodyParaSafe(meta[chunkStart]);
+            } else {
+              // If this body chunk sits immediately above a Table, format the final boundary paragraph in-place first
+              // so the separating \r right before the table is NEVER touched (exact Windows V41 protection!)
+              let effectiveEnd = chunkEnd;
+              if (touchesTableAfter) {
+                await processSingleBodyParaSafe(meta[chunkEnd]);
+                effectiveEnd = chunkEnd - 1;
+              }
+              if (effectiveEnd === chunkStart) {
+                await processSingleBodyParaSafe(meta[chunkStart]);
+              } else if (effectiveEnd > chunkStart) {
+                try {
+                  const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
+                  const endLoc = (touchesTableAfter || isDocTail) ? Word.RangeLocation.content : Word.RangeLocation.end;
+                  const endR = paraItems[effectiveEnd].getRange(endLoc);
+                  const chunkRange = startR.expandTo(endR);
+                  const oxmlRes = chunkRange.getOoxml();
+                  await context.sync();
+                  const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
+                  if (endLoc === Word.RangeLocation.content) {
+                    const lastInfo = meta[effectiveEnd];
+                    const keepSp = (lastInfo.alignment === "Centered" || lastInfo.alignment === "Right") && (totalParas > 1);
+                    applyNativeParaStandard(lastInfo.p, lastInfo, !keepSp, false);
+                  }
+                  chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
+                  await context.sync();
+                } catch (chunkErr) {
+                  // Safe per-paragraph fallback (NEVER inserts <w:tbl>!)
+                  for (let j = effectiveEnd; j >= chunkStart; j--) {
+                    await processSingleBodyParaSafe(meta[j]);
+                  }
+                }
+              }
+            }
+
+            processedCount += (chunkEnd - chunkStart + 1);
+            chunkEnd = chunkStart - 1;
+            if (totalParas > 60) {
+              const pct = Math.min(99, Math.round((processedCount / totalParas) * 100));
+              setStatus("កំពុងដំណើរការ " + pct + "% (" + processedCount + "/" + totalParas + ")...", "info");
+            }
+          }
+        }
+      }
+
       setStatus(successMsg, "ok");
     });
   }
@@ -944,10 +1219,19 @@
     const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText, true);
     await Word.run(async (context) => {
       const sel = context.document.getSelection();
+      let inTbl = false;
+      try {
+        const pt = sel.parentTableOrNullObject;
+        pt.load("isNullObject");
+        await context.sync();
+        inTbl = !pt.isNullObject;
+      } catch (e) { inTbl = false; }
       const inserted = sel.insertText(merged, Word.InsertLocation.replace);
       const oxmlRes = inserted.getOoxml();
       await context.sync();
-      const cleaned = VthoeurnOoxml.cleanAIOoxml(oxmlRes.value);
+      const cleaned = inTbl
+        ? VthoeurnOoxml.cleanAITableCellOoxml(oxmlRes.value)
+        : VthoeurnOoxml.cleanAIOoxml(oxmlRes.value);
       const synced = VthoeurnOoxml.syncKhmerEnglishFontsInOoxml(cleaned, {
         khFont: "Khmer OS Siemreap",
         khSize: 11,
@@ -955,8 +1239,10 @@
         enSize: 12,
         lineOpt: "keep"
       });
-      inserted.insertOoxml(synced, Word.InsertLocation.replace);
-      await context.sync();
+      if (!inTbl || synced.indexOf("<w:tbl") === -1) {
+        inserted.insertOoxml(synced, Word.InsertLocation.replace);
+        await context.sync();
+      }
       setStatus("បាន Paste ស្អាត (ជួសជុលដៃជើងខ្មែរ) និងតម្រឹមសងខាងរួចរាល់!", "ok");
     });
   }

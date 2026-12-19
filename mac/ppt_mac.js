@@ -148,22 +148,29 @@
       for (const tbl of tables) {
         const rows = Math.min(tbl.rowCount || 0, 80);
         const cols = Math.min(tbl.columnCount || 0, 30);
+        const isSingleCell = (rows === 1 && cols === 1);
         for (let r = 0; r < rows; r++) {
           for (let c = 0; c < cols; c++) {
             try {
               const cell = tbl.getCellOrNullObject(r, c);
               cell.load("isNullObject");
-              cells.push(cell);
+              cells.push({ cell, rowIndex: r, colIndex: c, isSingleCell });
             } catch (e) { /* skip */ }
           }
         }
       }
       if (cells.length > 0) {
         await context.sync();
-        for (const cell of cells) {
-          if (!cell.isNullObject) {
+        for (const item of cells) {
+          if (!item.cell.isNullObject) {
             try {
-              result.push({ textFrame: cell.textFrame, isTableCell: true });
+              result.push({
+                textFrame: item.cell.textFrame,
+                isTableCell: true,
+                rowIndex: item.rowIndex,
+                colIndex: item.colIndex,
+                isSingleCell: item.isSingleCell
+              });
             } catch (e) { /* skip */ }
           }
         }
@@ -173,28 +180,67 @@
     return result;
   }
 
+  const NON_TEXT_SHAPE_TYPES = new Set([
+    "Image", "Line", "Media", "Unsupported", "Ink", "Model3D", "Graphic", "ContentApp", "Chart", "SmartArt"
+  ]);
+
   async function collectTextShapes(context, allSlides) {
     const raw = await collectTargetShapes(context, allSlides);
     const expanded = await expandShapesRecursive(context, raw, 0);
 
-    const candidates = [];
+    const eligible = [];
     for (const sh of expanded) {
-      try {
-        sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
-        sh.textFrame.textRange.load("text");
-        sh.textFrame.textRange.font.load("size,name,color,bold,italic");
-        candidates.push(sh);
-      } catch (e) { /* skip non-text shape */ }
+      if (!sh) continue;
+      if (!sh.isTableCell) {
+        const st = String(sh.type || "");
+        if (NON_TEXT_SHAPE_TYPES.has(st)) continue;
+      }
+      eligible.push(sh);
     }
-    if (candidates.length > 0) {
-      for (let i = 0; i < candidates.length; i += 60) {
+
+    const loaded = [];
+    const BATCH = 35;
+    for (let i = 0; i < eligible.length; i += BATCH) {
+      const slice = eligible.slice(i, i + BATCH);
+      const queued = [];
+      for (const sh of slice) {
+        try {
+          sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
+          sh.textFrame.textRange.load("text");
+          sh.textFrame.textRange.font.load("size,name,color,bold,italic");
+          queued.push(sh);
+        } catch (e) { /* skip non-text shape */ }
+      }
+      if (queued.length === 0) continue;
+      try {
         await context.sync();
-        break; // single sync loads queued batch
+        for (const sh of queued) {
+          if (sh.textFrame && sh.textFrame.hasText) loaded.push(sh);
+        }
+      } catch (batchErr) {
+        // One exotic shape in the batch failed -> probe individually so valid TextBoxes/Callouts/Tables still succeed!
+        for (const sh of queued) {
+          try {
+            sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
+            sh.textFrame.textRange.load("text");
+            sh.textFrame.textRange.font.load("size,name,color,bold,italic");
+            await context.sync();
+            if (sh.textFrame && sh.textFrame.hasText) loaded.push(sh);
+          } catch (singleErr) { /* skip non-text shape */ }
+        }
       }
     }
-    return candidates.filter(sh => {
-      try { return sh.textFrame && sh.textFrame.hasText; } catch (e) { return false; }
-    });
+
+    // Best-effort load horizontalAlignment so we NEVER distort centered titles / right-aligned headers!
+    for (let i = 0; i < loaded.length; i += BATCH) {
+      const slice = loaded.slice(i, i + BATCH);
+      for (const sh of slice) {
+        try { sh.textFrame.textRange.paragraphFormat.load("horizontalAlignment"); } catch (e) {}
+      }
+      try { await context.sync(); } catch (e) { /* ignore if API build lacks horizontalAlignment read */ }
+    }
+
+    return loaded;
   }
 
   function cleanAndJustifyString(rawText, cleanAi) {
@@ -213,6 +259,56 @@
         ? VthoeurnOoxml.applyAntiStretchKhmerSpaces(seg)
         : seg;
     }).join("\r");
+  }
+
+  function shouldPreserveShapeAlignment(sh, origText, totalShapes) {
+    let curAl = "";
+    try { curAl = String(sh.textFrame.textRange.paragraphFormat.horizontalAlignment || "").toLowerCase(); } catch (e) {}
+    const isCenterOrRight = (curAl === "center" || curAl === "centered" || curAl === "right");
+    const plain = String(origText || "").trim();
+    const isShortSingleLine = plain.length < 32 && plain.indexOf("\r") === -1 && plain.indexOf("\n") === -1;
+    if (isCenterOrRight && (totalShapes > 1 || isShortSingleLine)) return true;
+    if (sh.isTableCell && !sh.isSingleCell && sh.rowIndex === 0) return true;
+    return false;
+  }
+
+  function insertKhmerZwspInPlaceIfSupported(tr, origText) {
+    // For mixed-color / mixed-bold PowerPoint shapes where `tr.text = ...` would flatten per-run styling:
+    // insert \u200B word breaks via getSubstring(idx - 1, 1) in reverse order so EVERY run color, bold, italic & size stays 100% intact!
+    if (!tr || typeof tr.getSubstring !== "function" || !origText) return false;
+    const stripped = origText.replace(/\u200B/g, "");
+    const segmented = VthoeurnOoxml.segmentKhmerText(stripped);
+    if (segmented === stripped) return true;
+
+    // Map break positions in `stripped` back to indices in `origText`
+    const mapStrippedToOrig = [];
+    for (let i = 0; i < origText.length; i++) {
+      if (origText[i] !== "\u200B") mapStrippedToOrig.push(i);
+    }
+    const insertAtOrig = [];
+    let sPos = 0;
+    for (let i = 0; i < segmented.length; i++) {
+      if (segmented[i] === "\u200B") {
+        if (sPos > 0 && sPos < mapStrippedToOrig.length) {
+          const origIdx = mapStrippedToOrig[sPos];
+          if (origIdx > 0 && origText[origIdx - 1] !== "\u200B") {
+            insertAtOrig.push(origIdx);
+          }
+        }
+      } else {
+        sPos++;
+      }
+    }
+    if (insertAtOrig.length === 0) return true;
+    // Queue in reverse order so earlier indices never shift!
+    for (let k = insertAtOrig.length - 1; k >= 0; k--) {
+      const idx = insertAtOrig[k];
+      const prevCh = origText[idx - 1];
+      if (!prevCh || prevCh === "\r" || prevCh === "\n" || prevCh === "\u000B") continue;
+      const sub = tr.getSubstring(idx - 1, 1);
+      sub.text = prevCh + "\u200B";
+    }
+    return true;
   }
 
   async function runCharSpacing(deltaPt, absPt) {
@@ -309,18 +405,38 @@
           const savedItalic = tr.font ? tr.font.italic : null;
           const savedSize = tr.font ? tr.font.size : null;
           const savedFont = tr.font ? tr.font.name : null;
+          const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
+          const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
+          const normOrig = orig.replace(/\r\n?/g, "\r");
           const next = cleanAndJustifyString(orig, false);
-          if (next !== orig) {
-            tr.text = next;
-            // Restore exact original color/bold/italic/size/font immediately so Mac PowerPoint NEVER changes text color!
-            try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
-            try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
-            try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-            try { if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
-            try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+
+          if (next !== normOrig) {
+            // Preserve mixed run styles (bold headers + regular body + multi-color runs) via in-place ZWSP whenever text only needs Khmer word breaks!
+            const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
+            const strippedNextClean = next.replace(/\u200B/g, "");
+            let didInPlace = false;
+            if (hasMixedStyle && strippedOrigClean === strippedNextClean) {
+              try {
+                didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig);
+              } catch (e) { didInPlace = false; }
+            }
+            if (!didInPlace) {
+              tr.text = next;
+              // Restore exact original font/size/color/bold/italic so Mac PowerPoint NEVER changes text color or size!
+              try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
+              try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
+              try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
+              try { if (isMuol) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
+              try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+            }
+          } else if (isMuol) {
+            try { tr.font.bold = false; } catch (e) {}
           }
-          // V41 Standard: Justified + Single line spacing (1.0) without changing colors
-          tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+
+          // V42 Windows Parity: Preserve Centered/Right slide titles & table header rows; justify body/callout shapes cleanly!
+          if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
+            tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+          }
           try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
         }
       }
@@ -330,7 +446,9 @@
         if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
           usedFallbackJustify = true;
           for (const sh of shapes) {
-            sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+            if (!shouldPreserveShapeAlignment(sh, sh.textFrame.textRange.text || "", shapes.length)) {
+              try { sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+            }
           }
           await context.sync();
         } else {
@@ -353,41 +471,58 @@
     return repaired.replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
   }
 
-  async function runCleanAI(allShapesOnSlide) {
+  async function runCleanAI(allSlides) {
     let cleanedCount = 0;
     await PowerPoint.run(async (context) => {
-      const shapes = await collectTextShapes(context, false);
+      const shapes = await collectTextShapes(context, !!allSlides);
       if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox ឬ Shape លើ Slide នេះទេ");
-      for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
-        const orig = tr.text || "";
-        const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
-        // Snapshot exact original color, bold, italic, size & font role BEFORE modifying tr.text (Mac PowerPoint resets color on tr.text=!)
-        const savedColor = tr.font ? tr.font.color : null;
-        const savedBold = tr.font ? tr.font.bold : null;
-        const savedItalic = tr.font ? tr.font.italic : null;
-        const savedSize = tr.font ? tr.font.size : null;
-        const savedFont = (tr.font && tr.font.name) ? String(tr.font.name) : "";
-        const isMuolRole = /muol|moul|khmer m1|khmer m2/i.test(savedFont);
-        const targetFont = isMuolRole ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+      const BATCH = 40;
+      for (let i = 0; i < shapes.length; i += BATCH) {
+        const slice = shapes.slice(i, i + BATCH);
+        for (const sh of slice) {
+          const tr = sh.textFrame.textRange;
+          const orig = tr.text || "";
+          const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
+          // Snapshot exact original color, bold, italic, size & font role BEFORE modifying tr.text (100% Color-Safe & Shape-Safe!)
+          const savedColor = tr.font ? tr.font.color : null;
+          const savedBold = tr.font ? tr.font.bold : null;
+          const savedItalic = tr.font ? tr.font.italic : null;
+          const savedSize = tr.font ? tr.font.size : null;
+          const savedFont = (tr.font && tr.font.name) ? String(tr.font.name) : "";
+          const isMuolRole = /muol|moul|khmer m1|khmer m2/i.test(savedFont);
+          const targetFont = isMuolRole ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+          const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
 
-        const next = cleanAndJustifyString(orig, true);
-        if (next !== normOrig) {
-          tr.text = next;
-          cleanedCount++;
+          const next = cleanAndJustifyString(orig, true);
+          if (next !== normOrig) {
+            const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
+            const strippedNextClean = next.replace(/\u200B/g, "");
+            let didInPlace = false;
+            if (hasMixedStyle && strippedOrigClean === strippedNextClean) {
+              try { didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig); } catch (e) { didInPlace = false; }
+            }
+            if (!didInPlace) {
+              tr.text = next;
+              try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
+              try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
+              try { if (typeof savedBold === "boolean" && !isMuolRole) tr.font.bold = savedBold; } catch (e) {}
+              try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+            }
+            cleanedCount++;
+          }
+          // Apply Khmer OS Muol Light (no synthetic bold) vs Khmer OS Siemreap WITHOUT changing colors, sizes, or shape geometry!
+          try { tr.font.name = targetFont; } catch (e) {}
+          try { if (isMuolRole) tr.font.bold = false; } catch (e) {}
+          if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
+            try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+          }
+          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
         }
-        try { tr.font.name = targetFont; } catch (e) {}
-        try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
-        try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-        try { if (isMuolRole) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
-        try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
-        try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
-        try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+        await context.sync();
       }
-      await context.sync();
     });
-    return allShapesOnSlide
-      ? "បានសម្អាត Format AI ទាំង Slide/Table/Group (" + cleanedCount + ") ដោយរក្សាទ្រង់ទ្រាយដើម!"
+    return allSlides
+      ? "បានសម្អាត Format AI ទាំង Presentation/Table/Group (" + cleanedCount + ") ដោយរក្សាទ្រង់ទ្រាយដើម!"
       : "បានលុប Format AI (" + cleanedCount + " ប្រអប់) ដោយរក្សាទ្រង់ទ្រាយដើម!";
   }
 

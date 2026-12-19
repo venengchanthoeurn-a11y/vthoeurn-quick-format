@@ -317,7 +317,7 @@
       }
     }
 
-    if (!usedSeg || (breakSet.size === 0 && clean.length >= 6)) {
+    if (!usedSeg || (breakSet.size === 0 && clean.length >= 14)) {
       splitLongUnbrokenSegment(clean, 0, clean.length, breakSet);
     }
 
@@ -454,9 +454,91 @@
     return false;
   }
 
+  function getTableCellMeta(pNode, opts) {
+    if (opts && opts.forceInTable) {
+      return {
+        inTable: true,
+        isHeaderRow: !!opts.isHeaderRow,
+        isSingleCell: !!opts.isSingleCell
+      };
+    }
+    let cur = pNode.parentNode;
+    let tc = null, tr = null, tbl = null;
+    while (cur && cur.nodeType === 1) {
+      if (cur.namespaceURI === W_NS) {
+        if (!tc && cur.localName === "tc") tc = cur;
+        else if (!tr && cur.localName === "tr") tr = cur;
+        else if (!tbl && cur.localName === "tbl") { tbl = cur; break; }
+      }
+      if (cur.localName === "body") break;
+      cur = cur.parentNode;
+    }
+    if (!tc) return { inTable: false, isHeaderRow: false, isSingleCell: false };
+    let rowCount = 1, colCount = 1, rowIndex = 0;
+    if (tbl) {
+      const trs = Array.from(tbl.childNodes).filter(c => c.nodeType === 1 && c.localName === "tr" && c.namespaceURI === W_NS);
+      rowCount = trs.length || 1;
+      rowIndex = tr ? Math.max(0, trs.indexOf(tr)) : 0;
+      if (tr) {
+        const tcs = Array.from(tr.childNodes).filter(c => c.nodeType === 1 && c.localName === "tc" && c.namespaceURI === W_NS);
+        colCount = tcs.length || 1;
+      }
+    }
+    const isSingleCell = (rowCount === 1 && colCount === 1);
+    const isHeaderRow = (rowIndex === 0 && !isSingleCell);
+    return { inTable: true, isHeaderRow, isSingleCell };
+  }
+
+  // V42 MAC TABLE-CELL-SAFE UNWRAPPER:
+  // When Word for Mac exports getOoxml() on a range INSIDE a Table cell, it wraps the paragraph in
+  // <w:tbl><w:tr><w:tc><w:p>...</w:p></w:tc></w:tr></w:tbl> + a dummy trailing <w:p/> + <w:sectPr/>.
+  // Inserting that <w:tbl> back into the cell causes catastrophic NESTED TABLES!
+  // This helper extracts ONLY the clean <w:p> content and strips ALL <w:tbl>/<w:tr>/<w:tc>/<w:sectPr>
+  // so insertOoxml(Replace) on RangeLocation.content can NEVER nest a table or add extra blank lines!
+  function unwrapOoxmlTablesForCellInsert(doc, body) {
+    if (!body) return;
+    const directChildren = Array.from(body.childNodes);
+    const directTbls = directChildren.filter(c => c.nodeType === 1 && c.localName === "tbl" && c.namespaceURI === W_NS);
+    if (directTbls.length > 0) {
+      const extractedParas = [];
+      for (const tbl of directTbls) {
+        const cells = Array.from(tbl.getElementsByTagNameNS(W_NS, "tc"));
+        for (const tc of cells) {
+          // Only take direct <w:p> children of <w:tc> (preserving exact order)
+          for (const ch of Array.from(tc.childNodes)) {
+            if (ch.nodeType === 1 && ch.localName === "p" && ch.namespaceURI === W_NS) {
+              extractedParas.push(ch);
+            }
+          }
+        }
+      }
+      // Clear <w:body> completely (removes <w:tbl>, Word's dummy post-table <w:p/>, and <w:sectPr>)
+      while (body.firstChild) body.removeChild(body.firstChild);
+      if (extractedParas.length > 0) {
+        for (const ep of extractedParas) body.appendChild(ep);
+      } else {
+        body.appendChild(doc.createElementNS(W_NS, "w:p"));
+      }
+    } else {
+      // Even without <w:tbl>, remove <w:sectPr> so inserting into a table cell NEVER injects a section/paragraph break
+      for (let i = body.childNodes.length - 1; i >= 0; i--) {
+        const c = body.childNodes[i];
+        if (c.nodeType === 1 && c.localName === "sectPr" && c.namespaceURI === W_NS) {
+          body.removeChild(c);
+        }
+      }
+    }
+    // Hard safety guard: guarantee ZERO <w:tbl> elements remain anywhere inside <w:body>
+    const strayTbls = Array.from(body.getElementsByTagNameNS(W_NS, "tbl"));
+    for (const st of strayTbls) {
+      if (st.parentNode) st.parentNode.removeChild(st);
+    }
+  }
+
   function splitLineBreaksInBody(doc, body) {
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
+      if (isInsideMath(p)) continue;
       const brs = Array.from(p.getElementsByTagNameNS(W_NS, "br"));
       const lineBrs = brs.filter(br => {
         const tp = br.getAttributeNS(W_NS, "type") || br.getAttribute("w:type");
@@ -722,30 +804,63 @@
     return segmented ? String(segmented).replace(/\u2005/g, " ") : segmented;
   }
 
-  function justifyBody(doc, body) {
+  function justifyBody(doc, body, opts) {
+    const options = opts || {};
     splitLineBreaksInBody(doc, body);
     stripProofErrNodes(doc.documentElement || body);
     suppressDocProofingInSettings(doc);
-    scanStylesAndSuppressProofing(doc);
+    const muolStyleIds = scanStylesAndSuppressProofing(doc);
 
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
-    const preserveSpecialAlign = paragraphs.length > 1;
+    const preserveSpecialAlign = (options.preserveSpecialAlign !== undefined)
+      ? !!options.preserveSpecialAlign
+      : (paragraphs.length > 1);
     for (const p of paragraphs) {
       if (isInsideMath(p)) continue;
       const inShape = isInsideShapeTextbox(p);
-      const inTbl = isInsideTable(p);
+      const tblMeta = getTableCellMeta(p, options);
+      const inTbl = tblMeta.inTable;
       if (isInsideMathOrDrawing(p) && !inShape) continue;
 
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
-      // Super Thai Distributed (w:jc="thaiDistribute") + preserves centered/right titles in Body, Shapes & Table Headers!
-      // For short spaceless narrow table cells (<40 chars, no spaces), use "both" so Thai Distribute never stretches individual Khmer consonants apart!
-      if (!(preserveSpecialAlign && (curJcVal === "center" || curJcVal === "right"))) {
-        const pPlain = (p.textContent || "").trim();
-        const shortSpacelessTblCell = inTbl && pPlain.length < 40 && pPlain.indexOf(" ") === -1;
+      const pPlain = (p.textContent || "").trim();
+
+      // Detect short Muol Light cell labels (exact Windows V41 parity: never letter-stretch short Muol headings in narrow cells!)
+      let pHasMuol = false;
+      const pStyleEl = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "pStyle" && c.namespaceURI === W_NS);
+      if (pStyleEl) {
+        const psVal = (pStyleEl.getAttributeNS(W_NS, "val") || pStyleEl.getAttribute("w:val") || "").toLowerCase();
+        if (muolStyleIds.has(psVal)) pHasMuol = true;
+      }
+      const pPrRprCheck = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+      if (hasMuolFontInRPr(pPrRprCheck)) pHasMuol = true;
+      if (!pHasMuol) {
+        for (const rn of Array.from(p.childNodes)) {
+          if (rn.nodeType === 1 && rn.localName === "r" && rn.namespaceURI === W_NS) {
+            const rr = Array.from(rn.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+            if (hasMuolFontInRPr(rr)) { pHasMuol = true; break; }
+          }
+        }
+      }
+
+      // Super Thai Distributed (w:jc="thaiDistribute") — 100% Windows V41 Parity:
+      // 1. Always preserve Centered/Right alignment inside Shapes, and preserve Centered/Right in multi-para selections/tables
+      // 2. Preserve Table Header Row 1 & short Muol labels (<22 chars) in multi-cell tables (never stretch column headers!)
+      // 3. For short spaceless narrow table/shape labels (<40 chars, no spaces), use "both" so individual consonants never stretch apart!
+      const keepCenterRight = (curJcVal === "center" || curJcVal === "right") && (preserveSpecialAlign || inShape);
+      const keepHeaderOrShortMuol = inTbl && !tblMeta.isSingleCell && (tblMeta.isHeaderRow || (pHasMuol && pPlain.length < 22));
+      const keepShortImplicitShape = inShape && !curJcVal && pPlain.length < 30;
+      if (keepHeaderOrShortMuol) {
+        if (curJcVal === "thaiDistribute" || curJcVal === "distribute") {
+          const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
+          jc.setAttributeNS(W_NS, "w:val", "left");
+        }
+      } else if (!keepCenterRight && !keepShortImplicitShape) {
+        const shortSpaceless = (inTbl || inShape) && pPlain.length < 40 && pPlain.indexOf(" ") === -1;
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
-        jc.setAttributeNS(W_NS, "w:val", shortSpacelessTblCell ? "both" : "thaiDistribute");
+        jc.setAttributeNS(W_NS, "w:val", shortSpaceless ? "both" : "thaiDistribute");
       }
 
       // V41 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
@@ -820,7 +935,9 @@
         else ap.appendChild(apPr);
       }
       const curAlgn = apPr.getAttribute("algn") || "";
-      if (!(curAlgn === "ctr" || curAlgn === "r")) {
+      const apPlain = (ap.textContent || "").trim();
+      // Preserve centered/right SmartArt nodes & short implicit-center diagram labels (<40 chars)
+      if (!(curAlgn === "ctr" || curAlgn === "r") && (curAlgn === "l" || apPlain.length >= 40)) {
         apPr.setAttribute("algn", "just");
       }
       apPr.setAttribute("marR", "0");
@@ -881,16 +998,65 @@
     return serializePackage(doc);
   }
 
-  function justifyKhmerOoxml(oxml) {
+  function justifyKhmerOoxml(oxml, opts) {
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
-    justifyBody(doc, body);
+    justifyBody(doc, body, opts);
     return serializePackage(doc);
   }
 
-  function cleanAIOoxml(oxml) {
+  function justifyTableCellOoxml(oxml, opts) {
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
+    const cellOpts = Object.assign({ forceInTable: true, preserveSpecialAlign: true }, opts || {});
+    unwrapOoxmlTablesForCellInsert(doc, body);
+    justifyBody(doc, body, cellOpts);
+    return serializePackage(doc);
+  }
+
+  function adjustCharSpacingTableCellOoxml(oxml, deltaTwips, absoluteTwips) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return oxml;
+    unwrapOoxmlTablesForCellInsert(doc, body);
+    const runs = Array.from(body.getElementsByTagNameNS(W_NS, "r"));
+    for (const r of runs) {
+      if (isInsideMathOrDrawing(r)) continue;
+      const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+      let sp = null;
+      for (let i = 0; i < rPr.childNodes.length; i++) {
+        const c = rPr.childNodes[i];
+        if (c.nodeType === 1 && c.localName === "spacing" && c.namespaceURI === W_NS) {
+          sp = c; break;
+        }
+      }
+      if (absoluteTwips !== null && absoluteTwips !== undefined) {
+        if (absoluteTwips === 0) {
+          if (sp) rPr.removeChild(sp);
+        } else {
+          if (!sp) sp = ensureChild(doc, rPr, W_NS, "spacing", false);
+          sp.setAttributeNS(W_NS, "w:val", String(Math.round(absoluteTwips)));
+        }
+      } else {
+        const cur = sp ? parseInt(sp.getAttributeNS(W_NS, "val") || sp.getAttribute("w:val") || "0", 10) || 0 : 0;
+        const next = cur + Math.round(deltaTwips);
+        if (next === 0) {
+          if (sp) rPr.removeChild(sp);
+        } else {
+          if (!sp) sp = ensureChild(doc, rPr, W_NS, "spacing", false);
+          sp.setAttributeNS(W_NS, "w:val", String(next));
+        }
+      }
+    }
+    return serializePackage(doc);
+  }
+
+  function cleanAIOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return oxml;
+    const options = opts || {};
+    if (options.unwrapTablesForCell) {
+      unwrapOoxmlTablesForCellInsert(doc, body);
+    }
 
     // 1. Unwrap hyperlinks while keeping runs & colors intact
     const links = Array.from(body.getElementsByTagNameNS(W_NS, "hyperlink"));
@@ -916,14 +1082,16 @@
     // 2. Strip ALL <w:proofErr/> nodes across body, tables, shapes, and drawings to eliminate red lines
     stripProofErrNodes(doc.documentElement || body);
 
-    // 2b. Remove raw Markdown code-fence lines (```python, ```) BEFORE inline backtick stripping (preserving visual anchors)
-    const preParas = Array.from(body.children).filter(c => c.nodeType === 1 && c.localName === "p");
+    // 2b. Remove raw Markdown code-fence lines (```python, ```) BEFORE inline backtick stripping (preserving visual anchors & keeping >=1 <w:p> inside table cell)
+    const preParas = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
     for (let i = preParas.length - 1; i >= 0; i--) {
       const cur = preParas[i];
       if (paragraphHasVisualObject(cur)) continue;
+      if (options.unwrapTablesForCell && preParas.length <= 1) continue;
       const curTxt = (cur.textContent || "").trim();
       if (RX_MD_FENCE.test(curTxt) || RX_AI_DIVIDER.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
         cur.parentNode.removeChild(cur);
+        preParas.splice(i, 1);
       }
     }
 
@@ -940,7 +1108,8 @@
       const inShape = isInsideShapeTextbox(p);
       if (isInsideMathOrDrawing(p) && !inShape) continue;
 
-      const inTbl = isInsideTable(p);
+      const tblMeta = getTableCellMeta(p, options);
+      const inTbl = tblMeta.inTable;
       const hasVis = paragraphHasVisualObject(p);
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
 
@@ -976,7 +1145,8 @@
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
         removeDirectChild(rPr, W_NS, "kern");
-        if (!inShape && !inTbl) {
+        // Strip AI text-run background shading (<w:rPr><w:shd>) in Body & Tables without EVER touching table cell shading (<w:tcPr><w:shd>)!
+        if (!inShape) {
           removeDirectChild(rPr, W_NS, "shd");
         }
         applySmartKhmerFont11Run(doc, rPr, runIsMuol);
@@ -1100,14 +1270,16 @@
       if (at) at.textContent = stripAiInlineArtifacts(at.textContent || "");
     }
 
-    // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math anchors!)
-    const afterParas = Array.from(body.children).filter(c => c.nodeType === 1 && c.localName === "p");
+    // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math anchors or sole table cell <w:p>!)
+    const afterParas = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
     for (let i = afterParas.length - 1; i >= 0; i--) {
       const cur = afterParas[i];
       if (paragraphHasVisualObject(cur)) continue;
+      if (options.unwrapTablesForCell && afterParas.length <= 1) continue;
       const curTxt = (cur.textContent || "").trim();
       if (RX_AI_DIVIDER.test(curTxt) || RX_MD_FENCE.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
         cur.parentNode.removeChild(cur);
+        afterParas.splice(i, 1);
         continue;
       }
       if (i >= 1) {
@@ -1115,13 +1287,22 @@
         const prevTxt = (prev.textContent || "").trim();
         if (curTxt.length === 0 && prevTxt.length === 0) {
           cur.parentNode.removeChild(cur);
+          afterParas.splice(i, 1);
         }
       }
     }
 
-    // 5. Apply V40 Point #1 & #2 Standard (Justified, Single, Before 0pt, After 0pt, ContextualSpacing, Anti-Stretch Khmer ZWSP) across Body, Tables, Shapes & SmartArt!
-    justifyBody(doc, body);
+    // 5. Apply V40/V41/V42 Standard (Justified, Single, Before 0pt, After 0pt, ContextualSpacing, Anti-Stretch Khmer ZWSP) across Body, Tables, Shapes & SmartArt!
+    justifyBody(doc, body, options);
     return serializePackage(doc);
+  }
+
+  function cleanAITableCellOoxml(oxml, opts) {
+    return cleanAIOoxml(oxml, Object.assign({
+      unwrapTablesForCell: true,
+      forceInTable: true,
+      preserveSpecialAlign: true
+    }, opts || {}));
   }
 
   function convertMathInOoxml(oxml) {
@@ -4584,8 +4765,11 @@
     formatThesisPageLabel,
     applyAntiStretchKhmerSpaces,
     adjustCharSpacingInOoxml,
+    adjustCharSpacingTableCellOoxml,
     justifyKhmerOoxml,
+    justifyTableCellOoxml,
     cleanAIOoxml,
+    cleanAITableCellOoxml,
     convertMathInOoxml,
     detectKhmerHeadingLevel,
     setOutlineLevelInOoxml,
