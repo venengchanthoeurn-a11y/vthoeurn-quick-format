@@ -1747,12 +1747,16 @@
         } catch (tailErr) { /* harmless */ }
       };
 
-      // Helper 3: Format a single non-table Body paragraph safely (e.g. a heading directly above a Table OR a paragraph near Shapes!)
-      // CRITICAL SHAPE PROTECTION: If the paragraph contains ANY Shape/Drawing/SmartArt/Image, NEVER replace or delete it!
+      // Helper 3: Format a single non-table Body paragraph safely with 100% REAL <w:jc w:val="thaiDistribute"/>!
+      // CRITICAL FIXES FOR WORD FOR MAC:
+      // 1. NEVER call Paragraph.insertOoxml(..., Replace) — Word.js only allows Replace on Word.Range, NOT Word.Paragraph!
+      // 2. On the document's final paragraph (nextP.isNullObject), insert a trailing spacer paragraph FIRST so p is no longer
+      //    the locked <w:sectPr> paragraph mark -> p.getRange(whole).insertOoxml(updated, Replace) applies REAL thaiDistribute!
+      // 3. If the paragraph contains ANY Shape/Drawing/SmartArt/Image, NEVER replace or delete it (keeps Shapes 100% locked!).
       const formatSingleBodyParaSafe = async (p, textHint, alignHint, preserveSpecial) => {
         const plain = (textHint || "").trim();
         try {
-          const wholeR = p.getRange();
+          const wholeR = p.getRange(Word.RangeLocation.whole);
           const ox = wholeR.getOoxml();
           const nextP = p.getNextOrNullObject();
           nextP.load("isNullObject");
@@ -1768,25 +1772,17 @@
             return;
           }
           const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
-          if (!nextP.isNullObject) {
-            const holderP = p.insertParagraph("", Word.InsertLocation.before);
-            await context.sync();
-            holderP.insertOoxml(updated, Word.InsertLocation.replace);
-            p.delete();
-            await context.sync();
-          } else {
-            const cr = p.getRange(Word.RangeLocation.content);
-            cr.insertOoxml(updated, Word.InsertLocation.replace);
+          if (nextP.isNullObject) {
+            // Materialize 1 trailing empty paragraph after p so Word for Mac lets wholeR.insertOoxml apply <w:jc w:val="thaiDistribute"/>!
             try {
-              p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0;
-              if (!preserveSpecial || (alignHint !== "Centered" && alignHint !== "Right")) {
-                p.alignment = Word.Alignment.justified;
-              }
-            } catch (e) {}
-            await context.sync();
+              p.insertParagraph("", Word.InsertLocation.after);
+              await context.sync();
+            } catch (spErr) { /* inside single-para shape/box where after may fail */ }
           }
+          p.getRange(Word.RangeLocation.whole).insertOoxml(updated, Word.InsertLocation.replace);
+          await context.sync();
         } catch (singleErr) {
-          // Emergency fallback keeping <w:sectPr> & any Shapes intact
+          // Emergency fallback keeping <w:sectPr> & any Shapes intact — ALWAYS applies alignment & spacing too!
           try {
             const cr2 = p.getRange(Word.RangeLocation.content);
             const ox2 = cr2.getOoxml();
@@ -1795,9 +1791,15 @@
               const upd2 = cellTransformFn(ox2.value, { forceInTable: false, preserveSpecialAlign: preserveSpecial });
               if (upd2 && upd2.indexOf("<w:tbl") === -1) {
                 cr2.insertOoxml(upd2, Word.InsertLocation.replace);
+                try {
+                  p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0;
+                  if (!preserveSpecial || (alignHint !== "Centered" && alignHint !== "Right")) {
+                    p.alignment = Word.Alignment.justified;
+                  }
+                } catch (eAlign) {}
+                await context.sync();
+                return;
               }
-              await context.sync();
-              return;
             }
           } catch (e2) { /* fall through */ }
           await formatParagraphInPlaceSafe(p, textHint, alignHint, preserveSpecial);
@@ -1816,6 +1818,13 @@
           const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: preserveSpecial });
           chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
           await context.sync();
+          if (isDocTail) {
+            paraItems[sliceEndIdx].load("text,alignment");
+            await context.sync();
+            if ((paraItems[sliceEndIdx].text || "").trim()) {
+              await formatSingleBodyParaSafe(paraItems[sliceEndIdx], paraItems[sliceEndIdx].text || "", String(paraItems[sliceEndIdx].alignment || ""), preserveSpecial);
+            }
+          }
           return;
         }
         // Chunk contains at least 1 Shape / Drawing / SmartArt / Image!
@@ -1882,8 +1891,25 @@
           let bulkOk = false;
           if (!hasVisualXml(oxmlRes.value)) {
             try {
+              const lastP = paraItems[totalParas - 1];
+              let replaceRange = target;
+              if (lastP) {
+                const afterLast = lastP.getNextOrNullObject();
+                afterLast.load("isNullObject");
+                await context.sync();
+                if (afterLast.isNullObject) {
+                  // Ensure final paragraph mark isn't locked so EVERY paragraph including the last gets real <w:jc w:val="thaiDistribute"/>!
+                  try {
+                    lastP.insertParagraph("", Word.InsertLocation.after);
+                    await context.sync();
+                    replaceRange = paraItems[0].getRange(Word.RangeLocation.start).expandTo(lastP.getRange(Word.RangeLocation.whole));
+                  } catch (spErr) { /* use target directly */ }
+                } else if (!fullDocument) {
+                  replaceRange = paraItems[0].getRange(Word.RangeLocation.start).expandTo(lastP.getRange(Word.RangeLocation.whole));
+                }
+              }
               const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
-              target.insertOoxml(updated, Word.InsertLocation.replace);
+              replaceRange.insertOoxml(updated, Word.InsertLocation.replace);
               await context.sync();
               bulkOk = true;
             } catch (bulkErr) {

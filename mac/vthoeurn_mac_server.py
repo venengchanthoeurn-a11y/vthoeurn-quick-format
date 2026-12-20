@@ -786,7 +786,7 @@ def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True):
     return f"<a:pPr{attrs_p}>{spc_prefix}{inner}</a:pPr>"
 
 
-def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=False):
+def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=False, explicit_target=False):
     """Clean & Smart-Justify (algn='thaiDist' + ICU Khmer ZWSP + permanent noProof='1' err='0' dirty='0')
     every <a:p> inside a shape/table/diagram XML block while 100% preserving geometry, fills, colors & sizes!"""
     # 1. Patch every <a:defRPr> and <a:lvl*pPr> inside this block
@@ -894,18 +894,19 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
             p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/></a:p>', 1)
 
         # Windows-Parity Super Thai Distributed (algn="thaiDist") + Single line spacing (100000) + 0pt Before/After!
-        # Preserves centered/right titles, Title/Subtitle placeholders, & short single-line labels (< 24 chars)!
+        # When user explicitly selected a shape & clicked Justify (explicit_target=True, clean_ai=False), ALWAYS apply thaiDist to every non-empty paragraph!
         plain_txt = "".join(xml_unescape(m.group(2)) for m in _TEXT_TAG_RE.finditer(p_xml)).replace("\u200B", "").strip()
-        if len(plain_txt) >= 18:
+        force_just = bool(explicit_target and not clean_ai and len(plain_txt) > 0)
+        if force_just or len(plain_txt) >= 10:
             ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
             if ppr_m:
                 ppr_old = ppr_m.group(0)
                 al_m = re.search(r'\balgn="([^"]+)"', ppr_old)
                 cur_al = (al_m.group(1).lower() if al_m else "")
-                keep_al = (cur_al in ("ctr", "r")) or (preserve_center_title and cur_al == "")
+                keep_al = False if force_just else ((cur_al in ("ctr", "r")) or (preserve_center_title and cur_al == ""))
                 ppr_new = _normalize_ppr_for_thai_dist(ppr_old, set_algn_thai=(not keep_al))
                 p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
-            elif not preserve_center_title:
+            elif force_just or not preserve_center_title:
                 p_xml = re.sub(
                     r"(<a:p\b[^>]*>)",
                     r'\1<a:pPr algn="thaiDist" marR="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
@@ -1040,31 +1041,53 @@ def _set_paraspc_in_block(block_xml, before_delta=0.0, after_delta=0.0, reset=Fa
 
 
 def _apply_block_op_to_slide(xml_str, block_fn, target_shape_names=None):
-    """Apply a block-level OOXML transform (line spacing, char spacing, paragraph spacing) to all or targeted shapes & tables."""
+    """Apply a block-level OOXML transform (line spacing, char spacing, paragraph spacing) to all or targeted shapes, groups & tables."""
     xml_str = _inject_noproof_only_xml(xml_str)
     wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
+    matched_any = [False]
 
-    def _proc_sp_op(sm):
-        sp_xml = sm.group(0)
-        if wanted_names:
-            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
-            sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-            if sp_name not in wanted_names:
-                return _inject_noproof_only_xml(sp_xml)
-        return block_fn(sp_xml)
+    def _run_pass(active_wanted):
+        def _proc_grp_op(gm):
+            g_xml = gm.group(0)
+            if active_wanted:
+                nm_m = re.search(r'<p:nvGrpSpPr>.*?<p:cNvPr\b[^>]*\bname="([^"]*)"', g_xml, flags=re.DOTALL)
+                g_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if g_name in active_wanted:
+                    matched_any[0] = True
+                    return re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", lambda m: block_fn(m.group(0)), g_xml, flags=re.DOTALL)
+            return g_xml
 
-    out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp_op, xml_str, flags=re.DOTALL)
-    if not wanted_names:
-        out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), out, flags=re.DOTALL)
-    else:
-        def _proc_gf_op(gm):
-            gf_xml = gm.group(0)
-            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
-            gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-            if gf_name in wanted_names:
-                return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), gf_xml, flags=re.DOTALL)
-            return _inject_noproof_only_xml(gf_xml)
-        out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf_op, out, flags=re.DOTALL)
+        out_p = re.sub(r"<p:grpSp\b[^>]*>.*?</p:grpSp>", _proc_grp_op, xml_str, flags=re.DOTALL) if active_wanted else xml_str
+
+        def _proc_sp_op(sm):
+            sp_xml = sm.group(0)
+            if active_wanted:
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
+                sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if sp_name not in active_wanted:
+                    return _inject_noproof_only_xml(sp_xml)
+                matched_any[0] = True
+            return block_fn(sp_xml)
+
+        out_p = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp_op, out_p, flags=re.DOTALL)
+        if not active_wanted:
+            out_p = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), out_p, flags=re.DOTALL)
+        else:
+            def _proc_gf_op(gm):
+                gf_xml = gm.group(0)
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
+                gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if gf_name in active_wanted:
+                    matched_any[0] = True
+                    return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), gf_xml, flags=re.DOTALL)
+                return _inject_noproof_only_xml(gf_xml)
+            out_p = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf_op, out_p, flags=re.DOTALL)
+        return out_p
+
+    out = _run_pass(wanted_names)
+    # If targeted shape name(s) didn't match any shape/group/table on the slide, apply to whole slide instead of silently doing nothing!
+    if wanted_names and not matched_any[0]:
+        out = _run_pass(set())
     return _inject_noproof_only_xml(out)
 
 
@@ -1082,49 +1105,75 @@ def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_
     xml_str = _inject_noproof_only_xml(xml_str)
     wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
 
-    # Process each <p:sp> shape individually so we can detect Title/CtrTitle/SubTitle placeholders & selected shapes!
-    def _proc_sp(sm):
-        sp_xml = sm.group(0)
-        is_title_ph = bool(re.search(r'<p:ph\b[^>]*\btype="(?:title|ctrTitle|subTitle)"', sp_xml))
-        if wanted_names:
-            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
-            sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-            if sp_name not in wanted_names:
-                return _inject_noproof_only_xml(sp_xml)
-        return _clean_paragraphs_in_block(sp_xml, clean_ai=clean_ai, preserve_center_title=is_title_ph)
+    # Process each <p:sp> shape, <p:grpSp> group, and <a:tbl> table individually; if wanted_names matched 0 shapes, fall back to full slide!
+    matched_any = [False]
 
-    # Process <p:sp> shapes (skipping inside <p:grpSp>? No — <p:sp> inside <p:grpSp> is non-nested so regex matches each leaf <p:sp> cleanly!)
-    out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp, xml_str, flags=re.DOTALL)
+    def _run_clean_pass(active_wanted):
+        def _proc_grp(gm):
+            g_xml = gm.group(0)
+            if active_wanted:
+                nm_m = re.search(r'<p:nvGrpSpPr>.*?<p:cNvPr\b[^>]*\bname="([^"]*)"', g_xml, flags=re.DOTALL)
+                g_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if g_name in active_wanted:
+                    matched_any[0] = True
+                    return re.sub(
+                        r"<p:sp\b[^>]*>.*?</p:sp>",
+                        lambda m: _clean_paragraphs_in_block(m.group(0), clean_ai=clean_ai, preserve_center_title=False, explicit_target=True),
+                        g_xml,
+                        flags=re.DOTALL,
+                    )
+            return g_xml
 
-    # Process Tables (<a:tbl>) inside <p:graphicFrame> (preserving Table Header Row 0 short labels!)
-    def _proc_tbl(tm):
-        tbl_xml = tm.group(0)
-        rows = list(re.finditer(r"<a:tr\b[^>]*>.*?</a:tr>", tbl_xml, flags=re.DOTALL))
-        if not rows:
-            return _clean_paragraphs_in_block(tbl_xml, clean_ai=clean_ai, preserve_center_title=False)
-        is_single_row = (len(rows) == 1)
-        parts = []
-        last = 0
-        for r_idx, rm in enumerate(rows):
-            parts.append(tbl_xml[last:rm.start()])
-            row_xml = rm.group(0)
-            # Keep Row 0 header short labels centered/clean unless 1x1 callout table
-            parts.append(_clean_paragraphs_in_block(row_xml, clean_ai=clean_ai, preserve_center_title=(r_idx == 0 and not is_single_row)))
-            last = rm.end()
-        parts.append(tbl_xml[last:])
-        return "".join(parts)
+        out_p = re.sub(r"<p:grpSp\b[^>]*>.*?</p:grpSp>", _proc_grp, xml_str, flags=re.DOTALL) if active_wanted else xml_str
 
-    if not wanted_names:
-        out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, out, flags=re.DOTALL)
-    else:
-        def _proc_gf(gm):
-            gf_xml = gm.group(0)
-            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
-            gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-            if gf_name in wanted_names:
-                return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, gf_xml, flags=re.DOTALL)
-            return _inject_noproof_only_xml(gf_xml)
-        out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf, out, flags=re.DOTALL)
+        def _proc_sp(sm):
+            sp_xml = sm.group(0)
+            is_title_ph = bool(re.search(r'<p:ph\b[^>]*\btype="(?:title|ctrTitle|subTitle)"', sp_xml))
+            if active_wanted:
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
+                sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if sp_name not in active_wanted:
+                    return _inject_noproof_only_xml(sp_xml)
+                matched_any[0] = True
+                return _clean_paragraphs_in_block(sp_xml, clean_ai=clean_ai, preserve_center_title=is_title_ph, explicit_target=True)
+            return _clean_paragraphs_in_block(sp_xml, clean_ai=clean_ai, preserve_center_title=is_title_ph, explicit_target=False)
+
+        out_p = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp, out_p, flags=re.DOTALL)
+
+        # Process Tables (<a:tbl>) inside <p:graphicFrame> (preserving Table Header Row 0 short labels!)
+        def _proc_tbl(tm):
+            tbl_xml = tm.group(0)
+            rows = list(re.finditer(r"<a:tr\b[^>]*>.*?</a:tr>", tbl_xml, flags=re.DOTALL))
+            if not rows:
+                return _clean_paragraphs_in_block(tbl_xml, clean_ai=clean_ai, preserve_center_title=False, explicit_target=bool(active_wanted))
+            is_single_row = (len(rows) == 1)
+            parts = []
+            last = 0
+            for r_idx, rm in enumerate(rows):
+                parts.append(tbl_xml[last:rm.start()])
+                row_xml = rm.group(0)
+                parts.append(_clean_paragraphs_in_block(row_xml, clean_ai=clean_ai, preserve_center_title=(r_idx == 0 and not is_single_row), explicit_target=bool(active_wanted and is_single_row)))
+                last = rm.end()
+            parts.append(tbl_xml[last:])
+            return "".join(parts)
+
+        if not active_wanted:
+            out_p = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, out_p, flags=re.DOTALL)
+        else:
+            def _proc_gf(gm):
+                gf_xml = gm.group(0)
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
+                gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if gf_name in active_wanted:
+                    matched_any[0] = True
+                    return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, gf_xml, flags=re.DOTALL)
+                return _inject_noproof_only_xml(gf_xml)
+            out_p = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf, out_p, flags=re.DOTALL)
+        return out_p
+
+    out = _run_clean_pass(wanted_names)
+    if wanted_names and not matched_any[0]:
+        out = _run_clean_pass(set())
 
     # Final safety sweep: catch any remaining <a:rPr>/<a:endParaRPr> outside <p:sp>/<a:tbl>
     out = _inject_noproof_only_xml(out)

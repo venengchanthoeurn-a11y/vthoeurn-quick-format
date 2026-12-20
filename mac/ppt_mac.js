@@ -552,74 +552,77 @@
 
       for (let i = 0; i < shapes.length; i += BATCH) {
         const slice = shapes.slice(i, i + BATCH);
+        if (mode === "alignLeft" || mode === "fixLineBreaks" || mode === "fixSpaces") {
+          for (const sh of slice) {
+            const orig = getItemText(sh);
+            if (mode === "alignLeft") setItemHorizAlign(sh, alignLeftVal);
+            else if (mode === "fixLineBreaks") {
+              const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
+              if (fixed !== orig) setItemText(sh, fixed);
+            } else if (mode === "fixSpaces") {
+              const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
+              if (fixed !== orig) setItemText(sh, fixed);
+            }
+          }
+          await context.sync();
+          continue;
+        }
+
+        // Step 1: Apply Khmer ZWSP word segmentation + font preservation FIRST in its own sync so alignment errors NEVER roll back text!
         for (const sh of slice) {
           const orig = getItemText(sh);
-          if (mode === "alignLeft") {
-            setItemHorizAlign(sh, alignLeftVal);
-          } else if (mode === "fixLineBreaks") {
-            const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
-            if (fixed !== orig) setItemText(sh, fixed);
-          } else if (mode === "fixSpaces") {
-            const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
-            if (fixed !== orig) setItemText(sh, fixed);
-          } else {
-            const font = getItemFont(sh);
-            const savedColor = font ? font.color : null;
-            const savedBold = font ? font.bold : null;
-            const savedItalic = font ? font.italic : null;
-            const savedSize = font ? font.size : null;
-            const savedFont = font ? font.name : null;
-            const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
-            const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
-            const normOrig = orig.replace(/\r\n?/g, "\r");
-            const next = cleanAndJustifyString(orig, false);
+          const font = getItemFont(sh);
+          const savedColor = font ? font.color : null;
+          const savedBold = font ? font.bold : null;
+          const savedItalic = font ? font.italic : null;
+          const savedSize = font ? font.size : null;
+          const savedFont = font ? font.name : null;
+          const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
+          const normOrig = orig.replace(/\r\n?/g, "\r");
+          const next = cleanAndJustifyString(orig, false);
 
-            if (next !== normOrig) {
-              const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
-              const strippedNextClean = next.replace(/\u200B/g, "");
-              let didInPlace = false;
-              if (!sh.isTableCell && allowSlowInPlace && strippedOrigClean === strippedNextClean) {
-                try {
-                  didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig);
-                } catch (e) { didInPlace = false; }
-              }
-              // Note: on Mac PowerPoint, inherited font props often return null (not mixed!), so ALWAYS apply when !didInPlace!
-              if (!didInPlace) {
-                setItemText(sh, next);
-                if (font) {
-                  try { if (savedFont) font.name = savedFont; } catch (e) {}
-                  try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
-                  try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) font.color = savedColor; } catch (e) {}
-                  try { if (isMuol) font.bold = false; else if (typeof savedBold === "boolean") font.bold = savedBold; } catch (e) {}
-                  try { if (typeof savedItalic === "boolean") font.italic = savedItalic; } catch (e) {}
-                }
-              }
-            } else if (isMuol && font) {
-              try { font.bold = false; } catch (e) {}
+          if (next !== normOrig) {
+            const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
+            const strippedNextClean = next.replace(/\u200B/g, "");
+            let didInPlace = false;
+            if (!sh.isTableCell && allowSlowInPlace && strippedOrigClean === strippedNextClean) {
+              try {
+                didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig);
+              } catch (e) { didInPlace = false; }
             }
+            if (!didInPlace) {
+              setItemText(sh, next);
+              if (font) {
+                try { if (savedFont) font.name = savedFont; } catch (e) {}
+                try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
+                try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) font.color = savedColor; } catch (e) {}
+                try { if (isMuol) font.bold = false; else if (typeof savedBold === "boolean") font.bold = savedBold; } catch (e) {}
+                try { if (typeof savedItalic === "boolean") font.italic = savedItalic; } catch (e) {}
+              }
+            }
+          } else if (isMuol && font) {
+            try { font.bold = false; } catch (e) {}
+          }
+        }
+        try { await context.sync(); } catch (textErr) { /* continue to alignment */ }
 
-            if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-              setItemHorizAlign(sh, sh.isTableCell ? alignJustFallbackVal : alignJustVal);
-            }
-            if (!sh.isTableCell) {
-              try { if (typeof sh.textFrame.textRange.paragraphFormat.lineSpacing !== "undefined") sh.textFrame.textRange.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
-            }
+        // Step 2: Apply ThaiDistributed (falling back cleanly to Justify if Mac Office build rejects ThaiDistributed!)
+        const forceAll = (shapes.length === 1);
+        for (const sh of slice) {
+          if (forceAll || !shouldPreserveShapeAlignment(sh, getItemText(sh), shapes.length)) {
+            setItemHorizAlign(sh, sh.isTableCell ? alignJustFallbackVal : alignJustVal);
           }
         }
         try {
           await context.sync();
-        } catch (syncErr) {
-          if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
-            usedFallbackJustify = true;
-            for (const sh of slice) {
-              if (!shouldPreserveShapeAlignment(sh, getItemText(sh), shapes.length)) {
-                setItemHorizAlign(sh, alignJustFallbackVal);
-              }
+        } catch (alignErr) {
+          usedFallbackJustify = true;
+          for (const sh of slice) {
+            if (forceAll || !shouldPreserveShapeAlignment(sh, getItemText(sh), shapes.length)) {
+              setItemHorizAlign(sh, alignJustFallbackVal);
             }
-            await context.sync();
-          } else {
-            throw syncErr;
           }
+          await context.sync();
         }
       }
     });
@@ -836,11 +839,18 @@
 
         for (let b = 0; b < batches.length; b++) {
           const batch = batches[b];
-          pres.insertSlidesFromBase64(batch.pptxBase64, {
-            targetSlideId: anchorId,
-            formatting: keepFmt
-          });
-          await context.sync();
+          try {
+            pres.insertSlidesFromBase64(batch.pptxBase64, {
+              targetSlideId: anchorId,
+              formatting: keepFmt
+            });
+            await context.sync();
+          } catch (insErr) {
+            pres.insertSlidesFromBase64(batch.pptxBase64, {
+              targetSlideId: anchorId
+            });
+            await context.sync();
+          }
 
           if (b + 1 < batches.length) {
             slides.load("items/id");
