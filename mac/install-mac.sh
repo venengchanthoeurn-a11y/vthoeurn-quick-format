@@ -114,7 +114,7 @@ if [ "$MODE" = "offline" ]; then
       "thesis" "autoslide" "slideupd" "justify" "cleanai" "paste"
       "toc" "math" "khdate" "numword" "calc" "char" "line" "para"
       "mergepdf" "tocupd" "list" "pagenum" "fontsync" "imgtbl" "perf"
-      "visual" "lang"
+      "visual" "lang" "update" "sysinfo"
     )
     RIBBON_PIDS=()
     for rk in "${RIBBON_KEYS[@]}"; do
@@ -139,7 +139,7 @@ if [ "$MODE" = "offline" ]; then
       wait "$pid" 2>/dev/null || true
     done
     RIBBON_CNT=$(find "$WWW_DIR/assets/ribbon" -name "r_*.png" -size +50c 2>/dev/null | wc -l | tr -d ' ')
-    echo "✓ បានទាញយកនិមិត្តសញ្ញា Ribbon ចំនួន ${RIBBON_CNT}/69 រូបរួចរាល់!"
+    echo "✓ បានទាញយកនិមិត្តសញ្ញា Ribbon ចំនួន ${RIBBON_CNT}/75 រូបរួចរាល់!"
   fi
 
   for srv in "vthoeurn_mac_server.py" "vthoeurn_mac_server.rb" "manifest-offline.xml"; do
@@ -292,8 +292,13 @@ EOF
 fi
 
 if [ "$OFFLINE_READY" -eq 1 ]; then
-  # Prepare active-manifest.xml inside Application Support so APFS hard-links in wef/ stay synced with ZERO macOS Python TCC prompts!
-  cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
+  # Prepare active-manifest.xml inside Application Support + inject real macOS version label on Ribbon!
+  MAC_SHORT_VER="$(sw_vers -productVersion 2>/dev/null | awk -F. '{if ($2 != "") print $1"."$2; else print $1}')"
+  if [ -n "$MAC_SHORT_VER" ]; then
+    sed "s/id=\"B\.Os\" DefaultValue=\"[^\"]*\"/id=\"B.Os\" DefaultValue=\"macOS ${MAC_SHORT_VER}\"/" "$APP_HOME/manifest-offline.xml" > "$APP_HOME/active-manifest.xml" 2>/dev/null || cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
+  else
+    cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
+  fi
   cp -f "$APP_HOME/active-manifest.xml" "$TMP_MANIFEST"
   echo "✓ ៣. ម៉ាស៊ីនមេ Local Offline HTTPS (https://localhost:$PORT) ដំណើរការជោគជ័យ 100%!"
   echo "✓    Auto-Sync នឹងទាញយក Update ថ្មីស្វ័យប្រវត្តិរៀងរាល់ពេលមានអ៊ីនធឺណិត!"
@@ -334,10 +339,14 @@ if [ ! -d "$PPT_CONTAINER/Data" ] && [ -d "$PPT_CONTAINER_ALT/Data" ]; then
   PPT_WEF="$PPT_CONTAINER/Data/Documents/wef"
 fi
 
-# 4. Disable OfficeWebAddinDeveloperExtras so macOS Word & PowerPoint NEVER pop up a blank white "Developer Window" when clicking Ribbon 1-Click buttons!
+# 4. Disable OfficeWebAddinDeveloperExtras (no blank white Developer Window) & PowerPoint Khmer false-positive red spellcheck squiggles!
 defaults write com.microsoft.Word OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
 defaults write com.microsoft.Powerpoint OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
 defaults write com.microsoft.PowerPoint OfficeWebAddinDeveloperExtras -bool false 2>/dev/null || true
+defaults write com.microsoft.Powerpoint NSAllowContinuousSpellChecking -bool false 2>/dev/null || true
+defaults write com.microsoft.Powerpoint CheckSpellingAsYouType -bool false 2>/dev/null || true
+defaults write com.microsoft.PowerPoint NSAllowContinuousSpellChecking -bool false 2>/dev/null || true
+defaults write com.microsoft.PowerPoint CheckSpellingAsYouType -bool false 2>/dev/null || true
 
 INSTALLED_COUNT=0
 TCC_BLOCKED=0

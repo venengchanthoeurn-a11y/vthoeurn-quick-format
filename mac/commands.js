@@ -2,6 +2,40 @@
 (function (global) {
   "use strict";
 
+  const SCRIPT_VER = "42p";
+  const _loadedScripts = Object.create(null);
+
+  function loadScriptOnce(file) {
+    if (_loadedScripts[file]) return _loadedScripts[file];
+    _loadedScripts[file] = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = file + "?v=" + SCRIPT_VER;
+      s.async = false;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      (document.body || document.head || document.documentElement).appendChild(s);
+    });
+    return _loadedScripts[file];
+  }
+
+  async function ensureLazyBundle(kind) {
+    if (kind === "templates") {
+      await loadScriptOnce("ume_logos.js");
+      await loadScriptOnce("kbach_textures.js");
+      await loadScriptOnce("khmer_templates.js");
+    } else if (kind === "visual") {
+      await loadScriptOnce("visual_templates.js");
+      await loadScriptOnce("chart_editor.js");
+      await loadScriptOnce("visual_catalog.js");
+    } else if (kind === "autoslide") {
+      await loadScriptOnce("ume_logos.js");
+      await loadScriptOnce("kbach_textures.js");
+      await loadScriptOnce("khmer_templates.js");
+      await loadScriptOnce("chart_editor.js");
+      await loadScriptOnce("auto_slide_mac.js");
+    }
+  }
+
   function makeCmd(runner) {
     return async function (event) {
       let finished = false;
@@ -54,7 +88,7 @@
   }
 
   const CMDS = {
-    // Brand & Language / Sync — Direct silent execution (NO Floating popup!), syncs Taskpane live + rewrites Ribbon manifest + native macOS banner!
+    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update v42, macOS Version) — matching Windows layout!
     cmdLangKh: makeCmd(async () => {
       if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("kh");
     }),
@@ -68,26 +102,35 @@
       if (!global.VthoeurnMacActions) return done();
       return global.VthoeurnMacActions.openFloatingToolDialog("sync", done);
     }),
+    cmdMacVersion: makeDialogCmd((done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openFloatingToolDialog("macinfo", done);
+    }),
 
     // Group 2: Essentials (1-Click) — Word & PowerPoint
-    cmdOpenThesis: makeDialogCmd((done) => {
+    cmdOpenThesis: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("templates");
       return global.VthoeurnMacActions.openThesisModal(done);
     }),
-    cmdOpenAutoSlide: makeDialogCmd((done) => {
+    cmdOpenAutoSlide: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("autoslide");
       return global.VthoeurnMacActions.openAutoSlideModal(done);
     }),
-    cmdSlideUpdLayout: makeDialogCmd((done) => {
+    cmdSlideUpdLayout: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("autoslide");
       return global.VthoeurnMacActions.runAutoSlideQuickUpdate(false, done);
     }),
-    cmdSlideUpdTpl: makeDialogCmd((done) => {
+    cmdSlideUpdTpl: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("autoslide");
       return global.VthoeurnMacActions.runAutoSlideQuickUpdate(true, done);
     }),
-    cmdSlideRedesign: makeDialogCmd((done) => {
+    cmdSlideRedesign: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("autoslide");
       return global.VthoeurnMacActions.openAutoSlideModal(done);
     }),
     cmdJustify: runAction("justify"),
@@ -205,12 +248,14 @@
     cmdCompressImg: runAction("compressImages"),
 
     // Group 7 & 8: Centered Floating Dialog Windows (Coverbook 77 / 100 Slides / Visual Pro / Font Sync!)
-    cmdOpenTemplates: makeDialogCmd((done) => {
+    cmdOpenTemplates: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("templates");
       return global.VthoeurnMacActions.openFloatingToolDialog("templates", done);
     }),
-    cmdOpenVisualPro: makeDialogCmd((done) => {
+    cmdOpenVisualPro: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
+      await ensureLazyBundle("visual");
       return global.VthoeurnMacActions.openFloatingToolDialog("visual", done);
     }),
     cmdOpenFontSync: makeDialogCmd((done) => {

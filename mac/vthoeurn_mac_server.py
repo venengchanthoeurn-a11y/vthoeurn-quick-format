@@ -8,6 +8,7 @@ Runs strictly on 127.0.0.1:47821 (loopback only) via macOS LaunchAgent.
 """
 
 import concurrent.futures
+import gzip
 import http.server
 import json
 import mimetypes
@@ -48,7 +49,7 @@ RIBBON_ICON_KEYS = [
     "thesis", "autoslide", "slideupd", "justify", "cleanai", "paste",
     "toc", "math", "khdate", "numword", "calc", "char", "line", "para",
     "mergepdf", "tocupd", "list", "pagenum", "fontsync", "imgtbl", "perf",
-    "visual", "lang",
+    "visual", "lang", "update", "sysinfo",
 ]
 
 SYNC_FILES = [
@@ -96,11 +97,12 @@ SYNC_STATUS = {
 # Exact 1-line Ribbon translations (<=12 chars, crisp 1-line!) matching Windows KH / EN / KH+EN
 RIBBON_STRINGS_EN = {
     "B.Brand": "E.C.THOEURN",
-    "B.Lang": "Language",
+    "B.Lang": "Lang (KH/EN)",
+    "B.Upd": "Update (v42)",
     "I.LKh": "Khmer (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "Khmer + English",
-    "I.Sync": "Update / System Info (v42)",
+    "I.Sync": "Update / Sync (v42)",
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
     "B.Cln": "Clean AI",
@@ -193,7 +195,8 @@ RIBBON_STRINGS_EN = {
 
 RIBBON_STRINGS_BOTH = {
     "B.Brand": "អ.ច.ធឿន",
-    "B.Lang": "KH/EN",
+    "B.Lang": "ភាសា / Lang",
+    "B.Upd": "Update (v42)",
     "B.Thesis": "Thesis",
     "B.Just": "តម្រឹម•Just",
     "B.Cln": "លុប•CleanAI",
@@ -220,8 +223,15 @@ RIBBON_STRINGS_BOTH = {
 }
 
 
+_CACHED_MAC_INFO = None
+_NETCHECK_CACHE = {"ts": 0.0, "online": None}
+
+
 def get_macos_device_info():
-    """Collect real macOS version, build number, chip & device name for System Info dialog (ZERO TCC prompts!)."""
+    """Collect real macOS version, build number, chip & device name ONCE and cache in RAM (<0.1ms per call!)."""
+    global _CACHED_MAC_INFO
+    if _CACHED_MAC_INFO is not None:
+        return _CACHED_MAC_INFO
     os_ver = ""
     os_build = ""
     dev_name = ""
@@ -250,26 +260,34 @@ def get_macos_device_info():
             os_ver = ""
     if not dev_name:
         dev_name = platform.node() or "MacBook"
+    short_ver = ".".join(os_ver.split(".")[:2]) if os_ver else ""
+    short_os = f"macOS {short_ver}" if short_ver else "macOS"
     os_lbl = f"macOS {os_ver} ({arch})" if os_ver else f"macOS ({arch})"
-    return {
+    _CACHED_MAC_INFO = {
         "osLabel": os_lbl,
+        "shortOs": short_os,
         "osVersion": f"macOS {os_ver}" if os_ver else "macOS",
         "osBuild": f"{os_build} (64-bit)" if os_build else f"64-bit ({arch})",
         "deviceName": dev_name,
         "chip": chip,
         "arch": arch,
     }
+    return _CACHED_MAC_INFO
 
 
 def apply_manifest_language(mdata, lang, seq=None):
-    """Translate <bt:String id="..." DefaultValue="..." /> inside manifest XML for kh / en / both + bump 4th build digit."""
+    """Translate <bt:String id="..." DefaultValue="..." /> inside manifest XML for kh / en / both + inject real macOS version & bump 4th build digit."""
     try:
         text = mdata.decode("utf-8")
         if seq is not None:
             build_num = max(1, int(seq) % 65000)
             text = re.sub(r"<Version>\s*42\.0\.0\.\d+\s*</Version>", f"<Version>42.0.0.{build_num}</Version>", text, count=1)
-        if lang in ("en", "both"):
-            table = RIBBON_STRINGS_EN if lang == "en" else RIBBON_STRINGS_BOTH
+        table = dict(RIBBON_STRINGS_EN if lang == "en" else (RIBBON_STRINGS_BOTH if lang == "both" else {}))
+        # Always inject exact real macOS version on Group 1's 3rd button (matching Windows 'Win 11 (22H2)')
+        dev = get_macos_device_info()
+        if dev and dev.get("shortOs"):
+            table["B.Os"] = dev["shortOs"]
+        if table:
             def _rep(m):
                 sid = m.group(1)
                 if sid in table:
@@ -417,9 +435,12 @@ def fetch_bytes(url, timeout=10):
         raise e
 
 
-def check_internet_fast():
-    """Ultra-fast real internet connectivity check (<300ms when online, <=3s when offline)."""
-    ts = int(time.time())
+def check_internet_fast(force=False):
+    """Ultra-fast real internet connectivity check with 25s RAM cache to prevent curl storms on M1."""
+    now = time.time()
+    if not force and _NETCHECK_CACHE["online"] is not None and (now - _NETCHECK_CACHE["ts"]) < 25.0:
+        return _NETCHECK_CACHE["online"]
+    ts = int(now)
     probes = [
         f"{REMOTE_VERSION_URL}?t={ts}",
         "https://captive.apple.com/hotspot-detect.html",
@@ -436,16 +457,22 @@ def check_internet_fast():
                 )
                 if res.returncode == 0:
                     SYNC_STATUS["online"] = True
+                    _NETCHECK_CACHE["ts"] = time.time()
+                    _NETCHECK_CACHE["online"] = True
                     return True
             else:
                 req = urllib.request.Request(url, method="HEAD", headers={"Cache-Control": "no-cache"})
                 with urllib.request.urlopen(req, timeout=3) as resp:
                     if getattr(resp, "status", 200) < 400:
                         SYNC_STATUS["online"] = True
+                        _NETCHECK_CACHE["ts"] = time.time()
+                        _NETCHECK_CACHE["online"] = True
                         return True
         except Exception:
             continue
     SYNC_STATUS["online"] = False
+    _NETCHECK_CACHE["ts"] = time.time()
+    _NETCHECK_CACHE["online"] = False
     return False
 
 
@@ -687,13 +714,28 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
         # Quiet background daemon logging (only errors go to stderr)
         pass
 
-    def _send_bytes(self, status, ctype, payload):
+    def _send_bytes(self, status, ctype, payload, cacheable=False):
+        use_gzip = False
+        if (
+            status == 200
+            and len(payload) > 1024
+            and ("javascript" in ctype or "css" in ctype or "html" in ctype or "json" in ctype or "xml" in ctype)
+            and "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
+        ):
+            payload = gzip.compress(payload, compresslevel=4)
+            use_gzip = True
         self.send_response(status)
         self.send_header("Content-Type", ctype)
+        if use_gzip:
+            self.send_header("Content-Encoding", "gzip")
+            self.send_header("Vary", "Accept-Encoding")
         self.send_header("Content-Length", str(len(payload)))
-        self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
-        self.send_header("Pragma", "no-cache")
-        self.send_header("Expires", "0")
+        if cacheable:
+            self.send_header("Cache-Control", "public, max-age=86400")
+        else:
+            self.send_header("Cache-Control", "no-store, no-cache, must-revalidate")
+            self.send_header("Pragma", "no-cache")
+            self.send_header("Expires", "0")
         self.send_header("Access-Control-Allow-Origin", "*")
         self.send_header("Connection", "close")
         self.end_headers()
@@ -823,10 +865,12 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
 
         ext = os.path.splitext(full)[1].lower()
         ctype = EXTRA_MIME.get(ext) or mimetypes.guess_type(full)[0] or "application/octet-stream"
+        has_ver_q = ("v=" in (parsed.query or ""))
+        is_cacheable = has_ver_q and ext in (".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".woff2")
         try:
             with open(full, "rb") as f:
                 data = f.read()
-            self._send_bytes(200, ctype, data)
+            self._send_bytes(200, ctype, data, cacheable=is_cacheable)
         except Exception:
             self._send_bytes(500, "text/plain; charset=utf-8", b"Read Error")
 

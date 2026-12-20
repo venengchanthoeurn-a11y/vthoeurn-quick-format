@@ -143,22 +143,37 @@
                         <FunctionName>cmdLangBoth</FunctionName>
                       </Action>
                     </Item>
-                    <Item id="W.ItSync">
-                      <Label resid="I.Sync" />
-                      <Supertip>
-                        <Title resid="I.Sync" />
-                        <Description resid="TI.Sync" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.slideupd.16" />
-                        <bt:Image size="32" resid="Ic.slideupd.32" />
-                        <bt:Image size="80" resid="Ic.slideupd.80" />
-                      </Icon>
-                      <Action xsi:type="ExecuteFunction">
-                        <FunctionName>cmdSyncNow</FunctionName>
-                      </Action>
-                    </Item>
                   </Items>
+                </Control>
+                <Control xsi:type="Button" id="W.BtnUpd">
+                  <Label resid="B.Upd" />
+                  <Supertip>
+                    <Title resid="B.Upd" />
+                    <Description resid="T.Upd" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.update.16" />
+                    <bt:Image size="32" resid="Ic.update.32" />
+                    <bt:Image size="80" resid="Ic.update.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdSyncNow</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="W.BtnOs">
+                  <Label resid="B.Os" />
+                  <Supertip>
+                    <Title resid="B.Os" />
+                    <Description resid="T.Os" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.sysinfo.16" />
+                    <bt:Image size="32" resid="Ic.sysinfo.32" />
+                    <bt:Image size="80" resid="Ic.sysinfo.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdMacVersion</FunctionName>
+                  </Action>
                 </Control>
               </Group>
               <Group id="W.GrpEss">
@@ -1469,22 +1484,37 @@
                         <FunctionName>cmdLangBoth</FunctionName>
                       </Action>
                     </Item>
-                    <Item id="P.ItSync">
-                      <Label resid="I.Sync" />
-                      <Supertip>
-                        <Title resid="I.Sync" />
-                        <Description resid="TI.Sync" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.slideupd.16" />
-                        <bt:Image size="32" resid="Ic.slideupd.32" />
-                        <bt:Image size="80" resid="Ic.slideupd.80" />
-                      </Icon>
-                      <Action xsi:type="ExecuteFunction">
-                        <FunctionName>cmdSyncNow</FunctionName>
-                      </Action>
-                    </Item>
                   </Items>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnUpd">
+                  <Label resid="B.Upd" />
+                  <Supertip>
+                    <Title resid="B.Upd" />
+                    <Description resid="T.Upd" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.update.16" />
+                    <bt:Image size="32" resid="Ic.update.32" />
+                    <bt:Image size="80" resid="Ic.update.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdSyncNow</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnOs">
+                  <Label resid="B.Os" />
+                  <Supertip>
+                    <Title resid="B.Os" />
+                    <Description resid="T.Os" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.sysinfo.16" />
+                    <bt:Image size="32" resid="Ic.sysinfo.32" />
+                    <bt:Image size="80" resid="Ic.sysinfo.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdMacVersion</FunctionName>
+                  </Action>
                 </Control>
               </Group>
               <Group id="P.GrpEss">
@@ -2813,18 +2843,24 @@
         <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=42r" />
         <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=42r" />
         <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=42r" />
+        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=42r" />
+        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=42r" />
+        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=42r" />
+        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=42r" />
+        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=42r" />
+        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=42r" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42j" />
-        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=42j" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=42j" />
-        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=42j" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42j" />
-        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=42j" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=42j" />
-        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=42j" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42j" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42p" />
+        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=42p" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=42p" />
+        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=42p" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42p" />
+        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=42p" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=42p" />
+        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=42p" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42p" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -2833,11 +2869,12 @@
         <bt:String id="H.BtnLbl" DefaultValue="E.C.THOEURN-Q-FORMAT" />
         <bt:String id="G.Brand" DefaultValue="អ.ច.ធឿន" />
         <bt:String id="B.Brand" DefaultValue="អ.ច.ធឿន" />
-        <bt:String id="B.Lang" DefaultValue="ភាសា" />
+        <bt:String id="B.Lang" DefaultValue="ភាសា (KH/EN)" />
         <bt:String id="I.LKh" DefaultValue="ភាសាខ្មែរ (KH)" />
         <bt:String id="I.LEn" DefaultValue="English (EN)" />
         <bt:String id="I.LBo" DefaultValue="ខ្មែរ + English" />
-        <bt:String id="I.Sync" DefaultValue="Update / Sync (v42)" />
+        <bt:String id="B.Upd" DefaultValue="Update (v42)" />
+        <bt:String id="B.Os" DefaultValue="macOS" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
         <bt:String id="B.Thesis" DefaultValue="Thesis" />
         <bt:String id="B.Just" DefaultValue="តម្រឹម" />
@@ -2940,11 +2977,12 @@
         <bt:String id="H.WTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង Word (Offline + Auto-Sync)" />
         <bt:String id="H.PTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង PowerPoint (Offline + Auto-Sync)" />
         <bt:String id="T.Brand" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ពេញលេញ (Offline + Auto-Sync v42)" />
-        <bt:String id="T.Lang" DefaultValue="ប្តូរភាសា (ខ្មែរ/អង់គ្លេស) និង Sync អាប់ដេត v42 ស្វ័យប្រវត្តិ" />
+        <bt:String id="T.Lang" DefaultValue="ផ្លាស់ប្តូរភាសាកម្មវិធី (ខ្មែរ / English / ខ្មែរ+English)" />
         <bt:String id="TI.LKh" DefaultValue="ប្តូរផ្ទាំងកម្មវិធីទៅភាសាខ្មែរ" />
         <bt:String id="TI.LEn" DefaultValue="Switch interface language to English" />
         <bt:String id="TI.LBo" DefaultValue="បង្ហាញទាំងភាសាខ្មែរ និងអង់គ្លេស" />
-        <bt:String id="TI.Sync" DefaultValue="ពិនិត្យ និងទាញយកការអាប់ដេតថ្មីបំផុត (v42) ស្វ័យប្រវត្តិ" />
+        <bt:String id="T.Upd" DefaultValue="ពិនិត្យកំណែកម្មវិធី (v42) និងទាញយកការអាប់ដេតថ្មីបំផុតស្វ័យប្រវត្តិ" />
+        <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in v42)" />
         <bt:String id="T.Thesis" DefaultValue="Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
         <bt:String id="T.Just" DefaultValue="តម្រឹមសងខាងស្មើស្អាត និងកាត់ពាក្យខ្មែរលើ Slide (រក្សាពណ៌ និង Shape)" />
         <bt:String id="T.Cln" DefaultValue="លុប Format AI លើ Slide ដោយរក្សាពណ៌ និងទ្រង់ទ្រាយដើម" />

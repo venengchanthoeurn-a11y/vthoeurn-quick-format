@@ -244,9 +244,10 @@
   }
 
   function cleanAndJustifyString(rawText, cleanAi) {
+    const preClean = String(rawText || "").replace(/[\u200C\u200D\u200E\u200F\uFEFF\u00AD\u2060]/g, "");
     const repaired = cleanAi
-      ? VthoeurnOoxml.cleanAITextString(rawText)
-      : VthoeurnOoxml.repairKhmerPdfText(rawText);
+      ? VthoeurnOoxml.cleanAITextString(preClean)
+      : VthoeurnOoxml.repairKhmerPdfText(preClean);
     const lines = repaired.replace(/\u000B/g, "\n").split("\n");
     return lines.map(ln => {
       const cleaned = ln
@@ -511,8 +512,15 @@
             cleanedCount++;
           }
           // Apply Khmer OS Muol Light (no synthetic bold) vs Khmer OS Siemreap WITHOUT changing colors, sizes, or shape geometry!
+          // Strip AI underlines & strikethroughs cleanly (100% no residual AI underline/red-style artifacts!)
           try { tr.font.name = targetFont; } catch (e) {}
           try { if (isMuolRole) tr.font.bold = false; } catch (e) {}
+          try {
+            const noUl = (PowerPoint.ShapeFontUnderlineStyle && PowerPoint.ShapeFontUnderlineStyle.none) ? PowerPoint.ShapeFontUnderlineStyle.none : "None";
+            tr.font.underline = noUl;
+          } catch (e) {}
+          try { tr.font.strikethrough = false; } catch (e) {}
+          try { tr.font.doubleStrikethrough = false; } catch (e) {}
           if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
             try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
           }
@@ -1463,7 +1471,7 @@ if (typeof window !== 'undefined' && !window.VthoeurnAutoSlideMac) {
     const avLst = (prst === "roundRect" && typeof roundAdj === "number")
       ? `<a:avLst><a:gd name="adj" fmla="val ${Math.round(roundAdj * 100000)}"/></a:avLst>`
       : `<a:avLst/>`;
-    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></a:xfrm><a:prstGeom prst="${prst}">${avLst}</a:prstGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH"/></a:p></p:txBody></p:sp>`;
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></a:xfrm><a:prstGeom prst="${prst}">${avLst}</a:prstGeom>${fillXml}${lnXml}</p:spPr><p:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="km-KH" noProof="1" err="0"/></a:p></p:txBody></p:sp>`;
   }
 
   function pTextBoxXml(id, name, x, y, w, h, text, font, szPt, colorHex, align, bold, vAnchor, spcAftPt) {
@@ -1473,22 +1481,22 @@ if (typeof window !== 'undefined' && !window.VthoeurnAutoSlideMac) {
     const spcAft = Math.round((spcAftPt != null ? spcAftPt : 2) * 100);
     const lines = String(text == null ? "" : text).replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n");
     const pXml = lines.map((ln) => {
-      if (!ln) return `<a:p><a:pPr algn="${align || "l"}"><a:spcAft><a:spcPts val="${spcAft}"/></a:spcAft></a:pPr><a:endParaRPr lang="km-KH" sz="${sz}"/></a:p>`;
-      return `<a:p><a:pPr algn="${align || "l"}"><a:spcAft><a:spcPts val="${spcAft}"/></a:spcAft></a:pPr><a:r><a:rPr lang="km-KH" sz="${sz}"${bold ? ' b="1"' : ''}><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(ln)}</a:t></a:r></a:p>`;
+      if (!ln) return `<a:p><a:pPr algn="${align || "l"}"><a:spcAft><a:spcPts val="${spcAft}"/></a:spcAft></a:pPr><a:endParaRPr lang="km-KH" sz="${sz}" noProof="1" err="0"/></a:p>`;
+      return `<a:p><a:pPr algn="${align || "l"}"><a:spcAft><a:spcPts val="${spcAft}"/></a:spcAft></a:pPr><a:r><a:rPr lang="km-KH" sz="${sz}"${bold ? ' b="1"' : ''} noProof="1" err="0"><a:solidFill><a:srgbClr val="${col}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(ln)}</a:t></a:r></a:p>`;
     }).join("");
     return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="${anchor}" lIns="50800" tIns="38100" rIns="50800" bIns="38100"><a:noAutofit/></a:bodyPr><a:lstStyle/>${pXml}</p:txBody></p:sp>`;
   }
 
   function pDualColorBoxXml(id, name, x, y, w, h, lblPart, valPart, font, szPt, lblHex, valHex) {
     const sz = Math.max(800, Math.round(szPt * 100));
-    const r1 = `<a:r><a:rPr lang="km-KH" sz="${sz}"><a:solidFill><a:srgbClr val="${stripHash(lblHex, "FFFFFF")}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(lblPart || "")}</a:t></a:r>`;
-    const r2 = `<a:r><a:rPr lang="km-KH" sz="${sz}" b="1"><a:solidFill><a:srgbClr val="${stripHash(valHex, "D4A738")}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(valPart || "")}</a:t></a:r>`;
+    const r1 = `<a:r><a:rPr lang="km-KH" sz="${sz}" noProof="1" err="0"><a:solidFill><a:srgbClr val="${stripHash(lblHex, "FFFFFF")}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(lblPart || "")}</a:t></a:r>`;
+    const r2 = `<a:r><a:rPr lang="km-KH" sz="${sz}" b="1" noProof="1" err="0"><a:solidFill><a:srgbClr val="${stripHash(valHex, "D4A738")}"/></a:solidFill><a:latin typeface="${escXml(font)}"/><a:ea typeface="${escXml(font)}"/><a:cs typeface="${escXml(font)}"/></a:rPr><a:t>${escXml(valPart || "")}</a:t></a:r>`;
     return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(x)}" y="${ptE(y)}"/><a:ext cx="${ptPosE(w)}" cy="${ptPosE(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="square" anchor="ctr" lIns="50800" tIns="38100" rIns="50800" bIns="38100"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="l"/>${r1}${r2}</a:p></p:txBody></p:sp>`;
   }
 
   function pIconCircleXml(id, name, cx, cy, diam, bgHex, txtHex, glyph) {
     const sz = Math.max(800, Math.round(diam * 0.45 * 100));
-    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(cx)}" y="${ptE(cy)}"/><a:ext cx="${ptPosE(diam)}" cy="${ptPosE(diam)}"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${stripHash(bgHex)}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" anchor="ctr" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="${sz}" b="1"><a:solidFill><a:srgbClr val="${stripHash(txtHex, "FFFFFF")}"/></a:solidFill><a:latin typeface="Segoe UI Symbol"/><a:cs typeface="Segoe UI Symbol"/></a:rPr><a:t>${escXml(glyph)}</a:t></a:r></a:p></p:txBody></p:sp>`;
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${escXml(name)}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${ptE(cx)}" y="${ptE(cy)}"/><a:ext cx="${ptPosE(diam)}" cy="${ptPosE(diam)}"/></a:xfrm><a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom><a:solidFill><a:srgbClr val="${stripHash(bgHex)}"/></a:solidFill><a:ln><a:noFill/></a:ln></p:spPr><p:txBody><a:bodyPr wrap="none" anchor="ctr" lIns="0" tIns="0" rIns="0" bIns="0"><a:noAutofit/></a:bodyPr><a:lstStyle/><a:p><a:pPr algn="ctr"/><a:r><a:rPr lang="en-US" sz="${sz}" b="1" noProof="1" err="0"><a:solidFill><a:srgbClr val="${stripHash(txtHex, "FFFFFF")}"/></a:solidFill><a:latin typeface="Segoe UI Symbol"/><a:cs typeface="Segoe UI Symbol"/></a:rPr><a:t>${escXml(glyph)}</a:t></a:r></a:p></p:txBody></p:sp>`;
   }
 
   function pLogoInBadgeXml(nextId, badgeName, picName, rId, logo, bx, by, diam, ringHex, fbGlyph, fbHex) {

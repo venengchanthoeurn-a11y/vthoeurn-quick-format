@@ -199,6 +199,98 @@
   async function renderFloatingSyncPanel() {
     const mount = ensureFloatingCustomMount();
     const hostApp = isPowerPoint() ? "Microsoft PowerPoint (Mac)" : "Microsoft Word (Mac)";
+    mount.innerHTML =
+      '<div class="sysinfo-shell">' +
+        '<div class="sysinfo-titlebar" style="background:#0f766e;">' +
+          '<span>E.C.THOEURN-Q-FORMAT — Update (v' + CURRENT_MAC_VERSION + ')</span>' +
+          '<button type="button" id="sysInfoCloseX" class="sysinfo-close-x" aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="sysinfo-body">' +
+          '<div class="sysinfo-ico" style="background:#16a34a;" aria-hidden="true">↻</div>' +
+          '<div class="sysinfo-content">' +
+            '<div class="sysinfo-heading">' + t("ពិនិត្យកំណែកម្មវិធី (Add-in Update)", "Add-in Version & Auto-Update") + '</div>' +
+            '<hr class="sysinfo-divider" />' +
+            '<ul class="sysinfo-list">' +
+              '<li>• ' + t("កំណែបច្ចុប្បន្ន (Current Version):", "Current Version:") + ' <strong>v<span id="sysAddinVer">' + CURRENT_MAC_VERSION + '</span></strong></li>' +
+              '<li>• ' + t("កម្មវិធី:", "Host App:") + ' <span>' + hostApp + '</span></li>' +
+              '<li>• ' + t("ស្ថានភាព:", "Connection:") + ' <span id="sysNetMode">...</span></li>' +
+              '<li>• ' + t("កំណែថ្មីបំផុត (Cloud):", "Latest Cloud:") + ' <span id="sysCloudVer">v' + CURRENT_MAC_VERSION + '</span></li>' +
+            '</ul>' +
+            '<div id="fcpSyncStatus" class="sysinfo-status-pill is-busy">⏳ ' + t("កំពុងពិនិត្យការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking for latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sysinfo-footer">' +
+          '<button type="button" id="fcpSyncRetryBtn" class="sysinfo-btn-sec">↻ ' + t("ពិនិត្យ Update", "Check Update") + '</button>' +
+          '<button type="button" id="fcpSyncCloseBtn" class="sysinfo-btn-ok">OK</button>' +
+        '</div>' +
+      '</div>';
+
+    const closeAll = () => { if (!sendToParentDialog({ action: "floatingClose" })) window.close(); };
+    const closeX = document.getElementById("sysInfoCloseX");
+    const closeBtn = document.getElementById("fcpSyncCloseBtn");
+    const retryBtn = document.getElementById("fcpSyncRetryBtn");
+    if (closeX) closeX.addEventListener("click", closeAll);
+    if (closeBtn) closeBtn.addEventListener("click", closeAll);
+    if (retryBtn) retryBtn.addEventListener("click", () => renderFloatingSyncPanel());
+
+    const netEl = document.getElementById("sysNetMode");
+    const verEl = document.getElementById("sysAddinVer");
+    const cloudEl = document.getElementById("sysCloudVer");
+    const statusEl = document.getElementById("fcpSyncStatus");
+
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        const r = await fetchWithTimeout("/api/sync?force=1&t=" + Date.now(), 20000);
+        if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "ERR"));
+        const info = await r.json();
+        const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
+        if (verEl) verEl.textContent = String(ver);
+        if (cloudEl) cloudEl.textContent = "v" + ver + (info && info.updatedAt ? (" (" + String(info.updatedAt).slice(0, 10) + ")") : "");
+        if (netEl) netEl.textContent = (info && info.online) ? "Online (Auto-Sync Active)" : "Offline (100% Ready)";
+        if (info && info.error) {
+          statusEl.className = "sysinfo-status-pill is-warn";
+          statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Sync warning: ") + info.error;
+        } else if (info && !info.online) {
+          statusEl.className = "sysinfo-status-pill is-warn";
+          statusEl.textContent = "📡 " + t("ម៉ូដ Offline — អ្នកកំពុងប្រើកំណែ v" + ver + " (100% Ready)", "Offline — Running v" + ver + " (100% Ready)");
+        } else if (info && info.updated) {
+          statusEl.className = "sysinfo-status-pill";
+          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! អ្នកកំពុងប្រើកំណែ v" + ver + " (" + (info.files || 0) + " ឯកសារ)", "Updated successfully to v" + ver + " (" + (info.files || 0) + " files)");
+          broadcastMacBus({ type: "syncDone", version: ver });
+        } else {
+          statusEl.className = "sysinfo-status-pill";
+          statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "You are using the latest version (v" + ver + ")!");
+        }
+      } catch (err) {
+        statusEl.className = "sysinfo-status-pill is-warn";
+        statusEl.textContent = "📡 " + t("អ្នកកំពុងប្រើកំណែ v" + CURRENT_MAC_VERSION + " (Offline 100%)", "Running v" + CURRENT_MAC_VERSION + " (Offline 100%)");
+        if (netEl) netEl.textContent = "Offline 100%";
+      }
+      return;
+    }
+
+    try {
+      const resp = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + Date.now(), 8000);
+      if (!resp || !resp.ok) throw new Error("Offline");
+      const data = await resp.json();
+      const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
+      await primeFreshAssetsForVersion(rv);
+      if (verEl) verEl.textContent = String(rv);
+      if (cloudEl) cloudEl.textContent = "v" + rv;
+      if (netEl) netEl.textContent = "Online (Cloud)";
+      statusEl.className = "sysinfo-status-pill";
+      statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ (v" + rv + ")!", "You are using the latest version (v" + rv + ")!");
+      broadcastMacBus({ type: "syncDone", version: rv });
+    } catch (e) {
+      statusEl.className = "sysinfo-status-pill is-warn";
+      statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ (v" + CURRENT_MAC_VERSION + ")", "Offline (v" + CURRENT_MAC_VERSION + ")");
+      if (netEl) netEl.textContent = "Offline";
+    }
+  }
+
+  async function renderFloatingMacInfoPanel() {
+    const mount = ensureFloatingCustomMount();
+    const hostApp = isPowerPoint() ? "Microsoft PowerPoint (Mac)" : "Microsoft Word (Mac)";
     const ua = navigator.userAgent || "";
     const mUa = ua.match(/Mac OS X (\d+[._]\d+(?:[._]\d+)?)/i);
     const fallbackOs = mUa ? ("macOS " + mUa[1].replace(/_/g, ".")) : "macOS";
@@ -220,95 +312,43 @@
               '<li>• Device Name: <span id="sysDevName">MacBook</span></li>' +
               '<li>• Chip / CPU: <span id="sysChip">Apple Silicon / Intel</span></li>' +
               '<li>• Host App: <span>' + hostApp + '</span></li>' +
-              '<li>• Sync Mode: <span id="sysNetMode">...</span></li>' +
-              '<li>• Add-in: <strong>E.C.THOEURN-Q-FORMAT v<span id="sysAddinVer">' + CURRENT_MAC_VERSION + '</span></strong></li>' +
+              '<li>• Mode: <span id="sysNetMode">Offline 100% + Auto-Sync</span></li>' +
+              '<li>• Add-in: <strong>E.C.THOEURN-Q-FORMAT v' + CURRENT_MAC_VERSION + '</strong></li>' +
             '</ul>' +
-            '<div id="fcpSyncStatus" class="sysinfo-status-pill is-busy">⏳ ' + t("កំពុងពិនិត្យការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking for latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="sysinfo-footer">' +
-          '<button type="button" id="fcpSyncRetryBtn" class="sysinfo-btn-sec">↻ ' + t("ពិនិត្យ Update", "Check Update") + '</button>' +
-          '<button type="button" id="fcpSyncCloseBtn" class="sysinfo-btn-ok">OK</button>' +
+          '<button type="button" id="fcpMacInfoOkBtn" class="sysinfo-btn-ok">OK</button>' +
         '</div>' +
       '</div>';
 
     const closeAll = () => { if (!sendToParentDialog({ action: "floatingClose" })) window.close(); };
     const closeX = document.getElementById("sysInfoCloseX");
-    const closeBtn = document.getElementById("fcpSyncCloseBtn");
-    const retryBtn = document.getElementById("fcpSyncRetryBtn");
+    const okBtn = document.getElementById("fcpMacInfoOkBtn");
     if (closeX) closeX.addEventListener("click", closeAll);
-    if (closeBtn) closeBtn.addEventListener("click", closeAll);
-    if (retryBtn) retryBtn.addEventListener("click", () => renderFloatingSyncPanel());
-
-    const titleEl = document.getElementById("sysInfoWinTitle");
-    const osVerEl = document.getElementById("sysOsVer");
-    const osBuildEl = document.getElementById("sysOsBuild");
-    const devNameEl = document.getElementById("sysDevName");
-    const chipEl = document.getElementById("sysChip");
-    const netEl = document.getElementById("sysNetMode");
-    const verEl = document.getElementById("sysAddinVer");
-    const statusEl = document.getElementById("fcpSyncStatus");
+    if (okBtn) okBtn.addEventListener("click", closeAll);
 
     if (IS_LOCAL_OFFLINE_HOST) {
       try {
-        const h = await fetchWithTimeout("/api/health?t=" + Date.now(), 3000);
+        const h = await fetchWithTimeout("/api/health?t=" + Date.now(), 2500);
         if (h && h.ok) {
           const hd = await h.json();
           if (hd) {
+            const titleEl = document.getElementById("sysInfoWinTitle");
+            const osVerEl = document.getElementById("sysOsVer");
+            const osBuildEl = document.getElementById("sysOsBuild");
+            const devNameEl = document.getElementById("sysDevName");
+            const chipEl = document.getElementById("sysChip");
+            const netEl = document.getElementById("sysNetMode");
             if (hd.osVersion && osVerEl) osVerEl.textContent = hd.osVersion;
             if (hd.osBuild && osBuildEl) osBuildEl.textContent = hd.osBuild;
             if (hd.deviceName && devNameEl) devNameEl.textContent = hd.deviceName;
             if (hd.chip && chipEl) chipEl.textContent = hd.chip;
             if (hd.osLabel && titleEl) titleEl.textContent = "E.C.THOEURN-Q-FORMAT v" + CURRENT_MAC_VERSION + " — " + hd.osLabel;
+            if (netEl) netEl.textContent = hd.online ? "Offline 100% + Auto-Sync (Online)" : "Offline 100% (Local Server)";
           }
         }
       } catch (e) {}
-
-      try {
-        const r = await fetchWithTimeout("/api/sync?force=1&t=" + Date.now(), 25000);
-        if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "ERR"));
-        const info = await r.json();
-        const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
-        if (verEl) verEl.textContent = String(ver);
-        if (netEl) netEl.textContent = (info && info.online) ? "Offline 100% + Auto-Sync (Online)" : "Offline 100% (No Internet)";
-        if (info && info.error) {
-          statusEl.className = "sysinfo-status-pill is-warn";
-          statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Sync warning: ") + info.error;
-        } else if (info && !info.online) {
-          statusEl.className = "sysinfo-status-pill is-warn";
-          statusEl.textContent = "📡 " + t("ម៉ូដ Offline — កម្មវិធីនៅតែប្រើបាន ១០០% (v" + ver + ")", "Offline Mode — 100% Ready (v" + ver + ")");
-        } else if (info && info.updated) {
-          statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! v" + ver + " (" + (info.files || 0) + " ឯកសារ)", "Updated to latest v" + ver + " (" + (info.files || 0) + " files)") + (info.manifestUpdated ? t(" • បើក Word/PPT ឡើងវិញដើម្បីឃើញ Ribbon ថ្មី", " • Reopen Office to apply new Ribbon") : "");
-          broadcastMacBus({ type: "syncDone", version: ver });
-        } else {
-          statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("កម្មវិធីរបស់អ្នកជាកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "Up to date (v" + ver + ")!");
-        }
-      } catch (err) {
-        statusEl.className = "sysinfo-status-pill is-warn";
-        statusEl.textContent = "📡 " + t("ម៉ូដ Offline 100% (v" + CURRENT_MAC_VERSION + ")", "Offline Mode 100% (v" + CURRENT_MAC_VERSION + ")");
-        if (netEl) netEl.textContent = "Offline 100%";
-      }
-      return;
-    }
-
-    // Cloud mode
-    try {
-      const resp = await fetchWithTimeout(VERSION_JSON_URL + "?t=" + Date.now(), 8000);
-      if (!resp || !resp.ok) throw new Error("Offline");
-      const data = await resp.json();
-      const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
-      await primeFreshAssetsForVersion(rv);
-      if (verEl) verEl.textContent = String(rv);
-      if (netEl) netEl.textContent = "Cloud Mode (Online)";
-      statusEl.className = "sysinfo-status-pill";
-      statusEl.textContent = "✅ " + t("កំណែថ្មីបំផុត v" + rv + " រួចរាល់!", "Latest version v" + rv + " ready!");
-      broadcastMacBus({ type: "syncDone", version: rv });
-    } catch (e) {
-      statusEl.className = "sysinfo-status-pill is-warn";
-      statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ", "Unable to reach update server");
-      if (netEl) netEl.textContent = "Offline";
     }
   }
 
@@ -771,18 +811,24 @@
   }
 
   let _lastVisSyncAt = Date.now();
-  document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && Date.now() - _lastVisSyncAt > 45000) {
-      _lastVisSyncAt = Date.now();
-      checkMacAutoUpdate(false);
-    }
-  });
+  if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden && !FLOATING_MODE && Date.now() - _lastVisSyncAt > 45000) {
+        _lastVisSyncAt = Date.now();
+        checkMacAutoUpdate(false);
+      }
+    });
+  }
 
   function initIconsAndEvents() {
+    if (window.__VTHOEURN_HEADLESS_COMMANDS__) return;
     if (FLOATING_MODE && document.body) {
       document.body.classList.add("is-floating-dialog", "floating-" + FLOATING_MODE);
     }
     applyHostChrome();
+    if (FLOATING_MODE === "sync" || FLOATING_MODE === "macinfo" || FLOATING_MODE === "lang" || FLOATING_MODE === "paste") {
+      return;
+    }
     if (window.VthoeurnIcons) {
       window.VthoeurnIcons.decorateAll();
     }
@@ -801,13 +847,17 @@
       }
     }
     bindEvents();
-    startRealtimeNetworkMonitor();
+    if (!FLOATING_MODE) {
+      startRealtimeNetworkMonitor();
+    }
   }
 
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", initIconsAndEvents);
-  } else {
-    initIconsAndEvents();
+  if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", initIconsAndEvents);
+    } else {
+      initIconsAndEvents();
+    }
   }
 
   if (typeof Office !== "undefined" && typeof Office.onReady === "function") {
@@ -830,6 +880,7 @@
           else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
           else if (FLOATING_MODE === "lang") renderFloatingLangPanel(true);
           else if (FLOATING_MODE === "sync") renderFloatingSyncPanel();
+          else if (FLOATING_MODE === "macinfo") renderFloatingMacInfoPanel();
           else if (FLOATING_MODE === "paste") renderFloatingPastePanel();
           return;
         }
@@ -1234,18 +1285,24 @@
       const paras = target.paragraphs;
       paras.load("items");
       await context.sync();
-      for (const p of paras.items) p.load("spaceBefore,spaceAfter");
-      await context.sync();
-      for (const p of paras.items) {
-        if (reset) {
-          p.spaceBefore = 0;
-          p.spaceAfter = 0;
-        } else {
-          if (beforeDelta !== 0) p.spaceBefore = Math.max(0, (p.spaceBefore || 0) + beforeDelta);
-          if (afterDelta !== 0) p.spaceAfter = Math.max(0, (p.spaceAfter || 0) + afterDelta);
+      const CHUNK = 250;
+      for (let i = 0; i < paras.items.length; i += CHUNK) {
+        const slice = paras.items.slice(i, i + CHUNK);
+        if (!reset) {
+          for (const p of slice) p.load("spaceBefore,spaceAfter");
+          await context.sync();
         }
+        for (const p of slice) {
+          if (reset) {
+            p.spaceBefore = 0;
+            p.spaceAfter = 0;
+          } else {
+            if (beforeDelta !== 0) p.spaceBefore = Math.max(0, (p.spaceBefore || 0) + beforeDelta);
+            if (afterDelta !== 0) p.spaceAfter = Math.max(0, (p.spaceAfter || 0) + afterDelta);
+          }
+        }
+        await context.sync();
       }
-      await context.sync();
       setStatus("បានកែគម្លាតកថាខណ្ឌជោគជ័យ", "ok");
     });
   }
@@ -1256,8 +1313,12 @@
       const paras = target.paragraphs;
       paras.load("items");
       await context.sync();
-      for (const p of paras.items) p.lineSpacing = 12 * multiplier;
-      await context.sync();
+      const CHUNK = 300;
+      for (let i = 0; i < paras.items.length; i += CHUNK) {
+        const slice = paras.items.slice(i, i + CHUNK);
+        for (const p of slice) p.lineSpacing = 12 * multiplier;
+        await context.sync();
+      }
       setStatus("បានកំណត់គម្លាតបន្ទាត់ " + multiplier + " រួចរាល់", "ok");
     });
   }
@@ -1268,8 +1329,12 @@
       const paras = target.paragraphs;
       paras.load("items");
       await context.sync();
-      for (const p of paras.items) p.alignment = Word.Alignment.left;
-      await context.sync();
+      const CHUNK = 300;
+      for (let i = 0; i < paras.items.length; i += CHUNK) {
+        const slice = paras.items.slice(i, i + CHUNK);
+        for (const p of slice) p.alignment = Word.Alignment.left;
+        await context.sync();
+      }
       setStatus("បានតម្រឹមខាងឆ្វេងរួចរាល់", "ok");
     });
   }
@@ -3016,9 +3081,10 @@
         let dlgW = 54, dlgH = 74;
         if (mode === "fontsync") { dlgW = 34; dlgH = 38; }
         else if (mode === "lang") { dlgW = 36; dlgH = 44; }
-        else if (mode === "sync") { dlgW = 29; dlgH = 38; }
+        else if (mode === "sync") { dlgW = 29; dlgH = 34; }
+        else if (mode === "macinfo") { dlgW = 29; dlgH = 36; }
         else if (mode === "paste") { dlgW = 38; dlgH = 42; }
-        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42j&t=" + Date.now();
+        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42p&t=" + Date.now();
         if (extraParams && typeof extraParams === "object") {
           for (const [k, v] of Object.entries(extraParams)) {
             if (v !== undefined && v !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(v));
