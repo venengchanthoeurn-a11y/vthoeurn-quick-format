@@ -2,9 +2,10 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "42s";
+  const SCRIPT_VER = "42t";
   const _loadedScripts = Object.create(null);
   let _activeActionLock = false;
+  let _activeActionLockAt = 0;
 
   function loadScriptOnce(file) {
     if (_loadedScripts[file]) return _loadedScripts[file];
@@ -56,24 +57,29 @@
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
       };
-      if (_activeActionLock) {
+      // Deadlock guard: if an Office.js IPC call stalled >45s, never permanently lock the Ribbon on M1!
+      if (_activeActionLock && (Date.now() - _activeActionLockAt) < 45000) {
         done();
         return;
       }
       _activeActionLock = true;
+      _activeActionLockAt = Date.now();
       try {
         await runner(event, done);
       } catch (err) {
         try { console.error("[E.C.THOEURN Ribbon]", err); } catch (e) {}
       } finally {
         _activeActionLock = false;
+        _activeActionLockAt = 0;
         done();
       }
     };
   }
 
-  // Official Microsoft Office.js pattern for FunctionFile Floating Dialogs:
-  // Keep FunctionFile alive until DialogMessageReceived completes OR user closes the dialog, THEN call event.completed()!
+  // Zero-Freeze Shared Runtime Dialog Launcher for MacBook M1:
+  // In Shared Runtime (lifetime="long"), the runtime stays alive permanently so we MUST call `event.completed()`
+  // immediately once the dialog launch kicks off — NEVER hold `event.completed()` open while the user views a dialog
+  // (holding it shows Mac Office's "Add-in is working on your request" freeze banner & blocks all other Ribbon buttons!).
   function makeDialogCmd(openFn) {
     return function (event) {
       let finished = false;
@@ -84,9 +90,19 @@
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
       };
+      const isSharedRuntime = !global.__VTHOEURN_HEADLESS_COMMANDS__;
+      const dialogCb = isSharedRuntime ? (() => {}) : done;
       try {
-        const ret = openFn(done);
-        if (ret && typeof ret.catch === "function") {
+        const ret = openFn(dialogCb);
+        if (isSharedRuntime) {
+          // Release the Ribbon command slot immediately in Shared Runtime so M1 UI stays 100% snappy!
+          if (ret && typeof ret.then === "function") {
+            ret.then(() => done(), () => done());
+            setTimeout(done, 120);
+          } else {
+            done();
+          }
+        } else if (ret && typeof ret.catch === "function") {
           ret.catch(() => done());
         }
       } catch (err) {

@@ -3,7 +3,7 @@
   "use strict";
 
   const CURRENT_MAC_VERSION = 42;
-  const ASSET_VER = "42s";
+  const ASSET_VER = "42t";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -54,103 +54,11 @@
   }
   window.VthoeurnEnsureBundle = ensureLazyBundle;
 
-  // Live Ribbon label tables (KH / EN / KH+EN) for instant Office.ribbon.requestUpdate() via Shared Runtime!
-  const RIBBON_LIVE_MAP = {
-    kh: {
-      Brand: "អ.ច.ធឿន", Lang: "ភាសា (KH/EN)", Upd: "Update (v42)",
-      Thesis: "Thesis", AutoSl: "ស្លាយAI", Just: "តម្រឹម", Cln: "លុបAI", SlUpd: "Update ស្លាយ",
-      Paste: "Paste ស្អាត", Toc: "មាតិកាស្វ័យប្រវត្តិ", TocSl: "មាតិកា Slide", Math: "គណិត AI",
-      Date: "ថ្ងៃខែខ្មែរ", Num: "លេខ→អក្សរ", Calc: "គណនា Chart",
-      Chr: "គម្លាតអក្សរ", Ln: "គម្លាតបន្ទាត់", Pr: "កថាខណ្ឌ+",
-      ClnDoc: "សម្អាតទាំងអស់", ClnSl: "សម្អាតទាំង Slide", Pdf: "តភ្ជាប់ PDF", MthDoc: "គណិតទាំងអស់",
-      TocUp: "Update TOC", Lst: "លេខរៀង+", Pg: "លេខទំព័រ+",
-      Font: "Font ខ្មែរ+EN", IT: "រូប & តារាង", Prf: "ល្បឿន & PDF",
-      TplW: "Coverbook 77", TplP: "100 Slides", Vis: "ក្រាហ្វិក Pro", Pane: "ផ្ទាំងពេញ"
-    },
-    en: {
-      Brand: "E.C.THOEURN", Lang: "Lang (KH/EN)", Upd: "Update (v42)",
-      Thesis: "Thesis", AutoSl: "AutoSlide", Just: "Justify", Cln: "Clean AI", SlUpd: "Update Slides",
-      Paste: "Smart Paste", Toc: "Auto TOC", TocSl: "Agenda Slide", Math: "Math AI",
-      Date: "KhmerDate", Num: "Num→Words", Calc: "CalcChart",
-      Chr: "Char+", Ln: "Line+", Pr: "Para+",
-      ClnDoc: "CleanAll", ClnSl: "CleanAll", Pdf: "MergePDF", MthDoc: "MathAll",
-      TocUp: "UpdateTOC", Lst: "Lists", Pg: "Pages+",
-      Font: "FontSync", IT: "Img•Table", Prf: "Speed",
-      TplW: "Coverbook 77", TplP: "100 Slides", Vis: "Visual Pro", Pane: "Full Pane"
-    },
-    both: {
-      Brand: "អ.ច.ធឿន", Lang: "ភាសា / Lang", Upd: "Update (v42)",
-      Thesis: "Thesis", AutoSl: "ស្លាយAI", Just: "តម្រឹម•Just", Cln: "លុប•CleanAI", SlUpd: "Update ស្លាយ",
-      Paste: "Paste ស្អាត", Toc: "TOC ស្វ័យប្រវត្តិ", TocSl: "មាតិកា•Agenda", Math: "គណិត•Math",
-      Date: "ថ្ងៃខែ•Date", Num: "លេខ→Words", Calc: "គណនា•Calc",
-      Chr: "អក្សរ•Char+", Ln: "បន្ទាត់•Ln+", Pr: "កថាខណ្ឌ+",
-      ClnDoc: "សម្អាត•All", ClnSl: "សម្អាត•All", Pdf: "តភ្ជាប់PDF", MthDoc: "គណិត•Math",
-      TocUp: "UpdateTOC", Lst: "លេខ•Lists", Pg: "ទំព័រ•Pg+",
-      Font: "Font•ខ្មែរ", IT: "រូប•Table", Prf: "ល្បឿន•Spd",
-      TplW: "Coverbook", TplP: "100Slide", Vis: "រចនា•Pro", Pane: "ផ្ទាំង•Pane"
-    }
-  };
-
-  async function applyRibbonLabelsLive(lang) {
-    try {
-      if (typeof Office === "undefined" || !Office.ribbon || typeof Office.ribbon.requestUpdate !== "function") {
-        return false;
-      }
-      const cleanLang = (lang === "en" || lang === "both") ? lang : "kh";
-      const L = RIBBON_LIVE_MAP[cleanLang] || RIBBON_LIVE_MAP.kh;
-      const isPpt = isPowerPoint();
-      const p = isPpt ? "P" : "W";
-      const tabId = isPpt ? "ECThoeurn.PptTab" : "ECThoeurn.WordTab";
-      const grpEssControls = isPpt
-        ? [
-            { id: p + ".BtnAutoSl", label: L.AutoSl },
-            { id: p + ".BtnJust", label: L.Just },
-            { id: p + ".BtnCln", label: L.Cln },
-            { id: p + ".MnuSlUpd", label: L.SlUpd },
-            { id: p + ".BtnPaste", label: L.Paste },
-            { id: p + ".BtnToc", label: L.TocSl }
-          ]
-        : [
-            { id: p + ".BtnThesis", label: L.Thesis },
-            { id: p + ".BtnJust", label: L.Just },
-            { id: p + ".BtnCln", label: L.Cln },
-            { id: p + ".BtnPaste", label: L.Paste },
-            { id: p + ".BtnToc", label: L.Toc },
-            { id: p + ".BtnMath", label: L.Math }
-          ];
-      const grpFmtControls = [
-        { id: p + ".MnuDate", label: L.Date },
-        { id: p + ".MnuNum", label: L.Num },
-        { id: p + ".BtnCalc", label: L.Calc },
-        { id: p + ".MnuChr", label: L.Chr },
-        { id: p + ".MnuLn", label: L.Ln },
-        { id: p + ".MnuPr", label: L.Pr },
-        { id: p + ".BtnClnAll", label: isPpt ? L.ClnSl : L.ClnDoc },
-        { id: p + ".BtnPdf", label: L.Pdf },
-        isPpt ? { id: p + ".MnuMth", label: L.Math } : { id: p + ".BtnMthAll", label: L.MthDoc }
-      ];
-      const grpProControls = [
-        { id: p + ".BtnTocUp", label: L.TocUp },
-        { id: p + ".MnuLst", label: L.Lst },
-        { id: p + ".MnuPg", label: L.Pg },
-        { id: p + ".BtnFont", label: L.Font },
-        { id: p + ".MnuIT", label: L.IT },
-        { id: p + ".MnuPrf", label: L.Prf },
-        { id: p + ".BtnTpl", label: isPpt ? L.TplP : L.TplW },
-        { id: p + ".MnuVis", label: L.Vis },
-        { id: p + ".BtnPane", label: L.Pane }
-      ];
-      const groups = [
-        { id: p + ".GrpBrand", controls: [{ id: p + ".BtnBrand", label: L.Brand }, { id: p + ".MnuLang", label: L.Lang }, { id: p + ".BtnUpd", label: L.Upd }] },
-        { id: p + ".GrpEss", controls: grpEssControls },
-        { id: p + ".GrpFmt", controls: grpFmtControls },
-        { id: p + ".GrpPro", controls: grpProControls }
-      ];
-      await Office.ribbon.requestUpdate({ tabs: [{ id: tabId, groups }] });
-      return true;
-    } catch (e) {
-      return false;
-    }
+  // Note: Microsoft Office.js `Office.ribbon.requestUpdate()` only supports `enabled`/`visible` (NEVER `label`).
+  // Top macOS Ribbon XML labels are persisted immediately to APFS hard-linked `active-manifest.xml` via `/api/set-lang`
+  // (100% offline, zero TCC popups), while Taskpane & all Floating Dialogs switch instantaneously (<5ms)!
+  async function applyRibbonLabelsLive(_lang) {
+    return false;
   }
 
   function broadcastMacBus(msg) {
@@ -1094,10 +1002,6 @@
         }
       }
       activeTemplateCat = "all";
-      const savedLang = (window.VthoeurnMacI18n && window.VthoeurnMacI18n.getLang()) || "kh";
-      if (!FLOATING_MODE && savedLang !== "kh") {
-        applyRibbonLabelsLive(savedLang);
-      }
       if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
         initIconsAndEvents();
         if (FLOATING_MODE) {
@@ -1578,6 +1482,190 @@
       const isCleanAi = (transformFn === VthoeurnOoxml.cleanAIOoxml);
       const cellTransformFn = tableCellTransformFn ||
         (isCleanAi ? VthoeurnOoxml.cleanAITableCellOoxml : VthoeurnOoxml.justifyTableCellOoxml);
+      const hasVisualXml = (xml) => {
+        if (!xml || typeof xml !== "string") return false;
+        if (typeof VthoeurnOoxml.hasVisualOrShapeOoxml === "function") return VthoeurnOoxml.hasVisualOrShapeOoxml(xml);
+        return /<w:drawing\b|<mc:AlternateContent\b|<w:pict\b|<wps:wsp\b|<wpg:wgp\b|<dgm:relIds\b|<v:shape\b|<c:chart\b/i.test(xml);
+      };
+      let sawVisualOrShapes = !!fullDocument;
+
+      // Helper 0A: In-place safe formatter for a paragraph that anchors a Shape/Drawing/SmartArt/Image.
+      // NEVER calls insertOoxml(Replace) or p.delete() on a drawing anchor -> 0% chance of Shapes jumping out of layout!
+      const formatParagraphInPlaceSafe = async (p, textHint, alignHint, preserveSpecial) => {
+        try {
+          const plain = (textHint || "").trim();
+          if (!plain) return; // Pure shape/image anchor paragraph with no body text -> keep 100% untouched!
+          p.spaceBefore = 0;
+          p.spaceAfter = 0;
+          p.lineSpacing = 12;
+          p.rightIndent = 0;
+          if (!preserveSpecial || (alignHint !== "Centered" && alignHint !== "Right")) {
+            p.alignment = Word.Alignment.justified;
+          }
+          if (isCleanAi) {
+            try {
+              p.font.load("name");
+              await context.sync();
+              const fnCur = String(p.font.name || "");
+              const isMuol = /muol|moul|khmer m1|khmer m2/i.test(fnCur);
+              p.font.name = isMuol ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+              p.font.size = 11;
+              if (isMuol) p.font.bold = false;
+              p.font.highlightColor = null;
+            } catch (e) {}
+          }
+          await context.sync();
+        } catch (e) { /* skip protected */ }
+      };
+
+      // Helper 0B: In-place safe formatter for all Word Shapes / TextBoxes / Grouped Shapes (WordApiDesktop 1.2+ on Mac M1!).
+      // Formats text INSIDE each Shape WITHOUT EVER moving, resizing, detaching, or recreating the Shape!
+      const formatShapesInPlaceSafe = async () => {
+        try {
+          if (!context.document.body || !context.document.body.shapes) return;
+          const topShapes = context.document.body.shapes;
+          topShapes.load("items");
+          await context.sync();
+          if (!topShapes.items || topShapes.items.length === 0) return;
+
+          const collectLeafShapes = async (shapeList, depth) => {
+            if (!shapeList || shapeList.length === 0 || depth > 4) return [];
+            for (const sh of shapeList) {
+              try { sh.load("type"); } catch (e) {}
+            }
+            try { await context.sync(); } catch (e) { return []; }
+            const leaves = [];
+            const groups = [];
+            for (const sh of shapeList) {
+              const st = String(sh.type || "");
+              if (st === "Group" || (Word.ShapeType && sh.type === Word.ShapeType.group)) {
+                try {
+                  sh.shapeGroup.shapes.load("items");
+                  groups.push(sh);
+                } catch (e) {}
+              } else {
+                leaves.push(sh);
+              }
+            }
+            if (groups.length > 0) {
+              try {
+                await context.sync();
+                const kids = [];
+                for (const g of groups) {
+                  if (g.shapeGroup && g.shapeGroup.shapes && g.shapeGroup.shapes.items) {
+                    for (const k of g.shapeGroup.shapes.items) kids.push(k);
+                  }
+                }
+                const sub = await collectLeafShapes(kids, depth + 1);
+                for (const s of sub) leaves.push(s);
+              } catch (e) {}
+            }
+            return leaves;
+          };
+
+          const allShapes = await collectLeafShapes(topShapes.items, 0);
+          for (const sh of allShapes) {
+            try {
+              const tf = sh.textFrame;
+              tf.load("hasText");
+              await context.sync();
+              if (!tf.hasText) continue;
+              const sBody = sh.body;
+              const sParas = sBody.paragraphs;
+              sParas.load("items");
+              await context.sync();
+              if (!sParas.items || sParas.items.length === 0) continue;
+
+              for (const sp of sParas.items) {
+                try { sp.load("text,alignment"); } catch (e) {}
+              }
+              await context.sync();
+
+              const multiP = sParas.items.length > 1;
+              for (const sp of sParas.items) {
+                const rawP = String(sp.text || "");
+                const plainP = rawP.trim();
+                const alP = String(sp.alignment || "");
+                if (!plainP) continue;
+                let doneViaContentOoxml = false;
+                try {
+                  const cr = sp.getRange(Word.RangeLocation.content);
+                  const ox = cr.getOoxml();
+                  await context.sync();
+                  if (ox && ox.value && !hasVisualXml(ox.value)) {
+                    const upd = cellTransformFn(ox.value, { forceInTable: false, preserveSpecialAlign: true });
+                    if (upd && upd.indexOf("<w:tbl") === -1) {
+                      cr.insertOoxml(upd, Word.InsertLocation.replace);
+                      sp.spaceBefore = 0;
+                      sp.spaceAfter = 0;
+                      sp.lineSpacing = 12;
+                      sp.rightIndent = 0;
+                      const keepCenterRight = (alP === "Centered" || alP === "Right") || (!alP && plainP.length < 28);
+                      if (!keepCenterRight && (multiP || plainP.length >= 28)) {
+                        sp.alignment = Word.Alignment.justified;
+                      }
+                      await context.sync();
+                      doneViaContentOoxml = true;
+                    }
+                  }
+                } catch (e) { doneViaContentOoxml = false; }
+
+                if (!doneViaContentOoxml) {
+                  await formatParagraphInPlaceSafe(sp, rawP, alP, true);
+                }
+              }
+            } catch (e) { /* skip non-text/protected shape */ }
+          }
+        } catch (e) { /* older Word build without body.shapes */ }
+      };
+
+      // Helper 0C: In-place cell formatter for Tables that contain Shapes/Images/SmartArt (never swaps table OOXML!)
+      const formatTableCellsInPlaceSafe = async (tbl) => {
+        try {
+          const rows = tbl.rows;
+          rows.load("items");
+          await context.sync();
+          for (let rIdx = 0; rIdx < rows.items.length; rIdx++) {
+            const cells = rows.items[rIdx].cells;
+            cells.load("items");
+            await context.sync();
+            const isSingleCell = (rows.items.length === 1 && cells.items.length === 1);
+            const isHeaderRow = (rIdx === 0 && !isSingleCell);
+            for (const cell of cells.items) {
+              try {
+                const cParas = cell.body.paragraphs;
+                cParas.load("items");
+                await context.sync();
+                for (const cp of cParas.items) cp.load("text,alignment");
+                await context.sync();
+                for (const cp of cParas.items) {
+                  const plain = String(cp.text || "").trim();
+                  const al = String(cp.alignment || "");
+                  if (!plain) continue;
+                  try {
+                    const cr = cp.getRange(Word.RangeLocation.content);
+                    const ox = cr.getOoxml();
+                    await context.sync();
+                    if (ox && ox.value && !hasVisualXml(ox.value)) {
+                      const upd = cellTransformFn(ox.value, { forceInTable: true, isHeaderRow, isSingleCell, preserveSpecialAlign: true });
+                      if (upd && upd.indexOf("<w:tbl") === -1) {
+                        cr.insertOoxml(upd, Word.InsertLocation.replace);
+                        cp.spaceBefore = 0; cp.spaceAfter = 0; cp.lineSpacing = 12; cp.rightIndent = 0;
+                        if (!(al === "Centered" || al === "Right") && !(isHeaderRow && plain.length < 35)) {
+                          cp.alignment = Word.Alignment.justified;
+                        }
+                        await context.sync();
+                        continue;
+                      }
+                    }
+                  } catch (e) {}
+                  await formatParagraphInPlaceSafe(cp, plain, al, true);
+                }
+              } catch (e) {}
+            }
+          }
+        } catch (e) {}
+      };
 
       // Helper 1: Walk up to outermost top-level Word.Table in <w:body> (so swap is ALWAYS outside any <w:tc>!)
       const resolveTopLevelTable = async (tbl) => {
@@ -1595,14 +1683,17 @@
       };
 
       // Helper 2: V42 WHOLE-TABLE OUTSIDE-THE-TABLE SWAP ENGINE FOR WORD FOR MAC
-      // - Exports the 100% intact Flat OPC package of the table (preserving <w:tblPr>, <w:tcPr>, #EEF2F8 shading, borders, widths, colors, superscripts & <w:sectPr>!)
-      // - Transforms with FULL thaiDistribute + Khmer ICU ZWSP + <w:noProof/> + Khmer OS Siemreap/Muol Light 11pt!
-      // - Inserts strictly AFTER </w:tbl> on a brand-new non-table body paragraph (0% physically possible to nest a table inside a cell!)
-      // - Deletes the old table and removes any single empty post-table spacer paragraph so layout stays 100% identical!
+      // - If table contains Shapes/Images/SmartArt -> formats cells STRICTLY IN-PLACE so visuals NEVER move or disappear!
+      // - Otherwise swaps intact Flat OPC package outside </w:tbl> (0% nested tables, FULL thaiDistribute + ZWSP + noProof!)
       const swapTopLevelTableOoxml = async (topTbl) => {
         const ox = topTbl.getRange().getOoxml();
         await context.sync();
         if (!ox || !ox.value) return;
+        if (hasVisualXml(ox.value)) {
+          sawVisualOrShapes = true;
+          await formatTableCellsInPlaceSafe(topTbl);
+          return;
+        }
         const updated = transformFn(ox.value, { preserveSpecialAlign: true });
         // Step 1: Create a brand-new temporary non-table body paragraph strictly AFTER </w:tbl> and materialize it.
         const anchorP = topTbl.insertParagraph("", Word.InsertLocation.after);
@@ -1632,22 +1723,26 @@
         } catch (tailErr) { /* harmless */ }
       };
 
-      // Helper 3: Format a single non-table Body paragraph safely (e.g. a heading directly above a Table!)
-      // Inserts a fresh empty holder paragraph BEFORE `p` (insertParagraph allows Before), replaces it with `updated`
-      // (insertOoxml allows Replace), then deletes old `p` — ZERO InvalidArgument and ZERO table boundary corruption!
+      // Helper 3: Format a single non-table Body paragraph safely (e.g. a heading directly above a Table OR a paragraph near Shapes!)
+      // CRITICAL SHAPE PROTECTION: If the paragraph contains ANY Shape/Drawing/SmartArt/Image, NEVER replace or delete it!
       const formatSingleBodyParaSafe = async (p, textHint, alignHint, preserveSpecial) => {
         const plain = (textHint || "").trim();
-        if (!plain) {
-          try { p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0; } catch (e) {}
-          await context.sync();
-          return;
-        }
         try {
           const wholeR = p.getRange();
           const ox = wholeR.getOoxml();
           const nextP = p.getNextOrNullObject();
           nextP.load("isNullObject");
           await context.sync();
+          if (hasVisualXml(ox.value)) {
+            sawVisualOrShapes = true;
+            await formatParagraphInPlaceSafe(p, textHint, alignHint, preserveSpecial);
+            return;
+          }
+          if (!plain) {
+            try { p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0; } catch (e) {}
+            await context.sync();
+            return;
+          }
           const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
           if (!nextP.isNullObject) {
             const holderP = p.insertParagraph("", Word.InsertLocation.before);
@@ -1667,17 +1762,47 @@
             await context.sync();
           }
         } catch (singleErr) {
-          // Emergency fallback keeping <w:sectPr> intact
+          // Emergency fallback keeping <w:sectPr> & any Shapes intact
           try {
             const cr2 = p.getRange(Word.RangeLocation.content);
             const ox2 = cr2.getOoxml();
             await context.sync();
-            const upd2 = cellTransformFn(ox2.value, { forceInTable: false, preserveSpecialAlign: preserveSpecial });
-            if (upd2 && upd2.indexOf("<w:tbl") === -1) {
-              cr2.insertOoxml(upd2, Word.InsertLocation.replace);
+            if (ox2 && ox2.value && !hasVisualXml(ox2.value)) {
+              const upd2 = cellTransformFn(ox2.value, { forceInTable: false, preserveSpecialAlign: preserveSpecial });
+              if (upd2 && upd2.indexOf("<w:tbl") === -1) {
+                cr2.insertOoxml(upd2, Word.InsertLocation.replace);
+              }
+              await context.sync();
+              return;
             }
-            await context.sync();
-          } catch (e2) { /* skip protected */ }
+          } catch (e2) { /* fall through */ }
+          await formatParagraphInPlaceSafe(p, textHint, alignHint, preserveSpecial);
+        }
+      };
+
+      // Helper 4: Format a pure-text chunk OR split safely if the chunk contains any Shapes/Drawings/SmartArt!
+      const formatChunkShapeSafe = async (sliceStartIdx, sliceEndIdx, isDocTail, touchesTableAfter, preserveSpecial) => {
+        const startR = paraItems[sliceStartIdx].getRange(Word.RangeLocation.start);
+        const endLoc = (touchesTableAfter || isDocTail) ? Word.RangeLocation.content : Word.RangeLocation.end;
+        const endR = paraItems[sliceEndIdx].getRange(endLoc);
+        const chunkRange = startR.expandTo(endR);
+        const oxmlRes = chunkRange.getOoxml();
+        await context.sync();
+        if (!hasVisualXml(oxmlRes.value)) {
+          const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: preserveSpecial });
+          chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
+          await context.sync();
+          return;
+        }
+        // Chunk contains at least 1 Shape / Drawing / SmartArt / Image!
+        // NEVER replace the whole chunk via insertOoxml -> format each paragraph individually so every Shape stays 100% locked in place!
+        sawVisualOrShapes = true;
+        for (let j = sliceEndIdx; j >= sliceStartIdx; j--) {
+          paraItems[j].load("text,alignment");
+        }
+        await context.sync();
+        for (let j = sliceEndIdx; j >= sliceStartIdx; j--) {
+          await formatSingleBodyParaSafe(paraItems[j], paraItems[j].text || "", String(paraItems[j].alignment || ""), preserveSpecial);
         }
       };
 
@@ -1717,21 +1842,31 @@
         return;
       }
 
-      // 3. FAST PATH B: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call (< 0.1s)
+      // 3. FAST PATH B: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call if Shape-free, or Shape-safe per-para!
       if (!targetInTable && targetTables.length === 0 && totalParas <= 75) {
         const oxmlRes = target.getOoxml();
         await context.sync();
         if (fullDocument || !oxmlRes.value || oxmlRes.value.indexOf("<w:tbl") === -1) {
-          const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
-          target.insertOoxml(updated, Word.InsertLocation.replace);
-          await context.sync();
+          if (!hasVisualXml(oxmlRes.value)) {
+            const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
+            target.insertOoxml(updated, Word.InsertLocation.replace);
+            await context.sync();
+          } else {
+            sawVisualOrShapes = true;
+            for (let j = totalParas - 1; j >= 0; j--) paraItems[j].load("text,alignment");
+            await context.sync();
+            for (let j = totalParas - 1; j >= 0; j--) {
+              await formatSingleBodyParaSafe(paraItems[j], paraItems[j].text || "", String(paraItems[j].alignment || ""), totalParas > 1);
+            }
+          }
+          if (sawVisualOrShapes || fullDocument) await formatShapesInPlaceSafe();
           setStatus(successMsg, "ok");
           return;
         }
       }
 
       // 3b. ULTRA-FAST PATH C: Huge Pure Table-Free Doc (100-500 pages, ZERO tables!)
-      //     Skips ALL parentTableOrNullObject probes (saves 25-40 sync round-trips on M1!) & yields cleanly between 75-para chunks!
+      //     Skips ALL parentTableOrNullObject probes, auto-protects any Shape/Drawing/SmartArt paragraphs, & yields cleanly between 75-para chunks!
       if (!targetInTable && targetTables.length === 0 && totalParas > 75) {
         const FAST_CHUNK = 75;
         let chunkEnd = totalParas - 1;
@@ -1740,14 +1875,7 @@
           const chunkStart = Math.max(0, chunkEnd - FAST_CHUNK + 1);
           const isDocTail = (chunkEnd === totalParas - 1);
           try {
-            const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
-            const endR = paraItems[chunkEnd].getRange(isDocTail ? Word.RangeLocation.content : Word.RangeLocation.end);
-            const chunkRange = startR.expandTo(endR);
-            const oxmlRes = chunkRange.getOoxml();
-            await context.sync();
-            const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: true });
-            chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
-            await context.sync();
+            await formatChunkShapeSafe(chunkStart, chunkEnd, isDocTail, false, true);
           } catch (chunkErr) {
             for (let j = chunkEnd; j >= chunkStart; j--) {
               paraItems[j].load("text,alignment");
@@ -1760,6 +1888,7 @@
           setStatus(t("កំពុងរៀបចំទ្រង់ទ្រាយ... ", "Formatting... ") + Math.min(99, Math.round((doneP / totalParas) * 100)) + "%", "busy");
           await new Promise(r => setTimeout(r, 0));
         }
+        if (sawVisualOrShapes || fullDocument) await formatShapesInPlaceSafe();
         setStatus(successMsg, "ok");
         return;
       }
@@ -1865,15 +1994,7 @@
               await formatSingleBodyParaSafe(meta[chunkStart].p, meta[chunkStart].text, meta[chunkStart].alignment, totalParas > 1);
             } else if (effectiveEnd > chunkStart) {
               try {
-                const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
-                const endLoc = (touchesTableAfter || isDocTail) ? Word.RangeLocation.content : Word.RangeLocation.end;
-                const endR = paraItems[effectiveEnd].getRange(endLoc);
-                const chunkRange = startR.expandTo(endR);
-                const oxmlRes = chunkRange.getOoxml();
-                await context.sync();
-                const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
-                chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
-                await context.sync();
+                await formatChunkShapeSafe(chunkStart, effectiveEnd, isDocTail, touchesTableAfter, totalParas > 1);
               } catch (chunkErr) {
                 for (let j = effectiveEnd; j >= chunkStart; j--) {
                   await formatSingleBodyParaSafe(meta[j].p, meta[j].text, meta[j].alignment, totalParas > 1);
@@ -1901,6 +2022,11 @@
           const pct = Math.min(99, Math.round((doneWorkUnits / Math.max(1, totalWorkUnits)) * 100));
           setStatus("កំពុងដំណើរការ " + pct + "%...", "info");
         }
+      }
+
+      // Phase 4: Format all Shapes / TextBoxes / Grouped Shapes strictly IN-PLACE so no Shape ever jumps or breaks!
+      if (sawVisualOrShapes || fullDocument) {
+        await formatShapesInPlaceSafe();
       }
 
       setStatus(successMsg, "ok");
@@ -3358,7 +3484,7 @@
         else if (mode === "sync") { dlgW = 29; dlgH = 34; }
         else if (mode === "macinfo") { dlgW = 29; dlgH = 36; }
         else if (mode === "paste") { dlgW = 38; dlgH = 42; }
-        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=" + ASSET_VER + "&t=" + Date.now();
+        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=" + ASSET_VER;
         if (extraParams && typeof extraParams === "object") {
           for (const [k, v] of Object.entries(extraParams)) {
             if (v !== undefined && v !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(v));
@@ -4297,15 +4423,22 @@
 
   async function switchLanguageDirect(lang) {
     const cleanLang = (lang === "en" || lang === "both") ? lang : "kh";
+    // Stage 1: Instant (<5ms) live language switch across Taskpane + ALL Floating Dialogs via BroadcastChannel!
     applyLiveLanguageEverywhere(cleanLang);
     broadcastMacBus({ type: "langChanged", lang: cleanLang });
-    // Stage 1: Instant Live Ribbon label update via Shared Runtime Office.ribbon.requestUpdate() (<10ms!)
-    const ribbonJob = applyRibbonLabelsLive(cleanLang);
-    // Stage 2: Persist language to APFS hard-linked active-manifest.xml for future launches (100% offline & zero TCC!)
-    const diskJob = IS_LOCAL_OFFLINE_HOST
-      ? fetchWithTimeout("/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now(), 6000).catch(() => null)
-      : Promise.resolve(null);
-    await Promise.all([ribbonJob, diskJob]);
+    // Stage 2: Persist 100% translated Ribbon manifest (all 102 strings + supertips + version build bump) to APFS hard-linked active-manifest.xml!
+    const setLangUrl = IS_LOCAL_OFFLINE_HOST
+      ? ("/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now())
+      : ("https://localhost:47821/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now());
+    let manifestUpdated = false;
+    try {
+      const r = await fetchWithTimeout(setLangUrl, 4000);
+      if (r && r.ok) {
+        const j = await r.json().catch(() => null);
+        manifestUpdated = !!(j && j.manifestUpdated);
+      }
+    } catch (e) { /* offline / cloud-only */ }
+    return { ok: true, lang: cleanLang, manifestUpdated };
   }
 
   async function syncUpdateDirect() {

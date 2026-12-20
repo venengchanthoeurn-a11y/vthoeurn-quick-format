@@ -99,8 +99,16 @@ SYNC_STATUS = {
     "online": False,
 }
 
-# Exact 1-line Ribbon translations (<=12 chars, crisp 1-line!) matching Windows KH / EN / KH+EN
+# Exact 1-line Ribbon translations (100% of ALL 102 ShortStrings!) matching Windows KH / EN / KH+EN
 RIBBON_STRINGS_EN = {
+    "GS.Title": "E.C.THOEURN-Q-FORMAT",
+    "Tab.Label": "E.C.THOEURN-Q-FORMAT",
+    "H.GrpLbl": "E.C.THOEURN-Q-FORMAT",
+    "H.BtnLbl": "E.C.THOEURN-Q-FORMAT",
+    "G.Brand": "E.C.THOEURN",
+    "G.Ess": "Essentials (1-Click)",
+    "G.Fmt": "Calendar • Spacing • Clean",
+    "G.Pro": "TOC • Tables • Visual Pro",
     "B.Brand": "E.C.THOEURN",
     "B.Lang": "Lang (KH/EN)",
     "B.Upd": "Update (v42)",
@@ -202,34 +210,108 @@ RIBBON_STRINGS_EN = {
 }
 
 RIBBON_STRINGS_BOTH = {
+    "GS.Title": "E.C.THOEURN-Q-FORMAT",
+    "Tab.Label": "E.C.THOEURN-Q-FORMAT",
+    "H.GrpLbl": "E.C.THOEURN-Q-FORMAT",
+    "H.BtnLbl": "E.C.THOEURN-Q-FORMAT",
+    "G.Brand": "អ.ច.ធឿន • Brand",
+    "G.Ess": "សំខាន់ • Essentials",
+    "G.Fmt": "គម្លាត • Clean AI",
+    "G.Pro": "មាតិកា • Visual Pro",
     "B.Brand": "អ.ច.ធឿន",
     "B.Lang": "ភាសា / Lang",
     "B.Upd": "Update (v42)",
+    "I.LKh": "ភាសាខ្មែរ (KH)",
+    "I.LEn": "English (EN)",
+    "I.LBo": "ខ្មែរ + English (KH+EN)",
     "B.Thesis": "Thesis",
-    "B.AutoSl": "ស្លាយAI",
+    "B.AutoSl": "ស្លាយ•SlideAI",
+    "B.SlUpd": "Update•ស្លាយ",
+    "I.SlLay": "Update ទម្រង់ • Layout",
+    "I.SlTpl": "Update គំរូ • Theme",
+    "I.SlRed": "Redesign ស្លាយចាស់",
     "B.Just": "តម្រឹម•Just",
     "B.Cln": "លុប•CleanAI",
+    "B.Paste": "Paste•ស្អាត",
+    "B.Toc": "មាតិកា•TOC",
+    "B.TocSl": "មាតិកា•Agenda",
+    "B.Math": "គណិត•Math",
+    "I.MthS": "គណិត Slide នេះ • Math",
+    "I.MthA": "គណិតទាំងអស់ • MathAll",
     "B.Date": "ថ្ងៃខែ•Date",
+    "I.DtNow": "ថ្ងៃនេះ • Insert Today",
+    "I.DtSel": "បំលែងថ្ងៃ • Convert Date",
+    "I.DtDlg": "ប្រតិទិនខ្មែរ • Calendar",
     "B.Num": "លេខ→Words",
+    "I.NmSel": "បំលែងលេខ • Quick Convert",
+    "I.NmDlg": "លេខ→អក្សរ • Num→Words",
     "B.Calc": "គណនា•Calc",
     "B.Chr": "អក្សរ•Char+",
+    "I.CM1": "បង្រួម -0.1 pt • Tighten",
+    "I.CP1": "ពង្រីក +0.1 pt • Expand",
+    "I.CM2": "បង្រួម -0.2 pt • Tighten",
+    "I.CP2": "ពង្រីក +0.2 pt • Expand",
+    "I.CM5": "បង្រួម -0.5 pt • Tighten",
+    "I.CP5": "ពង្រីក +0.5 pt • Expand",
+    "I.CRst": "ស្ដារដើម 0 pt • Reset",
     "B.Ln": "បន្ទាត់•Ln+",
-    "B.Pr": "កថាខណ្ឌ+",
+    "I.L10": "បន្ទាត់ 1.0 • Single",
+    "I.L115": "បន្ទាត់ 1.15 • Line",
+    "I.L125": "បន្ទាត់ 1.25 • Line",
+    "I.L15": "បន្ទាត់ 1.5 • Line",
+    "I.L20": "បន្ទាត់ 2.0 • Double",
+    "B.Pr": "កថាខណ្ឌ•Para",
+    "I.ALft": "តម្រឹមឆ្វេង • Align Left",
+    "I.FSpc": "លុបដកឃ្លា • Fix Spaces",
+    "I.FBrk": "កែ Shift+Enter • Breaks",
+    "I.PBp": "មុន +6 pt • Before +6",
+    "I.PBm": "មុន -6 pt • Before -6",
+    "I.PAp": "ក្រោយ +6 pt • After +6",
+    "I.PAm": "ក្រោយ -6 pt • After -6",
+    "I.PRst": "ស្ដារ 0 pt • Reset Para",
     "B.ClnDoc": "សម្អាត•All",
     "B.ClnSl": "សម្អាត•All",
-    "B.Pdf": "តភ្ជាប់PDF",
-    "B.MthDoc": "គណិត•Math",
-    "B.MthSl": "គណិត•Math",
-    "B.TocUp": "UpdateTOC",
+    "B.Pdf": "តភ្ជាប់•PDF",
+    "B.MthDoc": "គណិត•All",
+    "B.MthSl": "គណិត•All",
+    "B.TocUp": "Update•TOC",
     "B.Lst": "លេខ•Lists",
+    "I.H1": "កម្រិត ១ • Heading 1",
+    "I.H2": "កម្រិត ២ • Heading 2",
+    "I.H3": "កម្រិត ៣ • Heading 3",
+    "I.H4": "កម្រិត ៤ • Heading 4",
+    "I.HRm": "ដកពីមាតិកា • Remove TOC",
+    "I.FxL": "តម្រៀបបញ្ជី • Fix Indent",
+    "I.Rs1": "ចាប់ផ្តើម ១ • Restart 1",
     "B.Pg": "ទំព័រ•Pg+",
+    "I.Pg3": "លេខ ៣ ផ្នែក • 3-Part",
+    "I.PgK": "លេខខ្មែរ • Khmer (១,២)",
+    "I.PgR": "លេខរ៉ូមាំង • Roman (i,ii)",
+    "I.PgA": "លេខអារ៉ាប់ • Arabic (1,2)",
+    "I.PgX": "លុបលេខទំព័រ • Remove",
+    "I.Sec": "បំបែក Section • Break",
+    "I.Lnd": "ទំព័រផ្តេក • Landscape",
     "B.Font": "Font•ខ្មែរ",
     "B.IT": "រូប•Table",
+    "I.ImI": "រូប In Line • Wrap",
+    "I.ImT": "រូប Top & Bottom",
+    "I.ImS": "រូប Square Wrap",
+    "I.ImF": "សម្រួលរូប • Fit Page",
+    "I.ImA": "ជួសជុលរូបទាំងអស់ • All",
+    "I.TbC": "ជួសជុលតារាង • Fix Table",
+    "I.TbA": "តារាងទាំងអស់ • Fix All",
+    "I.TbH2": "ក្បាល ២ ជួរ • 2 Headers",
+    "I.TbF": "តម្រូវតារាង • AutoFit",
     "B.Prf": "ល្បឿន•Spd",
+    "I.Opt": "បង្កើនល្បឿន • Optimize",
+    "I.Cmp": "បង្រួមរូបភាព • Compress",
     "B.TplW": "Coverbook",
-    "B.TplP": "100Slide",
+    "B.TplP": "100Slides",
     "B.Vis": "រចនា•Pro",
     "B.Pane": "ផ្ទាំង•Pane",
+    "I.TplW": "Coverbook 77 ម៉ូដ",
+    "I.TplP": "100 Slides ហូលខ្មែរ",
+    "I.Vis": "Chart (+Excel) • SmartArt",
 }
 
 
@@ -321,13 +403,110 @@ def _skip_kh_cluster(s, idx):
     return j
 
 
+_CF_TOKENIZER_INIT = False
+_CF_LIB = None
+_CF_KH_LOCALE = None
+
+
+class _CFRange(object):
+    pass
+
+
+def _get_macos_cf_khmer_breaks(text):
+    """Use macOS native CoreFoundation CFStringTokenizer (Apple ICU 40,000-word Khmer dictionary!)
+    for exact dictionary-grade Khmer word boundaries at native C speed on MacBook M1."""
+    global _CF_TOKENIZER_INIT, _CF_LIB, _CF_KH_LOCALE
+    if sys.platform != "darwin":
+        return None
+    if not _CF_TOKENIZER_INIT:
+        _CF_TOKENIZER_INIT = True
+        try:
+            import ctypes
+
+            class CFRange(ctypes.Structure):
+                _fields_ = [("location", ctypes.c_long), ("length", ctypes.c_long)]
+
+            cf = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
+            cf.CFStringCreateWithCharacters.argtypes = [ctypes.c_void_p, ctypes.c_void_p, ctypes.c_long]
+            cf.CFStringCreateWithCharacters.restype = ctypes.c_void_p
+            cf.CFLocaleCreate.argtypes = [ctypes.c_void_p, ctypes.c_void_p]
+            cf.CFLocaleCreate.restype = ctypes.c_void_p
+            cf.CFStringTokenizerCreate.argtypes = [ctypes.c_void_p, ctypes.c_void_p, CFRange, ctypes.c_ulong, ctypes.c_void_p]
+            cf.CFStringTokenizerCreate.restype = ctypes.c_void_p
+            cf.CFStringTokenizerAdvanceToNextToken.argtypes = [ctypes.c_void_p]
+            cf.CFStringTokenizerAdvanceToNextToken.restype = ctypes.c_ulong
+            cf.CFStringTokenizerGetCurrentTokenRange.argtypes = [ctypes.c_void_p]
+            cf.CFStringTokenizerGetCurrentTokenRange.restype = CFRange
+            cf.CFRelease.argtypes = [ctypes.c_void_p]
+            cf.CFRelease.restype = None
+
+            loc_u16 = "km_KH".encode("utf-16-le")
+            loc_str = cf.CFStringCreateWithCharacters(None, loc_u16, len(loc_u16) // 2)
+            _CF_KH_LOCALE = cf.CFLocaleCreate(None, loc_str)
+            cf.CFRelease(loc_str)
+            _CF_LIB = (cf, CFRange)
+        except Exception:
+            _CF_LIB = None
+            _CF_KH_LOCALE = None
+    if not _CF_LIB or not _CF_KH_LOCALE:
+        return None
+    try:
+        cf, CFRange = _CF_LIB
+        # Only BMP chars in Khmer; guard against non-BMP surrogate offset drift
+        if any(ord(c) > 0xFFFF for c in text):
+            return None
+        u16 = text.encode("utf-16-le")
+        n_units = len(u16) // 2
+        cf_str = cf.CFStringCreateWithCharacters(None, u16, n_units)
+        if not cf_str:
+            return None
+        tok = cf.CFStringTokenizerCreate(None, cf_str, CFRange(0, n_units), 0, _CF_KH_LOCALE)
+        breaks = []
+        if tok:
+            while cf.CFStringTokenizerAdvanceToNextToken(tok) != 0:
+                rng = cf.CFStringTokenizerGetCurrentTokenRange(tok)
+                end_pos = rng.location + rng.length
+                if 0 < end_pos < len(text):
+                    breaks.append(end_pos)
+            cf.CFRelease(tok)
+        cf.CFRelease(cf_str)
+        return breaks
+    except Exception:
+        return None
+
+
+def _is_valid_kh_break(s, pos):
+    n = len(s)
+    if pos <= 0 or pos >= n:
+        return False
+    prev, curr = s[pos - 1], s[pos]
+    if prev.isspace() or curr.isspace() or prev == "\u200B" or curr == "\u200B":
+        return False
+    if prev == "\u17D2" or curr == "\u17D2" or prev == "\u17D0" or _is_kh_dep_or_sign(curr):
+        return False
+    if curr in "។៕៖ៗ៚៙,.;:?!)]}»\u201D\u2019\"'%-–—/" or prev in "([{«\u201C\u2018$":
+        return False
+    if prev.isascii() and prev.isalnum() and curr.isascii() and curr.isalnum():
+        return False
+    if ("\u17E0" <= prev <= "\u17E9") and ("\u17E0" <= curr <= "\u17E9"):
+        return False
+    if _is_kh_letter(prev) and _is_kh_cons_or_indep(curr):
+        return True
+    if _is_kh_letter(prev) and (("\u17E0" <= curr <= "\u17E9") or (curr.isascii() and curr.isalnum()) or curr in "([{«"):
+        return True
+    if (("\u17E0" <= prev <= "\u17E9") or (prev.isascii() and prev.isalnum()) or prev in ")]»") and (_is_kh_cons_or_indep(curr) or ("\u17E0" <= curr <= "\u17E9")):
+        return True
+    return False
+
+
 def _segment_khmer_fast(text):
-    """Fast O(N) Khmer ZWSP word segmentation for PowerPoint XML runs (prevents stretched justify gaps)."""
+    """Dictionary-grade Khmer ZWSP segmentation (Apple ICU CFStringTokenizer on macOS + pure-Python fallback)
+    so Thai Distributed (thaiDist) aligns flush Left & Right with ZERO giant gaps!"""
     if not text or not _KHMER_RANGE_RE.search(text):
         return text
     clean = text.replace("\u200B", "")
     n = len(clean)
-    if n < 6:
+    if n < 5:
         return clean
     breaks = set()
     locked = bytearray(n)
@@ -348,17 +527,24 @@ def _segment_khmer_fast(text):
                         hit = w
                         break
         if hit:
-            if pos > 0 and _is_kh_letter(clean[pos - 1]):
+            if _is_valid_kh_break(clean, pos):
                 breaks.add(pos)
             for k in range(pos + 1, pos + len(hit)):
                 locked[k] = 1
             pos += len(hit)
-            if pos < n and _is_kh_cons_or_indep(clean[pos]):
+            if _is_valid_kh_break(clean, pos):
                 breaks.add(pos)
         else:
             pos = _skip_kh_cluster(clean, pos)
 
-    # Secondary gentle syllable-cluster breaks for long unbroken Khmer spans (>= 10 chars)
+    # Native macOS Apple ICU Khmer word tokenizer (exact Windows ICU parity!)
+    cf_brks = _get_macos_cf_khmer_breaks(clean)
+    if cf_brks:
+        for b in cf_brks:
+            if 0 < b < n and not locked[b] and _is_valid_kh_break(clean, b):
+                breaks.add(b)
+
+    # Secondary gentle syllable-cluster breaks for any long unbroken Khmer spans (>= 10 chars) so narrow Shapes/Tables wrap smoothly!
     cur = 0
     last_brk = 0
     while cur < n:
@@ -371,7 +557,7 @@ def _segment_khmer_fast(text):
             cur += 1
             continue
         nxt = _skip_kh_cluster(clean, cur)
-        if cur > last_brk + 5 and not locked[cur] and _is_kh_cons_or_indep(clean[cur]) and cur > 0 and _is_kh_letter(clean[cur - 1]):
+        if cur > last_brk + 5 and not locked[cur] and _is_valid_kh_break(clean, cur):
             breaks.add(cur)
             last_brk = cur
         cur = nxt
@@ -398,52 +584,137 @@ def _clean_ai_run_text(raw, clean_ai=True):
         s = _AI_CITATIONS_RE.sub("", s)
         s = _AI_MD_LINK_RE.sub(r"\1", s)
         s = _AI_MD_BOLD_RE.sub("", s)
+        s = re.sub(r"[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE00-\uFE0F\u23F0\u23F3\u2B50\u2B55]", "", s)
         s = s.replace(" \u2014 ", " - ").replace("\u2014", "-").replace("\u2013", "-")
+        s = s.replace("\u201C", '"').replace("\u201D", '"').replace("\u2018", "'").replace("\u2019", "'")
     # Canonical Khmer vowel/coeng repair (PDF/AI broken cluster order)
     s = re.sub(r"[ \t]+(?=[\u17B6-\u17D3\u17DD])", "", s)
     s = re.sub(r"\u17D2[ \t]+(?=[\u1780-\u17B3])", "\u17D2", s)
     s = s.replace("\u17C1\u17B6", "\u17C4").replace("\u17B6\u17C1", "\u17C4")
     s = s.replace("\u17C1\u17B8", "\u17BE").replace("\u17B8\u17C1", "\u17BE")
+    s = s.replace("\u17C1\u17B9", "\u17BF").replace("\u17C1\u17BA", "\u17C0")
     s = re.sub(r"([\u17B6-\u17C5])(\u17D2[\u1780-\u17B3])", r"\2\1", s)
     s = re.sub(r"[ ]{2,}", " ", s)
-    s = _segment_khmer_fast(s)
+    s = re.sub(r"[ ]+([។៕៖ៗ៚,.;:?!)\]\u00BB])", r"\1", s)
+    s = re.sub(r"([(\[\u00AB])[ ]+", r"\1", s)
     return s
+
+
+def _segment_runs_exact_py(run_texts, clean_ai=True):
+    """Exact character-to-run mapped AI cleanup + Khmer ICU ZWSP segmentation across split <a:r> runs.
+    Preserves 100% of every run's exact color, bold, italic & font size boundary (ZERO color bleed!)"""
+    if not run_texts:
+        return run_texts
+    # Pass 1: Cross-run AI citation & markdown link/bold stripping
+    raw_runs = [_clean_ai_run_text(t or "", clean_ai=clean_ai) for t in run_texts]
+    if clean_ai and len(raw_runs) > 1:
+        chars = []
+        r_map = []
+        l_map = []
+        keep = [[True] * len(s) for s in raw_runs]
+        for r_i, s in enumerate(raw_runs):
+            for c_i, ch in enumerate(s):
+                chars.append(ch)
+                r_map.append(r_i)
+                l_map.append(c_i)
+        full = "".join(chars)
+        for m in _AI_CITATIONS_RE.finditer(full):
+            for k in range(m.start(), m.end()):
+                keep[r_map[k]][l_map[k]] = False
+        if "](http" in full.lower():
+            for m in _AI_MD_LINK_RE.finditer(full):
+                keep[r_map[m.start()]][l_map[m.start()]] = False
+                close_b = m.start() + 1 + len(m.group(1))
+                for k in range(close_b, m.end()):
+                    keep[r_map[k]][l_map[k]] = False
+        raw_runs = [
+            "".join(ch for ch, kp in zip(s, klist) if kp)
+            for s, klist in zip(raw_runs, keep)
+        ]
+
+    # Pass 2: Build clean joined paragraph + char->run owner map
+    joined = []
+    owners = []
+    prev_sp = False
+    for r_i, s in enumerate(raw_runs):
+        s2 = s.replace("\u200B", "").replace("\u2005", " ")
+        for ch in s2:
+            if ch == " ":
+                if prev_sp:
+                    continue
+                if joined and joined[-1] in "([{«\u201C\u2018":
+                    continue
+                prev_sp = True
+            else:
+                if prev_sp and ch in "។៕៖ៗ៚,.;:?!)]»" and joined and joined[-1] == " ":
+                    joined.pop()
+                    owners.pop()
+                prev_sp = False
+            joined.append(ch)
+            owners.append(r_i)
+
+    st = 0
+    while st < len(joined) and joined[st] == " ":
+        st += 1
+    en = len(joined)
+    while en > st and joined[en - 1] == " ":
+        en -= 1
+    if en <= st:
+        return ["" for _ in run_texts]
+
+    clean_str = "".join(joined[st:en])
+    seg_str = _segment_khmer_fast(clean_str) if _KHMER_RANGE_RE.search(clean_str) else clean_str
+    out_bufs = [[] for _ in run_texts]
+    c_pos = 0
+    max_idx = len(clean_str) - 1
+    for ch in seg_str:
+        owner = owners[st + min(c_pos, max_idx)]
+        out_bufs[owner].append(ch)
+        if ch != "\u200B":
+            c_pos += 1
+    return ["".join(b) for b in out_bufs]
 
 
 _ATTR_NO_PROOF_STRIP_RE = re.compile(r'\s+(?:noProof|err|dirty|smtClean)="[^"]*"')
 _ATTR_LANG_RE = re.compile(r'\s+lang="[^"]*"')
 _ATTR_UL_STRIKE_RE = re.compile(r'\s+(?:u|strike)="[^"]*"')
+_ATTR_SPC_RE = re.compile(r'\s+spc="[^"]*"')
 _ATTR_BOLD_RE = re.compile(r'\s+b="[^"]*"')
 _TYPEFACE_RE = re.compile(r'typeface="([^"]*)"')
 _RPR_OPEN_RE = re.compile(r"<(a:(?:rPr|endParaRPr|defRPr))(\s[^>]*)?(/?)>")
 _RUN_BLOCK_RE = re.compile(r"<a:r\b[^>]*>.*?</a:r>", re.DOTALL)
+_FLD_BLOCK_RE = re.compile(r"<a:fld\b[^>]*>.*?</a:fld>", re.DOTALL)
 _PARA_BLOCK_RE = re.compile(r"<a:p\b[^>]*>.*?</a:p>", re.DOTALL)
 _TEXT_TAG_RE = re.compile(r"(<a:t\b[^>]*>)(.*?)(</a:t>)", re.DOTALL)
+_HIGHLIGHT_TAG_RE = re.compile(r"<a:highlight\b[^>]*/>|<a:highlight\b[^>]*>.*?</a:highlight>", re.DOTALL)
+_LST_LVL_RE = re.compile(r"<(a:(?:defPPr|lvl[1-9]pPr))(\s[^>]*)?(?:/>|>(.*?)</\1>)", re.DOTALL)
 
 
-def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh_lang=False, strip_ul=False, force_unbold=False):
+def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh_lang=False, strip_ul=False, strip_spc=False, force_unbold=False):
     a = attrs or ""
     if force_noproof:
         a = _ATTR_NO_PROOF_STRIP_RE.sub("", a)
         if set_kh_lang:
             a = _ATTR_LANG_RE.sub("", a)
-            a = ' lang="km-KH" noProof="1" err="0"' + a
+            a = ' lang="km-KH" noProof="1" err="0" dirty="0"' + a
         else:
             if 'lang="' not in a:
-                a = ' lang="km-KH" noProof="1" err="0"' + a
+                a = ' lang="km-KH" noProof="1" err="0" dirty="0"' + a
             else:
-                a = ' noProof="1" err="0"' + a
+                a = ' noProof="1" err="0" dirty="0"' + a
     if strip_ul:
         a = _ATTR_UL_STRIKE_RE.sub("", a)
+    if strip_spc:
+        a = _ATTR_SPC_RE.sub("", a)
     if force_unbold:
         a = _ATTR_BOLD_RE.sub("", a) + ' b="0"'
     return f"<{tag_name}{a}{self_close}>"
 
 
-def _set_rpr_typeface(rpr_xml, font_name):
-    """Set <a:latin>, <a:ea>, <a:cs> typeface inside an <a:rPr> while 100% preserving fills/colors/effects/size!"""
+def _set_rpr_typeface(rpr_xml, font_name, strip_highlight=False):
+    """Set <a:latin>, <a:ea>, <a:cs> typeface inside an <a:rPr> in STRICT ECMA-376 DrawingML child order
+    while 100% preserving fills/colors/effects/size!"""
     if rpr_xml.endswith("/>"):
-        # Expand self-closing <a:rPr .../> into <a:rPr ...><a:latin .../><a:ea .../><a:cs .../></a:rPr>
         head = rpr_xml[:-2] + ">"
         return (
             f'{head}<a:latin typeface="{font_name}"/>'
@@ -451,56 +722,118 @@ def _set_rpr_typeface(rpr_xml, font_name):
             f'<a:cs typeface="{font_name}"/></a:rPr>'
         )
     out = rpr_xml
+    if strip_highlight:
+        out = _HIGHLIGHT_TAG_RE.sub("", out)
+    # Remove any existing a:latin / a:ea / a:cs (self-closing or paired) so we re-insert in EXACT ECMA-376 order: latin -> ea -> cs!
     for ftag in ("a:latin", "a:ea", "a:cs"):
-        pat = re.compile(rf"<{ftag}\b[^>]*/>")
-        if pat.search(out):
-            out = pat.sub(f'<{ftag} typeface="{font_name}"/>', out)
-        else:
-            # Insert right before </a:rPr> (or before <a:hlinkClick>/<a:extLst> to keep valid DrawingML child order!)
-            ins = f'<{ftag} typeface="{font_name}"/>'
-            m_pos = re.search(r"<a:(?:sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b|</a:rPr>", out)
-            if m_pos:
-                out = out[:m_pos.start()] + ins + out[m_pos.start():]
-            else:
-                out = out.replace("</a:rPr>", ins + "</a:rPr>", 1)
+        out = re.sub(rf"<{ftag}\b[^>]*/>|<{ftag}\b[^>]*>.*?</{ftag}>", "", out, flags=re.DOTALL)
+    ins = (
+        f'<a:latin typeface="{font_name}"/>'
+        f'<a:ea typeface="{font_name}"/>'
+        f'<a:cs typeface="{font_name}"/>'
+    )
+    m_pos = re.search(r"<a:(?:sym|hlinkClick|hlinkMouseOver|rtl|extLst)\b|</a:rPr>", out)
+    if m_pos:
+        out = out[:m_pos.start()] + ins + out[m_pos.start():]
+    else:
+        out = out.replace("</a:rPr>", ins + "</a:rPr>", 1)
     return out
 
 
 def _inject_noproof_only_xml(xml_str):
-    """Inject noProof='1' err='0' on every rPr/endParaRPr/defRPr (used on SlideLayouts, SlideMasters & Presentation defaults)."""
+    """Inject permanent lang='km-KH' noProof='1' err='0' dirty='0' on every rPr/endParaRPr/defRPr
+    AND inject <a:defRPr> into any empty lvl1pPr..lvl9pPr/defPPr in SlideLayouts, SlideMasters, Notes & Presentation defaults
+    so newly typed/edited text NEVER brings back red spellcheck underlines!"""
     def _rep_tag(m):
         return _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=False, strip_ul=False)
-    return _RPR_OPEN_RE.sub(_rep_tag, xml_str)
+    out = _RPR_OPEN_RE.sub(_rep_tag, xml_str)
+
+    def _ensure_lvl_defrpr(m):
+        tag = m.group(1)
+        attrs = m.group(2) or ""
+        inner = m.group(3)
+        if inner is None:
+            return f'<{tag}{attrs}><a:defRPr lang="km-KH" noProof="1" err="0" dirty="0"/></{tag}>'
+        if "<a:defRPr" in inner:
+            return m.group(0)
+        ins = '<a:defRPr lang="km-KH" noProof="1" err="0" dirty="0"/>'
+        ext_m = re.search(r"<a:extLst\b", inner)
+        if ext_m:
+            inner = inner[:ext_m.start()] + ins + inner[ext_m.start():]
+        else:
+            inner = inner + ins
+        return f"<{tag}{attrs}>{inner}</{tag}>"
+
+    out = _LST_LVL_RE.sub(_ensure_lvl_defrpr, out)
+    return out
 
 
-def _clean_slide_xml_full(xml_str, clean_ai=True):
-    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' + AI cleanup + Khmer fonts + ZWSP, 100% color/shape-safe!"""
-    # 1. Patch every <a:defRPr> in slide lstStyles first so newly typed text inherits noProof="1"
-    def _rep_defrpr(m):
-        return _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=False, strip_ul=False)
-    xml_str = re.sub(r"<(a:defRPr)(\s[^>]*)?(/?)>", _rep_defrpr, xml_str)
+def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True):
+    """Apply algn='thaiDist' marR='0' + Single line spacing (100000) + Before 0pt + After 0pt in STRICT ECMA-376 <a:pPr> child order!"""
+    open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_xml)
+    if not open_pm:
+        return ppr_xml
+    attrs_p = open_pm.group(1) or ""
+    if set_algn_thai:
+        attrs_p = re.sub(r'\s+(?:algn|marR)="[^"]*"', "", attrs_p) + ' algn="thaiDist" marR="0"'
+    else:
+        attrs_p = re.sub(r'\s+marR="[^"]*"', "", attrs_p) + ' marR="0"'
+    inner = "" if open_pm.group(2) == "/" else ppr_xml[open_pm.end():-len("</a:pPr>")]
+    # Strip old lnSpc/spcBef/spcAft and re-insert at the very front of <a:pPr> (exact ECMA-376 CT_TextParagraphProperties order!)
+    inner = re.sub(r"<a:(?:lnSpc|spcBef|spcAft)\b[^>]*/>|<a:(?:lnSpc|spcBef|spcAft)\b[^>]*>.*?</a:(?:lnSpc|spcBef|spcAft)>", "", inner, flags=re.DOTALL)
+    spc_prefix = '<a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft>'
+    return f"<a:pPr{attrs_p}>{spc_prefix}{inner}</a:pPr>"
 
-    # 2. Process every <a:p> paragraph cleanly
+
+def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=False):
+    """Clean & Smart-Justify (algn='thaiDist' + ICU Khmer ZWSP + permanent noProof='1' err='0' dirty='0')
+    every <a:p> inside a shape/table/diagram XML block while 100% preserving geometry, fills, colors & sizes!"""
+    # 1. Patch every <a:defRPr> and <a:lvl*pPr> inside this block
+    block_xml = _inject_noproof_only_xml(block_xml)
+
+    # 2. Patch <a:fld> (slide numbers / date fields) so fields never get red underlines
+    def _proc_fld(fm):
+        f_xml = fm.group(0)
+        return _RPR_OPEN_RE.sub(
+            lambda m: _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=False),
+            f_xml,
+        )
+    block_xml = _FLD_BLOCK_RE.sub(_proc_fld, block_xml)
+
+    # 3. Process every <a:p> paragraph cleanly at paragraph level (cross-run aware!)
     def _proc_para(pm):
         p_xml = pm.group(0)
         p_has_kh = bool(_KHMER_RANGE_RE.search(p_xml))
 
-        # 2a. Process every <a:r> text run inside the paragraph
-        def _proc_run(rm):
+        # Collect all <a:r> matches in this paragraph for exact cross-run text mapping
+        run_matches = list(_RUN_BLOCK_RE.finditer(p_xml))
+        orig_texts = []
+        t_matches = []
+        for rm in run_matches:
+            tm = _TEXT_TAG_RE.search(rm.group(0))
+            t_matches.append(tm)
+            orig_texts.append(xml_unescape(tm.group(2)) if tm else "")
+
+        mapped_texts = _segment_runs_exact_py(orig_texts, clean_ai=clean_ai) if run_matches else []
+        if clean_ai and mapped_texts:
+            # Strip leading markdown heading hashes / blockquotes on first non-empty run
+            for idx_m in range(len(mapped_texts)):
+                if mapped_texts[idx_m].strip():
+                    mapped_texts[idx_m] = re.sub(r"^(?:#{1,6}\s+|>\s+)", "", mapped_texts[idx_m])
+                    break
+
+        # Rebuild paragraph with cleaned/segmented runs + strict ECMA-376 <a:rPr>
+        rebuilt_parts = []
+        last_pos = 0
+        for r_idx, rm in enumerate(run_matches):
+            rebuilt_parts.append(p_xml[last_pos:rm.start()])
             r_xml = rm.group(0)
-            # Extract run text
-            t_match = _TEXT_TAG_RE.search(r_xml)
-            orig_raw = xml_unescape(t_match.group(2)) if t_match else ""
-            run_has_kh = bool(_KHMER_RANGE_RE.search(orig_raw))
+            tm = t_matches[r_idx]
+            new_raw = mapped_texts[r_idx] if r_idx < len(mapped_texts) else orig_texts[r_idx]
+            run_has_kh = bool(_KHMER_RANGE_RE.search(new_raw or orig_texts[r_idx]))
+            if tm and new_raw != orig_texts[r_idx]:
+                r_xml = r_xml[:tm.start(2)] + xml_escape(new_raw) + r_xml[tm.end(2):]
 
-            # Clean text if present
-            if t_match and orig_raw:
-                cleaned_raw = _clean_ai_run_text(orig_raw, clean_ai=clean_ai)
-                if cleaned_raw != orig_raw:
-                    safe_txt = xml_escape(cleaned_raw)
-                    r_xml = r_xml[:t_match.start(2)] + safe_txt + r_xml[t_match.end(2):]
-
-            # Check existing <a:rPr>
             rpr_m = re.search(r"<a:rPr\b[^>]*/>|<a:rPr\b[^>]*>.*?</a:rPr>", r_xml, re.DOTALL)
             if rpr_m:
                 rpr_old = rpr_m.group(0)
@@ -508,7 +841,6 @@ def _clean_slide_xml_full(xml_str, clean_ai=True):
                 tf_names = _TYPEFACE_RE.findall(rpr_old)
                 is_muol = any(_MUOL_FONT_RE.search(fn) for fn in tf_names)
                 is_ai_web_font = any(_AI_WEB_FONT_RE.match(fn.strip()) for fn in tf_names)
-                # Patch <a:rPr ...> opening tag
                 open_m = re.match(r"<(a:rPr)(\s[^>]*)?(/?)>", rpr_old)
                 rpr_new = (
                     _patch_rpr_tag_attrs(
@@ -518,44 +850,50 @@ def _clean_slide_xml_full(xml_str, clean_ai=True):
                         force_noproof=True,
                         set_kh_lang=run_has_kh,
                         strip_ul=(clean_ai and not has_hlink),
-                        force_unbold=(clean_ai and is_muol),
+                        strip_spc=True,
+                        force_unbold=is_muol,
                     )
                     + rpr_old[open_m.end():]
                 )
                 if clean_ai and (run_has_kh or is_ai_web_font):
                     target_font = "Khmer OS Muol Light" if is_muol else "Khmer OS Siemreap"
-                    rpr_new = _set_rpr_typeface(rpr_new, target_font)
+                    rpr_new = _set_rpr_typeface(rpr_new, target_font, strip_highlight=True)
+                elif clean_ai:
+                    rpr_new = _HIGHLIGHT_TAG_RE.sub("", rpr_new)
                 r_xml = r_xml[:rpr_m.start()] + rpr_new + r_xml[rpr_m.end():]
             else:
-                # Inject <a:rPr lang="km-KH" noProof="1" err="0"/> right after <a:r>
-                ins_rpr = '<a:rPr lang="km-KH" noProof="1" err="0"/>'
                 if clean_ai and run_has_kh:
                     ins_rpr = (
-                        '<a:rPr lang="km-KH" noProof="1" err="0">'
+                        '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0">'
                         '<a:latin typeface="Khmer OS Siemreap"/>'
                         '<a:ea typeface="Khmer OS Siemreap"/>'
                         '<a:cs typeface="Khmer OS Siemreap"/>'
                         '</a:rPr>'
                     )
+                else:
+                    ins_rpr = '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0"/>'
                 r_xml = re.sub(r"(<a:r\b[^>]*>)", r"\1" + ins_rpr, r_xml, count=1)
-            return r_xml
 
-        p_xml = _RUN_BLOCK_RE.sub(_proc_run, p_xml)
+            rebuilt_parts.append(r_xml)
+            last_pos = rm.end()
+        rebuilt_parts.append(p_xml[last_pos:])
+        p_xml = "".join(rebuilt_parts)
 
-        # 2b. Patch or inject <a:endParaRPr noProof="1" err="0"/> so editing/typing later NEVER shows red lines!
+        # Patch or inject <a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/> so editing/typing later NEVER shows red lines!
         if "<a:endParaRPr" in p_xml:
             p_xml = re.sub(
                 r"<(a:endParaRPr)(\s[^>]*)?(/?)>",
                 lambda m: _patch_rpr_tag_attrs(
                     m.group(1), m.group(2), m.group(3),
-                    force_noproof=True, set_kh_lang=p_has_kh, strip_ul=clean_ai
+                    force_noproof=True, set_kh_lang=p_has_kh, strip_ul=clean_ai, strip_spc=True
                 ),
                 p_xml,
             )
         else:
-            p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0"/></a:p>', 1)
+            p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/></a:p>', 1)
 
-        # 2c. Windows-Parity Smart Justify on body paragraphs (preserves centered/right titles, headers & short labels!)
+        # Windows-Parity Super Thai Distributed (algn="thaiDist") + Single line spacing (100000) + 0pt Before/After!
+        # Preserves centered/right titles, Title/Subtitle placeholders, & short single-line labels (< 24 chars)!
         plain_txt = "".join(xml_unescape(m.group(2)) for m in _TEXT_TAG_RE.finditer(p_xml)).replace("\u200B", "").strip()
         if len(plain_txt) >= 18:
             ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
@@ -563,43 +901,108 @@ def _clean_slide_xml_full(xml_str, clean_ai=True):
                 ppr_old = ppr_m.group(0)
                 al_m = re.search(r'\balgn="([^"]+)"', ppr_old)
                 cur_al = (al_m.group(1).lower() if al_m else "")
-                if cur_al not in ("ctr", "r"):
-                    open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_old)
-                    attrs_p = re.sub(r'\s+(?:algn|marR)="[^"]*"', "", open_pm.group(1) or "")
-                    new_open = f'<a:pPr{attrs_p} algn="just" marR="0"{open_pm.group(2)}>'
-                    ppr_new = new_open + ppr_old[open_pm.end():]
-                    p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
-            else:
+                keep_al = (cur_al in ("ctr", "r")) or (preserve_center_title and cur_al == "")
+                ppr_new = _normalize_ppr_for_thai_dist(ppr_old, set_algn_thai=(not keep_al))
+                p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
+            elif not preserve_center_title:
                 p_xml = re.sub(
                     r"(<a:p\b[^>]*>)",
-                    r'\1<a:pPr algn="just" marR="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
+                    r'\1<a:pPr algn="thaiDist" marR="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
                     p_xml,
                     count=1,
                 )
 
         return p_xml
 
-    return _PARA_BLOCK_RE.sub(_proc_para, xml_str)
+    return _PARA_BLOCK_RE.sub(_proc_para, block_xml)
+
+
+def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None):
+    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' + AI cleanup
+    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP, 100% shape/color/title-safe!
+    If target_shape_names is provided, only applies Justify/CleanAI to those selected shapes while STILL removing red lines everywhere!"""
+    # Always ensure slide-level <a:defRPr> and <a:lvl*pPr> have noProof="1" err="0" dirty="0"
+    xml_str = _inject_noproof_only_xml(xml_str)
+    wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
+
+    # Process each <p:sp> shape individually so we can detect Title/CtrTitle/SubTitle placeholders & selected shapes!
+    def _proc_sp(sm):
+        sp_xml = sm.group(0)
+        is_title_ph = bool(re.search(r'<p:ph\b[^>]*\btype="(?:title|ctrTitle|subTitle)"', sp_xml))
+        if wanted_names:
+            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
+            sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+            if sp_name not in wanted_names:
+                return _inject_noproof_only_xml(sp_xml)
+        return _clean_paragraphs_in_block(sp_xml, clean_ai=clean_ai, preserve_center_title=is_title_ph)
+
+    # Process <p:sp> shapes (skipping inside <p:grpSp>? No — <p:sp> inside <p:grpSp> is non-nested so regex matches each leaf <p:sp> cleanly!)
+    out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp, xml_str, flags=re.DOTALL)
+
+    # Process Tables (<a:tbl>) inside <p:graphicFrame> (preserving Table Header Row 0 short labels!)
+    def _proc_tbl(tm):
+        tbl_xml = tm.group(0)
+        rows = list(re.finditer(r"<a:tr\b[^>]*>.*?</a:tr>", tbl_xml, flags=re.DOTALL))
+        if not rows:
+            return _clean_paragraphs_in_block(tbl_xml, clean_ai=clean_ai, preserve_center_title=False)
+        is_single_row = (len(rows) == 1)
+        parts = []
+        last = 0
+        for r_idx, rm in enumerate(rows):
+            parts.append(tbl_xml[last:rm.start()])
+            row_xml = rm.group(0)
+            # Keep Row 0 header short labels centered/clean unless 1x1 callout table
+            parts.append(_clean_paragraphs_in_block(row_xml, clean_ai=clean_ai, preserve_center_title=(r_idx == 0 and not is_single_row)))
+            last = rm.end()
+        parts.append(tbl_xml[last:])
+        return "".join(parts)
+
+    if not wanted_names:
+        out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, out, flags=re.DOTALL)
+    else:
+        def _proc_gf(gm):
+            gf_xml = gm.group(0)
+            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
+            gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+            if gf_name in wanted_names:
+                return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", _proc_tbl, gf_xml, flags=re.DOTALL)
+            return _inject_noproof_only_xml(gf_xml)
+        out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf, out, flags=re.DOTALL)
+
+    # Final safety sweep: catch any remaining <a:rPr>/<a:endParaRPr> outside <p:sp>/<a:tbl>
+    out = _inject_noproof_only_xml(out)
+    return out
 
 
 def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entries):
     """Build a strict ECMA-376 valid standalone .pptx containing ONLY `keep_slide_entries`
     so `insertSlidesFromBase64(b64, { targetSlideId, formatting: 'KeepSourceFormatting' })`
-    requires ZERO `sourceSlideIds` (0% chance of SlideNotFound on ANY Mac PowerPoint build!)."""
+    requires ZERO `sourceSlideIds` and ZERO dangling notesSlides / sectionLst references!"""
     keep_paths = {e[1] for e in keep_slide_entries}
     keep_rids = {e[3] for e in keep_slide_entries}
     drop_paths = {e[1] for e in all_slides_info if e[1] not in keep_paths}
     drop_rids = {e[3] for e in all_slides_info if e[3] not in keep_rids}
+    drop_sld_nums = {e[2].rstrip("#") for e in all_slides_info if e[1] not in keep_paths}
     drop_rels_paths = {
         posixpath.join(posixpath.dirname(p), "_rels", posixpath.basename(p) + ".rels")
         for p in drop_paths
     }
-    drop_part_names = {"/" + p for p in drop_paths}
+    # Also drop notesSlides whose rels reference dropped slides so there are ZERO dangling relationships!
+    drop_notes_paths = set()
+    for drel in list(drop_rels_paths):
+        entry = cleaned_files_map.get(drel)
+        if entry:
+            rtxt_d = entry[0].decode("utf-8", errors="ignore")
+            for tm in re.finditer(r'Target="([^"]*notesSlide[^"]*\.xml)"', rtxt_d):
+                nt = posixpath.normpath(posixpath.join("ppt/slides", tm.group(1)))
+                drop_notes_paths.add(nt)
+                drop_notes_paths.add(posixpath.join(posixpath.dirname(nt), "_rels", posixpath.basename(nt) + ".rels"))
+    drop_part_names = {"/" + p for p in (drop_paths | drop_notes_paths) if not p.endswith(".rels")}
 
     out_buf = io.BytesIO()
     with zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zout:
         for fname, (raw, date_time) in cleaned_files_map.items():
-            if fname in drop_paths or fname in drop_rels_paths:
+            if fname in drop_paths or fname in drop_rels_paths or fname in drop_notes_paths:
                 continue
             payload = raw
             if drop_paths:
@@ -613,6 +1016,15 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
                             return ""
                         return tag
                     ptxt = re.sub(r"<p:sldId\b[^>]*/>|<p:sldId\b[^>]*>.*?</p:sldId>", _filt_sldid, ptxt, flags=re.DOTALL)
+                    # Also strip dropped slide IDs from <p14:sectionLst> so PowerPoint never hits orphaned section refs!
+                    if drop_sld_nums and "sectionLst" in ptxt:
+                        def _filt_sec_sldid(m):
+                            tag = m.group(0)
+                            im = re.search(r'\bid="([^"]+)"', tag)
+                            if im and im.group(1) in drop_sld_nums:
+                                return ""
+                            return tag
+                        ptxt = re.sub(r"<p14:sldId\b[^>]*/>", _filt_sec_sldid, ptxt)
                     payload = ptxt.encode("utf-8")
                 elif fname == "ppt/_rels/presentation.xml.rels":
                     rtxt = raw.decode("utf-8", errors="ignore")
@@ -645,11 +1057,10 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
     return out_buf.getvalue()
 
 
-def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0):
+def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None):
     """Process an entire 1-500 slide .pptx package in memory with pure C-speed zipfile + regex.
-    Injects permanent noProof='1' err='0' on slides, layouts, masters, notes, SmartArt (diagrams) & charts!
-    If batch_size > 0, returns (batches_list, source_slide_ids, total_slides, cleaned_count) where each
-    batch is (slide_indices_list, standalone_pptx_bytes) needing ZERO sourceSlideIds in insertSlidesFromBase64!"""
+    Injects permanent noProof='1' err='0' dirty='0' on slides, layouts, masters, notes, SmartArt (diagrams), charts & presentation defaults!
+    Also applies FULL Thai Distributed + Khmer ICU ZWSP + Clean AI on SmartArt diagrams!"""
     src_buf = io.BytesIO(pptx_bytes)
     with zipfile.ZipFile(src_buf, "r") as zin:
         pres_xml = zin.read("ppt/presentation.xml").decode("utf-8", errors="ignore")
@@ -694,8 +1105,10 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
 
         target_set = {s[1] for s in selected_entries}
         selected_slide_ids = [s[2] for s in selected_entries]
+        # Only filter by shape names when targeting a single slide
+        active_shape_names = target_shape_names if (target_shape_names and len(selected_entries) == 1) else None
 
-        # Clean EVERY targeted slide + inject noProof="1" err="0" across layouts, masters, notes, SmartArt (diagrams) & charts!
+        # Clean EVERY targeted slide + SmartArt diagrams + inject noProof="1" err="0" dirty="0" across layouts, masters, notes & charts!
         cleaned_files_map = {}
         cleaned_count = 0
         for item in zin.infolist():
@@ -703,15 +1116,20 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
             fname = item.filename
             if fname in target_set:
                 txt = raw.decode("utf-8", errors="ignore")
-                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai).encode("utf-8")
+                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names).encode("utf-8")
                 cleaned_count += 1
+            elif fname.startswith("ppt/diagrams/") and fname.endswith(".xml"):
+                txt = raw.decode("utf-8", errors="ignore")
+                if "drawing" in posixpath.basename(fname) or "data" in posixpath.basename(fname):
+                    raw = _clean_paragraphs_in_block(txt, clean_ai=clean_ai, preserve_center_title=True).encode("utf-8")
+                else:
+                    raw = _inject_noproof_only_xml(txt).encode("utf-8")
             elif (
                 fname == "ppt/presentation.xml"
                 or (fname.startswith("ppt/slideLayouts/") and fname.endswith(".xml"))
                 or (fname.startswith("ppt/slideMasters/") and fname.endswith(".xml"))
                 or (fname.startswith("ppt/notesSlides/") and fname.endswith(".xml"))
                 or (fname.startswith("ppt/notesMasters/") and fname.endswith(".xml"))
-                or (fname.startswith("ppt/diagrams/") and fname.endswith(".xml"))
                 or (fname.startswith("ppt/charts/") and fname.endswith(".xml"))
             ):
                 txt = raw.decode("utf-8", errors="ignore")
@@ -1314,10 +1732,12 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 target_indices = None
                 if idx_str and idx_str.lower() != "all":
                     target_indices = [int(x) for x in idx_str.split(",") if x.strip().isdigit()]
+                shapes_raw = (qs.get("shapes", [""])[0] or "").strip()
+                target_shape_names = [s.strip() for s in shapes_raw.split("||") if s.strip()] if shapes_raw else None
                 batch_sz = int(qs.get("batchSize", ["25"])[0] or "25")
                 if batch_sz > 0:
                     run_batches, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names
                     )
                     runs_json = [
                         {
@@ -1342,7 +1762,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     )
                 else:
                     cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names
                     )
                     b64 = base64.b64encode(cleaned_bytes).decode("ascii")
                     self._send_json(

@@ -477,34 +477,16 @@
     let usedFallbackJustify = false;
     let handledCount = 0;
 
-    // For multi-slide Cmd+A justify (or SmartArt / older Table API), prefer our Windows-Parity OOXML Smart Justify Engine!
+    // PRIMARY ENGINE FOR SMART JUSTIFY ON MAC POWERPOINT:
+    // Always prefer our Windows-Parity OOXML Smart Justify Engine FIRST (algn="thaiDist" + Apple ICU Khmer ZWSP
+    // + permanent noProof="1" + 100% Shape/Table/SmartArt/mixed-size/mixed-color preservation + Cmd+A 1-500 slides)!
     if (mode === "justify") {
-      let preferOoxml = false;
       try {
-        await PowerPoint.run(async (context) => {
-          const selSlides = await getSelectedSlidesList(context);
-          if (selSlides.length > 1) {
-            preferOoxml = true;
-            return;
-          }
-          try {
-            const selSh = context.presentation.getSelectedShapes();
-            selSh.load("items/type");
-            await context.sync();
-            if (selSh.items.some((s) => String(s.type || "") === "SmartArt")) {
-              preferOoxml = true;
-            }
-          } catch (e) {}
-        });
-      } catch (e) {}
-      if (preferOoxml) {
-        try {
-          const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "justify");
-          if (oxRes && oxRes.cleanedSlides > 0) {
-            return "បានតម្រឹមសងខាងស្មើស្អាត ១០០% លើ " + oxRes.cleanedSlides + " Slide(s) (រក្សា Table/Shape/SmartArt ដើម)!";
-          }
-        } catch (e) { /* fall through to native engine */ }
-      }
+        const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "justify");
+        if (oxRes && oxRes.cleanedSlides > 0) {
+          return "បានតម្រឹមសងខាងស្មើស្អាត (Thai Distributed ១០០%) លើ " + oxRes.cleanedSlides + " Slide(s) ដោយរក្សា Shape/Table/SmartArt ដើម!";
+        }
+      } catch (e) { /* graceful fallback to native PowerPoint.js engine for Cloud-only mode */ }
     }
 
     await PowerPoint.run(async (context) => {
@@ -517,7 +499,11 @@
       const BATCH = 45;
       const allowSlowInPlace = shapes.length <= 30;
       const alignLeftVal = (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.left) || "Left";
-      const alignJustVal = (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify";
+      const alignJustVal =
+        (PowerPoint.ParagraphHorizontalAlignment &&
+          (PowerPoint.ParagraphHorizontalAlignment.thaiDistributed || PowerPoint.ParagraphHorizontalAlignment.justify)) ||
+        "Justify";
+      const alignJustFallbackVal = (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify";
 
       for (let i = 0; i < shapes.length; i += BATCH) {
         const slice = shapes.slice(i, i + BATCH);
@@ -552,7 +538,8 @@
                   didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig);
                 } catch (e) { didInPlace = false; }
               }
-              if (!didInPlace) {
+              // CRITICAL SHAPE SAFETY: NEVER overwrite `.text` on a mixed-style shape (causes font sizes/colors to collapse & overflow out of Shape!)
+              if (!didInPlace && !hasMixedStyle) {
                 setItemText(sh, next);
                 if (font) {
                   try { if (savedFont) font.name = savedFont; } catch (e) {}
@@ -581,7 +568,7 @@
             usedFallbackJustify = true;
             for (const sh of slice) {
               if (!shouldPreserveShapeAlignment(sh, getItemText(sh), shapes.length)) {
-                setItemHorizAlign(sh, alignJustVal);
+                setItemHorizAlign(sh, alignJustFallbackVal);
               }
             }
             await context.sync();
@@ -688,9 +675,10 @@
       (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
     const apiBase = isLocalHost ? "" : "https://localhost:47821";
 
-    // 1. Inspect presentation slide IDs & user's selected slides (handles Cmd+A 100-500 slides, Shift+Click, or active slide!)
+    // 1. Inspect presentation slide IDs, selected slides (handles Cmd+A 100-500 slides!), & optional single-slide selected Shapes!
     let totalSlides = 0;
     let targetIndices = [];
+    let selectedShapeNames = [];
     let isWholeDeck = !!allSlides;
     await PowerPoint.run(async (context) => {
       const pres = context.presentation;
@@ -718,6 +706,21 @@
       } else {
         targetIndices = [0];
       }
+
+      // If targeting a single slide, check whether user explicitly selected specific shape(s) on that slide!
+      if (!isWholeDeck && targetIndices.length === 1) {
+        try {
+          const selSh = pres.getSelectedShapes();
+          selSh.load("items/name,items/type");
+          await context.sync();
+          if (selSh.items && selSh.items.length > 0) {
+            const hasSmartArt = selSh.items.some((s) => String(s.type || "") === "SmartArt");
+            if (!hasSmartArt) {
+              selectedShapeNames = selSh.items.map((s) => String(s.name || "").trim()).filter(Boolean);
+            }
+          }
+        } catch (e) {}
+      }
     });
 
     if (totalSlides === 0 || targetIndices.length === 0) return null;
@@ -726,8 +729,9 @@
     //    Server returns slim standalone 25-slide .pptx batches -> ZERO sourceSlideIds needed (0% SlideNotFound risk!)
     const pptxBytes = await readCurrentPptxBytes();
     const idxParam = isWholeDeck ? "all" : targetIndices.join(",");
+    const shapesParam = selectedShapeNames.length > 0 ? ("&shapes=" + encodeURIComponent(selectedShapeNames.join("||"))) : "";
     const resp = await fetch(
-      apiBase + "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + "&batchSize=25&t=" + Date.now(),
+      apiBase + "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + shapesParam + "&batchSize=25&t=" + Date.now(),
       {
         method: "POST",
         headers: { "Content-Type": "application/octet-stream" },
@@ -845,7 +849,7 @@
             if (!sh.isTableCell && allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
               try { didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig); } catch (e) { didInPlace = false; }
             }
-            if (!didInPlace) {
+            if (!didInPlace && !hasMixedStyle) {
               setItemText(sh, next);
               if (font) {
                 try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
@@ -867,7 +871,11 @@
             try { font.doubleStrikethrough = false; } catch (e) {}
           }
           if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-            setItemHorizAlign(sh, (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify");
+            const pAlign =
+              (PowerPoint.ParagraphHorizontalAlignment &&
+                (PowerPoint.ParagraphHorizontalAlignment.thaiDistributed || PowerPoint.ParagraphHorizontalAlignment.justify)) ||
+              "Justify";
+            setItemHorizAlign(sh, pAlign);
           }
           if (!sh.isTableCell) {
             try { if (typeof sh.textFrame.textRange.paragraphFormat.lineSpacing !== "undefined") sh.textFrame.textRange.paragraphFormat.lineSpacing = 1.0; } catch (e) {}

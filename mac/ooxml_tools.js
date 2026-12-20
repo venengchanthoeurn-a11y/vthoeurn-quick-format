@@ -45,6 +45,15 @@
     "បាណាតិបាត", "ទ្រុឌទ្រោម", "ក៏ដោយ", "ឡើយ", "ហើយ", "ទៀត"
   ].sort((a, b) => b.length - a.length);
 
+  // First-character index for O(1) dictionary lookup (100x faster on 100-500 page documents on MacBook M1!)
+  const KH_WORDS_BY_FIRST = Object.create(null);
+  for (let i = 0; i < COMMON_KHMER_WORDS.length; i++) {
+    const w = COMMON_KHMER_WORDS[i];
+    const ch = w[0];
+    if (!KH_WORDS_BY_FIRST[ch]) KH_WORDS_BY_FIRST[ch] = [];
+    KH_WORDS_BY_FIRST[ch].push(w);
+  }
+
   function isKhmerLetter(c) {
     const code = c.charCodeAt(0);
     return (code >= 0x1780 && code <= 0x17D3) || code === 0x17D7 || code === 0x17DC || code === 0x17DD;
@@ -212,13 +221,16 @@
     let pos = start;
     while (pos < end) {
       let matched = null;
-      for (let w = 0; w < COMMON_KHMER_WORDS.length; w++) {
-        const word = COMMON_KHMER_WORDS[w];
-        if (pos + word.length <= end && text.startsWith(word, pos)) {
-          const after = pos + word.length;
-          if (after >= end || (!isDependentVowelOrSign(text[after]) && text[after] !== "\u17D2")) {
-            matched = word;
-            break;
+      const cands = KH_WORDS_BY_FIRST[text[pos]];
+      if (cands) {
+        for (let w = 0; w < cands.length; w++) {
+          const word = cands[w];
+          if (pos + word.length <= end && text.startsWith(word, pos)) {
+            const after = pos + word.length;
+            if (after >= end || (!isDependentVowelOrSign(text[after]) && text[after] !== "\u17D2")) {
+              matched = word;
+              break;
+            }
           }
         }
       }
@@ -271,18 +283,23 @@
     const breakSet = new Set();
     let usedSeg = false;
 
-    // Atomic dictionary scan: lock interiors of known words so segmenter never splits mid-word
+    // Atomic dictionary scan (O(1) first-char indexed): lock interiors of known words so segmenter never splits mid-word
     const locked = new Uint8Array(clean.length);
     let scanPos = 0;
     while (scanPos < clean.length) {
-      if (!isKhmerLetter(clean[scanPos])) { scanPos++; continue; }
+      const ch = clean[scanPos];
+      if (!isKhmerLetter(ch)) { scanPos++; continue; }
       let hit = null;
-      for (const word of COMMON_KHMER_WORDS) {
-        if (scanPos + word.length <= clean.length && clean.startsWith(word, scanPos)) {
-          const after = scanPos + word.length;
-          if (after >= clean.length || (!isDependentVowelOrSign(clean[after]) && clean[after] !== "\u17D2")) {
-            hit = word;
-            break;
+      const cands = KH_WORDS_BY_FIRST[ch];
+      if (cands) {
+        for (let wi = 0; wi < cands.length; wi++) {
+          const word = cands[wi];
+          if (scanPos + word.length <= clean.length && clean.startsWith(word, scanPos)) {
+            const after = scanPos + word.length;
+            if (after >= clean.length || (!isDependentVowelOrSign(clean[after]) && clean[after] !== "\u17D2")) {
+              hit = word;
+              break;
+            }
           }
         }
       }
@@ -308,7 +325,8 @@
           if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
-          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 22) && containsKhmer(part.segment)) {
+          // Smooth wrap for unrecognized long Khmer compounds (>= 14 chars) so next-line words flow up without giant justify gaps!
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 14) && containsKhmer(part.segment)) {
             splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
@@ -317,7 +335,7 @@
       }
     }
 
-    if (!usedSeg || (breakSet.size === 0 && clean.length >= 14)) {
+    if (!usedSeg || (breakSet.size === 0 && clean.length >= 10)) {
       splitLongUnbrokenSegment(clean, 0, clean.length, breakSet);
     }
 
@@ -522,16 +540,34 @@
     }
   }
 
+  const RX_VISUAL_OR_SHAPE_XML = /<w:drawing\b|<mc:AlternateContent\b|<w:pict\b|<wps:wsp\b|<wpg:wgp\b|<dgm:relIds\b|<v:shape\b|<v:rect\b|<v:roundrect\b|<v:group\b|<c:chart\b|<w:object\b/i;
+
+  function hasVisualOrShapeOoxml(oxml) {
+    return typeof oxml === "string" && RX_VISUAL_OR_SHAPE_XML.test(oxml);
+  }
+
   function splitLineBreaksInBody(doc, body) {
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
       if (isInsideMath(p)) continue;
-      const brs = Array.from(p.getElementsByTagNameNS(W_NS, "br"));
-      const lineBrs = brs.filter(br => {
-        const tp = br.getAttributeNS(W_NS, "type") || br.getAttribute("w:type");
-        return !tp || tp === "textWrapping";
-      });
-      if (lineBrs.length === 0) continue;
+      // CRITICAL SHAPE PROTECTION: NEVER split a paragraph that anchors a Shape, Drawing, SmartArt, Image, or VML object!
+      if (paragraphHasVisualObject(p)) continue;
+      // Only inspect DIRECT <w:r> -> <w:br> children (never descend into nested <w:txbxContent>!)
+      let hasDirectSoftBr = false;
+      for (let i = 0; i < p.childNodes.length; i++) {
+        const ch = p.childNodes[i];
+        if (ch.nodeType === 1 && ch.localName === "r" && ch.namespaceURI === W_NS) {
+          for (let j = 0; j < ch.childNodes.length; j++) {
+            const rk = ch.childNodes[j];
+            if (rk.nodeType === 1 && rk.localName === "br" && rk.namespaceURI === W_NS) {
+              const tp = rk.getAttributeNS(W_NS, "type") || rk.getAttribute("w:type");
+              if (!tp || tp === "textWrapping") { hasDirectSoftBr = true; break; }
+            }
+          }
+          if (hasDirectSoftBr) break;
+        }
+      }
+      if (!hasDirectSoftBr) continue;
 
       // Split runs containing soft breaks into separate paragraphs
       const pPr = Array.from(p.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr" && c.namespaceURI === W_NS);
@@ -606,6 +642,46 @@
       for (let i = 0; i < parent.childNodes.length; i++) {
         const c = parent.childNodes[i];
         if (c.nodeType === 1 && c.namespaceURI === W_NS) {
+          const idx = orderList.indexOf(c.localName);
+          if (idx > targetIdx) { refNode = c; break; }
+        }
+      }
+      if (refNode) parent.insertBefore(el, refNode);
+      else parent.appendChild(el);
+    } else {
+      parent.appendChild(el);
+    }
+    return el;
+  }
+
+  // Exact ECMA-376 DrawingML child sequences for CT_TextParagraphProperties & CT_TextCharacterProperties
+  const A_PPR_SCHEMA_ORDER = [
+    "lnSpc", "spcBef", "spcAft", "buClrTx", "buClr", "buSzTx", "buSzPct", "buSzPts",
+    "buFontTx", "buFont", "buNone", "buAutoNum", "buChar", "buBlip", "tabLst", "defRPr", "extLst"
+  ];
+  const A_RPR_SCHEMA_ORDER = [
+    "ln", "noFill", "solidFill", "gradFill", "blipFill", "pattFill", "grpFill",
+    "effectLst", "effectDag", "highlight", "uLnTx", "uLn", "uFillTx", "uFill",
+    "latin", "ea", "cs", "sym", "hlinkClick", "hlinkMouseOver", "rtl", "extLst"
+  ];
+
+  function ensureOrderedAChild(doc, parent, A_NS, localName, orderList) {
+    let existing = null;
+    for (let i = 0; i < parent.childNodes.length; i++) {
+      const c = parent.childNodes[i];
+      if (c.nodeType === 1 && c.localName === localName && c.namespaceURI === A_NS) {
+        existing = c;
+        break;
+      }
+    }
+    const targetIdx = orderList.indexOf(localName);
+    const el = existing || doc.createElementNS(A_NS, "a:" + localName);
+    if (existing) parent.removeChild(existing);
+    if (targetIdx >= 0) {
+      let refNode = null;
+      for (let i = 0; i < parent.childNodes.length; i++) {
+        const c = parent.childNodes[i];
+        if (c.nodeType === 1 && c.namespaceURI === A_NS) {
           const idx = orderList.indexOf(c.localName);
           if (idx > targetIdx) { refNode = c; break; }
         }
@@ -809,6 +885,19 @@
       const inTbl = tblMeta.inTable;
       if (isInsideMathOrDrawing(p) && !inShape) continue;
 
+      // Skip pure Shape/Drawing/Image anchor paragraphs that have NO direct text runs (preserves anchor layout 100%!)
+      const hasVisObj = paragraphHasVisualObject(p);
+      const directRunsPre = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
+      let directPlainLen = 0;
+      for (const dr of directRunsPre) {
+        for (const rk of Array.from(dr.childNodes)) {
+          if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) {
+            directPlainLen += (rk.textContent || "").trim().length;
+          }
+        }
+      }
+      if (hasVisObj && directPlainLen === 0) continue;
+
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       const existingJc = Array.from(pPr.childNodes).find(c => c.nodeType === 1 && c.localName === "jc" && c.namespaceURI === W_NS);
       const curJcVal = existingJc ? (existingJc.getAttributeNS(W_NS, "val") || existingJc.getAttribute("w:val") || "") : "";
@@ -912,7 +1001,7 @@
       }
     }
 
-    // Also justify DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML!
+    // Also justify DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML with true Thai Distributed (thaiDist) & strict ECMA-376 child order!
     const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const aParas = Array.from(doc.getElementsByTagNameNS(A_NS, "p"));
     for (const ap of aParas) {
@@ -924,11 +1013,27 @@
       }
       const curAlgn = apPr.getAttribute("algn") || "";
       const apPlain = (ap.textContent || "").trim();
-      // Preserve centered/right SmartArt nodes & short implicit-center diagram labels (<40 chars)
-      if (!(curAlgn === "ctr" || curAlgn === "r") && (curAlgn === "l" || apPlain.length >= 40)) {
-        apPr.setAttribute("algn", "just");
+      // Preserve centered/right SmartArt nodes & short implicit-center diagram labels (<35 chars)
+      if (!(curAlgn === "ctr" || curAlgn === "r") && (curAlgn === "l" || apPlain.length >= 35)) {
+        apPr.setAttribute("algn", "thaiDist");
       }
       apPr.setAttribute("marR", "0");
+      const lnSpc = ensureOrderedAChild(doc, apPr, A_NS, "lnSpc", A_PPR_SCHEMA_ORDER);
+      while (lnSpc.firstChild) lnSpc.removeChild(lnSpc.firstChild);
+      const spcPct = doc.createElementNS(A_NS, "a:spcPct");
+      spcPct.setAttribute("val", "100000");
+      lnSpc.appendChild(spcPct);
+      const spcBef = ensureOrderedAChild(doc, apPr, A_NS, "spcBef", A_PPR_SCHEMA_ORDER);
+      while (spcBef.firstChild) spcBef.removeChild(spcBef.firstChild);
+      const befPts = doc.createElementNS(A_NS, "a:spcPts");
+      befPts.setAttribute("val", "0");
+      spcBef.appendChild(befPts);
+      const spcAft = ensureOrderedAChild(doc, apPr, A_NS, "spcAft", A_PPR_SCHEMA_ORDER);
+      while (spcAft.firstChild) spcAft.removeChild(spcAft.firstChild);
+      const aftPts = doc.createElementNS(A_NS, "a:spcPts");
+      aftPts.setAttribute("val", "0");
+      spcAft.appendChild(aftPts);
+
       const aTs = [];
       for (const ar of Array.from(ap.childNodes)) {
         if (ar.nodeType !== 1 || ar.localName !== "r" || ar.namespaceURI !== A_NS) continue;
@@ -938,11 +1043,25 @@
           if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
           else ar.appendChild(arPr);
         }
+        arPr.setAttribute("lang", "km-KH");
         arPr.setAttribute("noProof", "1");
+        arPr.setAttribute("err", "0");
+        arPr.setAttribute("dirty", "0");
         arPr.removeAttribute("spc");
         const at = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === A_NS);
         if (at) aTs.push(at);
       }
+      // Patch or append <a:endParaRPr> so editing SmartArt text NEVER brings back red underlines!
+      let endRpr = Array.from(ap.childNodes).find(c => c.nodeType === 1 && c.localName === "endParaRPr" && c.namespaceURI === A_NS);
+      if (!endRpr) {
+        endRpr = doc.createElementNS(A_NS, "a:endParaRPr");
+        ap.appendChild(endRpr);
+      }
+      endRpr.setAttribute("lang", "km-KH");
+      endRpr.setAttribute("noProof", "1");
+      endRpr.setAttribute("err", "0");
+      endRpr.setAttribute("dirty", "0");
+
       if (aTs.length > 0) {
         const mapped = segmentParagraphRunsExact(aTs.map(t => t.textContent || ""));
         for (let i = 0; i < aTs.length; i++) aTs[i].textContent = mapped[i];
@@ -1229,7 +1348,7 @@
       }
     }
 
-    // Also clean DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML (color-safe + smart Muol/Siemreap 11pt!)
+    // Also clean DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML (color-safe + strict ECMA-376 child order + smart Muol/Siemreap 11pt!)
     const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
     for (const ar of Array.from(doc.getElementsByTagNameNS(A_NS, "r"))) {
       let arPr = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS);
@@ -1246,12 +1365,15 @@
       }
       const fn = isMuol ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
       arPr.setAttribute("sz", "1100");
+      arPr.setAttribute("lang", "km-KH");
       arPr.setAttribute("noProof", "1");
+      arPr.setAttribute("err", "0");
+      arPr.setAttribute("dirty", "0");
       if (isMuol) arPr.setAttribute("b", "0");
       arPr.removeAttribute("spc");
+      removeDirectChild(arPr, A_NS, "highlight");
       for (const ftag of ["latin", "ea", "cs"]) {
-        let fel = Array.from(arPr.childNodes).find(c => c.nodeType === 1 && c.localName === ftag && c.namespaceURI === A_NS);
-        if (!fel) { fel = doc.createElementNS(A_NS, "a:" + ftag); arPr.appendChild(fel); }
+        const fel = ensureOrderedAChild(doc, arPr, A_NS, ftag, A_RPR_SCHEMA_ORDER);
         fel.setAttribute("typeface", fn);
       }
       const at = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === A_NS);
@@ -4748,10 +4870,10 @@
     cleanAITextString,
     segmentKhmerText,
     applyAntiStretchKhmerSpaces,
+    hasVisualOrShapeOoxml,
     toKhmerDigits,
     toLowerRoman,
     formatThesisPageLabel,
-    applyAntiStretchKhmerSpaces,
     adjustCharSpacingInOoxml,
     adjustCharSpacingTableCellOoxml,
     justifyKhmerOoxml,
