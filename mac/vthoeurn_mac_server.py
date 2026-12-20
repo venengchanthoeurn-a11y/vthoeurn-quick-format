@@ -682,13 +682,13 @@ _ATTR_UL_STRIKE_RE = re.compile(r'\s+(?:u|strike)="[^"]*"')
 _ATTR_SPC_RE = re.compile(r'\s+spc="[^"]*"')
 _ATTR_BOLD_RE = re.compile(r'\s+b="[^"]*"')
 _TYPEFACE_RE = re.compile(r'typeface="([^"]*)"')
-_RPR_OPEN_RE = re.compile(r"<(a:(?:rPr|endParaRPr|defRPr))(\s[^>]*)?(/?)>")
+_RPR_OPEN_RE = re.compile(r"<(a:(?:rPr|endParaRPr|defRPr))\b([^>]*?)(/?)>")
 _RUN_BLOCK_RE = re.compile(r"<a:r\b[^>]*>.*?</a:r>", re.DOTALL)
 _FLD_BLOCK_RE = re.compile(r"<a:fld\b[^>]*>.*?</a:fld>", re.DOTALL)
 _PARA_BLOCK_RE = re.compile(r"<a:p\b[^>]*>.*?</a:p>", re.DOTALL)
 _TEXT_TAG_RE = re.compile(r"(<a:t\b[^>]*>)(.*?)(</a:t>)", re.DOTALL)
 _HIGHLIGHT_TAG_RE = re.compile(r"<a:highlight\b[^>]*/>|<a:highlight\b[^>]*>.*?</a:highlight>", re.DOTALL)
-_LST_LVL_RE = re.compile(r"<(a:(?:defPPr|lvl[1-9]pPr))(\s[^>]*)?(?:/>|>(.*?)</\1>)", re.DOTALL)
+_LST_LVL_RE = re.compile(r"<(a:(?:defPPr|lvl[1-9]pPr))\b([^>]*?)(?:/>|>(.*?)</\1>)", re.DOTALL)
 
 
 def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh_lang=False, strip_ul=False, strip_spc=False, force_unbold=False):
@@ -771,7 +771,7 @@ def _inject_noproof_only_xml(xml_str):
 
 def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True):
     """Apply algn='thaiDist' marR='0' + Single line spacing (100000) + Before 0pt + After 0pt in STRICT ECMA-376 <a:pPr> child order!"""
-    open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_xml)
+    open_pm = re.match(r"<a:pPr\b([^>]*?)(/?)>", ppr_xml)
     if not open_pm:
         return ppr_xml
     attrs_p = open_pm.group(1) or ""
@@ -842,7 +842,7 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                 tf_names = _TYPEFACE_RE.findall(rpr_old)
                 is_muol = any(_MUOL_FONT_RE.search(fn) for fn in tf_names)
                 is_ai_web_font = any(_AI_WEB_FONT_RE.match(fn.strip()) for fn in tf_names)
-                open_m = re.match(r"<(a:rPr)(\s[^>]*)?(/?)>", rpr_old)
+                open_m = re.match(r"<(a:rPr)\b([^>]*?)(/?)>", rpr_old)
                 rpr_new = (
                     _patch_rpr_tag_attrs(
                         open_m.group(1),
@@ -883,7 +883,7 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
         # Patch or inject <a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/> so editing/typing later NEVER shows red lines!
         if "<a:endParaRPr" in p_xml:
             p_xml = re.sub(
-                r"<(a:endParaRPr)(\s[^>]*)?(/?)>",
+                r"<(a:endParaRPr)\b([^>]*?)(/?)>",
                 lambda m: _patch_rpr_tag_attrs(
                     m.group(1), m.group(2), m.group(3),
                     force_noproof=True, set_kh_lang=p_has_kh, strip_ul=clean_ai, strip_spc=True
@@ -931,7 +931,7 @@ def _set_linespc_in_block(block_xml, line_mult):
         ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
         if ppr_m:
             ppr_old = ppr_m.group(0)
-            open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_old)
+            open_pm = re.match(r"<a:pPr\b([^>]*?)(/?)>", ppr_old)
             if open_pm:
                 attrs_p = open_pm.group(1) or ""
                 inner = "" if open_pm.group(2) == "/" else ppr_old[open_pm.end():-len("</a:pPr>")]
@@ -946,37 +946,141 @@ def _set_linespc_in_block(block_xml, line_mult):
     return _inject_noproof_only_xml(out)
 
 
-def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_spacing_mult=None):
-    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' + AI cleanup
-    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP + optional real Line Spacing, 100% shape/color/title-safe!
-    If target_shape_names is provided, only applies to those selected shapes while STILL removing red lines everywhere!"""
-    # Always ensure slide-level <a:defRPr> and <a:lvl*pPr> have noProof="1" err="0" dirty="0"
+def _set_charspc_in_block(block_xml, delta_pt=0.0, reset=False, is_abs=False):
+    """Apply real OOXML character spacing (<a:rPr spc='...'/> in hundredths of a point, 1pt=100)
+    matching Windows PowerPoint Font2.Spacing across Shapes, TextBoxes, Groups, Tables & SmartArt!"""
+    delta_units = int(round(float(delta_pt) * 100))
+
+    def _proc_run(rm):
+        r_xml = rm.group(0)
+        if not _TEXT_TAG_RE.search(r_xml):
+            return r_xml
+        rpr_m = re.search(r"<a:rPr\b([^>]*?)(/?)>", r_xml)
+        if rpr_m:
+            attrs = rpr_m.group(1) or ""
+            slash = rpr_m.group(2) or ""
+            if reset:
+                attrs_new = re.sub(r'\s*\bspc="[^"]*"', "", attrs)
+            else:
+                cur_m = re.search(r'\bspc="(-?\d+)"', attrs)
+                cur_val = int(cur_m.group(1)) if cur_m else 0
+                nxt_val = max(-1000, min(4000, delta_units if is_abs else (cur_val + delta_units)))
+                if cur_m:
+                    attrs_new = re.sub(r'\bspc="-?\d+"', f'spc="{nxt_val}"', attrs, count=1)
+                else:
+                    attrs_new = f'{attrs} spc="{nxt_val}"'
+            return r_xml[:rpr_m.start()] + f"<a:rPr{attrs_new}{slash}>" + r_xml[rpr_m.end():]
+        elif not reset and delta_units != 0:
+            nxt_val = max(-1000, min(4000, delta_units))
+            return re.sub(r"(<a:r\b[^>]*>)", rf'\1<a:rPr spc="{nxt_val}" noProof="1" err="0" dirty="0"/>', r_xml, count=1)
+        return r_xml
+
+    out = re.sub(r"<a:r\b[^>]*>.*?</a:r>", _proc_run, block_xml, flags=re.DOTALL)
+    return _inject_noproof_only_xml(out)
+
+
+def _set_paraspc_in_block(block_xml, before_delta=0.0, after_delta=0.0, reset=False):
+    """Apply real OOXML paragraph Before/After spacing (<a:spcBef>/<a:spcAft><a:spcPts val='...'/>) in strict ECMA-376 <a:pPr> order!"""
+    bef_du = int(round(float(before_delta) * 100))
+    aft_du = int(round(float(after_delta) * 100))
+
+    def _read_pts(tag_xml):
+        if not tag_xml:
+            return 0
+        m = re.search(r'<a:spcPts\b[^>]*\bval="(-?\d+)"', tag_xml)
+        return int(m.group(1)) if m else 0
+
+    def _proc_p_sp(pm):
+        p_xml = pm.group(0)
+        if not _TEXT_TAG_RE.search(p_xml):
+            return p_xml
+        ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
+        if ppr_m:
+            ppr_old = ppr_m.group(0)
+            open_pm = re.match(r"<a:pPr\b([^>]*?)(/?)>", ppr_old)
+            if not open_pm:
+                return p_xml
+            attrs_p = open_pm.group(1) or ""
+            inner = "" if open_pm.group(2) == "/" else ppr_old[open_pm.end():-len("</a:pPr>")]
+            ln_m = re.search(r"<a:lnSpc\b[^>]*/>|<a:lnSpc\b[^>]*>.*?</a:lnSpc>", inner, flags=re.DOTALL)
+            bef_m = re.search(r"<a:spcBef\b[^>]*/>|<a:spcBef\b[^>]*>.*?</a:spcBef>", inner, flags=re.DOTALL)
+            aft_m = re.search(r"<a:spcAft\b[^>]*/>|<a:spcAft\b[^>]*>.*?</a:spcAft>", inner, flags=re.DOTALL)
+            ln_part = ln_m.group(0) if ln_m else ""
+            bef_part = bef_m.group(0) if bef_m else ""
+            aft_part = aft_m.group(0) if aft_m else ""
+            rest = re.sub(r"<a:(?:lnSpc|spcBef|spcAft)\b[^>]*/>|<a:(?:lnSpc|spcBef|spcAft)\b[^>]*>.*?</a:(?:lnSpc|spcBef|spcAft)>", "", inner, flags=re.DOTALL)
+            if reset:
+                bef_part = '<a:spcBef><a:spcPts val="0"/></a:spcBef>'
+                aft_part = '<a:spcAft><a:spcPts val="0"/></a:spcAft>'
+            else:
+                if bef_du != 0:
+                    nb = max(0, min(12000, _read_pts(bef_part) + bef_du))
+                    bef_part = f'<a:spcBef><a:spcPts val="{nb}"/></a:spcBef>'
+                if aft_du != 0:
+                    na = max(0, min(12000, _read_pts(aft_part) + aft_du))
+                    aft_part = f'<a:spcAft><a:spcPts val="{na}"/></a:spcAft>'
+            ppr_new = f"<a:pPr{attrs_p}>{ln_part}{bef_part}{aft_part}{rest}</a:pPr>"
+            return p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
+        else:
+            if reset:
+                new_ppr = '<a:pPr><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>'
+            else:
+                parts = []
+                if bef_du != 0:
+                    parts.append(f'<a:spcBef><a:spcPts val="{max(0, min(12000, bef_du))}"/></a:spcBef>')
+                if aft_du != 0:
+                    parts.append(f'<a:spcAft><a:spcPts val="{max(0, min(12000, aft_du))}"/></a:spcAft>')
+                if not parts:
+                    return p_xml
+                new_ppr = "<a:pPr>" + "".join(parts) + "</a:pPr>"
+            return re.sub(r"(<a:p\b[^>]*>)", r"\1" + new_ppr, p_xml, count=1)
+
+    out = _PARA_BLOCK_RE.sub(_proc_p_sp, block_xml)
+    return _inject_noproof_only_xml(out)
+
+
+def _apply_block_op_to_slide(xml_str, block_fn, target_shape_names=None):
+    """Apply a block-level OOXML transform (line spacing, char spacing, paragraph spacing) to all or targeted shapes & tables."""
     xml_str = _inject_noproof_only_xml(xml_str)
     wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
 
-    if line_spacing_mult is not None:
-        def _proc_sp_ln(sm):
-            sp_xml = sm.group(0)
-            if wanted_names:
-                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
-                sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-                if sp_name not in wanted_names:
-                    return _inject_noproof_only_xml(sp_xml)
-            return _set_linespc_in_block(sp_xml, line_spacing_mult)
+    def _proc_sp_op(sm):
+        sp_xml = sm.group(0)
+        if wanted_names:
+            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
+            sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+            if sp_name not in wanted_names:
+                return _inject_noproof_only_xml(sp_xml)
+        return block_fn(sp_xml)
 
-        out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp_ln, xml_str, flags=re.DOTALL)
-        if not wanted_names:
-            out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: _set_linespc_in_block(m.group(0), line_spacing_mult), out, flags=re.DOTALL)
-        else:
-            def _proc_gf_ln(gm):
-                gf_xml = gm.group(0)
-                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
-                gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
-                if gf_name in wanted_names:
-                    return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: _set_linespc_in_block(m.group(0), line_spacing_mult), gf_xml, flags=re.DOTALL)
-                return _inject_noproof_only_xml(gf_xml)
-            out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf_ln, out, flags=re.DOTALL)
-        return _inject_noproof_only_xml(out)
+    out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp_op, xml_str, flags=re.DOTALL)
+    if not wanted_names:
+        out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), out, flags=re.DOTALL)
+    else:
+        def _proc_gf_op(gm):
+            gf_xml = gm.group(0)
+            nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
+            gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+            if gf_name in wanted_names:
+                return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: block_fn(m.group(0)), gf_xml, flags=re.DOTALL)
+            return _inject_noproof_only_xml(gf_xml)
+        out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf_op, out, flags=re.DOTALL)
+    return _inject_noproof_only_xml(out)
+
+
+def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None):
+    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' + AI cleanup
+    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP + real Line/Char/Paragraph Spacing, 100% shape/color/title-safe!"""
+    if line_spacing_mult is not None:
+        return _apply_block_op_to_slide(xml_str, lambda b: _set_linespc_in_block(b, line_spacing_mult), target_shape_names)
+    if char_spc_op is not None:
+        return _apply_block_op_to_slide(xml_str, lambda b: _set_charspc_in_block(b, delta_pt=char_spc_op[0], reset=char_spc_op[1], is_abs=(len(char_spc_op) > 2 and char_spc_op[2])), target_shape_names)
+    if para_spc_op is not None:
+        return _apply_block_op_to_slide(xml_str, lambda b: _set_paraspc_in_block(b, before_delta=para_spc_op[0], after_delta=para_spc_op[1], reset=para_spc_op[2]), target_shape_names)
+
+    # Always ensure slide-level <a:defRPr> and <a:lvl*pPr> have noProof="1" err="0" dirty="0"
+    xml_str = _inject_noproof_only_xml(xml_str)
+    wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
 
     # Process each <p:sp> shape individually so we can detect Title/CtrTitle/SubTitle placeholders & selected shapes!
     def _proc_sp(sm):
@@ -1110,7 +1214,7 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
     return out_buf.getvalue()
 
 
-def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None, line_spacing_mult=None):
+def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None):
     """Process an entire 1-500 slide .pptx package in memory with pure C-speed zipfile + regex.
     Injects permanent noProof='1' err='0' dirty='0' on slides, layouts, masters, notes, SmartArt (diagrams), charts & presentation defaults!
     Also applies FULL Thai Distributed + Khmer ICU ZWSP + Clean AI on SmartArt diagrams!"""
@@ -1169,13 +1273,17 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
             fname = item.filename
             if fname in target_set:
                 txt = raw.decode("utf-8", errors="ignore")
-                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names, line_spacing_mult=line_spacing_mult).encode("utf-8")
+                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names, line_spacing_mult=line_spacing_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op).encode("utf-8")
                 cleaned_count += 1
             elif fname.startswith("ppt/diagrams/") and fname.endswith(".xml"):
                 txt = raw.decode("utf-8", errors="ignore")
                 if "drawing" in posixpath.basename(fname) or "data" in posixpath.basename(fname):
                     if line_spacing_mult is not None:
                         raw = _set_linespc_in_block(txt, line_spacing_mult).encode("utf-8")
+                    elif char_spc_op is not None:
+                        raw = _set_charspc_in_block(txt, delta_pt=char_spc_op[0], reset=char_spc_op[1], is_abs=(len(char_spc_op) > 2 and char_spc_op[2])).encode("utf-8")
+                    elif para_spc_op is not None:
+                        raw = _set_paraspc_in_block(txt, before_delta=para_spc_op[0], after_delta=para_spc_op[1], reset=para_spc_op[2]).encode("utf-8")
                     else:
                         raw = _clean_paragraphs_in_block(txt, clean_ai=clean_ai, preserve_center_title=True).encode("utf-8")
                 else:
@@ -1813,12 +1921,42 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 mode = (qs.get("mode", ["cleanai"])[0] or "cleanai").lower()
                 clean_ai = (mode != "justify")
                 line_mult = None
+                char_spc_op = None
+                para_spc_op = None
                 if mode == "linespc":
                     clean_ai = False
                     try:
                         line_mult = float(qs.get("val", ["1.15"])[0] or "1.15")
                     except Exception:
                         line_mult = 1.15
+                elif mode == "charspc":
+                    clean_ai = False
+                    vraw = (qs.get("val", ["0"])[0] or "0").strip().lower()
+                    if vraw == "reset":
+                        char_spc_op = (0.0, True, False)
+                    elif vraw.startswith("abs:"):
+                        try:
+                            char_spc_op = (float(vraw[4:]), False, True)
+                        except Exception:
+                            char_spc_op = (0.0, True, False)
+                    else:
+                        try:
+                            char_spc_op = (float(vraw), False, False)
+                        except Exception:
+                            char_spc_op = (0.0, True, False)
+                elif mode == "paraspc":
+                    clean_ai = False
+                    vraw = (qs.get("val", ["reset"])[0] or "reset").strip().lower()
+                    if vraw == "reset":
+                        para_spc_op = (0.0, 0.0, True)
+                    else:
+                        parts_p = vraw.split(",")
+                        try:
+                            bd = float(parts_p[0]) if len(parts_p) > 0 and parts_p[0] else 0.0
+                            ad = float(parts_p[1]) if len(parts_p) > 1 and parts_p[1] else 0.0
+                            para_spc_op = (bd, ad, False)
+                        except Exception:
+                            para_spc_op = (0.0, 0.0, True)
                 idx_str = (qs.get("indices", [""])[0] or "").strip()
                 target_indices = None
                 if idx_str and idx_str.lower() != "all":
@@ -1828,7 +1966,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 batch_sz = int(qs.get("batchSize", ["25"])[0] or "25")
                 if batch_sz > 0:
                     run_batches, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names, line_spacing_mult=line_mult
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op
                     )
                     runs_json = [
                         {
@@ -1853,7 +1991,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     )
                 else:
                     cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names, line_spacing_mult=line_mult
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op
                     )
                     b64 = base64.b64encode(cleaned_bytes).decode("ascii")
                     self._send_json(

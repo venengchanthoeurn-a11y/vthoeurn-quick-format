@@ -1,7 +1,7 @@
 {
     "version":  43,
     "macVersion":  "43.0.0.0",
-    "updatedAt":  "2026-12-20T14:17:18Z",
+    "updatedAt":  "2026-12-20T14:46:00Z",
     "notes":  "v43: Real OOXML Line Spacing on Mac PowerPoint (1.0/1.15/1.25/1.5/2.0), 100% permanent PPT red-line removal across 1-500 slides + Ctrl+A (Shapes, Tables, SmartArt, Charts, Masters \u0026 Layouts) on Windows \u0026 Mac, Shape-safe Smart Justify (Thai Distributed) \u0026 Clean AI, 100% Ribbon EN/KH+EN translations, \u0026 Zero-Touch Cross-App Auto-Update with Dual-Mirror Fallback.",
     "wordDllName":  "QuickFormatWordAddin_v43.dll",
     "wordDllUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v43.dll",
