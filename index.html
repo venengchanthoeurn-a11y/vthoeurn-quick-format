@@ -1170,7 +1170,7 @@
               </div>
               <button class="term-copy-mini" onclick="copyCmd('macCmd', this)">Copy</button>
             </div>
-            <div class="term-code"><span class="prompt">$</span><span id="macCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=43 | bash</span></div>
+            <div class="term-code"><span class="prompt">$</span><span id="macCmd">curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=43" | bash</span></div>
           </div>
           <button class="btn btn-mac" onclick="copyCmd('macCmd', this)">
             <img src="./assets/logo-terminal.svg" alt="Terminal" style="width:16px;height:16px;object-fit:contain;" />
@@ -1260,7 +1260,7 @@
               </div>
               <button class="term-copy-mini" onclick="copyCmd('winPsCmd', this)">Copy</button>
             </div>
-            <div class="term-code"><span class="prompt-win">PS&gt;</span><span id="winPsCmd">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=43 | iex</span></div>
+            <div class="term-code"><span class="prompt-win">PS&gt;</span><span id="winPsCmd">irm "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=43" | iex</span></div>
           </div>
           <button class="btn btn-win" onclick="copyCmd('winPsCmd', this)">
             <img src="./assets/logo-powershell.svg" alt="PowerShell" style="width:16px;height:16px;object-fit:contain;" />
@@ -1297,7 +1297,7 @@
               </div>
               <button class="term-copy-mini" onclick="copyCmd('winBashCmd', this)">Copy</button>
             </div>
-            <div class="term-code"><span class="prompt-win">$</span><span id="winBashCmd">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=43 | bash</span></div>
+            <div class="term-code"><span class="prompt-win">$</span><span id="winBashCmd">curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=43" | bash</span></div>
           </div>
           <button class="btn btn-git" onclick="copyCmd('winBashCmd', this)">
             <img src="./assets/logo-git.svg" alt="Git Bash" style="width:16px;height:16px;object-fit:contain;" />
@@ -1406,7 +1406,7 @@
             <span class="cmd-tag" style="background:#0284c7;color:#ffffff;">v43 Auto-Heal</span>
           </div>
           <p class="cmd-card-desc" data-km="ដំឡើង + ជួសជុលគ្រប់កំហុសស្វ័យប្រវត្តិ (Mirror បម្រុង, ថតគ្មានដកឃ្លា C:\Users\Public\VthoeurnQuickFormat, សម្អាត Ghost/DisabledItems/64+32-bit Registry &amp; តេស្ត Word/PPT Ribbon ផ្ទាល់)!" data-en="Installs &amp; auto-heals every issue automatically (mirror fallback, space-free folder, ghost &amp; DisabledItems cleanup, 64+32-bit registry &amp; live Word/PPT Ribbon verification)!">ដំឡើង + ជួសជុលគ្រប់កំហុសស្វ័យប្រវត្តិ (Mirror បម្រុង, ថតគ្មានដកឃ្លា C:\Users\Public\VthoeurnQuickFormat, សម្អាត Ghost/DisabledItems/64+32-bit Registry &amp; តេស្ត Word/PPT Ribbon ផ្ទាល់)!</p>
-          <div class="cmd-line"><code id="cmdWinInstallHeal">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=43 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinInstallHeal', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdWinInstallHeal">irm "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=43" | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinInstallHeal', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
@@ -1415,7 +1415,7 @@
             <span class="cmd-tag">Check</span>
           </div>
           <p class="cmd-card-desc" data-km="ស្កេនគ្រប់ចំណុច៖ ឯកសារ DLL, SmartScreen Block, 64/32-bit Registry, LoadBehavior, DisabledItems និង Trust Center។" data-en="Scans DLL files, SmartScreen blocks, 64/32-bit registry, LoadBehavior, DisabledItems &amp; Trust Center.">ស្កេនគ្រប់ចំណុច៖ ឯកសារ DLL, SmartScreen Block, 64/32-bit Registry, LoadBehavior, DisabledItems និង Trust Center។</p>
-          <div class="cmd-line"><code id="cmdWinCheckAddin">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/check-win.ps1?v=43 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinCheckAddin', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdWinCheckAddin">irm "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/check-win.ps1?v=43" | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinCheckAddin', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card" style="border-color:#86efac;background:#f0fdf4;">
@@ -1424,7 +1424,7 @@
             <span class="cmd-tag" style="background:#dcfce7;color:#166534;">Auto Fix</span>
           </div>
           <p class="cmd-card-desc" data-km="ដោះសោ SmartScreen, លុប DisabledItems, បើក Trust Center, ចុះឈ្មោះ 64-bit + 32-bit Office, បង្ខំ LoadBehavior=3 &amp; តេស្ត COM ផ្ទាល់!" data-en="Unblocks SmartScreen, clears DisabledItems, unlocks Trust Center, registers 64+32-bit Office, sets LoadBehavior=3 &amp; verifies live COM!">ដោះសោ SmartScreen, លុប DisabledItems, បើក Trust Center, ចុះឈ្មោះ 64-bit + 32-bit Office, បង្ខំ LoadBehavior=3 &amp; តេស្ត COM ផ្ទាល់!</p>
-          <div class="cmd-line"><code id="cmdWinFixAddin">irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=43 | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinFixAddin', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdWinFixAddin">irm "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=43" | iex</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdWinFixAddin', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card" style="border-color:#fcd34d;background:#fffbeb;">
@@ -1562,7 +1562,7 @@
             <span class="cmd-tag" style="background:#0f766e;color:#ffffff;">v43 Auto-Heal</span>
           </div>
           <p class="cmd-card-desc" data-km="ដំឡើង Offline 100% + Auto-Sync + Mirror បម្រុង + តេស្ត Local HTTPS Server ស្វ័យប្រវត្តិ និងសម្អាត WebKit/WEF Cache ឱ្យចូល Ribbon Word &amp; PowerPoint ភ្លាមៗ!" data-en="Installs 100% Offline + Auto-Sync + mirror fallback + auto-verifies Local HTTPS server &amp; clears WebKit/WEF cache for instant Word &amp; PowerPoint Ribbon display!">ដំឡើង Offline 100% + Auto-Sync + Mirror បម្រុង + តេស្ត Local HTTPS Server ស្វ័យប្រវត្តិ និងសម្អាត WebKit/WEF Cache ឱ្យចូល Ribbon Word &amp; PowerPoint ភ្លាមៗ!</p>
-          <div class="cmd-line"><code id="cmdMacInstallHeal">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=43 | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacInstallHeal', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdMacInstallHeal">curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh?v=43" | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacInstallHeal', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card" style="border-color:#93c5fd;background:#eff6ff;">
@@ -1571,7 +1571,7 @@
             <span class="cmd-tag">Check</span>
           </div>
           <p class="cmd-card-desc" data-km="ពិនិត្យ WEF Manifest ក្នុង Word &amp; PowerPoint, LaunchAgent, Certificate, Port 47821 និងសិទ្ធិ Full Disk Access លើ macOS។" data-en="Checks Word &amp; PowerPoint WEF manifests, LaunchAgent, TLS cert trust, port 47821 &amp; Full Disk Access.">ពិនិត្យ WEF Manifest ក្នុង Word &amp; PowerPoint, LaunchAgent, Certificate, Port 47821 និងសិទ្ធិ Full Disk Access លើ macOS។</p>
-          <div class="cmd-line"><code id="cmdMacCheckAddin">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh?v=43 | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacCheckAddin', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdMacCheckAddin">curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh?v=43" | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacCheckAddin', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card" style="border-color:#86efac;background:#f0fdf4;">
@@ -1580,7 +1580,7 @@
             <span class="cmd-tag" style="background:#dcfce7;color:#166534;">Auto Fix</span>
           </div>
           <p class="cmd-card-desc" data-km="បិទ Word/PPT ស្អាត, សម្អាត WebKit/WEF Cache, Restart Offline Server &amp; ដាក់ Manifest ចូលគ្រប់ Container ឡើងវិញភ្លាមៗ!" data-en="Quits Word/PPT cleanly, clears WebKit/WEF cache, restarts Offline Server &amp; reinstalls WEF manifests automatically!">បិទ Word/PPT ស្អាត, សម្អាត WebKit/WEF Cache, Restart Offline Server &amp; ដាក់ Manifest ចូលគ្រប់ Container ឡើងវិញភ្លាមៗ!</p>
-          <div class="cmd-line"><code id="cmdMacFixAddin">curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh?v=43 | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacFixAddin', this)">Copy</button></div>
+          <div class="cmd-line"><code id="cmdMacFixAddin">curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh?v=43" | bash</code><button type="button" class="term-copy-mini" onclick="copyCmd('cmdMacFixAddin', this)">Copy</button></div>
         </article>
 
         <article class="cmd-card">

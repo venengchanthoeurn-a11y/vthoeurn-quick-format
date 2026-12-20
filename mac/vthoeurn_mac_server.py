@@ -2017,6 +2017,14 @@ class ThreadingTCPServerReuse(socketserver.ThreadingMixIn, http.server.HTTPServe
     allow_reuse_address = True
     daemon_threads = True
 
+    def server_bind(self):
+        # Skip HTTPServer's socket.getfqdn() reverse-DNS/mDNS lookup which triggers
+        # macOS Sequoia/Tahoe's "Allow Python to find devices on local networks" prompt.
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = host or "localhost"
+        self.server_port = port
+
 
 def main():
     load_sync_state()
