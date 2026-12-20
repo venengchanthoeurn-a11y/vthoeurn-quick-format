@@ -1,7 +1,7 @@
 {
     "version":  42,
     "macVersion":  "42.0.0.0",
-    "updatedAt":  "2026-12-20T09:50:00Z",
+    "updatedAt":  "2026-12-20T10:20:00Z",
     "notes":  "v42: Bidirectional Khmer Lunar \u003c-\u003e Solar Calendar (draggable 11pt Khmer OS Siemreap box with \u0027ថ្ងៃ\u0027 prefix + Day/Month/Year dropdowns on Windows \u0026 Mac), Number \u0026 Currency to Khmer/English Words, Excel Calculator (+ - x / AVG %) + Trend + Native Chart, and clean macOS-safe Ocean Teal-Blue UI.",
     "wordDllName":  "QuickFormatWordAddin_v42.dll",
     "wordDllUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v42.dll",

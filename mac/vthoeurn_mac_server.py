@@ -555,6 +555,28 @@ def _clean_slide_xml_full(xml_str, clean_ai=True):
         else:
             p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0"/></a:p>', 1)
 
+        # 2c. Windows-Parity Smart Justify on body paragraphs (preserves centered/right titles, headers & short labels!)
+        plain_txt = "".join(xml_unescape(m.group(2)) for m in _TEXT_TAG_RE.finditer(p_xml)).replace("\u200B", "").strip()
+        if len(plain_txt) >= 18:
+            ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
+            if ppr_m:
+                ppr_old = ppr_m.group(0)
+                al_m = re.search(r'\balgn="([^"]+)"', ppr_old)
+                cur_al = (al_m.group(1).lower() if al_m else "")
+                if cur_al not in ("ctr", "r"):
+                    open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_old)
+                    attrs_p = re.sub(r'\s+(?:algn|marR)="[^"]*"', "", open_pm.group(1) or "")
+                    new_open = f'<a:pPr{attrs_p} algn="just" marR="0"{open_pm.group(2)}>'
+                    ppr_new = new_open + ppr_old[open_pm.end():]
+                    p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
+            else:
+                p_xml = re.sub(
+                    r"(<a:p\b[^>]*>)",
+                    r'\1<a:pPr algn="just" marR="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
+                    p_xml,
+                    count=1,
+                )
+
         return p_xml
 
     return _PARA_BLOCK_RE.sub(_proc_para, xml_str)

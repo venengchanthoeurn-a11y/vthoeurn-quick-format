@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "42r";
+  const SCRIPT_VER = "42s";
   const _loadedScripts = Object.create(null);
   let _activeActionLock = false;
 

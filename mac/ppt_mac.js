@@ -185,8 +185,9 @@
         for (const item of cells) {
           if (!item.cell.isNullObject) {
             try {
+              // PowerPoint.TableCell (PowerPointApi 1.8/1.9) has .text, .font, .horizontalAlignment, .margins — NOT .textFrame!
               result.push({
-                textFrame: item.cell.textFrame,
+                cell: item.cell,
                 isTableCell: true,
                 rowIndex: item.rowIndex,
                 colIndex: item.colIndex,
@@ -204,6 +205,35 @@
   const NON_TEXT_SHAPE_TYPES = new Set([
     "Image", "Line", "Media", "Unsupported", "Ink", "Model3D", "Graphic", "ContentApp", "Chart", "SmartArt"
   ]);
+
+  // Unified Shape + PowerPoint.TableCell accessors (PowerPoint.TableCell uses .text/.font/.horizontalAlignment directly!)
+  function getItemText(sh) {
+    try {
+      return sh.isTableCell ? String(sh.cell.text || "") : String(sh.textFrame.textRange.text || "");
+    } catch (e) { return ""; }
+  }
+  function setItemText(sh, val) {
+    if (sh.isTableCell) sh.cell.text = val;
+    else sh.textFrame.textRange.text = val;
+  }
+  function getItemFont(sh) {
+    try {
+      return sh.isTableCell ? sh.cell.font : sh.textFrame.textRange.font;
+    } catch (e) { return null; }
+  }
+  function getItemHorizAlign(sh) {
+    try {
+      return sh.isTableCell
+        ? String(sh.cell.horizontalAlignment || "")
+        : String(sh.textFrame.textRange.paragraphFormat.horizontalAlignment || "");
+    } catch (e) { return ""; }
+  }
+  function setItemHorizAlign(sh, al) {
+    try {
+      if (sh.isTableCell) sh.cell.horizontalAlignment = al;
+      else sh.textFrame.textRange.paragraphFormat.horizontalAlignment = al;
+    } catch (e) {}
+  }
 
   async function collectTextShapes(context, allSlides) {
     const raw = await collectTargetShapes(context, allSlides);
@@ -226,37 +256,56 @@
       const queued = [];
       for (const sh of slice) {
         try {
-          sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
-          sh.textFrame.textRange.load("text");
-          sh.textFrame.textRange.font.load("size,name,color,bold,italic");
-          queued.push(sh);
+          if (sh.isTableCell) {
+            sh.cell.load("text");
+            try { sh.cell.font.load("size,name,color,bold,italic"); } catch (e) {}
+            queued.push(sh);
+          } else {
+            sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
+            sh.textFrame.textRange.load("text");
+            sh.textFrame.textRange.font.load("size,name,color,bold,italic");
+            queued.push(sh);
+          }
         } catch (e) { /* skip non-text shape */ }
       }
       if (queued.length === 0) continue;
       try {
         await context.sync();
         for (const sh of queued) {
-          if (sh.textFrame && sh.textFrame.hasText) loaded.push(sh);
+          if (sh.isTableCell) {
+            if ((sh.cell.text || "").trim().length > 0) loaded.push(sh);
+          } else if (sh.textFrame && sh.textFrame.hasText) {
+            loaded.push(sh);
+          }
         }
       } catch (batchErr) {
-        // One exotic shape in the batch failed -> probe individually so valid TextBoxes/Callouts/Tables still succeed!
+        // One exotic shape/older TableCell API in the batch failed -> probe individually!
         for (const sh of queued) {
           try {
-            sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
-            sh.textFrame.textRange.load("text");
-            sh.textFrame.textRange.font.load("size,name,color,bold,italic");
-            await context.sync();
-            if (sh.textFrame && sh.textFrame.hasText) loaded.push(sh);
+            if (sh.isTableCell) {
+              sh.cell.load("text");
+              await context.sync();
+              if ((sh.cell.text || "").trim().length > 0) loaded.push(sh);
+            } else {
+              sh.textFrame.load("hasText,leftMargin,rightMargin,topMargin,bottomMargin");
+              sh.textFrame.textRange.load("text");
+              sh.textFrame.textRange.font.load("size,name,color,bold,italic");
+              await context.sync();
+              if (sh.textFrame && sh.textFrame.hasText) loaded.push(sh);
+            }
           } catch (singleErr) { /* skip non-text shape */ }
         }
       }
     }
 
-    // Best-effort load horizontalAlignment so we NEVER distort centered titles / right-aligned headers!
+    // Best-effort load horizontalAlignment so we NEVER distort centered titles / right-aligned headers / centered table columns!
     for (let i = 0; i < loaded.length; i += BATCH) {
       const slice = loaded.slice(i, i + BATCH);
       for (const sh of slice) {
-        try { sh.textFrame.textRange.paragraphFormat.load("horizontalAlignment"); } catch (e) {}
+        try {
+          if (sh.isTableCell) sh.cell.load("horizontalAlignment");
+          else sh.textFrame.textRange.paragraphFormat.load("horizontalAlignment");
+        } catch (e) {}
       }
       try { await context.sync(); } catch (e) { /* ignore if API build lacks horizontalAlignment read */ }
     }
@@ -284,10 +333,9 @@
   }
 
   function shouldPreserveShapeAlignment(sh, origText, totalShapes) {
-    let curAl = "";
-    try { curAl = String(sh.textFrame.textRange.paragraphFormat.horizontalAlignment || "").toLowerCase(); } catch (e) {}
+    const curAl = getItemHorizAlign(sh).toLowerCase();
     const isCenterOrRight = (curAl === "center" || curAl === "centered" || curAl === "right");
-    const plain = String(origText || "").trim();
+    const plain = String(origText || "").replace(/\u200B/g, "").trim();
     const isShortSingleLine = plain.length < 32 && plain.indexOf("\r") === -1 && plain.indexOf("\n") === -1;
     if (isCenterOrRight && (totalShapes > 1 || isShortSingleLine)) return true;
     if (sh.isTableCell && !sh.isSingleCell && sh.rowIndex === 0) return true;
@@ -336,10 +384,17 @@
   async function runCharSpacing(deltaPt, absPt) {
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
+      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox, Table ឬ Shape ជាមុនសិន");
       for (const sh of shapes) {
+        const font = getItemFont(sh);
+        if (sh.isTableCell) {
+          if (absPt !== 0 && font && typeof font.size === "number" && font.size > 6) {
+            const step = absPt !== null && absPt !== undefined ? absPt : deltaPt;
+            try { font.size = Math.max(8, Math.round((font.size + step * 0.5) * 10) / 10); } catch (e) {}
+          }
+          continue;
+        }
         const tf = sh.textFrame;
-        const tr = tf.textRange;
         if (absPt === 0) {
           tf.leftMargin = 7.2;
           tf.rightMargin = 7.2;
@@ -349,8 +404,8 @@
           const nextMargin = Math.max(0, Math.min(28, curLeft + step * 3));
           tf.leftMargin = nextMargin;
           tf.rightMargin = nextMargin;
-          if (typeof tr.font.size === "number" && tr.font.size > 6) {
-            tr.font.size = Math.max(8, Math.round((tr.font.size + step * 0.5) * 10) / 10);
+          if (font && typeof font.size === "number" && font.size > 6) {
+            font.size = Math.max(8, Math.round((font.size + step * 0.5) * 10) / 10);
           }
         }
       }
@@ -362,8 +417,18 @@
   async function runParagraphSpacing(beforeDelta, afterDelta, reset) {
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
+      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox, Table ឬ Shape ជាមុនសិន");
       for (const sh of shapes) {
+        if (sh.isTableCell) {
+          try {
+            if (reset) { sh.cell.margins.top = 3.6; sh.cell.margins.bottom = 3.6; }
+            else {
+              if (beforeDelta !== 0) sh.cell.margins.top = Math.max(0, 3.6 + beforeDelta);
+              if (afterDelta !== 0) sh.cell.margins.bottom = Math.max(0, 3.6 + afterDelta);
+            }
+          } catch (e) {}
+          continue;
+        }
         const tf = sh.textFrame;
         if (reset) {
           tf.topMargin = 3.6;
@@ -381,8 +446,13 @@
   async function runLineSpacing(multiplier) {
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
+      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox, Table ឬ Shape ជាមុនសិន");
       for (const sh of shapes) {
+        if (sh.isTableCell) {
+          const pad = Math.max(2, Math.round((multiplier - 1.0) * 10 + 3.6));
+          try { sh.cell.margins.top = pad; sh.cell.margins.bottom = pad; } catch (e) {}
+          continue;
+        }
         const tf = sh.textFrame;
         const tr = tf.textRange;
         let applied = false;
@@ -405,32 +475,69 @@
 
   async function runAlignOrJustify(mode) {
     let usedFallbackJustify = false;
+    let handledCount = 0;
+
+    // For multi-slide Cmd+A justify (or SmartArt / older Table API), prefer our Windows-Parity OOXML Smart Justify Engine!
+    if (mode === "justify") {
+      let preferOoxml = false;
+      try {
+        await PowerPoint.run(async (context) => {
+          const selSlides = await getSelectedSlidesList(context);
+          if (selSlides.length > 1) {
+            preferOoxml = true;
+            return;
+          }
+          try {
+            const selSh = context.presentation.getSelectedShapes();
+            selSh.load("items/type");
+            await context.sync();
+            if (selSh.items.some((s) => String(s.type || "") === "SmartArt")) {
+              preferOoxml = true;
+            }
+          } catch (e) {}
+        });
+      } catch (e) {}
+      if (preferOoxml) {
+        try {
+          const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "justify");
+          if (oxRes && oxRes.cleanedSlides > 0) {
+            return "បានតម្រឹមសងខាងស្មើស្អាត ១០០% លើ " + oxRes.cleanedSlides + " Slide(s) (រក្សា Table/Shape/SmartArt ដើម)!";
+          }
+        } catch (e) { /* fall through to native engine */ }
+      }
+    }
+
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
+      if (shapes.length === 0) {
+        handledCount = 0;
+        return;
+      }
+      handledCount = shapes.length;
       const BATCH = 45;
       const allowSlowInPlace = shapes.length <= 30;
+      const alignLeftVal = (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.left) || "Left";
+      const alignJustVal = (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify";
+
       for (let i = 0; i < shapes.length; i += BATCH) {
         const slice = shapes.slice(i, i + BATCH);
         for (const sh of slice) {
-          const tr = sh.textFrame.textRange;
+          const orig = getItemText(sh);
           if (mode === "alignLeft") {
-            tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.left;
+            setItemHorizAlign(sh, alignLeftVal);
           } else if (mode === "fixLineBreaks") {
-            const orig = tr.text || "";
             const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
-            if (fixed !== orig) tr.text = fixed;
+            if (fixed !== orig) setItemText(sh, fixed);
           } else if (mode === "fixSpaces") {
-            const orig = tr.text || "";
             const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
-            if (fixed !== orig) tr.text = fixed;
+            if (fixed !== orig) setItemText(sh, fixed);
           } else {
-            const orig = tr.text || "";
-            const savedColor = tr.font ? tr.font.color : null;
-            const savedBold = tr.font ? tr.font.bold : null;
-            const savedItalic = tr.font ? tr.font.italic : null;
-            const savedSize = tr.font ? tr.font.size : null;
-            const savedFont = tr.font ? tr.font.name : null;
+            const font = getItemFont(sh);
+            const savedColor = font ? font.color : null;
+            const savedBold = font ? font.bold : null;
+            const savedItalic = font ? font.italic : null;
+            const savedSize = font ? font.size : null;
+            const savedFont = font ? font.name : null;
             const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
             const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
             const normOrig = orig.replace(/\r\n?/g, "\r");
@@ -440,27 +547,31 @@
               const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
               const strippedNextClean = next.replace(/\u200B/g, "");
               let didInPlace = false;
-              if (allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
+              if (!sh.isTableCell && allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
                 try {
-                  didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig);
+                  didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig);
                 } catch (e) { didInPlace = false; }
               }
               if (!didInPlace) {
-                tr.text = next;
-                try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
-                try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
-                try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-                try { if (isMuol) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
-                try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+                setItemText(sh, next);
+                if (font) {
+                  try { if (savedFont) font.name = savedFont; } catch (e) {}
+                  try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
+                  try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) font.color = savedColor; } catch (e) {}
+                  try { if (isMuol) font.bold = false; else if (typeof savedBold === "boolean") font.bold = savedBold; } catch (e) {}
+                  try { if (typeof savedItalic === "boolean") font.italic = savedItalic; } catch (e) {}
+                }
               }
-            } else if (isMuol) {
-              try { tr.font.bold = false; } catch (e) {}
+            } else if (isMuol && font) {
+              try { font.bold = false; } catch (e) {}
             }
 
             if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-              tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+              setItemHorizAlign(sh, alignJustVal);
             }
-            try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+            if (!sh.isTableCell) {
+              try { if (typeof sh.textFrame.textRange.paragraphFormat.lineSpacing !== "undefined") sh.textFrame.textRange.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+            }
           }
         }
         try {
@@ -469,8 +580,8 @@
           if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
             usedFallbackJustify = true;
             for (const sh of slice) {
-              if (!shouldPreserveShapeAlignment(sh, sh.textFrame.textRange.text || "", shapes.length)) {
-                try { sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+              if (!shouldPreserveShapeAlignment(sh, getItemText(sh), shapes.length)) {
+                setItemHorizAlign(sh, alignJustVal);
               }
             }
             await context.sync();
@@ -480,12 +591,26 @@
         }
       }
     });
-    if (mode === "alignLeft") return "បានតម្រឹមខាងឆ្វេងរួចរាល់";
-    if (mode === "fixLineBreaks") return "បានបំបែកបន្ទាត់ត្រឹមត្រូវ!";
-    if (mode === "fixSpaces") return "បានលុបដកឃ្លាលើសរួចរាល់!";
+
+    // If native PowerPoint.js found 0 text objects (e.g. older Mac build lacking TableCell API or SmartArt selected!), run OOXML Smart Justify seamlessly!
+    if (handledCount === 0) {
+      if (mode === "justify") {
+        try {
+          const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "justify");
+          if (oxRes && oxRes.cleanedSlides > 0) {
+            return "បានតម្រឹមសងខាងស្មើស្អាត (Table/Shape/SmartArt) លើ " + oxRes.cleanedSlides + " Slide(s)!";
+          }
+        } catch (e) {}
+      }
+      throw new Error("សូមជ្រើសរើស TextBox, Table ឬ Shape ជាមុនសិន");
+    }
+
+    if (mode === "alignLeft") return "បានតម្រឹមខាងឆ្វេងរួចរាល់ (" + handledCount + ")";
+    if (mode === "fixLineBreaks") return "បានបំបែកបន្ទាត់ត្រឹមត្រូវ (" + handledCount + ")!";
+    if (mode === "fixSpaces") return "បានលុបដកឃ្លាលើសរួចរាល់ (" + handledCount + ")!";
     return usedFallbackJustify
-      ? "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត!"
-      : "បានតម្រឹមសងខាងស្មើគ្មានចន្លោះធំ (Smart Justify)!";
+      ? "បានតម្រឹមសងខាង និងកាត់ពាក្យខ្មែរស្អាត (" + handledCount + " ប្រអប់/ក្រឡា)!"
+      : "បានតម្រឹមសងខាងស្មើស្អាត (" + handledCount + " ប្រអប់/ក្រឡា — Smart Justify)!";
   }
 
   function cleanSingleStringInPlace(rawText) {
@@ -700,15 +825,14 @@
       for (let i = 0; i < shapes.length; i += BATCH) {
         const slice = shapes.slice(i, i + BATCH);
         for (const sh of slice) {
-          const tr = sh.textFrame.textRange;
-          const orig = tr.text || "";
+          const orig = getItemText(sh);
           const normOrig = orig.replace(/\r\n?/g, "\r").replace(/\u000B/g, "\r");
-          // Snapshot exact original color, bold, italic, size & font role BEFORE modifying tr.text (100% Color-Safe & Shape-Safe!)
-          const savedColor = tr.font ? tr.font.color : null;
-          const savedBold = tr.font ? tr.font.bold : null;
-          const savedItalic = tr.font ? tr.font.italic : null;
-          const savedSize = tr.font ? tr.font.size : null;
-          const savedFont = (tr.font && tr.font.name) ? String(tr.font.name) : "";
+          const font = getItemFont(sh);
+          const savedColor = font ? font.color : null;
+          const savedBold = font ? font.bold : null;
+          const savedItalic = font ? font.italic : null;
+          const savedSize = font ? font.size : null;
+          const savedFont = (font && font.name) ? String(font.name) : "";
           const isMuolRole = /muol|moul|khmer m1|khmer m2/i.test(savedFont);
           const targetFont = isMuolRole ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
           const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
@@ -718,30 +842,36 @@
             const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
             const strippedNextClean = next.replace(/\u200B/g, "");
             let didInPlace = false;
-            if (allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
-              try { didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig); } catch (e) { didInPlace = false; }
+            if (!sh.isTableCell && allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
+              try { didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig); } catch (e) { didInPlace = false; }
             }
             if (!didInPlace) {
-              tr.text = next;
-              try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
-              try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-              try { if (typeof savedBold === "boolean" && !isMuolRole) tr.font.bold = savedBold; } catch (e) {}
-              try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+              setItemText(sh, next);
+              if (font) {
+                try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
+                try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) font.color = savedColor; } catch (e) {}
+                try { if (typeof savedBold === "boolean" && !isMuolRole) font.bold = savedBold; } catch (e) {}
+                try { if (typeof savedItalic === "boolean") font.italic = savedItalic; } catch (e) {}
+              }
             }
             cleanedCount++;
           }
-          try { tr.font.name = targetFont; } catch (e) {}
-          try { if (isMuolRole) tr.font.bold = false; } catch (e) {}
-          try {
-            const noUl = (PowerPoint.ShapeFontUnderlineStyle && PowerPoint.ShapeFontUnderlineStyle.none) ? PowerPoint.ShapeFontUnderlineStyle.none : "None";
-            tr.font.underline = noUl;
-          } catch (e) {}
-          try { tr.font.strikethrough = false; } catch (e) {}
-          try { tr.font.doubleStrikethrough = false; } catch (e) {}
-          if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-            try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+          if (font) {
+            try { font.name = targetFont; } catch (e) {}
+            try { if (isMuolRole) font.bold = false; } catch (e) {}
+            try {
+              const noUl = (PowerPoint.ShapeFontUnderlineStyle && PowerPoint.ShapeFontUnderlineStyle.none) ? PowerPoint.ShapeFontUnderlineStyle.none : "None";
+              font.underline = noUl;
+            } catch (e) {}
+            try { font.strikethrough = false; } catch (e) {}
+            try { font.doubleStrikethrough = false; } catch (e) {}
           }
-          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+          if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
+            setItemHorizAlign(sh, (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify");
+          }
+          if (!sh.isTableCell) {
+            try { if (typeof sh.textFrame.textRange.paragraphFormat.lineSpacing !== "undefined") sh.textFrame.textRange.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
+          }
         }
         await context.sync();
       }
@@ -802,19 +932,20 @@
     let count = 0;
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox លើ Slide នេះទេ");
+      if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox ឬ Table លើ Slide នេះទេ");
       for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
-        const orig = tr.text || "";
+        const orig = getItemText(sh);
         if (!orig.trim()) continue;
         const merged = VthoeurnOoxml.mergePdfBrokenLinesText(orig, false);
-        tr.text = merged.split("\n").map(ln => VthoeurnOoxml.segmentKhmerText(ln)).join("\r");
-        tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+        setItemText(sh, merged.split("\n").map(ln => VthoeurnOoxml.segmentKhmerText(ln)).join("\r"));
+        if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
+          setItemHorizAlign(sh, (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify");
+        }
         count++;
       }
       await context.sync();
     });
-    return "បានតភ្ជាប់បន្ទាត់ដាច់លើ " + count + " ប្រអប់អក្សររួចរាល់";
+    return "បានតភ្ជាប់បន្ទាត់ដាច់លើ " + count + " ប្រអប់អក្សរ/ក្រឡារួចរាល់";
   }
 
   async function runMathConvert(allOnSlide) {
@@ -822,10 +953,9 @@
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, allOnSlide);
       for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
-        const res = convertLatexSpansInText(tr.text || "");
+        const res = convertLatexSpansInText(getItemText(sh));
         if (res.count > 0) {
-          tr.text = res.text;
+          setItemText(sh, res.text);
           total += res.count;
         }
       }
@@ -934,13 +1064,14 @@
     const colors = { 1: "#183E76", 2: "#1E6CD4", 3: "#0E888A", 4: "#334155", 10: "#1E293B" };
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ជាមុនសិន");
+      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Table ជាមុនសិន");
       for (const sh of shapes) {
-        const f = sh.textFrame.textRange.font;
+        const f = getItemFont(sh);
+        if (!f) continue;
         f.name = level <= 2 ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
         f.size = sizes[level] || 14;
         f.color = colors[level] || "#1E293B";
-        f.bold = level <= 4;
+        f.bold = level > 2 && level <= 4;
       }
       await context.sync();
     });
@@ -950,19 +1081,21 @@
   async function runListHelper(mode) {
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
-      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ជាមុនសិន");
+      if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Table ជាមុនសិន");
       for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
+        const txt = getItemText(sh);
         if (mode === "restart") {
-          const lines = (tr.text || "").split(/\r?\n|\r/).map(s => s.replace(/^\s*(\d+[\.\)]\s*|•\s*)/, "").trim()).filter(Boolean);
-          tr.text = lines.map((ln, idx) => (idx + 1) + ". " + ln).join("\r");
+          const lines = txt.split(/\r?\n|\r/).map(s => s.replace(/^\s*(\d+[\.\)]\s*|•\s*)/, "").trim()).filter(Boolean);
+          setItemText(sh, lines.map((ln, idx) => (idx + 1) + ". " + ln).join("\r"));
         } else {
-          try {
-            tr.paragraphFormat.bulletFormat.visible = true;
-          } catch (e) {
-            const lines = (tr.text || "").split(/\r?\n|\r/).map(s => s.trim()).filter(Boolean);
-            tr.text = lines.map(ln => ln.startsWith("•") ? ln : "• " + ln).join("\r");
+          if (!sh.isTableCell) {
+            try {
+              sh.textFrame.textRange.paragraphFormat.bulletFormat.visible = true;
+              continue;
+            } catch (e) {}
           }
+          const lines = txt.split(/\r?\n|\r/).map(s => s.trim()).filter(Boolean);
+          setItemText(sh, lines.map(ln => ln.startsWith("•") ? ln : "• " + ln).join("\r"));
         }
       }
       await context.sync();
@@ -1082,10 +1215,12 @@
           for (let r = 0; r < tbl.rowCount; r++) {
             for (let c = 0; c < tbl.columnCount; c++) {
               const cell = tbl.getCellOrNullObject(r, c);
-              cell.fill.setSolidColor(r < hdrRows ? "#183E76" : (r % 2 === 1 ? "#F8FAFC" : "#FFFFFF"));
-              cell.textFrame.textRange.font.name = "Khmer OS Siemreap";
-              cell.textFrame.textRange.font.color = r < hdrRows ? "#FFFFFF" : "#1E293B";
-              cell.textFrame.textRange.font.bold = r < hdrRows;
+              try { cell.fill.setSolidColor(r < hdrRows ? "#183E76" : (r % 2 === 1 ? "#F8FAFC" : "#FFFFFF")); } catch (e) {}
+              try {
+                cell.font.name = "Khmer OS Siemreap";
+                cell.font.color = r < hdrRows ? "#FFFFFF" : "#1E293B";
+                cell.font.bold = r < hdrRows;
+              } catch (e) {}
             }
           }
         } catch (e) { /* older PowerPointApi without getTable() */ }
@@ -1102,10 +1237,11 @@
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, allSlides);
       for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
-        const hasKh = /[\u1780-\u17FF]/.test(tr.text || "");
-        tr.font.name = hasKh ? opts.khFont : opts.enFont;
-        tr.font.size = hasKh ? opts.khSize : opts.enSize;
+        const font = getItemFont(sh);
+        if (!font) continue;
+        const hasKh = /[\u1780-\u17FF]/.test(getItemText(sh));
+        font.name = hasKh ? opts.khFont : opts.enFont;
+        font.size = hasKh ? opts.khSize : opts.enSize;
         count++;
       }
       await context.sync();
