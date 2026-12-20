@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>42.0.0.0</Version>
+  <Version>43.0.0.0</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
-  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v42 Offline + Auto-Sync: Full Word &amp; PowerPoint Ribbon Tab, Khmer Calendar, Number to Words, Excel Calc &amp; Chart, Format Thesis, Auto Slide AI &amp; Smart Justify." />
+  <Description DefaultValue="E.C.THOEURN-Q-FORMAT v43 Offline + Auto-Sync: Full Word &amp; PowerPoint Ribbon Tab, Khmer Calendar, Number to Words, Excel Calc &amp; Chart, Format Thesis, Auto Slide AI &amp; Smart Justify." />
   <IconUrl DefaultValue="https://localhost:47821/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://localhost:47821/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://localhost:47821/taskpane.html" />
@@ -2732,96 +2732,96 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=42r" />
-        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=42r" />
-        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=42r" />
-        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=42r" />
-        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=42r" />
-        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=42r" />
-        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=42r" />
-        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=42r" />
-        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=42r" />
-        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=42r" />
-        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=42r" />
-        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=42r" />
-        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=42r" />
-        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=42r" />
-        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=42r" />
-        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=42r" />
-        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=42r" />
-        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=42r" />
-        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=42r" />
-        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=42r" />
-        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=42r" />
-        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=42r" />
-        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=42r" />
-        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=42r" />
-        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=42r" />
-        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=42r" />
-        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=42r" />
-        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=42r" />
-        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=42r" />
-        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=42r" />
-        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=42r" />
-        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=42r" />
-        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=42r" />
-        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=42r" />
-        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=42r" />
-        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=42r" />
-        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=42r" />
-        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=42r" />
-        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=42r" />
-        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=42r" />
-        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=42r" />
-        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=42r" />
-        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=42r" />
-        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=42r" />
-        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=42r" />
-        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=42r" />
-        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=42r" />
-        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=42r" />
-        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=42r" />
-        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=42r" />
-        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=42r" />
-        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=42r" />
-        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=42r" />
-        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=42r" />
-        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=42r" />
-        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=42r" />
-        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=42r" />
-        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=42r" />
-        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=42r" />
-        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=42r" />
-        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=42r" />
-        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=42r" />
-        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=42r" />
-        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=42r" />
-        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=42r" />
-        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=42r" />
-        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=42r" />
-        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=42r" />
-        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=42r" />
-        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=42r" />
-        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=42r" />
-        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=42r" />
-        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=42r" />
-        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=42r" />
-        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=42r" />
-        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=42r" />
-        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=42r" />
-        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=42r" />
+        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=43a" />
+        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=43a" />
+        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=43a" />
+        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=43a" />
+        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=43a" />
+        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=43a" />
+        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=43a" />
+        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=43a" />
+        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=43a" />
+        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=43a" />
+        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=43a" />
+        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=43a" />
+        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=43a" />
+        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=43a" />
+        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=43a" />
+        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=43a" />
+        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=43a" />
+        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=43a" />
+        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=43a" />
+        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=43a" />
+        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=43a" />
+        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=43a" />
+        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=43a" />
+        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=43a" />
+        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=43a" />
+        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=43a" />
+        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=43a" />
+        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=43a" />
+        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=43a" />
+        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=43a" />
+        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=43a" />
+        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=43a" />
+        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=43a" />
+        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=43a" />
+        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=43a" />
+        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=43a" />
+        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=43a" />
+        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=43a" />
+        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=43a" />
+        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=43a" />
+        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=43a" />
+        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=43a" />
+        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=43a" />
+        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=43a" />
+        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=43a" />
+        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=43a" />
+        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=43a" />
+        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=43a" />
+        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=43a" />
+        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=43a" />
+        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=43a" />
+        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=43a" />
+        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=43a" />
+        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=43a" />
+        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=43a" />
+        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=43a" />
+        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=43a" />
+        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=43a" />
+        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=43a" />
+        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=43a" />
+        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=43a" />
+        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=43a" />
+        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=43a" />
+        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=43a" />
+        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=43a" />
+        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=43a" />
+        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=43a" />
+        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=43a" />
+        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=43a" />
+        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=43a" />
+        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=43a" />
+        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=43a" />
+        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=43a" />
+        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=43a" />
+        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=43a" />
+        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=43a" />
+        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=43a" />
+        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=43a" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42t" />
-        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=42t" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=42t" />
-        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=42t" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42t" />
-        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=42t" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=42t" />
-        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=42t" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42t" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=43a" />
+        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=43a" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=43a" />
+        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=43a" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=43a" />
+        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=43a" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=43a" />
+        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=43a" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=43a" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -2834,7 +2834,7 @@
         <bt:String id="I.LKh" DefaultValue="ភាសាខ្មែរ (KH)" />
         <bt:String id="I.LEn" DefaultValue="English (EN)" />
         <bt:String id="I.LBo" DefaultValue="ខ្មែរ + English" />
-        <bt:String id="B.Upd" DefaultValue="Update (v42)" />
+        <bt:String id="B.Upd" DefaultValue="Update (v43)" />
         <bt:String id="B.Os" DefaultValue="macOS" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
         <bt:String id="B.Thesis" DefaultValue="Thesis" />
@@ -2928,16 +2928,16 @@
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync v42) លើ MacBook" />
+        <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync v43) លើ MacBook" />
         <bt:String id="H.WTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង Word (Offline + Auto-Sync)" />
         <bt:String id="H.PTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង PowerPoint (Offline + Auto-Sync)" />
-        <bt:String id="T.Brand" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ពេញលេញ (Offline + Auto-Sync v42)" />
+        <bt:String id="T.Brand" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ពេញលេញ (Offline + Auto-Sync v43)" />
         <bt:String id="T.Lang" DefaultValue="ផ្លាស់ប្តូរភាសាកម្មវិធី (ខ្មែរ / English / ខ្មែរ+English)" />
         <bt:String id="TI.LKh" DefaultValue="ប្តូរផ្ទាំងកម្មវិធីទៅភាសាខ្មែរ" />
         <bt:String id="TI.LEn" DefaultValue="Switch interface language to English" />
         <bt:String id="TI.LBo" DefaultValue="បង្ហាញទាំងភាសាខ្មែរ និងអង់គ្លេស" />
-        <bt:String id="T.Upd" DefaultValue="ពិនិត្យកំណែកម្មវិធី (v42) និងទាញយកការអាប់ដេតថ្មីបំផុតស្វ័យប្រវត្តិ" />
-        <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in v42)" />
+        <bt:String id="T.Upd" DefaultValue="ពិនិត្យកំណែកម្មវិធី (v43) និងទាញយកការអាប់ដេតថ្មីបំផុតស្វ័យប្រវត្តិ" />
+        <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in v43)" />
         <bt:String id="T.Thesis" DefaultValue="Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
         <bt:String id="T.Just" DefaultValue="តម្រឹមសងខាងស្មើស្អាត និងកាត់ពាក្យខ្មែរលើ Slide (រក្សាពណ៌ និង Shape)" />
         <bt:String id="T.Cln" DefaultValue="លុប Format AI &amp; បំបាត់បន្ទាត់ក្រហម ១០០% លើ Slide (គាំទ្រ Cmd+A 1-500 Slides)" />

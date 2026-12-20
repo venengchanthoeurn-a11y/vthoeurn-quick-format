@@ -444,6 +444,15 @@
   }
 
   async function runLineSpacing(multiplier) {
+    // PRIMARY ENGINE: Real OOXML <a:lnSpc><a:spcPct val="..."/></a:lnSpc> across Shapes, TextBoxes, Groups, Tables, SmartArt & 1-500 Slides!
+    // (Office.js PowerPoint.ParagraphFormat does NOT expose .lineSpacing natively on Mac — OOXML applies real 1.0 / 1.15 / 1.25 / 1.5 / 2.0 spacing!)
+    try {
+      const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "linespc", { val: multiplier });
+      if (oxRes && oxRes.cleanedSlides > 0) {
+        return "បានកំណត់គម្លាតបន្ទាត់ " + multiplier + " លើ " + oxRes.cleanedSlides + " Slide(s) រួចរាល់!";
+      }
+    } catch (oxErr) { /* fallback for Cloud-only mode */ }
+
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
       if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox, Table ឬ Shape ជាមុនសិន");
@@ -533,13 +542,13 @@
               const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
               const strippedNextClean = next.replace(/\u200B/g, "");
               let didInPlace = false;
-              if (!sh.isTableCell && allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
+              if (!sh.isTableCell && allowSlowInPlace && strippedOrigClean === strippedNextClean) {
                 try {
                   didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig);
                 } catch (e) { didInPlace = false; }
               }
-              // CRITICAL SHAPE SAFETY: NEVER overwrite `.text` on a mixed-style shape (causes font sizes/colors to collapse & overflow out of Shape!)
-              if (!didInPlace && !hasMixedStyle) {
+              // Note: on Mac PowerPoint, inherited font props often return null (not mixed!), so ALWAYS apply when !didInPlace!
+              if (!didInPlace) {
                 setItemText(sh, next);
                 if (font) {
                   try { if (savedFont) font.name = savedFont; } catch (e) {}
@@ -554,7 +563,7 @@
             }
 
             if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-              setItemHorizAlign(sh, alignJustVal);
+              setItemHorizAlign(sh, sh.isTableCell ? alignJustFallbackVal : alignJustVal);
             }
             if (!sh.isTableCell) {
               try { if (typeof sh.textFrame.textRange.paragraphFormat.lineSpacing !== "undefined") sh.textFrame.textRange.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
@@ -668,7 +677,7 @@
     });
   }
 
-  async function tryCleanSlidesViaOoxmlEngine(allSlides, mode) {
+  async function tryCleanSlidesViaOoxmlEngine(allSlides, mode, extraOpts) {
     if (typeof fetch !== "function") return null;
     const isLocalHost =
       typeof window !== "undefined" &&
@@ -730,14 +739,31 @@
     const pptxBytes = await readCurrentPptxBytes();
     const idxParam = isWholeDeck ? "all" : targetIndices.join(",");
     const shapesParam = selectedShapeNames.length > 0 ? ("&shapes=" + encodeURIComponent(selectedShapeNames.join("||"))) : "";
-    const resp = await fetch(
-      apiBase + "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + shapesParam + "&batchSize=25&t=" + Date.now(),
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/octet-stream" },
-        body: pptxBytes
-      }
-    );
+    const valParam = (extraOpts && extraOpts.val !== undefined && extraOpts.val !== null)
+      ? ("&val=" + encodeURIComponent(String(extraOpts.val)))
+      : "";
+    const reqTimeoutMs = targetIndices.length > 40 ? 45000 : (isLocalHost ? 15000 : 3500);
+    let ctrl = null;
+    let timer = null;
+    const fetchOpts = {
+      method: "POST",
+      headers: { "Content-Type": "application/octet-stream" },
+      body: pptxBytes
+    };
+    if (typeof AbortController !== "undefined") {
+      ctrl = new AbortController();
+      fetchOpts.signal = ctrl.signal;
+      timer = setTimeout(() => { try { ctrl.abort(); } catch (e) {} }, reqTimeoutMs);
+    }
+    let resp = null;
+    try {
+      resp = await fetch(
+        apiBase + "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + shapesParam + valParam + "&batchSize=25&t=" + Date.now(),
+        fetchOpts
+      );
+    } finally {
+      if (timer) clearTimeout(timer);
+    }
     if (!resp || !resp.ok) throw new Error("OOXML cleaner HTTP " + (resp ? resp.status : "ERR"));
     const data = await resp.json();
     if (!data || !data.ok || !Array.isArray(data.runs) || data.runs.length === 0) {
@@ -849,7 +875,7 @@
             if (!sh.isTableCell && allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
               try { didInPlace = insertKhmerZwspInPlaceIfSupported(sh.textFrame.textRange, orig); } catch (e) { didInPlace = false; }
             }
-            if (!didInPlace && !hasMixedStyle) {
+            if (!didInPlace) {
               setItemText(sh, next);
               if (font) {
                 try { if (typeof savedSize === "number" && savedSize > 0) font.size = savedSize; } catch (e) {}
@@ -871,10 +897,11 @@
             try { font.doubleStrikethrough = false; } catch (e) {}
           }
           if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-            const pAlign =
-              (PowerPoint.ParagraphHorizontalAlignment &&
-                (PowerPoint.ParagraphHorizontalAlignment.thaiDistributed || PowerPoint.ParagraphHorizontalAlignment.justify)) ||
-              "Justify";
+            const pAlign = sh.isTableCell
+              ? ((PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify")
+              : ((PowerPoint.ParagraphHorizontalAlignment &&
+                  (PowerPoint.ParagraphHorizontalAlignment.thaiDistributed || PowerPoint.ParagraphHorizontalAlignment.justify)) ||
+                "Justify");
             setItemHorizAlign(sh, pAlign);
           }
           if (!sh.isTableCell) {

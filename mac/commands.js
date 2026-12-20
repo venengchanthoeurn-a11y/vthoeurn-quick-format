@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "42t";
+  const SCRIPT_VER = "43a";
   const _loadedScripts = Object.create(null);
   let _activeActionLock = false;
   let _activeActionLockAt = 0;
@@ -120,7 +120,7 @@
   }
 
   const CMDS = {
-    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update v42, macOS Version)
+    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update v43, macOS Version)
     cmdLangKh: makeDialogCmd(async (done) => {
       if (!global.VthoeurnMacActions) return done();
       await global.VthoeurnMacActions.switchLanguageDirect("kh");

@@ -2,8 +2,8 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 42;
-  const ASSET_VER = "42t";
+  const CURRENT_MAC_VERSION = 43;
+  const ASSET_VER = "43a";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -343,8 +343,14 @@
           statusEl.textContent = "📡 " + t("ម៉ូដ Offline — អ្នកកំពុងប្រើកំណែ v" + ver + " (100% Ready)", "Offline — Running v" + ver + " (100% Ready)");
         } else if (info && info.updated) {
           statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ! អ្នកកំពុងប្រើកំណែ v" + ver + " (" + (info.files || 0) + " ឯកសារ)", "Updated successfully to v" + ver + " (" + (info.files || 0) + " files)");
-          broadcastMacBus({ type: "syncDone", version: ver });
+          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ v" + ver + " (" + (info.files || 0) + " ឯកសារ) — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Updated to v" + ver + " (" + (info.files || 0) + " files) — Reloading live...");
+          broadcastMacBus({ type: "syncDone", version: ver, updated: true, reloadNow: true });
+          sendToParentDialog({ action: "reloadRuntime", version: ver });
+        } else if (ver > CURRENT_MAC_VERSION) {
+          statusEl.className = "sysinfo-status-pill";
+          statusEl.textContent = "✅ " + t("រកឃើញកំណែថ្មី v" + ver + " — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Loaded v" + ver + " — Reloading live...");
+          broadcastMacBus({ type: "syncDone", version: ver, updated: true, reloadNow: true });
+          sendToParentDialog({ action: "reloadRuntime", version: ver });
         } else {
           statusEl.className = "sysinfo-status-pill";
           statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "You are using the latest version (v" + ver + ")!");
@@ -489,7 +495,18 @@
       if (d.type === "langChanged" && d.lang) {
         applyLiveLanguageEverywhere(d.lang);
       } else if (d.type === "syncDone" && !window.__VTHOEURN_HEADLESS_COMMANDS__ && !FLOATING_MODE) {
-        setStatus(t("បានអាប់ដេតកំណែថ្មី v" + (d.version || CURRENT_MAC_VERSION) + " ជោគជ័យ!", "Updated to latest v" + (d.version || CURRENT_MAC_VERSION) + "!"), "ok");
+        const nextVer = parseInt(d.version, 10) || CURRENT_MAC_VERSION;
+        setStatus(t("បានអាប់ដេតកំណែថ្មី v" + nextVer + " ជោគជ័យ!", "Updated to latest v" + nextVer + "!"), "ok");
+        if (d.reloadNow || nextVer > CURRENT_MAC_VERSION) {
+          setTimeout(() => {
+            try {
+              const u = new URL(window.location.href);
+              u.searchParams.set("v", String(nextVer));
+              u.searchParams.set("t", String(Date.now()));
+              window.location.replace(u.toString());
+            } catch (e) { window.location.reload(); }
+          }, 500);
+        }
       }
     };
   }
@@ -844,8 +861,8 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         const info = await r.json();
         const serverVer = parseInt(info && info.version, 10) || 0;
-        // CRITICAL M1 FIX: NEVER force-reload Shared Runtime in background! Background updates apply cleanly on next load or manual click.
-        if (manual) {
+        const needLiveReload = manual || (info && info.updated) || (serverVer > CURRENT_MAC_VERSION);
+        if (needLiveReload) {
           const targetVer = Math.max(serverVer, CURRENT_MAC_VERSION);
           setStatus(
             info && info.error
@@ -858,7 +875,7 @@
           url.searchParams.set("v", String(targetVer));
           url.searchParams.set("t", String(Date.now()));
           try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
-          setTimeout(() => window.location.replace(url.toString()), 250);
+          setTimeout(() => window.location.replace(url.toString()), manual ? 250 : 600);
           return;
         }
         if (info && typeof info.online === "boolean") {
@@ -1355,7 +1372,14 @@
     sel.load("isEmpty");
     await context.sync();
     if (sel.isEmpty) {
-      return sel.paragraphs.getFirst().getRange();
+      const firstP = sel.paragraphs.getFirst();
+      firstP.load("text");
+      await context.sync();
+      // If user clicked Ribbon button while cursor is on an empty blank line, format the whole body cleanly instead of doing nothing!
+      if (!(firstP.text || "").trim()) {
+        return context.document.body.getRange();
+      }
+      return firstP.getRange();
     }
     return sel;
   }
@@ -1842,17 +1866,33 @@
         return;
       }
 
-      // 3. FAST PATH B: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call if Shape-free, or Shape-safe per-para!
+      // 3. FAST PATH B: Pure Table-Free Body Selection/Doc (<= 75 paragraphs, ZERO tables!) -> 1 single OOXML call if Shape-free, with 100% safe fallback!
       if (!targetInTable && targetTables.length === 0 && totalParas <= 75) {
+        if (totalParas === 1 && !fullDocument) {
+          paraItems[0].load("text,alignment");
+          await context.sync();
+          await formatSingleBodyParaSafe(paraItems[0], paraItems[0].text || "", String(paraItems[0].alignment || ""), false);
+          if (sawVisualOrShapes) await formatShapesInPlaceSafe();
+          setStatus(successMsg, "ok");
+          return;
+        }
         const oxmlRes = target.getOoxml();
         await context.sync();
         if (fullDocument || !oxmlRes.value || oxmlRes.value.indexOf("<w:tbl") === -1) {
+          let bulkOk = false;
           if (!hasVisualXml(oxmlRes.value)) {
-            const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
-            target.insertOoxml(updated, Word.InsertLocation.replace);
-            await context.sync();
+            try {
+              const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
+              target.insertOoxml(updated, Word.InsertLocation.replace);
+              await context.sync();
+              bulkOk = true;
+            } catch (bulkErr) {
+              bulkOk = false;
+            }
           } else {
             sawVisualOrShapes = true;
+          }
+          if (!bulkOk) {
             for (let j = totalParas - 1; j >= 0; j--) paraItems[j].load("text,alignment");
             await context.sync();
             for (let j = totalParas - 1; j >= 0; j--) {
@@ -3502,6 +3542,20 @@
             let keepOpen = false;
             try {
               const payload = JSON.parse(arg.message || "{}");
+              if (payload.action === "reloadRuntime") {
+                try { dlg.close(); } catch (e) {}
+                activeFloatingToolDialog = null;
+                const rv = parseInt(payload.version, 10) || CURRENT_MAC_VERSION;
+                setTimeout(() => {
+                  try {
+                    const u = new URL(window.location.href);
+                    u.searchParams.set("v", String(rv));
+                    u.searchParams.set("t", String(Date.now()));
+                    window.location.replace(u.toString());
+                  } catch (e) { window.location.reload(); }
+                }, 250);
+                return;
+              }
               if (payload.action === "langChanged" && payload.lang) {
                 applyLiveLanguageEverywhere(payload.lang);
                 broadcastMacBus({ type: "langChanged", lang: payload.lang });

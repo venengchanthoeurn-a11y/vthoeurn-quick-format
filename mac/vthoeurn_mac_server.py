@@ -47,6 +47,7 @@ STATE_FILE = os.path.join(WWW_DIR, ".sync_state.json")
 REMOTE_BASE = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
 REMOTE_RAW_BASE = "https://raw.githubusercontent.com/venengchanthoeurn-a11y/vthoeurn-quick-format/main"
 REMOTE_VERSION_URL = REMOTE_BASE + "/version.json"
+REMOTE_VERSION_RAW_URL = REMOTE_RAW_BASE + "/version.json"
 REMOTE_MAC_BASE = REMOTE_BASE + "/mac"
 REMOTE_MAC_RAW_BASE = REMOTE_RAW_BASE + "/mac"
 
@@ -90,7 +91,7 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 42,
+    "version": 43,
     "updatedAt": "",
     "lang": "kh",
     "ribbonSeq": 1,
@@ -111,11 +112,11 @@ RIBBON_STRINGS_EN = {
     "G.Pro": "TOC • Tables • Visual Pro",
     "B.Brand": "E.C.THOEURN",
     "B.Lang": "Lang (KH/EN)",
-    "B.Upd": "Update (v42)",
+    "B.Upd": "Update (v43)",
     "I.LKh": "Khmer (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "Khmer + English",
-    "I.Sync": "Update / Sync (v42)",
+    "I.Sync": "Update / Sync (v43)",
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
     "B.Cln": "Clean AI",
@@ -220,7 +221,7 @@ RIBBON_STRINGS_BOTH = {
     "G.Pro": "មាតិកា • Visual Pro",
     "B.Brand": "អ.ច.ធឿន",
     "B.Lang": "ភាសា / Lang",
-    "B.Upd": "Update (v42)",
+    "B.Upd": "Update (v43)",
     "I.LKh": "ភាសាខ្មែរ (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "ខ្មែរ + English (KH+EN)",
@@ -917,13 +918,65 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
     return _PARA_BLOCK_RE.sub(_proc_para, block_xml)
 
 
-def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None):
+def _set_linespc_in_block(block_xml, line_mult):
+    """Apply real OOXML paragraph line spacing (<a:lnSpc><a:spcPct val='...'/></a:lnSpc>) in strict ECMA-376 <a:pPr> order
+    across Shapes, TextBoxes, Groups, Tables & SmartArt, while preserving existing alignment & injecting noProof='1'!"""
+    pct = max(50000, min(500000, int(round(float(line_mult) * 100000))))
+    ln_tag = f'<a:lnSpc><a:spcPct val="{pct}"/></a:lnSpc>'
+
+    def _proc_p_ln(pm):
+        p_xml = pm.group(0)
+        if not _TEXT_TAG_RE.search(p_xml):
+            return p_xml
+        ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
+        if ppr_m:
+            ppr_old = ppr_m.group(0)
+            open_pm = re.match(r"<a:pPr(\s[^>]*)?(/?)>", ppr_old)
+            if open_pm:
+                attrs_p = open_pm.group(1) or ""
+                inner = "" if open_pm.group(2) == "/" else ppr_old[open_pm.end():-len("</a:pPr>")]
+                inner = re.sub(r"<a:lnSpc\b[^>]*/>|<a:lnSpc\b[^>]*>.*?</a:lnSpc>", "", inner, flags=re.DOTALL)
+                ppr_new = f"<a:pPr{attrs_p}>{ln_tag}{inner}</a:pPr>"
+                p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
+        else:
+            p_xml = re.sub(r"(<a:p\b[^>]*>)", r"\1<a:pPr>" + ln_tag + "</a:pPr>", p_xml, count=1)
+        return p_xml
+
+    out = _PARA_BLOCK_RE.sub(_proc_p_ln, block_xml)
+    return _inject_noproof_only_xml(out)
+
+
+def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_spacing_mult=None):
     """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' + AI cleanup
-    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP, 100% shape/color/title-safe!
-    If target_shape_names is provided, only applies Justify/CleanAI to those selected shapes while STILL removing red lines everywhere!"""
+    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP + optional real Line Spacing, 100% shape/color/title-safe!
+    If target_shape_names is provided, only applies to those selected shapes while STILL removing red lines everywhere!"""
     # Always ensure slide-level <a:defRPr> and <a:lvl*pPr> have noProof="1" err="0" dirty="0"
     xml_str = _inject_noproof_only_xml(xml_str)
     wanted_names = {n.strip().lower() for n in (target_shape_names or []) if n and n.strip()}
+
+    if line_spacing_mult is not None:
+        def _proc_sp_ln(sm):
+            sp_xml = sm.group(0)
+            if wanted_names:
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', sp_xml)
+                sp_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if sp_name not in wanted_names:
+                    return _inject_noproof_only_xml(sp_xml)
+            return _set_linespc_in_block(sp_xml, line_spacing_mult)
+
+        out = re.sub(r"<p:sp\b[^>]*>.*?</p:sp>", _proc_sp_ln, xml_str, flags=re.DOTALL)
+        if not wanted_names:
+            out = re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: _set_linespc_in_block(m.group(0), line_spacing_mult), out, flags=re.DOTALL)
+        else:
+            def _proc_gf_ln(gm):
+                gf_xml = gm.group(0)
+                nm_m = re.search(r'<p:cNvPr\b[^>]*\bname="([^"]*)"', gf_xml)
+                gf_name = (xml_unescape(nm_m.group(1)).strip().lower() if nm_m else "")
+                if gf_name in wanted_names:
+                    return re.sub(r"<a:tbl\b[^>]*>.*?</a:tbl>", lambda m: _set_linespc_in_block(m.group(0), line_spacing_mult), gf_xml, flags=re.DOTALL)
+                return _inject_noproof_only_xml(gf_xml)
+            out = re.sub(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", _proc_gf_ln, out, flags=re.DOTALL)
+        return _inject_noproof_only_xml(out)
 
     # Process each <p:sp> shape individually so we can detect Title/CtrTitle/SubTitle placeholders & selected shapes!
     def _proc_sp(sm):
@@ -1057,7 +1110,7 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
     return out_buf.getvalue()
 
 
-def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None):
+def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None, line_spacing_mult=None):
     """Process an entire 1-500 slide .pptx package in memory with pure C-speed zipfile + regex.
     Injects permanent noProof='1' err='0' dirty='0' on slides, layouts, masters, notes, SmartArt (diagrams), charts & presentation defaults!
     Also applies FULL Thai Distributed + Khmer ICU ZWSP + Clean AI on SmartArt diagrams!"""
@@ -1116,12 +1169,15 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
             fname = item.filename
             if fname in target_set:
                 txt = raw.decode("utf-8", errors="ignore")
-                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names).encode("utf-8")
+                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names, line_spacing_mult=line_spacing_mult).encode("utf-8")
                 cleaned_count += 1
             elif fname.startswith("ppt/diagrams/") and fname.endswith(".xml"):
                 txt = raw.decode("utf-8", errors="ignore")
                 if "drawing" in posixpath.basename(fname) or "data" in posixpath.basename(fname):
-                    raw = _clean_paragraphs_in_block(txt, clean_ai=clean_ai, preserve_center_title=True).encode("utf-8")
+                    if line_spacing_mult is not None:
+                        raw = _set_linespc_in_block(txt, line_spacing_mult).encode("utf-8")
+                    else:
+                        raw = _clean_paragraphs_in_block(txt, clean_ai=clean_ai, preserve_center_title=True).encode("utf-8")
                 else:
                     raw = _inject_noproof_only_xml(txt).encode("utf-8")
             elif (
@@ -1219,7 +1275,7 @@ def apply_manifest_language(mdata, lang, seq=None):
         text = mdata.decode("utf-8")
         if seq is not None:
             build_num = max(1, int(seq) % 65000)
-            text = re.sub(r"<Version>\s*42\.0\.0\.\d+\s*</Version>", f"<Version>42.0.0.{build_num}</Version>", text, count=1)
+            text = re.sub(r"<Version>\s*(\d+)\.0\.0\.\d+\s*</Version>", rf"<Version>\g<1>.0.0.{build_num}</Version>", text, count=1)
         table = dict(RIBBON_STRINGS_EN if lang == "en" else (RIBBON_STRINGS_BOTH if lang == "both" else {}))
         # Always inject exact real macOS version on Group 1's 3rd button (matching Windows 'Win 11 (22H2)')
         dev = get_macos_device_info()
@@ -1439,10 +1495,18 @@ def write_active_manifest_inplace(mdata):
 
 
 def sync_office_manifests_best_effort(ts):
-    """Update master & active manifest inside our own Application Support folder (ZERO macOS TCC prompts!)."""
+    """Update master & active manifest inside our own Application Support folder (dual GitHub Pages + Raw mirror, ZERO macOS TCC prompts!)."""
     try:
-        mdata = fetch_bytes(f"{REMOTE_MAC_BASE}/manifest-offline.xml?t={ts}", timeout=12)
-        if b"<OfficeApp" not in mdata or b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" not in mdata:
+        mdata = None
+        for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
+            try:
+                cand = fetch_bytes(f"{base_u}/manifest-offline.xml?t={ts}", timeout=12)
+                if b"<OfficeApp" in cand and b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" in cand:
+                    mdata = cand
+                    break
+            except Exception:
+                continue
+        if not mdata:
             return False
         try:
             master_mf = os.path.join(BASE_DIR, "manifest-offline.xml")
@@ -1506,10 +1570,18 @@ def perform_sync(force=False):
         if disk_ver > 0:
             SYNC_STATUS["version"] = disk_ver
 
-        try:
-            raw_ver = fetch_bytes(f"{REMOTE_VERSION_URL}?t={ts}", timeout=8)
-            meta = json.loads(raw_ver.decode("utf-8-sig"))
-        except Exception as e:
+        meta = None
+        last_meta_err = None
+        for v_url in (REMOTE_VERSION_URL, REMOTE_VERSION_RAW_URL):
+            try:
+                raw_ver = fetch_bytes(f"{v_url}?t={ts}", timeout=8)
+                meta = json.loads(raw_ver.decode("utf-8-sig"))
+                if isinstance(meta, dict) and meta.get("version"):
+                    break
+            except Exception as e:
+                last_meta_err = e
+                meta = None
+        if not meta:
             SYNC_STATUS["online"] = False
             SYNC_STATUS["lastSyncOk"] = False
             return {
@@ -1518,7 +1590,7 @@ def perform_sync(force=False):
                 "updated": False,
                 "version": SYNC_STATUS["version"],
                 "updatedAt": SYNC_STATUS["updatedAt"],
-                "reason": str(e),
+                "reason": str(last_meta_err or "offline"),
             }
 
         SYNC_STATUS["online"] = True
@@ -1587,13 +1659,25 @@ def perform_sync(force=False):
                 os.makedirs(os.path.dirname(target), exist_ok=True)
                 os.replace(staged_path, target)
 
-            # Best-effort update Word & PowerPoint wef/ manifests + server script too
+            # Clear RAM static cache immediately so WKWebView receives brand-new JS/HTML on next load!
+            with _STATIC_CACHE_LOCK:
+                _STATIC_CACHE.clear()
+
+            # Best-effort update Word & PowerPoint wef/ manifests + server script too (dual mirror!)
             manifest_updated = sync_office_manifests_best_effort(ts)
             try:
                 srv_path = os.path.join(BASE_DIR, "vthoeurn_mac_server.py")
                 if os.path.isfile(srv_path):
-                    srv_bytes = fetch_bytes(f"{REMOTE_MAC_BASE}/vthoeurn_mac_server.py?t={ts}", timeout=12)
-                    if b"def perform_sync" in srv_bytes and b"def check_internet_fast" in srv_bytes:
+                    srv_bytes = None
+                    for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
+                        try:
+                            cand = fetch_bytes(f"{base_u}/vthoeurn_mac_server.py?t={ts}", timeout=12)
+                            if b"def perform_sync" in cand and b"def check_internet_fast" in cand:
+                                srv_bytes = cand
+                                break
+                        except Exception:
+                            continue
+                    if srv_bytes:
                         compile(srv_bytes.decode("utf-8"), "vthoeurn_mac_server.py", "exec")
                         if open(srv_path, "rb").read() != srv_bytes:
                             tmp_srv = srv_path + ".tmp"
@@ -1601,7 +1685,7 @@ def perform_sync(force=False):
                                 f.write(srv_bytes)
                             os.replace(tmp_srv, srv_path)
                             # Let macOS LaunchAgent (KeepAlive=true) restart with the updated server code & new SYNC_FILES
-                            threading.Timer(1.8, lambda: os._exit(0)).start()
+                            threading.Timer(1.5, lambda: os._exit(0)).start()
             except Exception:
                 pass
 
@@ -1728,6 +1812,13 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 qs = urllib.parse.parse_qs(parsed.query)
                 mode = (qs.get("mode", ["cleanai"])[0] or "cleanai").lower()
                 clean_ai = (mode != "justify")
+                line_mult = None
+                if mode == "linespc":
+                    clean_ai = False
+                    try:
+                        line_mult = float(qs.get("val", ["1.15"])[0] or "1.15")
+                    except Exception:
+                        line_mult = 1.15
                 idx_str = (qs.get("indices", [""])[0] or "").strip()
                 target_indices = None
                 if idx_str and idx_str.lower() != "all":
@@ -1737,7 +1828,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 batch_sz = int(qs.get("batchSize", ["25"])[0] or "25")
                 if batch_sz > 0:
                     run_batches, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names, line_spacing_mult=line_mult
                     )
                     runs_json = [
                         {
@@ -1762,7 +1853,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     )
                 else:
                     cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names, line_spacing_mult=line_mult
                     )
                     b64 = base64.b64encode(cleaned_bytes).decode("ascii")
                     self._send_json(
@@ -1887,8 +1978,9 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
 
         ext = os.path.splitext(full)[1].lower()
         ctype = EXTRA_MIME.get(ext) or mimetypes.guess_type(full)[0] or "application/octet-stream"
+        # Only long-cache immutable binary icons/images; NEVER long-cache JS/CSS/HTML so Auto-Sync updates apply immediately on WKWebView!
         has_ver_q = ("v=" in (parsed.query or ""))
-        is_cacheable = has_ver_q and ext in (".js", ".css", ".png", ".jpg", ".jpeg", ".svg", ".woff2")
+        is_cacheable = has_ver_q and ext in (".png", ".jpg", ".jpeg", ".svg", ".woff2")
         wants_gz = (
             "gzip" in (self.headers.get("Accept-Encoding") or "").lower()
             and ("javascript" in ctype or "css" in ctype or "html" in ctype or "json" in ctype or "xml" in ctype)

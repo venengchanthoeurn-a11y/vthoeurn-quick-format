@@ -1,6 +1,6 @@
-# E.C.THOEURN-Q-FORMAT v42 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
-# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=42 | iex
-# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=42 | bash
+# E.C.THOEURN-Q-FORMAT v43 - Universal Bulletproof Windows 1-Line Installer + Full Auto-Heal
+# PowerShell: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.ps1?v=43 | iex
+# Git Bash:   curl -fsSL https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/install-win.sh?v=43 | bash
 # Supports Office 2010/2013/2016/2019/2021/2024/365 (32-bit & 64-bit), No Admin required, 100% Offline Ready!
 
 $ErrorActionPreference = "Stop"
@@ -47,7 +47,7 @@ $installDir = Select-SafeInstallDir
 $ts = [int64](([DateTime]::UtcNow - [DateTime]"1970-01-01T00:00:00Z").TotalSeconds)
 
 Write-Host "============================================================" -ForegroundColor Cyan
-Write-Host "  E.C.THOEURN-Q-FORMAT v42 - Smart Auto-Heal Installer" -ForegroundColor Cyan
+Write-Host "  E.C.THOEURN-Q-FORMAT v43 - Smart Auto-Heal Installer" -ForegroundColor Cyan
 Write-Host "  Word & PowerPoint | Auto-Fix Every Issue | Offline 100%" -ForegroundColor Cyan
 Write-Host "============================================================" -ForegroundColor Cyan
 Write-Host ""
@@ -72,7 +72,7 @@ foreach ($procName in @("WINWORD", "POWERPNT")) {
             try { Stop-Process -Id $p.Id -Force -ErrorAction SilentlyContinue; $ghostsKilled++ } catch {}
         } else {
             $visibleOfficeOpen = $true
-            Write-Host ("  -> Notice: " + $procName + " window is open (new v42 activates right after you close & reopen it).") -ForegroundColor DarkYellow
+            Write-Host ("  -> Notice: " + $procName + " window is open (new v43 activates right after you close & reopen it).") -ForegroundColor DarkYellow
         }
     }
 }
@@ -86,7 +86,7 @@ try { Get-ChildItem -Path $installDir -Filter "*.prev_*.dll" -ErrorAction Silent
 function New-WebClient {
     $wc = New-Object System.Net.WebClient
     $wc.Encoding = [System.Text.Encoding]::UTF8
-    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/42")
+    $wc.Headers.Add("User-Agent", "ECThoeurnQFormat-WinInstaller/43")
     $wc.Headers.Add("Cache-Control", "no-cache")
     try {
         $wc.Proxy = [System.Net.WebRequest]::GetSystemWebProxy()
@@ -146,7 +146,7 @@ foreach ($baseCandidate in @($remotePrimary, $remoteMirror)) {
     if ($meta) { break }
 }
 
-$ver = if ($meta -and $meta.version) { $meta.version } else { 42 }
+$ver = if ($meta -and $meta.version) { $meta.version } else { 43 }
 $wordDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else { "QuickFormatWordAddin_v" + $ver + ".dll" }
 $pptDllName  = if ($meta -and $meta.pptDllName)  { [string]$meta.pptDllName }  else { "VthoeurnPptAddin_v" + $ver + ".dll" }
 $wordSha     = if ($meta -and $meta.wordDllSha256) { [string]$meta.wordDllSha256 } else { "" }
@@ -551,7 +551,7 @@ if ($smartAppBlocked) {
     Write-Host "  WINDOWS 11 SMART APP CONTROL DETECTED (0x800711C7)" -ForegroundColor Yellow
     Write-Host "  1. Run: start windowsdefender://smartapp/" -ForegroundColor Yellow
     Write-Host "  2. Switch Smart App Control to Off (if you own this PC)" -ForegroundColor Yellow
-    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=42 | iex" -ForegroundColor Yellow
+    Write-Host "  3. Re-run: irm https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1?v=43 | iex" -ForegroundColor Yellow
     Write-Host "============================================================" -ForegroundColor Yellow
 }
 
