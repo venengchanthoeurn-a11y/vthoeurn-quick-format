@@ -157,6 +157,15 @@ if [ "$MODE" = "offline" ]; then
   if [ "$COPY_OK" -eq 1 ]; then
     chmod +x "$APP_HOME/vthoeurn_mac_server.py" "$APP_HOME/vthoeurn_mac_server.rb" 2>/dev/null || true
 
+    # Preserve user's chosen Ribbon language (kh/en/both) before refreshing .sync_state.json
+    SAVED_LANG="kh"
+    if [ -f "$WWW_DIR/.sync_state.json" ]; then
+      PARSED_LANG="$(grep -o '"lang"[[:space:]]*:[[:space:]]*"[^"]*"' "$WWW_DIR/.sync_state.json" 2>/dev/null | head -n 1 | sed 's/.*"lang"[[:space:]]*:[[:space:]]*"\([^"]*\)".*/\1/')"
+      if [ "$PARSED_LANG" = "en" ] || [ "$PARSED_LANG" = "both" ] || [ "$PARSED_LANG" = "kh" ]; then
+        SAVED_LANG="$PARSED_LANG"
+      fi
+    fi
+
     # Save initial sync_state.json if online
     if curl -fsSL --max-time 8 "$REMOTE_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
       :
@@ -292,12 +301,16 @@ EOF
 fi
 
 if [ "$OFFLINE_READY" -eq 1 ]; then
-  # Prepare active-manifest.xml inside Application Support + inject real macOS version label on Ribbon!
+  # Prepare active-manifest.xml inside Application Support: preserve saved language (kh/en/both) + inject real macOS version label on Ribbon!
   MAC_SHORT_VER="$(sw_vers -productVersion 2>/dev/null | awk -F. '{if ($2 != "") print $1"."$2; else print $1}')"
+  SAVED_LANG="${SAVED_LANG:-kh}"
   if [ -n "$MAC_SHORT_VER" ]; then
     sed "s/id=\"B\.Os\" DefaultValue=\"[^\"]*\"/id=\"B.Os\" DefaultValue=\"macOS ${MAC_SHORT_VER}\"/" "$APP_HOME/manifest-offline.xml" > "$APP_HOME/active-manifest.xml" 2>/dev/null || cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
   else
     cp -f "$APP_HOME/manifest-offline.xml" "$APP_HOME/active-manifest.xml"
+  fi
+  if [ "$SAVED_LANG" != "kh" ]; then
+    curl -fsSk --max-time 4 "https://localhost:$PORT/api/set-lang?lang=${SAVED_LANG}&t=$(date +%s)" >/dev/null 2>&1 || true
   fi
   cp -f "$APP_HOME/active-manifest.xml" "$TMP_MANIFEST"
   echo "✓ ៣. ម៉ាស៊ីនមេ Local Offline HTTPS (https://localhost:$PORT) ដំណើរការជោគជ័យ 100%!"

@@ -2,11 +2,17 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "42p";
+  const SCRIPT_VER = "42q";
   const _loadedScripts = Object.create(null);
 
   function loadScriptOnce(file) {
     if (_loadedScripts[file]) return _loadedScripts[file];
+    // Skip if already present in DOM
+    const existing = document.querySelector('script[src^="' + file + '"]');
+    if (existing) {
+      _loadedScripts[file] = Promise.resolve(true);
+      return _loadedScripts[file];
+    }
     _loadedScripts[file] = new Promise((resolve) => {
       const s = document.createElement("script");
       s.src = file + "?v=" + SCRIPT_VER;
@@ -19,6 +25,9 @@
   }
 
   async function ensureLazyBundle(kind) {
+    if (typeof global.VthoeurnEnsureBundle === "function") {
+      return global.VthoeurnEnsureBundle(kind);
+    }
     if (kind === "templates") {
       await loadScriptOnce("ume_logos.js");
       await loadScriptOnce("kbach_textures.js");
@@ -277,10 +286,12 @@
 
   registerAll();
   if (global.Office) {
-    // Define BOTH Office.initialize (required by legacy macOS FunctionFile host) AND Office.onReady!
-    global.Office.initialize = function () {
-      registerAll();
-    };
+    // Only assign Office.initialize in standalone commands.html; in Shared Runtime taskpane.html uses Office.onReady!
+    if (global.__VTHOEURN_HEADLESS_COMMANDS__) {
+      global.Office.initialize = function () {
+        registerAll();
+      };
+    }
     if (typeof global.Office.onReady === "function") {
       global.Office.onReady(function () {
         registerAll();

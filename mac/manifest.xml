@@ -20,6 +20,11 @@
     <Host Name="Document" />
     <Host Name="Presentation" />
   </Hosts>
+  <Requirements>
+    <Sets DefaultMinVersion="1.1">
+      <Set Name="SharedRuntime" MinVersion="1.1" />
+    </Sets>
+  </Requirements>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
   </DefaultSettings>
@@ -27,13 +32,16 @@
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Document">
+        <Runtimes>
+          <Runtime resid="TP.W" lifetime="long" />
+        </Runtimes>
         <DesktopFormFactor>
           <GetStarted>
             <Title resid="GS.Title" />
             <Description resid="GS.Desc" />
             <LearnMoreUrl resid="GS.Url" />
           </GetStarted>
-          <FunctionFile resid="CmdUrl" />
+          <FunctionFile resid="TP.W" />
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
               <Group id="Vthoeurn.Group">
@@ -1368,13 +1376,16 @@
         </DesktopFormFactor>
       </Host>
       <Host xsi:type="Presentation">
+        <Runtimes>
+          <Runtime resid="TP.P" lifetime="long" />
+        </Runtimes>
         <DesktopFormFactor>
           <GetStarted>
             <Title resid="GS.Title" />
             <Description resid="GS.Desc" />
             <LearnMoreUrl resid="GS.Url" />
           </GetStarted>
-          <FunctionFile resid="CmdUrl" />
+          <FunctionFile resid="TP.P" />
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
               <Group id="Vthoeurn.PptGroup">
@@ -2851,15 +2862,15 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42p" />
-        <bt:Url id="TP.W" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;v=42p" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=templates&amp;v=42p" />
-        <bt:Url id="TP.WVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=visual&amp;v=42p" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42p" />
-        <bt:Url id="TP.P" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;v=42p" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=templates&amp;v=42p" />
-        <bt:Url id="TP.PVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=visual&amp;v=42p" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42p" />
+        <bt:Url id="CmdUrl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/commands.html?v=42q" />
+        <bt:Url id="TP.W" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;v=42q" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=templates&amp;v=42q" />
+        <bt:Url id="TP.WVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=visual&amp;v=42q" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42q" />
+        <bt:Url id="TP.P" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;v=42q" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=templates&amp;v=42q" />
+        <bt:Url id="TP.PVis" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=visual&amp;v=42q" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42q" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />

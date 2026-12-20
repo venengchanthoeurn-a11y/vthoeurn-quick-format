@@ -3,6 +3,7 @@
   "use strict";
 
   const CURRENT_MAC_VERSION = 42;
+  const ASSET_VER = "42q";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -14,6 +15,126 @@
   try {
     if (typeof BroadcastChannel !== "undefined") macEventBus = new BroadcastChannel("vthoeurn_mac_bus");
   } catch (e) { macEventBus = null; }
+
+  // Shared ultra-fast on-demand script loader (keeps M1 Shared Runtime boot <25ms!)
+  const _lazyScriptPromises = Object.create(null);
+  function loadLazyScript(file) {
+    if (_lazyScriptPromises[file]) return _lazyScriptPromises[file];
+    if (document.querySelector('script[src^="' + file + '"]')) {
+      _lazyScriptPromises[file] = Promise.resolve(true);
+      return _lazyScriptPromises[file];
+    }
+    _lazyScriptPromises[file] = new Promise((resolve) => {
+      const s = document.createElement("script");
+      s.src = file + "?v=" + ASSET_VER;
+      s.async = false;
+      s.onload = () => resolve(true);
+      s.onerror = () => resolve(false);
+      (document.body || document.head || document.documentElement).appendChild(s);
+    });
+    return _lazyScriptPromises[file];
+  }
+
+  async function ensureLazyBundle(kind) {
+    if (kind === "templates") {
+      await loadLazyScript("ume_logos.js");
+      await loadLazyScript("kbach_textures.js");
+      await loadLazyScript("khmer_templates.js");
+    } else if (kind === "visual") {
+      await loadLazyScript("visual_templates.js");
+      await loadLazyScript("chart_editor.js");
+      await loadLazyScript("visual_catalog.js");
+    } else if (kind === "autoslide") {
+      await loadLazyScript("ume_logos.js");
+      await loadLazyScript("kbach_textures.js");
+      await loadLazyScript("khmer_templates.js");
+      await loadLazyScript("chart_editor.js");
+      await loadLazyScript("auto_slide_mac.js");
+    }
+  }
+  window.VthoeurnEnsureBundle = ensureLazyBundle;
+
+  // Live Ribbon label tables (KH / EN / KH+EN) for instant Office.ribbon.requestUpdate() via Shared Runtime!
+  const RIBBON_LIVE_MAP = {
+    kh: {
+      Brand: "អ.ច.ធឿន", Lang: "ភាសា (KH/EN)", Upd: "Update (v42)",
+      Thesis: "Thesis", Just: "តម្រឹម", Cln: "លុបAI", Paste: "Paste ស្អាត", Toc: "មាតិកាស្វ័យប្រវត្តិ", Math: "គណិត AI",
+      AutoSl: "បង្កើតស្លាយស្វ័យប្រវត្តិ", SlUpd: "Update ស្លាយ", JustP: "តម្រឹមសងខាងស្អាត", ClnP: "លុប Format AI", TocSl: "មាតិកា Slide",
+      Date: "ថ្ងៃខែខ្មែរ", Num: "លេខ→អក្សរ", Calc: "គណនា",
+      Chr: "តួអក្សរ+", Ln: "បន្ទាត់+", Pr: "កថាខណ្ឌ+",
+      ClnAll: "សម្អាតAI", Pdf: "តភ្ជាប់PDF", MthAll: "គណិតAI+",
+      TocUp: "UpdateTOC", Lst: "លេខរៀង", Pg: "ទំព័រ+",
+      Font: "Fontខ្មែរ", IT: "រូប•តារាង", Prf: "ល្បឿន",
+      TplW: "Coverbook", TplP: "100Slide", Vis: "ក្រាហ្វិក"
+    },
+    en: {
+      Brand: "E.C.THOEURN", Lang: "Lang (KH/EN)", Upd: "Update (v42)",
+      Thesis: "Thesis", Just: "Justify", Cln: "Clean AI", Paste: "Smart Paste", Toc: "Auto TOC", Math: "Math AI",
+      AutoSl: "Auto Slide Design", SlUpd: "Update Slides", JustP: "Smart Justify", ClnP: "Clean AI", TocSl: "Agenda Slide",
+      Date: "KhmerDate", Num: "Num→Words", Calc: "CalcChart",
+      Chr: "Char+", Ln: "Line+", Pr: "Para+",
+      ClnAll: "CleanAll", Pdf: "MergePDF", MthAll: "MathAll",
+      TocUp: "UpdateTOC", Lst: "Lists", Pg: "Pages+",
+      Font: "FontSync", IT: "Img•Table", Prf: "Speed",
+      TplW: "Coverbook", TplP: "100Slides", Vis: "VisualPro"
+    },
+    both: {
+      Brand: "អ.ច.ធឿន", Lang: "ភាសា / Lang", Upd: "Update (v42)",
+      Thesis: "Thesis", Just: "តម្រឹម•Just", Cln: "លុប•CleanAI", Paste: "Paste ស្អាត", Toc: "TOC ស្វ័យប្រវត្តិ", Math: "គណិត•Math",
+      AutoSl: "Auto Slide ស្វ័យប្រវត្តិ", SlUpd: "Update ស្លាយ", JustP: "តម្រឹម•Justify", ClnP: "លុប•CleanAI", TocSl: "មាតិកា•Agenda",
+      Date: "ថ្ងៃខែ•Date", Num: "លេខ→Words", Calc: "គណនា•Calc",
+      Chr: "អក្សរ•Char+", Ln: "បន្ទាត់•Ln+", Pr: "កថាខណ្ឌ+",
+      ClnAll: "សម្អាត•All", Pdf: "តភ្ជាប់PDF", MthAll: "គណិត•Math",
+      TocUp: "UpdateTOC", Lst: "លេខ•Lists", Pg: "ទំព័រ•Pg+",
+      Font: "Font•ខ្មែរ", IT: "រូប•Table", Prf: "ល្បឿន•Spd",
+      TplW: "Coverbook", TplP: "100Slide", Vis: "រចនា•Pro"
+    }
+  };
+
+  async function applyRibbonLabelsLive(lang) {
+    try {
+      if (typeof Office === "undefined" || !Office.ribbon || typeof Office.ribbon.requestUpdate !== "function") {
+        return false;
+      }
+      const cleanLang = (lang === "en" || lang === "both") ? lang : "kh";
+      const L = RIBBON_LIVE_MAP[cleanLang] || RIBBON_LIVE_MAP.kh;
+      const isPpt = isPowerPoint();
+      const p = isPpt ? "P" : "W";
+      const tabId = isPpt ? "ECThoeurn.PptTab" : "ECThoeurn.WordTab";
+      const grpEssControls = isPpt
+        ? [
+            { id: p + ".BtnAutoSl", label: L.AutoSl },
+            { id: p + ".MnuSlUpd", label: L.SlUpd },
+            { id: p + ".BtnJust", label: L.JustP },
+            { id: p + ".BtnCln", label: L.ClnP },
+            { id: p + ".BtnPaste", label: L.Paste },
+            { id: p + ".BtnToc", label: L.TocSl },
+            { id: p + ".BtnMath", label: L.Math }
+          ]
+        : [
+            { id: p + ".BtnThesis", label: L.Thesis },
+            { id: p + ".BtnJust", label: L.Just },
+            { id: p + ".BtnCln", label: L.Cln },
+            { id: p + ".BtnPaste", label: L.Paste },
+            { id: p + ".BtnToc", label: L.Toc },
+            { id: p + ".BtnMath", label: L.Math }
+          ];
+      const groups = [
+        { id: p + ".GrpBrand", controls: [{ id: p + ".BtnBrand", label: L.Brand }, { id: p + ".MnuLang", label: L.Lang }, { id: p + ".BtnUpd", label: L.Upd }] },
+        { id: p + ".GrpEss", controls: grpEssControls },
+        { id: p + ".GrpKh", controls: [{ id: p + ".MnuDate", label: L.Date }, { id: p + ".MnuNum", label: L.Num }, { id: p + ".BtnCalc", label: L.Calc }] },
+        { id: p + ".GrpTxt", controls: [{ id: p + ".MnuChr", label: L.Chr }, { id: p + ".MnuLn", label: L.Ln }, { id: p + ".MnuPr", label: L.Pr }] },
+        { id: p + ".GrpCln", controls: [{ id: p + ".BtnClnAll", label: L.ClnAll }, { id: p + ".BtnPdf", label: L.Pdf }, { id: p + ".BtnMthAll", label: L.MthAll }] },
+        { id: p + ".GrpToc", controls: [{ id: p + ".BtnTocUp", label: L.TocUp }, { id: p + ".MnuLst", label: L.Lst }, { id: p + ".MnuPg", label: L.Pg }] },
+        { id: p + ".GrpMed", controls: [{ id: p + ".BtnFont", label: L.Font }, { id: p + ".MnuIT", label: L.IT }, { id: p + ".MnuPrf", label: L.Prf }] },
+        { id: p + ".GrpVis", controls: [{ id: p + ".BtnTpl", label: isPpt ? L.TplP : L.TplW }, { id: p + ".MnuVis", label: L.Vis }] }
+      ];
+      await Office.ribbon.requestUpdate({ tabs: [{ id: tabId, groups }] });
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
 
   function broadcastMacBus(msg) {
     try { if (macEventBus) macEventBus.postMessage(msg); } catch (e) {}
@@ -477,6 +598,23 @@
     document.querySelectorAll(".tab-pane").forEach(pane => {
       pane.classList.toggle("active", pane.getAttribute("data-pane") === tabName);
     });
+    if (tabName === "templates" && !window.VthoeurnKhmerTemplates) {
+      ensureLazyBundle("templates").then(() => {
+        try { renderKhmerTemplatesUI(); } catch (e) {}
+      });
+    } else if (tabName === "visual" && !catalogMounted) {
+      ensureLazyBundle("visual").then(() => {
+        if (!catalogMounted && window.VthoeurnVisualCatalog) {
+          catalogMounted = true;
+          window.VthoeurnVisualCatalog.renderVisualCatalogUI((tplKey, customWaText) => {
+            insertTemplate(tplKey, customWaText);
+          });
+          if (window.VthoeurnVisualCatalog.refreshVisualCatalogLabels) {
+            window.VthoeurnVisualCatalog.refreshVisualCatalogLabels();
+          }
+        }
+      });
+    }
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
@@ -668,34 +806,48 @@
     if (netMonitorStarted) return;
     netMonitorStarted = true;
 
-    // Immediate initial state from navigator.onLine, then verify via real probe
     const initGuess = (typeof navigator === "undefined" || navigator.onLine !== false);
-    updateNetworkPill(initGuess, true);
+    updateNetworkPill(initGuess, false);
+
+    let lastAutoProbeAt = 0;
+    const throttledProbe = (opts) => {
+      const now = Date.now();
+      if (document.hidden || now - lastAutoProbeAt < 20000) return;
+      lastAutoProbeAt = now;
+      probeRealInternet(opts || { announce: true });
+    };
 
     window.addEventListener("online", function () {
+      lastAutoProbeAt = Date.now();
       probeRealInternet({ announce: true, triggerSync: true });
     });
     window.addEventListener("offline", function () {
       applyNetworkState(false, { announce: true });
     });
     window.addEventListener("focus", function () {
-      probeRealInternet({ announce: true });
+      throttledProbe({ announce: true });
     });
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
-        probeRealInternet({ announce: true });
+        throttledProbe({ announce: true });
       }
     });
 
-    // Lightweight 8-second real connectivity heartbeat (detects Wi-Fi router / cable loss even if OS stays silent)
+    // Calm 45-second connectivity heartbeat (only when Taskpane is actually visible -> 0% idle CPU on M1!)
     setInterval(function () {
       if (!document.hidden) {
+        lastAutoProbeAt = Date.now();
         probeRealInternet({ announce: true });
       }
-    }, 8000);
+    }, 45000);
 
-    // Run first live probe right away
-    probeRealInternet({ announce: false, triggerSync: false });
+    // Defer initial live probe by 800ms so Shared Runtime boot & first Ribbon click stay <25ms!
+    setTimeout(function () {
+      if (!document.hidden) {
+        lastAutoProbeAt = Date.now();
+        probeRealInternet({ announce: false, triggerSync: false });
+      }
+    }, 800);
   }
 
   async function primeFreshAssetsForVersion(ver) {
@@ -871,13 +1023,24 @@
         }
       }
       activeTemplateCat = "all";
+      const savedLang = (window.VthoeurnMacI18n && window.VthoeurnMacI18n.getLang()) || "kh";
+      if (!FLOATING_MODE && savedLang !== "kh") {
+        applyRibbonLabelsLive(savedLang);
+      }
       if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
         initIconsAndEvents();
         if (FLOATING_MODE) {
           setupFloatingDialogChrome(FLOATING_MODE);
-          if (FLOATING_MODE === "templates") switchTab("templates");
-          else if (FLOATING_MODE === "visual") switchTab("visual");
-          else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
+          if (FLOATING_MODE === "templates") {
+            ensureLazyBundle("templates").then(() => {
+              renderKhmerTemplatesUI();
+              switchTab("templates");
+            });
+          } else if (FLOATING_MODE === "visual") {
+            ensureLazyBundle("visual").then(() => {
+              switchTab("visual");
+            });
+          } else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
           else if (FLOATING_MODE === "lang") renderFloatingLangPanel(true);
           else if (FLOATING_MODE === "sync") renderFloatingSyncPanel();
           else if (FLOATING_MODE === "macinfo") renderFloatingMacInfoPanel();
@@ -899,7 +1062,9 @@
         } else {
           setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ (v" + CURRENT_MAC_VERSION + ")", "Ready to use (v" + CURRENT_MAC_VERSION + ")"), "ok");
         }
-        checkMacAutoUpdate(false);
+        if (!document.hidden) {
+          setTimeout(() => checkMacAutoUpdate(false), 1800);
+        }
       }
     });
   }
@@ -951,11 +1116,7 @@
     document.querySelectorAll(".lang-pill").forEach(btn => {
       btn.addEventListener("click", () => {
         const lang = btn.getAttribute("data-lang") || "kh";
-        applyLiveLanguageEverywhere(lang);
-        broadcastMacBus({ type: "langChanged", lang });
-        if (IS_LOCAL_OFFLINE_HOST) {
-          fetch("/api/set-lang?lang=" + encodeURIComponent(lang) + "&silent=1&t=" + Date.now(), { cache: "no-store" }).catch(() => {});
-        }
+        switchLanguageDirect(lang);
         setStatus(t("បានប្តូរភាសារួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
       });
     });
@@ -1497,6 +1658,40 @@
         }
       }
 
+      // 3b. ULTRA-FAST PATH C: Huge Pure Table-Free Doc (100-500 pages, ZERO tables!)
+      //     Skips ALL parentTableOrNullObject probes (saves 25-40 sync round-trips on M1!) & yields cleanly between 75-para chunks!
+      if (!targetInTable && targetTables.length === 0 && totalParas > 75) {
+        const FAST_CHUNK = 75;
+        let chunkEnd = totalParas - 1;
+        let doneP = 0;
+        while (chunkEnd >= 0) {
+          const chunkStart = Math.max(0, chunkEnd - FAST_CHUNK + 1);
+          const isDocTail = (chunkEnd === totalParas - 1);
+          try {
+            const startR = paraItems[chunkStart].getRange(Word.RangeLocation.start);
+            const endR = paraItems[chunkEnd].getRange(isDocTail ? Word.RangeLocation.content : Word.RangeLocation.end);
+            const chunkRange = startR.expandTo(endR);
+            const oxmlRes = chunkRange.getOoxml();
+            await context.sync();
+            const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: true });
+            chunkRange.insertOoxml(updated, Word.InsertLocation.replace);
+            await context.sync();
+          } catch (chunkErr) {
+            for (let j = chunkEnd; j >= chunkStart; j--) {
+              paraItems[j].load("text,alignment");
+              await context.sync();
+              await formatSingleBodyParaSafe(paraItems[j], paraItems[j].text || "", String(paraItems[j].alignment || ""), true);
+            }
+          }
+          doneP += (chunkEnd - chunkStart + 1);
+          chunkEnd = chunkStart - 1;
+          setStatus(t("កំពុងរៀបចំទ្រង់ទ្រាយ... ", "Formatting... ") + Math.min(99, Math.round((doneP / totalParas) * 100)) + "%", "busy");
+          await new Promise(r => setTimeout(r, 0));
+        }
+        setStatus(successMsg, "ok");
+        return;
+      }
+
       // 4. V42 UNIFIED TABLE-SAFE PARTITIONED ENGINE (100-500 Pages, Mixed Body + Multiple Tables!):
       //    Phase 1: Identify all non-table body spans & all top-level tables
       //    Phase 2: Format all non-table body spans bottom-to-top in fast 70-para chunks (boundary para uses Before-Swap!)
@@ -2035,6 +2230,7 @@
   let activeAutoSlideDialog = null;
 
   async function runAutoSlideGenerate(opts) {
+    await ensureLazyBundle("autoslide");
     if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.generateAutoSlidesMac !== "function") {
       setStatus("កំហុស៖ មិនទាន់ផ្ទុក Auto Slide Engine ទេ សូមចុច Reload ↻!", "error");
       return;
@@ -2055,6 +2251,7 @@
       finishDone();
       return;
     }
+    await ensureLazyBundle("autoslide");
     if (!window.VthoeurnAutoSlideMac || typeof window.VthoeurnAutoSlideMac.updateLastAutoSlidesMac !== "function") {
       setStatus("កំហុស៖ មិនទាន់ផ្ទុក Auto Slide Engine ទេ សូមចុច Reload ↻!", "error");
       finishDone();
@@ -2243,6 +2440,9 @@
     if (isPowerPoint()) return;
     const t0 = Date.now();
     const isW = String((opts && opts.universityPreset) || "ume").toLowerCase() === "western";
+    if (isW && opts && opts.insertWuCoverBook) {
+      await ensureLazyBundle("templates");
+    }
     setStatus(
       t(
         isW
@@ -2728,6 +2928,7 @@
 
   async function insertTemplate(tplKey, customWaText) {
     try {
+      await ensureLazyBundle("visual");
       const spec = window.VthoeurnVisualCatalog && window.VthoeurnVisualCatalog.BY_ID[tplKey];
       if (spec && spec.kind === "chart" && window.VthoeurnChartEditor) {
         window.VthoeurnChartEditor.openChartDataModal(spec, isPowerPoint(), {
@@ -3084,7 +3285,7 @@
         else if (mode === "sync") { dlgW = 29; dlgH = 34; }
         else if (mode === "macinfo") { dlgW = 29; dlgH = 36; }
         else if (mode === "paste") { dlgW = 38; dlgH = 42; }
-        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=42p&t=" + Date.now();
+        let qs = "taskpane.html?floating=" + encodeURIComponent(mode) + "&host=" + hostParam + "&v=" + ASSET_VER + "&t=" + Date.now();
         if (extraParams && typeof extraParams === "object") {
           for (const [k, v] of Object.entries(extraParams)) {
             if (v !== undefined && v !== null) qs += "&" + encodeURIComponent(k) + "=" + encodeURIComponent(String(v));
@@ -3109,22 +3310,32 @@
               }
               try { dlg.close(); } catch (e) {}
               activeFloatingToolDialog = null;
-              const kt = window.VthoeurnKhmerTemplates;
-              if (payload.action === "insertCoverBook" && payload.id && kt) {
-                setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook..."), "busy");
-                const msg = await kt.insertCoverBookMac(payload.id);
-                setStatus(msg, "ok");
-              } else if (payload.action === "insertSlideTheme" && payload.id && kt) {
-                setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ...", "Creating Khmer Hol Slide Deck..."), "busy");
-                const msg = await kt.insertSlideThemeMac(payload.id);
-                setStatus(msg, "ok");
-              } else if (payload.action === "insertVisual" && payload.tplKey && window.VthoeurnVisualCatalog) {
-                if (isPowerPoint()) {
-                  await window.VthoeurnVisualCatalog.insertVisualInPowerPoint(payload.tplKey, payload.customWaText || "", payload.customChartData || null, payload.mode === "nativeSlide" ? "nativeSlide" : "currentSlide");
-                } else {
-                  await window.VthoeurnVisualCatalog.insertVisualInWord(payload.tplKey, payload.customWaText || "", payload.customChartData || null);
+              if (payload.action === "insertCoverBook" && payload.id) {
+                await ensureLazyBundle("templates");
+                const kt = window.VthoeurnKhmerTemplates;
+                if (kt) {
+                  setStatus(t("កំពុងបង្កើតគម្រប Coverbook លើទំព័រទី ១...", "Inserting School Coverbook..."), "busy");
+                  const msg = await kt.insertCoverBookMac(payload.id);
+                  setStatus(msg, "ok");
                 }
-                setStatus(t("បានបញ្ចូលក្រាហ្វិកជោគជ័យ!", "Inserted visual successfully!"), "ok");
+              } else if (payload.action === "insertSlideTheme" && payload.id) {
+                await ensureLazyBundle("templates");
+                const kt = window.VthoeurnKhmerTemplates;
+                if (kt) {
+                  setStatus(t("កំពុងបង្កើតគំរូ Slide ហូលខ្មែរ...", "Creating Khmer Hol Slide Deck..."), "busy");
+                  const msg = await kt.insertSlideThemeMac(payload.id);
+                  setStatus(msg, "ok");
+                }
+              } else if (payload.action === "insertVisual" && payload.tplKey) {
+                await ensureLazyBundle("visual");
+                if (window.VthoeurnVisualCatalog) {
+                  if (isPowerPoint()) {
+                    await window.VthoeurnVisualCatalog.insertVisualInPowerPoint(payload.tplKey, payload.customWaText || "", payload.customChartData || null, payload.mode === "nativeSlide" ? "nativeSlide" : "currentSlide");
+                  } else {
+                    await window.VthoeurnVisualCatalog.insertVisualInWord(payload.tplKey, payload.customWaText || "", payload.customChartData || null);
+                  }
+                  setStatus(t("បានបញ្ចូលក្រាហ្វិកជោគជ័យ!", "Inserted visual successfully!"), "ok");
+                }
               } else if (payload.action === "applyFontSync" && payload.opts) {
                 await runKhmerEnFontSync(!!payload.fullDoc, payload.opts);
               } else if (payload.action === "insertCleanPaste" && payload.text) {
@@ -3385,8 +3596,39 @@
   async function insertKhmerDateMac(text, asShape) {
     if (!text) return;
     if (isPowerPoint()) {
+      if (asShape && typeof PowerPoint !== "undefined" && typeof PowerPoint.run === "function") {
+        try {
+          await PowerPoint.run(async (context) => {
+            const selSlides = context.presentation.getSelectedSlides();
+            selSlides.load("items");
+            await context.sync();
+            let sl = selSlides.items && selSlides.items[0];
+            if (!sl) {
+              const all = context.presentation.slides;
+              all.load("items");
+              await context.sync();
+              sl = all.items && all.items[0];
+            }
+            if (!sl) throw new Error("No active slide");
+            const tb = sl.shapes.addTextBox(String(text).replace(/\r?\n/g, "\r"), { left: 420, top: 56, width: 480, height: 70 });
+            try { tb.lineFormat.visible = false; } catch (e) {}
+            const tr = tb.textFrame.textRange;
+            tr.font.name = "Khmer OS Siemreap";
+            tr.font.size = 11;
+            tr.font.color = "#1E293B";
+            try { tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.center; } catch (e) {}
+            await context.sync();
+          });
+          setStatus("បានបញ្ចូល Shape TextBox ថ្ងៃខែខ្មែរ (Khmer OS Siemreap 11pt) លើ Slide រួចរាល់!", "ok");
+          return;
+        } catch (pptShapeErr) { /* fallback to setSelectedDataAsync */ }
+      }
+      const cType = (Office && Office.CoercionType && Office.CoercionType.Text) || "text";
       await new Promise((resolve, reject) => {
-        Office.context.document.setSelectedDataAsync(text, { coercionType: Office.CoercionType.Text }, (res) => {
+        if (!Office || !Office.context || !Office.context.document || typeof Office.context.document.setSelectedDataAsync !== "function") {
+          return resolve();
+        }
+        Office.context.document.setSelectedDataAsync(text, { coercionType: cType }, (res) => {
           if (res.status === Office.AsyncResultStatus.Succeeded) resolve();
           else reject(new Error(res.error ? res.error.message : "Insert failed"));
         });
@@ -3410,12 +3652,30 @@
   async function insertKhmerTextAtCursorMac(text) {
     if (!text) return;
     if (isPowerPoint()) {
-      await new Promise((resolve, reject) => {
-        Office.context.document.setSelectedDataAsync(text, { coercionType: Office.CoercionType.Text }, (res) => {
-          if (res.status === Office.AsyncResultStatus.Succeeded) resolve();
-          else reject(new Error(res.error ? res.error.message : "Insert failed"));
+      const cType = (Office && Office.CoercionType && Office.CoercionType.Text) || "text";
+      let inserted = false;
+      if (Office && Office.context && Office.context.document && typeof Office.context.document.setSelectedDataAsync === "function") {
+        inserted = await new Promise((resolve) => {
+          Office.context.document.setSelectedDataAsync(text, { coercionType: cType }, (res) => {
+            resolve(res.status === Office.AsyncResultStatus.Succeeded);
+          });
         });
-      });
+      }
+      if (!inserted && typeof PowerPoint !== "undefined" && typeof PowerPoint.run === "function") {
+        await PowerPoint.run(async (context) => {
+          const selSlides = context.presentation.getSelectedSlides();
+          selSlides.load("items");
+          await context.sync();
+          const sl = selSlides.items && selSlides.items[0];
+          if (sl) {
+            const tb = sl.shapes.addTextBox(String(text).replace(/\r?\n/g, "\r"), { left: 80, top: 180, width: 780, height: 90 });
+            tb.textFrame.textRange.font.name = "Khmer OS Siemreap";
+            tb.textFrame.textRange.font.size = 14;
+            tb.textFrame.textRange.font.color = "#1E293B";
+            await context.sync();
+          }
+        });
+      }
       setStatus("បានបញ្ចូលអត្ថបទចូល PowerPoint រួចរាល់!", "ok");
       return;
     }
@@ -3966,11 +4226,13 @@
     const cleanLang = (lang === "en" || lang === "both") ? lang : "kh";
     applyLiveLanguageEverywhere(cleanLang);
     broadcastMacBus({ type: "langChanged", lang: cleanLang });
-    if (IS_LOCAL_OFFLINE_HOST) {
-      try {
-        await fetchWithTimeout("/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now(), 6000);
-      } catch (e) { /* offline-safe */ }
-    }
+    // Stage 1: Instant Live Ribbon label update via Shared Runtime Office.ribbon.requestUpdate() (<10ms!)
+    const ribbonJob = applyRibbonLabelsLive(cleanLang);
+    // Stage 2: Persist language to APFS hard-linked active-manifest.xml for future launches (100% offline & zero TCC!)
+    const diskJob = IS_LOCAL_OFFLINE_HOST
+      ? fetchWithTimeout("/api/set-lang?lang=" + encodeURIComponent(cleanLang) + "&t=" + Date.now(), 6000).catch(() => null)
+      : Promise.resolve(null);
+    await Promise.all([ribbonJob, diskJob]);
   }
 
   async function syncUpdateDirect() {

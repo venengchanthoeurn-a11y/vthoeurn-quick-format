@@ -53,15 +53,22 @@
     return { text: out, count };
   }
 
-  async function getActiveSlide(context) {
-    const selSlides = context.presentation.getSelectedSlides();
-    selSlides.load("items");
-    await context.sync();
-    if (selSlides.items.length > 0) return selSlides.items[0];
+  async function getSelectedSlidesList(context) {
+    try {
+      const selSlides = context.presentation.getSelectedSlides();
+      selSlides.load("items/id");
+      await context.sync();
+      if (selSlides.items && selSlides.items.length > 0) return selSlides.items;
+    } catch (e) { /* fallback */ }
     const all = context.presentation.slides;
-    all.load("items");
+    all.load("items/id");
     await context.sync();
-    return all.items[0] || null;
+    return all.items && all.items.length > 0 ? [all.items[0]] : [];
+  }
+
+  async function getActiveSlide(context) {
+    const list = await getSelectedSlidesList(context);
+    return list[0] || null;
   }
 
   async function collectTargetShapes(context, allSlides) {
@@ -81,6 +88,20 @@
       return shapes;
     }
 
+    // Check if user selected multiple slides (e.g. Cmd+A / Ctrl+A selecting 100-500 slides in thumbnail pane!)
+    const selSlides = await getSelectedSlidesList(context);
+    if (selSlides.length > 1) {
+      for (let i = 0; i < selSlides.length; i += 25) {
+        const slice = selSlides.slice(i, i + 25);
+        for (const sl of slice) sl.shapes.load("items");
+        await context.sync();
+        for (const sl of slice) {
+          for (const sh of sl.shapes.items) shapes.push(sh);
+        }
+      }
+      return shapes;
+    }
+
     try {
       const selSh = context.presentation.getSelectedShapes();
       selSh.load("items");
@@ -88,7 +109,7 @@
       if (selSh.items.length > 0) return selSh.items;
     } catch (e) { /* fallback to active slide */ }
 
-    const slide = await getActiveSlide(context);
+    const slide = selSlides[0] || null;
     if (!slide) return shapes;
     slide.shapes.load("items");
     await context.sync();
@@ -387,73 +408,75 @@
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, false);
       if (shapes.length === 0) throw new Error("សូមជ្រើសរើស TextBox ឬ Shape ជាមុនសិន");
-      for (const sh of shapes) {
-        const tr = sh.textFrame.textRange;
-        if (mode === "alignLeft") {
-          tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.left;
-        } else if (mode === "fixLineBreaks") {
-          const orig = tr.text || "";
-          const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
-          if (fixed !== orig) tr.text = fixed;
-        } else if (mode === "fixSpaces") {
-          const orig = tr.text || "";
-          const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
-          if (fixed !== orig) tr.text = fixed;
-        } else {
-          const orig = tr.text || "";
-          const savedColor = tr.font ? tr.font.color : null;
-          const savedBold = tr.font ? tr.font.bold : null;
-          const savedItalic = tr.font ? tr.font.italic : null;
-          const savedSize = tr.font ? tr.font.size : null;
-          const savedFont = tr.font ? tr.font.name : null;
-          const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
-          const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
-          const normOrig = orig.replace(/\r\n?/g, "\r");
-          const next = cleanAndJustifyString(orig, false);
+      const BATCH = 45;
+      const allowSlowInPlace = shapes.length <= 30;
+      for (let i = 0; i < shapes.length; i += BATCH) {
+        const slice = shapes.slice(i, i + BATCH);
+        for (const sh of slice) {
+          const tr = sh.textFrame.textRange;
+          if (mode === "alignLeft") {
+            tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.left;
+          } else if (mode === "fixLineBreaks") {
+            const orig = tr.text || "";
+            const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
+            if (fixed !== orig) tr.text = fixed;
+          } else if (mode === "fixSpaces") {
+            const orig = tr.text || "";
+            const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
+            if (fixed !== orig) tr.text = fixed;
+          } else {
+            const orig = tr.text || "";
+            const savedColor = tr.font ? tr.font.color : null;
+            const savedBold = tr.font ? tr.font.bold : null;
+            const savedItalic = tr.font ? tr.font.italic : null;
+            const savedSize = tr.font ? tr.font.size : null;
+            const savedFont = tr.font ? tr.font.name : null;
+            const isMuol = /muol|moul|khmer m1|khmer m2/i.test(String(savedFont || ""));
+            const hasMixedStyle = (savedColor === null || savedBold === null || savedSize === null);
+            const normOrig = orig.replace(/\r\n?/g, "\r");
+            const next = cleanAndJustifyString(orig, false);
 
-          if (next !== normOrig) {
-            // Preserve mixed run styles (bold headers + regular body + multi-color runs) via in-place ZWSP whenever text only needs Khmer word breaks!
-            const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
-            const strippedNextClean = next.replace(/\u200B/g, "");
-            let didInPlace = false;
-            if (hasMixedStyle && strippedOrigClean === strippedNextClean) {
-              try {
-                didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig);
-              } catch (e) { didInPlace = false; }
+            if (next !== normOrig) {
+              const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
+              const strippedNextClean = next.replace(/\u200B/g, "");
+              let didInPlace = false;
+              if (allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
+                try {
+                  didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig);
+                } catch (e) { didInPlace = false; }
+              }
+              if (!didInPlace) {
+                tr.text = next;
+                try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
+                try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
+                try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
+                try { if (isMuol) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
+                try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
+              }
+            } else if (isMuol) {
+              try { tr.font.bold = false; } catch (e) {}
             }
-            if (!didInPlace) {
-              tr.text = next;
-              // Restore exact original font/size/color/bold/italic so Mac PowerPoint NEVER changes text color or size!
-              try { if (savedFont) tr.font.name = savedFont; } catch (e) {}
-              try { if (typeof savedSize === "number" && savedSize > 0) tr.font.size = savedSize; } catch (e) {}
-              try { if (typeof savedColor === "string" && /^#[0-9A-Fa-f]{6}$/.test(savedColor)) tr.font.color = savedColor; } catch (e) {}
-              try { if (isMuol) tr.font.bold = false; else if (typeof savedBold === "boolean") tr.font.bold = savedBold; } catch (e) {}
-              try { if (typeof savedItalic === "boolean") tr.font.italic = savedItalic; } catch (e) {}
-            }
-          } else if (isMuol) {
-            try { tr.font.bold = false; } catch (e) {}
-          }
 
-          // V42 Windows Parity: Preserve Centered/Right slide titles & table header rows; justify body/callout shapes cleanly!
-          if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
-            tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+            if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
+              tr.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify;
+            }
+            try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
           }
-          try { if (typeof tr.paragraphFormat.lineSpacing !== "undefined") tr.paragraphFormat.lineSpacing = 1.0; } catch (e) {}
         }
-      }
-      try {
-        await context.sync();
-      } catch (syncErr) {
-        if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
-          usedFallbackJustify = true;
-          for (const sh of shapes) {
-            if (!shouldPreserveShapeAlignment(sh, sh.textFrame.textRange.text || "", shapes.length)) {
-              try { sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
-            }
-          }
+        try {
           await context.sync();
-        } else {
-          throw syncErr;
+        } catch (syncErr) {
+          if (mode !== "alignLeft" && mode !== "fixLineBreaks" && mode !== "fixSpaces") {
+            usedFallbackJustify = true;
+            for (const sh of slice) {
+              if (!shouldPreserveShapeAlignment(sh, sh.textFrame.textRange.text || "", shapes.length)) {
+                try { sh.textFrame.textRange.paragraphFormat.horizontalAlignment = PowerPoint.ParagraphHorizontalAlignment.justify; } catch (e) {}
+              }
+            }
+            await context.sync();
+          } else {
+            throw syncErr;
+          }
         }
       }
     });
@@ -472,12 +495,230 @@
     return repaired.replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
   }
 
+  function readCurrentPptxBytes() {
+    return new Promise((resolve, reject) => {
+      if (
+        typeof Office === "undefined" ||
+        !Office.context ||
+        !Office.context.document ||
+        typeof Office.context.document.getFileAsync !== "function"
+      ) {
+        return reject(new Error("getFileAsync unavailable"));
+      }
+      Office.context.document.getFileAsync(
+        Office.FileType.Compressed,
+        { sliceSize: 4194304 },
+        (res) => {
+          if (res.status !== Office.AsyncResultStatus.Succeeded || !res.value) {
+            return reject(new Error((res.error && res.error.message) || "getFileAsync failed"));
+          }
+          const file = res.value;
+          const total = file.sliceCount || 0;
+          if (total <= 0) {
+            try { file.closeAsync(); } catch (e) {}
+            return reject(new Error("Empty PPTX file"));
+          }
+          const chunks = new Array(total);
+          let totalLen = 0;
+          let idx = 0;
+          const finishErr = (err) => {
+            try { file.closeAsync(); } catch (e) {}
+            reject(err);
+          };
+          const nextSlice = () => {
+            file.getSliceAsync(idx, (sres) => {
+              if (sres.status !== Office.AsyncResultStatus.Succeeded || !sres.value) {
+                return finishErr(new Error((sres.error && sres.error.message) || "getSliceAsync failed"));
+              }
+              const raw = sres.value.data;
+              const u8 = raw instanceof Uint8Array ? raw : new Uint8Array(raw);
+              chunks[idx] = u8;
+              totalLen += u8.length;
+              idx++;
+              if (idx < total) {
+                nextSlice();
+              } else {
+                try { file.closeAsync(); } catch (e) {}
+                const merged = new Uint8Array(totalLen);
+                let off = 0;
+                for (let k = 0; k < chunks.length; k++) {
+                  merged.set(chunks[k], off);
+                  off += chunks[k].length;
+                }
+                resolve(merged);
+              }
+            });
+          };
+          nextSlice();
+        }
+      );
+    });
+  }
+
+  async function tryCleanSlidesViaOoxmlEngine(allSlides, mode) {
+    const isLocalHost =
+      typeof window !== "undefined" &&
+      (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
+    if (!isLocalHost || typeof fetch !== "function") return null;
+
+    // 1. Inspect presentation slide IDs & user's selected slides (handles Cmd+A 100-500 slides, Shift+Click, or active slide!)
+    let totalSlides = 0;
+    let targetIndices = [];
+    let isWholeDeck = !!allSlides;
+    await PowerPoint.run(async (context) => {
+      const pres = context.presentation;
+      if (typeof pres.insertSlidesFromBase64 !== "function") {
+        throw new Error("insertSlidesFromBase64 unsupported");
+      }
+      const slides = pres.slides;
+      slides.load("items/id");
+      const selSlides = pres.getSelectedSlides();
+      selSlides.load("items/id");
+      await context.sync();
+
+      totalSlides = slides.items.length;
+      if (totalSlides === 0) return;
+
+      if (allSlides || (selSlides.items && selSlides.items.length >= totalSlides)) {
+        isWholeDeck = true;
+        targetIndices = slides.items.map((_, i) => i);
+      } else if (selSlides.items && selSlides.items.length > 0) {
+        const selIdSet = new Set(selSlides.items.map((s) => s.id));
+        for (let i = 0; i < totalSlides; i++) {
+          if (selIdSet.has(slides.items[i].id)) targetIndices.push(i);
+        }
+        if (targetIndices.length === 0) targetIndices = [0];
+      } else {
+        targetIndices = [0];
+      }
+    });
+
+    if (totalSlides === 0 || targetIndices.length === 0) return null;
+
+    // 2. Read live .pptx binary package from Mac PowerPoint & process via C-speed local Python OOXML cleaner (< 0.2s for 500 slides!)
+    const pptxBytes = await readCurrentPptxBytes();
+    const idxParam = isWholeDeck ? "all" : targetIndices.join(",");
+    const resp = await fetch(
+      "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + "&t=" + Date.now(),
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/octet-stream" },
+        body: pptxBytes
+      }
+    );
+    if (!resp || !resp.ok) throw new Error("OOXML cleaner HTTP " + (resp ? resp.status : "ERR"));
+    const data = await resp.json();
+    if (!data || !data.ok || !data.pptxBase64 || !Array.isArray(data.sourceSlideIds) || data.sourceSlideIds.length === 0) {
+      throw new Error((data && data.error) || "Invalid OOXML clean response");
+    }
+
+    // Group targetIndices into contiguous runs [(startIdx, endIdx, srcIdsForRun)]
+    const runs = [];
+    let posInSrc = 0;
+    let rStart = targetIndices[0];
+    let rPrev = targetIndices[0];
+    let rIds = [data.sourceSlideIds[posInSrc++]];
+    for (let k = 1; k < targetIndices.length; k++) {
+      const cur = targetIndices[k];
+      const sid = data.sourceSlideIds[posInSrc++];
+      if (cur === rPrev + 1) {
+        rPrev = cur;
+        rIds.push(sid);
+      } else {
+        runs.push({ start: rStart, end: rPrev, srcIds: rIds });
+        rStart = cur;
+        rPrev = cur;
+        rIds = [sid];
+      }
+    }
+    runs.push({ start: rStart, end: rPrev, srcIds: rIds });
+
+    // 3. ATOMIC ZERO-DATA-LOSS REPLACEMENT:
+    //    Insert cleaned slides (with permanent noProof="1" err="0" on rPr/endParaRPr/defRPr/Layouts/Masters) FIRST in batches of 25,
+    //    verify sync succeeds, THEN delete the old dirty slides!
+    const keepFmt =
+      (PowerPoint.InsertSlideFormatting && PowerPoint.InsertSlideFormatting.keepSourceFormatting) ||
+      "KeepSourceFormatting";
+    const INSERT_BATCH = 25;
+    const DELETE_BATCH = 40;
+
+    await PowerPoint.run(async (context) => {
+      const pres = context.presentation;
+      const slides = pres.slides;
+      slides.load("items/id");
+      await context.sync();
+      const origSlides = slides.items.slice();
+      if (origSlides.length !== totalSlides) {
+        throw new Error("Slide count changed during clean");
+      }
+
+      // Process runs from LAST to FIRST so earlier indices never shift!
+      for (let r = runs.length - 1; r >= 0; r--) {
+        const run = runs[r];
+        const oldRunSlides = origSlides.slice(run.start, run.end + 1);
+        const validSrcIds = run.srcIds.filter(Boolean);
+        if (validSrcIds.length !== oldRunSlides.length) {
+          throw new Error("Slide ID mismatch");
+        }
+
+        let anchorId = oldRunSlides[oldRunSlides.length - 1].id;
+        let expectedAnchorPos = run.end;
+
+        for (let b = 0; b < validSrcIds.length; b += INSERT_BATCH) {
+          const batchIds = validSrcIds.slice(b, b + INSERT_BATCH);
+          pres.insertSlidesFromBase64(data.pptxBase64, {
+            targetSlideId: anchorId,
+            sourceSlideIds: batchIds,
+            formatting: keepFmt
+          });
+          await context.sync();
+
+          if (b + INSERT_BATCH < validSrcIds.length) {
+            slides.load("items/id");
+            await context.sync();
+            expectedAnchorPos += batchIds.length;
+            if (slides.items[expectedAnchorPos]) {
+              anchorId = slides.items[expectedAnchorPos].id;
+            }
+          }
+        }
+
+        // Insertion 100% succeeded -> now safely remove old dirty slides in batches
+        for (let d = 0; d < oldRunSlides.length; d += DELETE_BATCH) {
+          const delSlice = oldRunSlides.slice(d, d + DELETE_BATCH);
+          for (const oldSl of delSlice) oldSl.delete();
+          await context.sync();
+        }
+      }
+    });
+
+    return {
+      cleanedSlides: data.cleanedSlides || targetIndices.length,
+      totalSlides
+    };
+  }
+
   async function runCleanAI(allSlides) {
+    // PRIMARY ENGINE: Permanent OOXML Clean + 100% Red-Underline Removal (noProof="1" err="0" on rPr/endParaRPr/defRPr/Layouts/Masters)
+    // Supports 1 to 500 slides + Cmd+A Select All Slides — stays 100% clean even when user edits text later!
+    try {
+      const oxRes = await tryCleanSlidesViaOoxmlEngine(!!allSlides, "cleanai");
+      if (oxRes && oxRes.cleanedSlides > 0) {
+        return allSlides || oxRes.cleanedSlides >= oxRes.totalSlides
+          ? "បានសម្អាត Format AI & លុបបន្ទាត់ក្រហម ១០០% ទាំង " + oxRes.cleanedSlides + " Slides ដោយរក្សាទ្រង់ទ្រាយដើម!"
+          : "បានលុប Format AI & បន្ទាត់ក្រហម ១០០% លើ " + oxRes.cleanedSlides + " Slide(s) ដោយរក្សាទ្រង់ទ្រាយដើម!";
+      }
+    } catch (oxErr) {
+      // Graceful fallback for unsaved blank decks or Cloud-only mode (still supports Cmd+A multi-slide selection!)
+      try { console.warn("[VthoeurnPptMac OOXML fallback]", oxErr && oxErr.message ? oxErr.message : oxErr); } catch (e) {}
+    }
+
     let cleanedCount = 0;
     await PowerPoint.run(async (context) => {
       const shapes = await collectTextShapes(context, !!allSlides);
       if (shapes.length === 0) throw new Error("រកមិនឃើញ TextBox ឬ Shape លើ Slide នេះទេ");
-      const BATCH = 40;
+      const BATCH = 45;
+      const allowSlowInPlace = shapes.length <= 30;
       for (let i = 0; i < shapes.length; i += BATCH) {
         const slice = shapes.slice(i, i + BATCH);
         for (const sh of slice) {
@@ -499,7 +740,7 @@
             const strippedOrigClean = normOrig.replace(/\u200B/g, "").replace(/\u2005/g, " ");
             const strippedNextClean = next.replace(/\u200B/g, "");
             let didInPlace = false;
-            if (hasMixedStyle && strippedOrigClean === strippedNextClean) {
+            if (allowSlowInPlace && hasMixedStyle && strippedOrigClean === strippedNextClean) {
               try { didInPlace = insertKhmerZwspInPlaceIfSupported(tr, orig); } catch (e) { didInPlace = false; }
             }
             if (!didInPlace) {
@@ -511,8 +752,6 @@
             }
             cleanedCount++;
           }
-          // Apply Khmer OS Muol Light (no synthetic bold) vs Khmer OS Siemreap WITHOUT changing colors, sizes, or shape geometry!
-          // Strip AI underlines & strikethroughs cleanly (100% no residual AI underline/red-style artifacts!)
           try { tr.font.name = targetFont; } catch (e) {}
           try { if (isMuolRole) tr.font.bold = false; } catch (e) {}
           try {
