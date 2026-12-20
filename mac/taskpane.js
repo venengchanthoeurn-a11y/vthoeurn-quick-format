@@ -3,7 +3,7 @@
   "use strict";
 
   const CURRENT_MAC_VERSION = 42;
-  const ASSET_VER = "42q";
+  const ASSET_VER = "42r";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -58,36 +58,36 @@
   const RIBBON_LIVE_MAP = {
     kh: {
       Brand: "អ.ច.ធឿន", Lang: "ភាសា (KH/EN)", Upd: "Update (v42)",
-      Thesis: "Thesis", Just: "តម្រឹម", Cln: "លុបAI", Paste: "Paste ស្អាត", Toc: "មាតិកាស្វ័យប្រវត្តិ", Math: "គណិត AI",
-      AutoSl: "បង្កើតស្លាយស្វ័យប្រវត្តិ", SlUpd: "Update ស្លាយ", JustP: "តម្រឹមសងខាងស្អាត", ClnP: "លុប Format AI", TocSl: "មាតិកា Slide",
-      Date: "ថ្ងៃខែខ្មែរ", Num: "លេខ→អក្សរ", Calc: "គណនា",
-      Chr: "តួអក្សរ+", Ln: "បន្ទាត់+", Pr: "កថាខណ្ឌ+",
-      ClnAll: "សម្អាតAI", Pdf: "តភ្ជាប់PDF", MthAll: "គណិតAI+",
-      TocUp: "UpdateTOC", Lst: "លេខរៀង", Pg: "ទំព័រ+",
-      Font: "Fontខ្មែរ", IT: "រូប•តារាង", Prf: "ល្បឿន",
-      TplW: "Coverbook", TplP: "100Slide", Vis: "ក្រាហ្វិក"
+      Thesis: "Thesis", AutoSl: "ស្លាយAI", Just: "តម្រឹម", Cln: "លុបAI", SlUpd: "Update ស្លាយ",
+      Paste: "Paste ស្អាត", Toc: "មាតិកាស្វ័យប្រវត្តិ", TocSl: "មាតិកា Slide", Math: "គណិត AI",
+      Date: "ថ្ងៃខែខ្មែរ", Num: "លេខ→អក្សរ", Calc: "គណនា Chart",
+      Chr: "គម្លាតអក្សរ", Ln: "គម្លាតបន្ទាត់", Pr: "កថាខណ្ឌ+",
+      ClnDoc: "សម្អាតទាំងអស់", ClnSl: "សម្អាតទាំង Slide", Pdf: "តភ្ជាប់ PDF", MthDoc: "គណិតទាំងអស់",
+      TocUp: "Update TOC", Lst: "លេខរៀង+", Pg: "លេខទំព័រ+",
+      Font: "Font ខ្មែរ+EN", IT: "រូប & តារាង", Prf: "ល្បឿន & PDF",
+      TplW: "Coverbook 77", TplP: "100 Slides", Vis: "ក្រាហ្វិក Pro", Pane: "ផ្ទាំងពេញ"
     },
     en: {
       Brand: "E.C.THOEURN", Lang: "Lang (KH/EN)", Upd: "Update (v42)",
-      Thesis: "Thesis", Just: "Justify", Cln: "Clean AI", Paste: "Smart Paste", Toc: "Auto TOC", Math: "Math AI",
-      AutoSl: "Auto Slide Design", SlUpd: "Update Slides", JustP: "Smart Justify", ClnP: "Clean AI", TocSl: "Agenda Slide",
+      Thesis: "Thesis", AutoSl: "AutoSlide", Just: "Justify", Cln: "Clean AI", SlUpd: "Update Slides",
+      Paste: "Smart Paste", Toc: "Auto TOC", TocSl: "Agenda Slide", Math: "Math AI",
       Date: "KhmerDate", Num: "Num→Words", Calc: "CalcChart",
       Chr: "Char+", Ln: "Line+", Pr: "Para+",
-      ClnAll: "CleanAll", Pdf: "MergePDF", MthAll: "MathAll",
+      ClnDoc: "CleanAll", ClnSl: "CleanAll", Pdf: "MergePDF", MthDoc: "MathAll",
       TocUp: "UpdateTOC", Lst: "Lists", Pg: "Pages+",
       Font: "FontSync", IT: "Img•Table", Prf: "Speed",
-      TplW: "Coverbook", TplP: "100Slides", Vis: "VisualPro"
+      TplW: "Coverbook 77", TplP: "100 Slides", Vis: "Visual Pro", Pane: "Full Pane"
     },
     both: {
       Brand: "អ.ច.ធឿន", Lang: "ភាសា / Lang", Upd: "Update (v42)",
-      Thesis: "Thesis", Just: "តម្រឹម•Just", Cln: "លុប•CleanAI", Paste: "Paste ស្អាត", Toc: "TOC ស្វ័យប្រវត្តិ", Math: "គណិត•Math",
-      AutoSl: "Auto Slide ស្វ័យប្រវត្តិ", SlUpd: "Update ស្លាយ", JustP: "តម្រឹម•Justify", ClnP: "លុប•CleanAI", TocSl: "មាតិកា•Agenda",
+      Thesis: "Thesis", AutoSl: "ស្លាយAI", Just: "តម្រឹម•Just", Cln: "លុប•CleanAI", SlUpd: "Update ស្លាយ",
+      Paste: "Paste ស្អាត", Toc: "TOC ស្វ័យប្រវត្តិ", TocSl: "មាតិកា•Agenda", Math: "គណិត•Math",
       Date: "ថ្ងៃខែ•Date", Num: "លេខ→Words", Calc: "គណនា•Calc",
       Chr: "អក្សរ•Char+", Ln: "បន្ទាត់•Ln+", Pr: "កថាខណ្ឌ+",
-      ClnAll: "សម្អាត•All", Pdf: "តភ្ជាប់PDF", MthAll: "គណិត•Math",
+      ClnDoc: "សម្អាត•All", ClnSl: "សម្អាត•All", Pdf: "តភ្ជាប់PDF", MthDoc: "គណិត•Math",
       TocUp: "UpdateTOC", Lst: "លេខ•Lists", Pg: "ទំព័រ•Pg+",
       Font: "Font•ខ្មែរ", IT: "រូប•Table", Prf: "ល្បឿន•Spd",
-      TplW: "Coverbook", TplP: "100Slide", Vis: "រចនា•Pro"
+      TplW: "Coverbook", TplP: "100Slide", Vis: "រចនា•Pro", Pane: "ផ្ទាំង•Pane"
     }
   };
 
@@ -104,12 +104,11 @@
       const grpEssControls = isPpt
         ? [
             { id: p + ".BtnAutoSl", label: L.AutoSl },
+            { id: p + ".BtnJust", label: L.Just },
+            { id: p + ".BtnCln", label: L.Cln },
             { id: p + ".MnuSlUpd", label: L.SlUpd },
-            { id: p + ".BtnJust", label: L.JustP },
-            { id: p + ".BtnCln", label: L.ClnP },
             { id: p + ".BtnPaste", label: L.Paste },
-            { id: p + ".BtnToc", label: L.TocSl },
-            { id: p + ".BtnMath", label: L.Math }
+            { id: p + ".BtnToc", label: L.TocSl }
           ]
         : [
             { id: p + ".BtnThesis", label: L.Thesis },
@@ -119,15 +118,33 @@
             { id: p + ".BtnToc", label: L.Toc },
             { id: p + ".BtnMath", label: L.Math }
           ];
+      const grpFmtControls = [
+        { id: p + ".MnuDate", label: L.Date },
+        { id: p + ".MnuNum", label: L.Num },
+        { id: p + ".BtnCalc", label: L.Calc },
+        { id: p + ".MnuChr", label: L.Chr },
+        { id: p + ".MnuLn", label: L.Ln },
+        { id: p + ".MnuPr", label: L.Pr },
+        { id: p + ".BtnClnAll", label: isPpt ? L.ClnSl : L.ClnDoc },
+        { id: p + ".BtnPdf", label: L.Pdf },
+        isPpt ? { id: p + ".MnuMth", label: L.Math } : { id: p + ".BtnMthAll", label: L.MthDoc }
+      ];
+      const grpProControls = [
+        { id: p + ".BtnTocUp", label: L.TocUp },
+        { id: p + ".MnuLst", label: L.Lst },
+        { id: p + ".MnuPg", label: L.Pg },
+        { id: p + ".BtnFont", label: L.Font },
+        { id: p + ".MnuIT", label: L.IT },
+        { id: p + ".MnuPrf", label: L.Prf },
+        { id: p + ".BtnTpl", label: isPpt ? L.TplP : L.TplW },
+        { id: p + ".MnuVis", label: L.Vis },
+        { id: p + ".BtnPane", label: L.Pane }
+      ];
       const groups = [
         { id: p + ".GrpBrand", controls: [{ id: p + ".BtnBrand", label: L.Brand }, { id: p + ".MnuLang", label: L.Lang }, { id: p + ".BtnUpd", label: L.Upd }] },
         { id: p + ".GrpEss", controls: grpEssControls },
-        { id: p + ".GrpKh", controls: [{ id: p + ".MnuDate", label: L.Date }, { id: p + ".MnuNum", label: L.Num }, { id: p + ".BtnCalc", label: L.Calc }] },
-        { id: p + ".GrpTxt", controls: [{ id: p + ".MnuChr", label: L.Chr }, { id: p + ".MnuLn", label: L.Ln }, { id: p + ".MnuPr", label: L.Pr }] },
-        { id: p + ".GrpCln", controls: [{ id: p + ".BtnClnAll", label: L.ClnAll }, { id: p + ".BtnPdf", label: L.Pdf }, { id: p + ".BtnMthAll", label: L.MthAll }] },
-        { id: p + ".GrpToc", controls: [{ id: p + ".BtnTocUp", label: L.TocUp }, { id: p + ".MnuLst", label: L.Lst }, { id: p + ".MnuPg", label: L.Pg }] },
-        { id: p + ".GrpMed", controls: [{ id: p + ".BtnFont", label: L.Font }, { id: p + ".MnuIT", label: L.IT }, { id: p + ".MnuPrf", label: L.Prf }] },
-        { id: p + ".GrpVis", controls: [{ id: p + ".BtnTpl", label: isPpt ? L.TplP : L.TplW }, { id: p + ".MnuVis", label: L.Vis }] }
+        { id: p + ".GrpFmt", controls: grpFmtControls },
+        { id: p + ".GrpPro", controls: grpProControls }
       ];
       await Office.ribbon.requestUpdate({ tabs: [{ id: tabId, groups }] });
       return true;
@@ -315,6 +332,48 @@
         if (!sendToParentDialog({ action: "langChanged", lang: finalLang, keepOpen: false })) window.close();
       });
     }
+  }
+
+  function renderFloatingLangDonePanel() {
+    const qp = new URLSearchParams(window.location.search || "");
+    const reqLang = (qp.get("setLang") || "").toLowerCase();
+    const cur = (reqLang === "en" || reqLang === "both" || reqLang === "kh")
+      ? reqLang
+      : ((window.VthoeurnMacI18n && window.VthoeurnMacI18n.getLang()) || "kh");
+    applyLiveLanguageEverywhere(cur);
+    const labels = {
+      kh: "ភាសាខ្មែរ (KH)",
+      en: "English (EN)",
+      both: "ខ្មែរ + English (KH+EN)"
+    };
+    const hostApp = isPowerPoint() ? "PowerPoint" : "Word";
+    const mount = ensureFloatingCustomMount();
+    mount.innerHTML =
+      '<div class="sysinfo-shell">' +
+        '<div class="sysinfo-titlebar" style="background:#0f766e;">' +
+          '<span>E.C.THOEURN-Q-FORMAT — ' + t("ផ្លាស់ប្តូរភាសា", "Language Switched") + '</span>' +
+          '<button type="button" id="fcpLangDoneX" class="sysinfo-close-x" aria-label="Close">✕</button>' +
+        '</div>' +
+        '<div class="sysinfo-body">' +
+          '<div class="sysinfo-ico" style="background:#16a34a;" aria-hidden="true">✓</div>' +
+          '<div class="sysinfo-content">' +
+            '<div class="sysinfo-heading">' + t("បានប្តូរភាសាទៅជា៖ ", "Switched Language to: ") + (labels[cur] || cur) + '</div>' +
+            '<hr class="sysinfo-divider" />' +
+            '<ul class="sysinfo-list">' +
+              '<li>• <strong>' + t("Taskpane & ផ្ទាំង Floating ទាំងអស់៖", "Taskpane & Floating Dialogs:") + '</strong> ' + t("បានប្តូរភ្លាមៗ ១០០%!", "Updated immediately!") + '</li>' +
+              '<li>• <strong>' + t("ឈ្មោះប៊ូតុងលើ Ribbon ខាងលើ៖", "Top Ribbon Button Labels:") + '</strong> ' + t("បានរក្សាទុកក្នុងប្រព័ន្ធរួចរាល់ — សូមបិទ-បើក " + hostApp + " (Cmd+Q) ១ ដង ដើម្បីឱ្យ Microsoft Office Mac បង្ហាញឈ្មោះថ្មីលើ Ribbon។", "Saved to manifest — quit & reopen " + hostApp + " (Cmd+Q) once so macOS Office refreshes Ribbon labels.") + '</li>' +
+            '</ul>' +
+          '</div>' +
+        '</div>' +
+        '<div class="sysinfo-footer">' +
+          '<button type="button" id="fcpLangDoneOkBtn" class="sysinfo-btn-ok">OK</button>' +
+        '</div>' +
+      '</div>';
+    const closeAll = () => { if (!sendToParentDialog({ action: "floatingClose" })) window.close(); };
+    const xBtn = document.getElementById("fcpLangDoneX");
+    const okBtn = document.getElementById("fcpLangDoneOkBtn");
+    if (xBtn) xBtn.addEventListener("click", closeAll);
+    if (okBtn) okBtn.addEventListener("click", closeAll);
   }
 
   async function renderFloatingSyncPanel() {
@@ -877,27 +936,22 @@
         if (!r.ok) throw new Error("HTTP " + r.status);
         const info = await r.json();
         const serverVer = parseInt(info && info.version, 10) || 0;
-        const needsReload = !!(manual || (info && (info.updated || serverVer > CURRENT_MAC_VERSION)));
-        if (needsReload) {
+        // CRITICAL M1 FIX: NEVER force-reload Shared Runtime in background! Background updates apply cleanly on next load or manual click.
+        if (manual) {
           const targetVer = Math.max(serverVer, CURRENT_MAC_VERSION);
-          const guardKey = "vthoeurn_local_reload_v" + targetVer;
-          const tries = parseInt(sessionStorage.getItem(guardKey) || "0", 10) || 0;
-          if (manual || tries < 3) {
-            if (!manual) sessionStorage.setItem(guardKey, String(tries + 1));
-            setStatus(
-              info && info.error
-                ? t("Sync មានបញ្ហាបណ្តោះអាសន្ន — កំពុងផ្ទុកឡើងវិញ...", "Sync warning — reloading...")
-                : t("បានទាញយក Update ថ្មី v" + targetVer + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + targetVer + "! Reloading..."),
-              "ok"
-            );
-            await primeFreshAssetsForVersion(targetVer);
-            const url = new URL(window.location.href);
-            url.searchParams.set("v", String(targetVer));
-            url.searchParams.set("t", String(Date.now()));
-            try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
-            setTimeout(() => window.location.replace(url.toString()), 250);
-            return;
-          }
+          setStatus(
+            info && info.error
+              ? t("Sync មានបញ្ហាបណ្តោះអាសន្ន — កំពុងផ្ទុកឡើងវិញ...", "Sync warning — reloading...")
+              : t("បានទាញយក Update ថ្មី v" + targetVer + " ជោគជ័យ! កំពុងផ្ទុកឡើងវិញ...", "Updated to v" + targetVer + "! Reloading..."),
+            "ok"
+          );
+          await primeFreshAssetsForVersion(targetVer);
+          const url = new URL(window.location.href);
+          url.searchParams.set("v", String(targetVer));
+          url.searchParams.set("t", String(Date.now()));
+          try { await fetch(url.toString(), { cache: "reload" }); } catch (e) { /* ignore */ }
+          setTimeout(() => window.location.replace(url.toString()), 250);
+          return;
         }
         if (info && typeof info.online === "boolean") {
           lastKnownOnline = info.online;
@@ -972,15 +1026,32 @@
     });
   }
 
+  let _uiInitialized = false;
   function initIconsAndEvents() {
     if (window.__VTHOEURN_HEADLESS_COMMANDS__) return;
     if (FLOATING_MODE && document.body) {
       document.body.classList.add("is-floating-dialog", "floating-" + FLOATING_MODE);
     }
-    applyHostChrome();
-    if (FLOATING_MODE === "sync" || FLOATING_MODE === "macinfo" || FLOATING_MODE === "lang" || FLOATING_MODE === "paste") {
+    // CRITICAL M1 FIX: When Shared Runtime boots invisibly in background (Taskpane closed!),
+    // skip ALL heavy DOM decoration & network polling until user actually opens the Taskpane!
+    if (!FLOATING_MODE && document.hidden) {
+      if (!_uiInitialized) {
+        const onFirstShow = () => {
+          if (!document.hidden) {
+            document.removeEventListener("visibilitychange", onFirstShow);
+            initIconsAndEvents();
+          }
+        };
+        document.addEventListener("visibilitychange", onFirstShow);
+      }
       return;
     }
+    applyHostChrome();
+    if (FLOATING_MODE === "sync" || FLOATING_MODE === "macinfo" || FLOATING_MODE === "lang" || FLOATING_MODE === "langdone" || FLOATING_MODE === "paste") {
+      return;
+    }
+    if (_uiInitialized) return;
+    _uiInitialized = true;
     if (window.VthoeurnIcons) {
       window.VthoeurnIcons.decorateAll();
     }
@@ -1042,6 +1113,7 @@
             });
           } else if (FLOATING_MODE === "fontsync") openFontSyncInTools();
           else if (FLOATING_MODE === "lang") renderFloatingLangPanel(true);
+          else if (FLOATING_MODE === "langdone") renderFloatingLangDonePanel();
           else if (FLOATING_MODE === "sync") renderFloatingSyncPanel();
           else if (FLOATING_MODE === "macinfo") renderFloatingMacInfoPanel();
           else if (FLOATING_MODE === "paste") renderFloatingPastePanel();
@@ -3282,6 +3354,7 @@
         let dlgW = 54, dlgH = 74;
         if (mode === "fontsync") { dlgW = 34; dlgH = 38; }
         else if (mode === "lang") { dlgW = 36; dlgH = 44; }
+        else if (mode === "langdone") { dlgW = 30; dlgH = 32; }
         else if (mode === "sync") { dlgW = 29; dlgH = 34; }
         else if (mode === "macinfo") { dlgW = 29; dlgH = 36; }
         else if (mode === "paste") { dlgW = 38; dlgH = 42; }

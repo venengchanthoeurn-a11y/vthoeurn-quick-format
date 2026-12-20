@@ -505,9 +505,10 @@
       ) {
         return reject(new Error("getFileAsync unavailable"));
       }
+      // 65536 (64 KB) is the proven bug-free sliceSize on PowerPoint for Mac (avoids Error 5001 on 4MB slices!)
       Office.context.document.getFileAsync(
         Office.FileType.Compressed,
-        { sliceSize: 4194304 },
+        { sliceSize: 65536 },
         (res) => {
           if (res.status !== Office.AsyncResultStatus.Succeeded || !res.value) {
             return reject(new Error((res.error && res.error.message) || "getFileAsync failed"));
@@ -556,10 +557,11 @@
   }
 
   async function tryCleanSlidesViaOoxmlEngine(allSlides, mode) {
+    if (typeof fetch !== "function") return null;
     const isLocalHost =
       typeof window !== "undefined" &&
       (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
-    if (!isLocalHost || typeof fetch !== "function") return null;
+    const apiBase = isLocalHost ? "" : "https://localhost:47821";
 
     // 1. Inspect presentation slide IDs & user's selected slides (handles Cmd+A 100-500 slides, Shift+Click, or active slide!)
     let totalSlides = 0;
@@ -595,11 +597,12 @@
 
     if (totalSlides === 0 || targetIndices.length === 0) return null;
 
-    // 2. Read live .pptx binary package from Mac PowerPoint & process via C-speed local Python OOXML cleaner (< 0.2s for 500 slides!)
+    // 2. Read live .pptx binary package (64KB slices — Mac Error 5001 proof!) & process via C-speed local Python OOXML cleaner!
+    //    Server returns slim standalone 25-slide .pptx batches -> ZERO sourceSlideIds needed (0% SlideNotFound risk!)
     const pptxBytes = await readCurrentPptxBytes();
     const idxParam = isWholeDeck ? "all" : targetIndices.join(",");
     const resp = await fetch(
-      "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + "&t=" + Date.now(),
+      apiBase + "/api/ppt-clean-ooxml?indices=" + encodeURIComponent(idxParam) + "&mode=" + encodeURIComponent(mode || "cleanai") + "&batchSize=25&t=" + Date.now(),
       {
         method: "POST",
         headers: { "Content-Type": "application/octet-stream" },
@@ -608,38 +611,16 @@
     );
     if (!resp || !resp.ok) throw new Error("OOXML cleaner HTTP " + (resp ? resp.status : "ERR"));
     const data = await resp.json();
-    if (!data || !data.ok || !data.pptxBase64 || !Array.isArray(data.sourceSlideIds) || data.sourceSlideIds.length === 0) {
+    if (!data || !data.ok || !Array.isArray(data.runs) || data.runs.length === 0) {
       throw new Error((data && data.error) || "Invalid OOXML clean response");
     }
 
-    // Group targetIndices into contiguous runs [(startIdx, endIdx, srcIdsForRun)]
-    const runs = [];
-    let posInSrc = 0;
-    let rStart = targetIndices[0];
-    let rPrev = targetIndices[0];
-    let rIds = [data.sourceSlideIds[posInSrc++]];
-    for (let k = 1; k < targetIndices.length; k++) {
-      const cur = targetIndices[k];
-      const sid = data.sourceSlideIds[posInSrc++];
-      if (cur === rPrev + 1) {
-        rPrev = cur;
-        rIds.push(sid);
-      } else {
-        runs.push({ start: rStart, end: rPrev, srcIds: rIds });
-        rStart = cur;
-        rPrev = cur;
-        rIds = [sid];
-      }
-    }
-    runs.push({ start: rStart, end: rPrev, srcIds: rIds });
-
     // 3. ATOMIC ZERO-DATA-LOSS REPLACEMENT:
-    //    Insert cleaned slides (with permanent noProof="1" err="0" on rPr/endParaRPr/defRPr/Layouts/Masters) FIRST in batches of 25,
-    //    verify sync succeeds, THEN delete the old dirty slides!
+    //    Insert EVERY slim standalone cleaned batch (with permanent noProof="1" err="0" on rPr/endParaRPr/defRPr/Layouts/Masters/SmartArt/Charts)
+    //    FIRST (no sourceSlideIds needed!), verify sync succeeds, THEN delete old dirty slides!
     const keepFmt =
       (PowerPoint.InsertSlideFormatting && PowerPoint.InsertSlideFormatting.keepSourceFormatting) ||
       "KeepSourceFormatting";
-    const INSERT_BATCH = 25;
     const DELETE_BATCH = 40;
 
     await PowerPoint.run(async (context) => {
@@ -652,38 +633,35 @@
         throw new Error("Slide count changed during clean");
       }
 
-      // Process runs from LAST to FIRST so earlier indices never shift!
-      for (let r = runs.length - 1; r >= 0; r--) {
-        const run = runs[r];
+      // Process runs from LAST to FIRST so earlier slide indices never shift!
+      for (let r = data.runs.length - 1; r >= 0; r--) {
+        const run = data.runs[r];
         const oldRunSlides = origSlides.slice(run.start, run.end + 1);
-        const validSrcIds = run.srcIds.filter(Boolean);
-        if (validSrcIds.length !== oldRunSlides.length) {
-          throw new Error("Slide ID mismatch");
-        }
+        const batches = run.batches || [];
+        if (batches.length === 0 || oldRunSlides.length === 0) continue;
 
         let anchorId = oldRunSlides[oldRunSlides.length - 1].id;
         let expectedAnchorPos = run.end;
 
-        for (let b = 0; b < validSrcIds.length; b += INSERT_BATCH) {
-          const batchIds = validSrcIds.slice(b, b + INSERT_BATCH);
-          pres.insertSlidesFromBase64(data.pptxBase64, {
+        for (let b = 0; b < batches.length; b++) {
+          const batch = batches[b];
+          pres.insertSlidesFromBase64(batch.pptxBase64, {
             targetSlideId: anchorId,
-            sourceSlideIds: batchIds,
             formatting: keepFmt
           });
           await context.sync();
 
-          if (b + INSERT_BATCH < validSrcIds.length) {
+          if (b + 1 < batches.length) {
             slides.load("items/id");
             await context.sync();
-            expectedAnchorPos += batchIds.length;
+            expectedAnchorPos += (batch.count || 0);
             if (slides.items[expectedAnchorPos]) {
               anchorId = slides.items[expectedAnchorPos].id;
             }
           }
         }
 
-        // Insertion 100% succeeded -> now safely remove old dirty slides in batches
+        // All cleaned batches inserted 100% -> now safely delete old dirty slides in batches
         for (let d = 0; d < oldRunSlides.length; d += DELETE_BATCH) {
           const delSlice = oldRunSlides.slice(d, d + DELETE_BATCH);
           for (const oldSl of delSlice) oldSl.delete();

@@ -1613,6 +1613,7 @@ body.is-floating-dialog.floating-fontsync #fontSyncBox {
 }
 body.is-floating-dialog.floating-sync .main-wrap,
 body.is-floating-dialog.floating-macinfo .main-wrap,
+body.is-floating-dialog.floating-langdone .main-wrap,
 body.is-floating-dialog.floating-lang .main-wrap,
 body.is-floating-dialog.floating-paste .main-wrap {
   display: none !important;
@@ -1759,18 +1760,21 @@ body.is-floating-dialog.floating-paste .main-wrap {
   font-size: 12.5px;
 }
 
-/* Compact Windows-Style Device & System Info + Update Dialog (floating=sync / floating=macinfo) */
+/* Compact Windows-Style Device & System Info + Update + Language Dialog (floating=sync / macinfo / langdone) */
 body.is-floating-dialog.floating-sync,
-body.is-floating-dialog.floating-macinfo {
+body.is-floating-dialog.floating-macinfo,
+body.is-floating-dialog.floating-langdone {
   background: #ffffff !important;
   overflow: hidden;
 }
 body.is-floating-dialog.floating-sync .floating-dlg-hdr,
-body.is-floating-dialog.floating-macinfo .floating-dlg-hdr {
+body.is-floating-dialog.floating-macinfo .floating-dlg-hdr,
+body.is-floating-dialog.floating-langdone .floating-dlg-hdr {
   display: none !important;
 }
 body.is-floating-dialog.floating-sync .floating-custom-panel,
-body.is-floating-dialog.floating-macinfo .floating-custom-panel {
+body.is-floating-dialog.floating-macinfo .floating-custom-panel,
+body.is-floating-dialog.floating-langdone .floating-custom-panel {
   max-width: 100%;
   margin: 0;
   padding: 0;

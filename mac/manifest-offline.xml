@@ -282,8 +282,8 @@
                   </Action>
                 </Control>
               </Group>
-              <Group id="W.GrpKh">
-                <Label resid="G.Kh" />
+              <Group id="W.GrpFmt">
+                <Label resid="G.Fmt" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.khdate.16" />
                   <bt:Image size="32" resid="Ic.khdate.32" />
@@ -407,14 +407,6 @@
                     <FunctionName>cmdOpenCalcChart</FunctionName>
                   </Action>
                 </Control>
-              </Group>
-              <Group id="W.GrpTxt">
-                <Label resid="G.Txt" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.line.16" />
-                  <bt:Image size="32" resid="Ic.line.32" />
-                  <bt:Image size="80" resid="Ic.line.80" />
-                </Icon>
                 <Control xsi:type="Menu" id="W.MnuChr">
                   <Label resid="B.Chr" />
                   <Supertip>
@@ -757,14 +749,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="W.GrpCln">
-                <Label resid="G.Cln" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.cleanai.16" />
-                  <bt:Image size="32" resid="Ic.cleanai.32" />
-                  <bt:Image size="80" resid="Ic.cleanai.80" />
-                </Icon>
                 <Control xsi:type="Button" id="W.BtnClnAll">
                   <Label resid="B.ClnDoc" />
                   <Supertip>
@@ -811,12 +795,12 @@
                   </Action>
                 </Control>
               </Group>
-              <Group id="W.GrpToc">
-                <Label resid="G.Toc" />
+              <Group id="W.GrpPro">
+                <Label resid="G.Pro" />
                 <Icon>
-                  <bt:Image size="16" resid="Ic.tocupd.16" />
-                  <bt:Image size="32" resid="Ic.tocupd.32" />
-                  <bt:Image size="80" resid="Ic.tocupd.80" />
+                  <bt:Image size="16" resid="Ic.visual.16" />
+                  <bt:Image size="32" resid="Ic.visual.32" />
+                  <bt:Image size="80" resid="Ic.visual.80" />
                 </Icon>
                 <Control xsi:type="Button" id="W.BtnTocUp">
                   <Label resid="B.TocUp" />
@@ -1071,14 +1055,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="W.GrpMed">
-                <Label resid="G.Med" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.fontsync.16" />
-                  <bt:Image size="32" resid="Ic.fontsync.32" />
-                  <bt:Image size="80" resid="Ic.fontsync.80" />
-                </Icon>
                 <Control xsi:type="Button" id="W.BtnFont">
                   <Label resid="B.Font" />
                   <Supertip>
@@ -1287,14 +1263,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="W.GrpVis">
-                <Label resid="G.Vis" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.visual.16" />
-                  <bt:Image size="32" resid="Ic.visual.32" />
-                  <bt:Image size="80" resid="Ic.visual.80" />
-                </Icon>
                 <Control xsi:type="Button" id="W.BtnTpl">
                   <Label resid="B.TplW" />
                   <Supertip>
@@ -1352,23 +1320,23 @@
                         <FunctionName>cmdOpenVisualPro</FunctionName>
                       </Action>
                     </Item>
-                    <Item id="W.ItAll">
-                      <Label resid="I.All" />
-                      <Supertip>
-                        <Title resid="I.All" />
-                        <Description resid="TI.All" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.brand.16" />
-                        <bt:Image size="32" resid="Ic.brand.32" />
-                        <bt:Image size="80" resid="Ic.brand.80" />
-                      </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.W" />
-                      </Action>
-                    </Item>
                   </Items>
+                </Control>
+                <Control xsi:type="Button" id="W.BtnPane">
+                  <Label resid="B.Pane" />
+                  <Supertip>
+                    <Title resid="B.Pane" />
+                    <Description resid="T.Pane" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.brand.16" />
+                    <bt:Image size="32" resid="Ic.brand.32" />
+                    <bt:Image size="80" resid="Ic.brand.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
+                    <SourceLocation resid="TP.W" />
+                  </Action>
                 </Control>
               </Group>
               <Label resid="Tab.Label" />
@@ -1550,6 +1518,36 @@
                     <FunctionName>cmdOpenAutoSlide</FunctionName>
                   </Action>
                 </Control>
+                <Control xsi:type="Button" id="P.BtnJust">
+                  <Label resid="B.Just" />
+                  <Supertip>
+                    <Title resid="B.Just" />
+                    <Description resid="T.Just" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.justify.16" />
+                    <bt:Image size="32" resid="Ic.justify.32" />
+                    <bt:Image size="80" resid="Ic.justify.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdJustify</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnCln">
+                  <Label resid="B.Cln" />
+                  <Supertip>
+                    <Title resid="B.Cln" />
+                    <Description resid="T.Cln" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.cleanai.16" />
+                    <bt:Image size="32" resid="Ic.cleanai.32" />
+                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdCleanAISel</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Menu" id="P.MnuSlUpd">
                   <Label resid="B.SlUpd" />
                   <Supertip>
@@ -1609,36 +1607,6 @@
                     </Item>
                   </Items>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnJust">
-                  <Label resid="B.JustP" />
-                  <Supertip>
-                    <Title resid="B.JustP" />
-                    <Description resid="T.Just" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.justify.16" />
-                    <bt:Image size="32" resid="Ic.justify.32" />
-                    <bt:Image size="80" resid="Ic.justify.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdJustify</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="P.BtnCln">
-                  <Label resid="B.ClnP" />
-                  <Supertip>
-                    <Title resid="B.ClnP" />
-                    <Description resid="T.Cln" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdCleanAISel</FunctionName>
-                  </Action>
-                </Control>
                 <Control xsi:type="Button" id="P.BtnPaste">
                   <Label resid="B.Paste" />
                   <Supertip>
@@ -1669,24 +1637,9 @@
                     <FunctionName>cmdTocAuto</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnMath">
-                  <Label resid="B.Math" />
-                  <Supertip>
-                    <Title resid="B.Math" />
-                    <Description resid="T.Math" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.math.16" />
-                    <bt:Image size="32" resid="Ic.math.32" />
-                    <bt:Image size="80" resid="Ic.math.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMathSel</FunctionName>
-                  </Action>
-                </Control>
               </Group>
-              <Group id="P.GrpKh">
-                <Label resid="G.Kh" />
+              <Group id="P.GrpFmt">
+                <Label resid="G.Fmt" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.khdate.16" />
                   <bt:Image size="32" resid="Ic.khdate.32" />
@@ -1810,14 +1763,6 @@
                     <FunctionName>cmdOpenCalcChart</FunctionName>
                   </Action>
                 </Control>
-              </Group>
-              <Group id="P.GrpTxt">
-                <Label resid="G.Txt" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.line.16" />
-                  <bt:Image size="32" resid="Ic.line.32" />
-                  <bt:Image size="80" resid="Ic.line.80" />
-                </Icon>
                 <Control xsi:type="Menu" id="P.MnuChr">
                   <Label resid="B.Chr" />
                   <Supertip>
@@ -2160,14 +2105,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="P.GrpCln">
-                <Label resid="G.Cln" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.cleanai.16" />
-                  <bt:Image size="32" resid="Ic.cleanai.32" />
-                  <bt:Image size="80" resid="Ic.cleanai.80" />
-                </Icon>
                 <Control xsi:type="Button" id="P.BtnClnAll">
                   <Label resid="B.ClnSl" />
                   <Supertip>
@@ -2198,10 +2135,10 @@
                     <FunctionName>cmdMergePdf</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnMthAll">
-                  <Label resid="B.MthSl" />
+                <Control xsi:type="Menu" id="P.MnuMth">
+                  <Label resid="B.Math" />
                   <Supertip>
-                    <Title resid="B.MthSl" />
+                    <Title resid="B.Math" />
                     <Description resid="T.MthAll" />
                   </Supertip>
                   <Icon>
@@ -2209,17 +2146,46 @@
                     <bt:Image size="32" resid="Ic.math.32" />
                     <bt:Image size="80" resid="Ic.math.80" />
                   </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMathDoc</FunctionName>
-                  </Action>
+                  <Items>
+                    <Item id="P.ItMthS">
+                      <Label resid="I.MthS" />
+                      <Supertip>
+                        <Title resid="I.MthS" />
+                        <Description resid="TI.MthS" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathSel</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="P.ItMthA">
+                      <Label resid="I.MthA" />
+                      <Supertip>
+                        <Title resid="I.MthA" />
+                        <Description resid="TI.MthA" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathDoc</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
               </Group>
-              <Group id="P.GrpToc">
-                <Label resid="G.TocSl" />
+              <Group id="P.GrpPro">
+                <Label resid="G.Pro" />
                 <Icon>
-                  <bt:Image size="16" resid="Ic.tocupd.16" />
-                  <bt:Image size="32" resid="Ic.tocupd.32" />
-                  <bt:Image size="80" resid="Ic.tocupd.80" />
+                  <bt:Image size="16" resid="Ic.visual.16" />
+                  <bt:Image size="32" resid="Ic.visual.32" />
+                  <bt:Image size="80" resid="Ic.visual.80" />
                 </Icon>
                 <Control xsi:type="Button" id="P.BtnTocUp">
                   <Label resid="B.TocUp" />
@@ -2474,14 +2440,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="P.GrpMed">
-                <Label resid="G.Med" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.fontsync.16" />
-                  <bt:Image size="32" resid="Ic.fontsync.32" />
-                  <bt:Image size="80" resid="Ic.fontsync.80" />
-                </Icon>
                 <Control xsi:type="Button" id="P.BtnFont">
                   <Label resid="B.Font" />
                   <Supertip>
@@ -2690,14 +2648,6 @@
                     </Item>
                   </Items>
                 </Control>
-              </Group>
-              <Group id="P.GrpVis">
-                <Label resid="G.Vis" />
-                <Icon>
-                  <bt:Image size="16" resid="Ic.visual.16" />
-                  <bt:Image size="32" resid="Ic.visual.32" />
-                  <bt:Image size="80" resid="Ic.visual.80" />
-                </Icon>
                 <Control xsi:type="Button" id="P.BtnTpl">
                   <Label resid="B.TplP" />
                   <Supertip>
@@ -2755,23 +2705,23 @@
                         <FunctionName>cmdOpenVisualPro</FunctionName>
                       </Action>
                     </Item>
-                    <Item id="P.ItAll">
-                      <Label resid="I.All" />
-                      <Supertip>
-                        <Title resid="I.All" />
-                        <Description resid="TI.All" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.brand.16" />
-                        <bt:Image size="32" resid="Ic.brand.32" />
-                        <bt:Image size="80" resid="Ic.brand.80" />
-                      </Icon>
-                      <Action xsi:type="ShowTaskpane">
-                        <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
-                        <SourceLocation resid="TP.P" />
-                      </Action>
-                    </Item>
                   </Items>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnPane">
+                  <Label resid="B.Pane" />
+                  <Supertip>
+                    <Title resid="B.Pane" />
+                    <Description resid="T.Pane" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.brand.16" />
+                    <bt:Image size="32" resid="Ic.brand.32" />
+                    <bt:Image size="80" resid="Ic.brand.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
+                    <SourceLocation resid="TP.P" />
+                  </Action>
                 </Control>
               </Group>
               <Label resid="Tab.Label" />
@@ -2863,15 +2813,15 @@
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42q" />
-        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=42q" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=42q" />
-        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=42q" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42q" />
-        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=42q" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=42q" />
-        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=42q" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42q" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=42r" />
+        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=42r" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=42r" />
+        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=42r" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=42r" />
+        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=42r" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=42r" />
+        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=42r" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=42r" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -2893,7 +2843,7 @@
         <bt:String id="B.Paste" DefaultValue="Paste ស្អាត" />
         <bt:String id="B.Toc" DefaultValue="មាតិកាស្វ័យប្រវត្តិ" />
         <bt:String id="B.Math" DefaultValue="គណិត AI" />
-        <bt:String id="G.Kh" DefaultValue="ប្រតិទិន គណនា" />
+        <bt:String id="G.Fmt" DefaultValue="ប្រតិទិន • គម្លាត • សម្អាត" />
         <bt:String id="B.Date" DefaultValue="ថ្ងៃខែខ្មែរ" />
         <bt:String id="I.DtNow" DefaultValue="បញ្ចូលថ្ងៃនេះ (Shape 11pt)" />
         <bt:String id="I.DtSel" DefaultValue="បំលែងថ្ងៃដែល Select" />
@@ -2901,9 +2851,8 @@
         <bt:String id="B.Num" DefaultValue="លេខ→អក្សរ" />
         <bt:String id="I.NmSel" DefaultValue="បំលែងលេខដែល Select ភ្លាម" />
         <bt:String id="I.NmDlg" DefaultValue="បើកផ្ទាំង លេខ→អក្សរខ្មែរ" />
-        <bt:String id="B.Calc" DefaultValue="គណនា" />
-        <bt:String id="G.Txt" DefaultValue="គម្លាត តម្រឹម" />
-        <bt:String id="B.Chr" DefaultValue="តួអក្សរ+" />
+        <bt:String id="B.Calc" DefaultValue="គណនា Chart" />
+        <bt:String id="B.Chr" DefaultValue="គម្លាតអក្សរ" />
         <bt:String id="I.CM1" DefaultValue="បង្រួម -0.1 pt" />
         <bt:String id="I.CP1" DefaultValue="ពង្រីក +0.1 pt" />
         <bt:String id="I.CM2" DefaultValue="បង្រួម -0.2 pt" />
@@ -2911,7 +2860,7 @@
         <bt:String id="I.CM5" DefaultValue="បង្រួម -0.5 pt" />
         <bt:String id="I.CP5" DefaultValue="ពង្រីក +0.5 pt" />
         <bt:String id="I.CRst" DefaultValue="ស្ដារដើម (0 pt)" />
-        <bt:String id="B.Ln" DefaultValue="បន្ទាត់+" />
+        <bt:String id="B.Ln" DefaultValue="គម្លាតបន្ទាត់" />
         <bt:String id="I.L10" DefaultValue="បន្ទាត់ 1.0 (Single)" />
         <bt:String id="I.L115" DefaultValue="បន្ទាត់ 1.15" />
         <bt:String id="I.L125" DefaultValue="បន្ទាត់ 1.25" />
@@ -2926,13 +2875,12 @@
         <bt:String id="I.PAp" DefaultValue="គម្លាតក្រោយ +6 pt" />
         <bt:String id="I.PAm" DefaultValue="គម្លាតក្រោយ -6 pt" />
         <bt:String id="I.PRst" DefaultValue="ស្ដារកថាខណ្ឌ (0 pt)" />
-        <bt:String id="G.Cln" DefaultValue="សម្អាត គណិត AI" />
-        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតAI" />
-        <bt:String id="B.Pdf" DefaultValue="តភ្ជាប់PDF" />
-        <bt:String id="B.MthDoc" DefaultValue="គណិតAI+" />
-        <bt:String id="G.Toc" DefaultValue="មាតិកា ទំព័រ" />
-        <bt:String id="B.TocUp" DefaultValue="UpdateTOC" />
-        <bt:String id="B.Lst" DefaultValue="លេខរៀង" />
+        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតទាំងអស់" />
+        <bt:String id="B.Pdf" DefaultValue="តភ្ជាប់ PDF" />
+        <bt:String id="B.MthDoc" DefaultValue="គណិតទាំងអស់" />
+        <bt:String id="G.Pro" DefaultValue="មាតិកា • តារាង • ក្រាហ្វិក" />
+        <bt:String id="B.TocUp" DefaultValue="Update TOC" />
+        <bt:String id="B.Lst" DefaultValue="លេខរៀង+" />
         <bt:String id="I.H1" DefaultValue="កម្រិត ១ (Heading 1)" />
         <bt:String id="I.H2" DefaultValue="កម្រិត ២ (Heading 2)" />
         <bt:String id="I.H3" DefaultValue="កម្រិត ៣ (Heading 3)" />
@@ -2940,7 +2888,7 @@
         <bt:String id="I.HRm" DefaultValue="ដកចេញពីមាតិកា" />
         <bt:String id="I.FxL" DefaultValue="តម្រៀបបញ្ជីស្អាត" />
         <bt:String id="I.Rs1" DefaultValue="ចាប់ផ្តើមលេខ ១ វិញ" />
-        <bt:String id="B.Pg" DefaultValue="ទំព័រ+" />
+        <bt:String id="B.Pg" DefaultValue="លេខទំព័រ+" />
         <bt:String id="I.Pg3" DefaultValue="លេខទំព័រ ៣ ផ្នែក (សារណា)" />
         <bt:String id="I.PgK" DefaultValue="លេខទំព័រខ្មែរ (១, ២, ៣)" />
         <bt:String id="I.PgR" DefaultValue="លេខទំព័ររ៉ូមាំង (i, ii, iii)" />
@@ -2948,9 +2896,8 @@
         <bt:String id="I.PgX" DefaultValue="លុបលេខទំព័រ" />
         <bt:String id="I.Sec" DefaultValue="បំបែក Section ថ្មី" />
         <bt:String id="I.Lnd" DefaultValue="ទំព័រផ្តេក (Landscape)" />
-        <bt:String id="G.Med" DefaultValue="រូបភាព តារាង ខ្មែរ" />
-        <bt:String id="B.Font" DefaultValue="Fontខ្មែរ" />
-        <bt:String id="B.IT" DefaultValue="រូប•តារាង" />
+        <bt:String id="B.Font" DefaultValue="Font ខ្មែរ+EN" />
+        <bt:String id="B.IT" DefaultValue="រូប &amp; តារាង" />
         <bt:String id="I.ImI" DefaultValue="រូបភាព In Line" />
         <bt:String id="I.ImT" DefaultValue="រូបភាព Top &amp; Bottom" />
         <bt:String id="I.ImS" DefaultValue="រូបភាព Square" />
@@ -2960,27 +2907,24 @@
         <bt:String id="I.TbA" DefaultValue="ជួសជុលតារាងទាំងអស់" />
         <bt:String id="I.TbH2" DefaultValue="ក្បាលតារាង ២ ជួរ" />
         <bt:String id="I.TbF" DefaultValue="តម្រូវតារាងពេញទំព័រ" />
-        <bt:String id="B.Prf" DefaultValue="ល្បឿន" />
+        <bt:String id="B.Prf" DefaultValue="ល្បឿន &amp; PDF" />
         <bt:String id="I.Opt" DefaultValue="បង្កើនល្បឿនឯកសារ" />
         <bt:String id="I.Cmp" DefaultValue="បង្រួមទំហំរូបភាព" />
-        <bt:String id="G.Vis" DefaultValue="រចនា ក្រាហ្វិក (Visual Pro)" />
-        <bt:String id="B.TplW" DefaultValue="Coverbook" />
-        <bt:String id="B.Vis" DefaultValue="ក្រាហ្វិក" />
+        <bt:String id="B.TplW" DefaultValue="Coverbook 77" />
+        <bt:String id="B.Vis" DefaultValue="ក្រាហ្វិក Pro" />
         <bt:String id="I.TplW" DefaultValue="គម្រប Coverbook 77 ម៉ូដ" />
         <bt:String id="I.Vis" DefaultValue="Chart (+Excel) &amp; SmartArt" />
-        <bt:String id="I.All" DefaultValue="បើកផ្ទាំងពេញ (Taskpane)" />
-        <bt:String id="B.AutoSl" DefaultValue="បង្កើតស្លាយស្វ័យប្រវត្តិ" />
+        <bt:String id="B.Pane" DefaultValue="ផ្ទាំងពេញ" />
+        <bt:String id="B.AutoSl" DefaultValue="ស្លាយAI" />
         <bt:String id="B.SlUpd" DefaultValue="Update ស្លាយ" />
         <bt:String id="I.SlLay" DefaultValue="Update ទម្រង់ស្លាយ" />
         <bt:String id="I.SlTpl" DefaultValue="Update គំរូ/ពណ៌ស្លាយ" />
         <bt:String id="I.SlRed" DefaultValue="Redesign ស្លាយចាស់" />
-        <bt:String id="B.JustP" DefaultValue="តម្រឹមសងខាងស្អាត" />
-        <bt:String id="B.ClnP" DefaultValue="លុប Format AI" />
         <bt:String id="B.TocSl" DefaultValue="មាតិកា Slide" />
-        <bt:String id="B.ClnSl" DefaultValue="សម្អាតAI" />
-        <bt:String id="B.MthSl" DefaultValue="គណិតAI+" />
-        <bt:String id="G.TocSl" DefaultValue="មាតិកា Slide" />
-        <bt:String id="B.TplP" DefaultValue="100Slide" />
+        <bt:String id="B.ClnSl" DefaultValue="សម្អាតទាំង Slide" />
+        <bt:String id="I.MthS" DefaultValue="គណិត AI (Slide នេះ)" />
+        <bt:String id="I.MthA" DefaultValue="គណិត AI ទាំង Presentation" />
+        <bt:String id="B.TplP" DefaultValue="100 Slides" />
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
       </bt:ShortStrings>
       <bt:LongStrings>
@@ -2996,10 +2940,10 @@
         <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in v42)" />
         <bt:String id="T.Thesis" DefaultValue="Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
         <bt:String id="T.Just" DefaultValue="តម្រឹមសងខាងស្មើស្អាត និងកាត់ពាក្យខ្មែរលើ Slide (រក្សាពណ៌ និង Shape)" />
-        <bt:String id="T.Cln" DefaultValue="លុប Format AI លើ Slide ដោយរក្សាពណ៌ និងទ្រង់ទ្រាយដើម" />
+        <bt:String id="T.Cln" DefaultValue="លុប Format AI &amp; បំបាត់បន្ទាត់ក្រហម ១០០% លើ Slide (គាំទ្រ Cmd+A 1-500 Slides)" />
         <bt:String id="T.Paste" DefaultValue="Paste អត្ថបទពី PDF/Web/AI ស្អាតចូល Slide" />
         <bt:String id="T.Toc" DefaultValue="បង្កើតមាតិកាខ្មែរស្វ័យប្រវត្តិស្តង់ដារ" />
-        <bt:String id="T.Math" DefaultValue="បំលែងកូដ LaTeX ពី AI ទៅជារូបមន្តគណិតវិទ្យា" />
+        <bt:String id="T.Math" DefaultValue="បំលែងកូដ LaTeX ពី AI ទៅជារូបមន្តគណិតវិទ្យាផ្លូវការ" />
         <bt:String id="T.Date" DefaultValue="បង្កើត &amp; បំលែងថ្ងៃខែខ្មែរ (ចន្ទគតិ ព.ស. ↔ សុរិយគតិ) ជា Shape TextBox ទាញដាក់បាន" />
         <bt:String id="TI.DtNow" DefaultValue="បញ្ចូលថ្ងៃខែខ្មែរថ្ងៃនេះភ្លាមៗជាប្រអប់ Shape ទាញដាក់បាន" />
         <bt:String id="TI.DtSel" DefaultValue="បំលែងថ្ងៃដែលបាន Select (ឧ. 19/12/2026) ទៅជាចន្ទគតិ+សុរិយគតិ" />
@@ -3031,9 +2975,9 @@
         <bt:String id="TI.PAp" DefaultValue="បន្ថែមគម្លាតក្រោយកថាខណ្ឌ +6 pt" />
         <bt:String id="TI.PAm" DefaultValue="បន្ថយគម្លាតក្រោយកថាខណ្ឌ -6 pt" />
         <bt:String id="TI.PRst" DefaultValue="កំណត់គម្លាតមុន និងក្រោយកថាខណ្ឌទៅ 0 pt" />
-        <bt:String id="T.ClnAll" DefaultValue="សម្អាត Format AI និងតម្រឹមសងខាងទាំងឯកសារ/Presentation" />
+        <bt:String id="T.ClnAll" DefaultValue="សម្អាត Format AI &amp; បំបាត់បន្ទាត់ក្រហម ១០០% ទាំងឯកសារ/Presentation" />
         <bt:String id="T.Pdf" DefaultValue="តភ្ជាប់បន្ទាត់ដាច់ៗពេល Copy ពី PDF និងជួសជុលដៃជើងខ្មែរ" />
-        <bt:String id="T.MthAll" DefaultValue="បំលែងរូបមន្តគណិតវិទ្យា LaTeX ទាំងអស់ក្នុងឯកសារ/Slide" />
+        <bt:String id="T.MthAll" DefaultValue="បំលែងរូបមន្តគណិតវិទ្យា LaTeX លើ Slide នេះ ឬទាំង Presentation" />
         <bt:String id="T.TocUp" DefaultValue="ធ្វើបច្ចុប្បន្នភាពមាតិកា និងលេខទំព័រឡើងវិញ" />
         <bt:String id="T.Lst" DefaultValue="កំណត់កម្រិតចំណងជើង (H1–H4) និងតម្រៀបលេខរៀងបញ្ជីស្អាត" />
         <bt:String id="TI.H1" DefaultValue="ដាក់ចំណងជើងកម្រិត ១ ចូលមាតិកា" />
@@ -3069,13 +3013,15 @@
         <bt:String id="T.Vis" DefaultValue="គម្រប Coverbook 77 ម៉ូដ / 100 Slides ហូលខ្មែរ / Chart (+Excel) / SmartArt" />
         <bt:String id="TI.Tpl" DefaultValue="បើកផ្ទាំង Floating គម្រប Coverbook 77 ម៉ូដ &amp; គំរូ Slide 100 ម៉ូដ" />
         <bt:String id="TI.Vis" DefaultValue="បើកផ្ទាំង Floating រចនាក្រាហ្វិក Chart, SmartArt, Shapes, Icons" />
-        <bt:String id="TI.All" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ខាងស្តាំពេញលេញ" />
+        <bt:String id="T.Pane" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ខាងស្តាំពេញលេញ" />
         <bt:String id="T.AutoSl" DefaultValue="ទម្លាក់អត្ថបទចូល បង្កើតស្លាយស្វ័យប្រវត្តិស្អាតទាក់ទាញ (Floating Window)" />
         <bt:String id="T.SlUpd" DefaultValue="Update ទម្រង់ស្លាយ, ប្តូរគំរូ/ពណ៌ស្លាយ, ឬ Redesign ស្លាយចាស់" />
         <bt:String id="TI.SlLay" DefaultValue="បង្កើតទម្រង់ស្លាយឡើងវិញដោយស្វ័យប្រវត្តិ (មិនបាច់វាយសាថ្មី)" />
         <bt:String id="TI.SlTpl" DefaultValue="ផ្លាស់ប្តូរគំរូ និងពណ៌ស្លាយថ្មីដោយស្វ័យប្រវត្តិ" />
         <bt:String id="TI.SlRed" DefaultValue="រចនាស្លាយដែលមានស្រាប់ឡើងវិញឱ្យស្អាតទាក់ទាញ" />
         <bt:String id="T.TocSl" DefaultValue="បង្កើតស្លាយមាតិកា (Agenda Slide) ស្វ័យប្រវត្តិ" />
+        <bt:String id="TI.MthS" DefaultValue="បំលែងកូដ LaTeX លើ Slide បច្ចុប្បន្ន" />
+        <bt:String id="TI.MthA" DefaultValue="បំលែងកូដ LaTeX ទាំងអស់គ្រប់ Slide" />
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

@@ -114,7 +114,7 @@ RIBBON_STRINGS_EN = {
     "B.Paste": "Smart Paste",
     "B.Toc": "Auto TOC",
     "B.Math": "Math AI",
-    "B.AutoSl": "Auto Slide Design",
+    "B.AutoSl": "AutoSlide",
     "B.SlUpd": "Update Slides",
     "I.SlLay": "Update Slide Layout",
     "I.SlTpl": "Update Theme / Color",
@@ -122,6 +122,8 @@ RIBBON_STRINGS_EN = {
     "B.JustP": "Smart Justify",
     "B.ClnP": "Clean AI",
     "B.TocSl": "Agenda Slide",
+    "I.MthS": "Math AI (This Slide)",
+    "I.MthA": "Math AI (All Slides)",
     "B.Date": "KhmerDate",
     "I.DtNow": "Insert Today (Shape 11pt)",
     "I.DtSel": "Convert Selected Date",
@@ -189,9 +191,10 @@ RIBBON_STRINGS_EN = {
     "B.Prf": "Speed",
     "I.Opt": "Optimize Document Speed",
     "I.Cmp": "Compress Images",
-    "B.TplW": "Coverbook",
-    "B.TplP": "100Slides",
-    "B.Vis": "VisualPro",
+    "B.TplW": "Coverbook 77",
+    "B.TplP": "100 Slides",
+    "B.Vis": "Visual Pro",
+    "B.Pane": "Full Pane",
     "I.TplW": "School Coverbooks (77)",
     "I.TplP": "Khmer Hol Slides (100)",
     "I.Vis": "Chart (+Excel) & SmartArt",
@@ -203,6 +206,7 @@ RIBBON_STRINGS_BOTH = {
     "B.Lang": "ភាសា / Lang",
     "B.Upd": "Update (v42)",
     "B.Thesis": "Thesis",
+    "B.AutoSl": "ស្លាយAI",
     "B.Just": "តម្រឹម•Just",
     "B.Cln": "លុប•CleanAI",
     "B.Date": "ថ្ងៃខែ•Date",
@@ -225,6 +229,7 @@ RIBBON_STRINGS_BOTH = {
     "B.TplW": "Coverbook",
     "B.TplP": "100Slide",
     "B.Vis": "រចនា•Pro",
+    "B.Pane": "ផ្ទាំង•Pane",
 }
 
 
@@ -555,12 +560,76 @@ def _clean_slide_xml_full(xml_str, clean_ai=True):
     return _PARA_BLOCK_RE.sub(_proc_para, xml_str)
 
 
-def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True):
+def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entries):
+    """Build a strict ECMA-376 valid standalone .pptx containing ONLY `keep_slide_entries`
+    so `insertSlidesFromBase64(b64, { targetSlideId, formatting: 'KeepSourceFormatting' })`
+    requires ZERO `sourceSlideIds` (0% chance of SlideNotFound on ANY Mac PowerPoint build!)."""
+    keep_paths = {e[1] for e in keep_slide_entries}
+    keep_rids = {e[3] for e in keep_slide_entries}
+    drop_paths = {e[1] for e in all_slides_info if e[1] not in keep_paths}
+    drop_rids = {e[3] for e in all_slides_info if e[3] not in keep_rids}
+    drop_rels_paths = {
+        posixpath.join(posixpath.dirname(p), "_rels", posixpath.basename(p) + ".rels")
+        for p in drop_paths
+    }
+    drop_part_names = {"/" + p for p in drop_paths}
+
+    out_buf = io.BytesIO()
+    with zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zout:
+        for fname, (raw, date_time) in cleaned_files_map.items():
+            if fname in drop_paths or fname in drop_rels_paths:
+                continue
+            payload = raw
+            if drop_paths:
+                if fname == "ppt/presentation.xml":
+                    ptxt = raw.decode("utf-8", errors="ignore")
+                    # Keep ONLY <p:sldId .../> whose r:id is in keep_rids
+                    def _filt_sldid(m):
+                        tag = m.group(0)
+                        rm = re.search(r'r:id="([^"]+)"', tag)
+                        if rm and rm.group(1) in drop_rids:
+                            return ""
+                        return tag
+                    ptxt = re.sub(r"<p:sldId\b[^>]*/>|<p:sldId\b[^>]*>.*?</p:sldId>", _filt_sldid, ptxt, flags=re.DOTALL)
+                    payload = ptxt.encode("utf-8")
+                elif fname == "ppt/_rels/presentation.xml.rels":
+                    rtxt = raw.decode("utf-8", errors="ignore")
+                    def _filt_rel(m):
+                        tag = m.group(0)
+                        im = re.search(r'Id="([^"]+)"', tag)
+                        if im and im.group(1) in drop_rids:
+                            return ""
+                        return tag
+                    rtxt = re.sub(r"<Relationship\b[^>]*/>|<Relationship\b[^>]*>.*?</Relationship>", _filt_rel, rtxt, flags=re.DOTALL)
+                    payload = rtxt.encode("utf-8")
+                elif fname == "[Content_Types].xml":
+                    ctxt = raw.decode("utf-8", errors="ignore")
+                    def _filt_ct(m):
+                        tag = m.group(0)
+                        pm = re.search(r'PartName="([^"]+)"', tag)
+                        if pm and pm.group(1) in drop_part_names:
+                            return ""
+                        return tag
+                    ctxt = re.sub(r"<Override\b[^>]*/>", _filt_ct, ctxt)
+                    payload = ctxt.encode("utf-8")
+
+            zi = zipfile.ZipInfo(fname, date_time=date_time)
+            zi.compress_type = (
+                zipfile.ZIP_STORED
+                if fname.startswith("ppt/media/") and os.path.splitext(fname)[1].lower() in (".png", ".jpg", ".jpeg", ".mp4", ".m4a", ".mov")
+                else zipfile.ZIP_DEFLATED
+            )
+            zout.writestr(zi, payload)
+    return out_buf.getvalue()
+
+
+def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0):
     """Process an entire 1-500 slide .pptx package in memory with pure C-speed zipfile + regex.
-    Returns (cleaned_pptx_bytes, source_slide_ids_in_order, total_slides, cleaned_count)."""
+    Injects permanent noProof='1' err='0' on slides, layouts, masters, notes, SmartArt (diagrams) & charts!
+    If batch_size > 0, returns (batches_list, source_slide_ids, total_slides, cleaned_count) where each
+    batch is (slide_indices_list, standalone_pptx_bytes) needing ZERO sourceSlideIds in insertSlidesFromBase64!"""
     src_buf = io.BytesIO(pptx_bytes)
     with zipfile.ZipFile(src_buf, "r") as zin:
-        # 1. Resolve ordered slide list & slide IDs from ppt/presentation.xml + ppt/_rels/presentation.xml.rels
         pres_xml = zin.read("ppt/presentation.xml").decode("utf-8", errors="ignore")
         rels_xml = zin.read("ppt/_rels/presentation.xml.rels").decode("utf-8", errors="ignore")
 
@@ -571,7 +640,6 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True):
                 rid = rel.attrib.get("Id")
                 tgt = rel.attrib.get("Target", "")
                 if rid and tgt:
-                    # Normalize relative path under ppt/
                     tgt_clean = tgt.lstrip("/")
                     if not tgt_clean.startswith("ppt/"):
                         tgt_clean = "ppt/" + tgt_clean
@@ -579,7 +647,7 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True):
         except Exception:
             pass
 
-        ordered_slides = []  # [(0-based idx, zip_path, slide_id_str)]
+        ordered_slides = []  # [(0-based idx, zip_path, slide_id_str, rid)]
         try:
             pres_root = ET.fromstring(pres_xml)
             r_id_attr = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}id"
@@ -589,54 +657,72 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True):
                     rid = el.attrib.get(r_id_attr, "")
                     spath = rid_to_target.get(rid, "")
                     if sid_num and spath:
-                        ordered_slides.append((len(ordered_slides), spath, f"{sid_num}#"))
+                        ordered_slides.append((len(ordered_slides), spath, f"{sid_num}#", rid))
         except Exception:
             pass
 
         total_slides = len(ordered_slides)
         if target_indices is None:
-            target_set = {s[1] for s in ordered_slides}
-            selected_slide_ids = [s[2] for s in ordered_slides]
+            selected_entries = list(ordered_slides)
         else:
             idx_set = set(target_indices)
-            target_set = {s[1] for s in ordered_slides if s[0] in idx_set}
-            selected_slide_ids = [s[2] for s in ordered_slides if s[0] in idx_set]
-            if not target_set:
-                target_set = {s[1] for s in ordered_slides}
-                selected_slide_ids = [s[2] for s in ordered_slides]
+            selected_entries = [s for s in ordered_slides if s[0] in idx_set]
+            if not selected_entries:
+                selected_entries = list(ordered_slides)
 
-        # 2. Rewrite package cleanly preserving 100% of images, media, charts, themes, SmartArt & relationships!
-        out_buf = io.BytesIO()
+        target_set = {s[1] for s in selected_entries}
+        selected_slide_ids = [s[2] for s in selected_entries]
+
+        # Clean EVERY targeted slide + inject noProof="1" err="0" across layouts, masters, notes, SmartArt (diagrams) & charts!
+        cleaned_files_map = {}
         cleaned_count = 0
-        with zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zout:
-            for item in zin.infolist():
-                raw = zin.read(item.filename)
-                fname = item.filename
-                if fname in target_set:
-                    txt = raw.decode("utf-8", errors="ignore")
-                    new_txt = _clean_slide_xml_full(txt, clean_ai=clean_ai)
-                    raw = new_txt.encode("utf-8")
-                    cleaned_count += 1
-                elif (
-                    fname == "ppt/presentation.xml"
-                    or (fname.startswith("ppt/slideLayouts/") and fname.endswith(".xml"))
-                    or (fname.startswith("ppt/slideMasters/") and fname.endswith(".xml"))
-                    or (fname.startswith("ppt/notesSlides/") and fname.endswith(".xml"))
-                ):
-                    txt = raw.decode("utf-8", errors="ignore")
-                    new_txt = _inject_noproof_only_xml(txt)
-                    raw = new_txt.encode("utf-8")
+        for item in zin.infolist():
+            raw = zin.read(item.filename)
+            fname = item.filename
+            if fname in target_set:
+                txt = raw.decode("utf-8", errors="ignore")
+                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai).encode("utf-8")
+                cleaned_count += 1
+            elif (
+                fname == "ppt/presentation.xml"
+                or (fname.startswith("ppt/slideLayouts/") and fname.endswith(".xml"))
+                or (fname.startswith("ppt/slideMasters/") and fname.endswith(".xml"))
+                or (fname.startswith("ppt/notesSlides/") and fname.endswith(".xml"))
+                or (fname.startswith("ppt/notesMasters/") and fname.endswith(".xml"))
+                or (fname.startswith("ppt/diagrams/") and fname.endswith(".xml"))
+                or (fname.startswith("ppt/charts/") and fname.endswith(".xml"))
+            ):
+                txt = raw.decode("utf-8", errors="ignore")
+                raw = _inject_noproof_only_xml(txt).encode("utf-8")
+            cleaned_files_map[fname] = (raw, item.date_time)
 
-                # Preserve metadata cleanly (compress level 1 is ultra-fast on M1 while keeping compact Base64!)
-                zi = zipfile.ZipInfo(item.filename, date_time=item.date_time)
-                zi.compress_type = (
-                    zipfile.ZIP_STORED
-                    if fname.startswith("ppt/media/") and os.path.splitext(fname)[1].lower() in (".png", ".jpg", ".jpeg", ".mp4", ".m4a", ".mov")
-                    else zipfile.ZIP_DEFLATED
-                )
-                zout.writestr(zi, raw)
+        if batch_size and batch_size > 0:
+            # Group selected_entries into contiguous runs, then split each run into slim standalone .pptx batches!
+            runs = []
+            cur_run = []
+            for entry in selected_entries:
+                if not cur_run or entry[0] == cur_run[-1][0] + 1:
+                    cur_run.append(entry)
+                else:
+                    runs.append(cur_run)
+                    cur_run = [entry]
+            if cur_run:
+                runs.append(cur_run)
 
-        return out_buf.getvalue(), selected_slide_ids, total_slides, cleaned_count
+            run_batches = []
+            for run in runs:
+                start_idx = run[0][0]
+                end_idx = run[-1][0]
+                chunks = []
+                for b in range(0, len(run), batch_size):
+                    sub = run[b : b + batch_size]
+                    sub_bytes = _build_slim_batch_pptx(cleaned_files_map, ordered_slides, sub)
+                    chunks.append((len(sub), sub_bytes))
+                run_batches.append((start_idx, end_idx, chunks))
+            return run_batches, selected_slide_ids, total_slides, cleaned_count
+
+        full_bytes = _build_slim_batch_pptx(cleaned_files_map, ordered_slides, ordered_slides)
+        return full_bytes, selected_slide_ids, total_slides, cleaned_count
 
 
 def get_macos_device_info():
@@ -1206,20 +1292,47 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 target_indices = None
                 if idx_str and idx_str.lower() != "all":
                     target_indices = [int(x) for x in idx_str.split(",") if x.strip().isdigit()]
-                cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                    body, target_indices=target_indices, clean_ai=clean_ai
-                )
-                b64 = base64.b64encode(cleaned_bytes).decode("ascii")
-                self._send_json(
-                    200,
-                    {
-                        "ok": True,
-                        "totalSlides": total_slides,
-                        "cleanedSlides": cleaned_cnt,
-                        "sourceSlideIds": source_ids,
-                        "pptxBase64": b64,
-                    },
-                )
+                batch_sz = int(qs.get("batchSize", ["25"])[0] or "25")
+                if batch_sz > 0:
+                    run_batches, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz
+                    )
+                    runs_json = [
+                        {
+                            "start": st,
+                            "end": en,
+                            "batches": [
+                                {"count": cnt_b, "pptxBase64": base64.b64encode(b_bytes).decode("ascii")}
+                                for cnt_b, b_bytes in chunks
+                            ],
+                        }
+                        for st, en, chunks in run_batches
+                    ]
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "totalSlides": total_slides,
+                            "cleanedSlides": cleaned_cnt,
+                            "sourceSlideIds": source_ids,
+                            "runs": runs_json,
+                        },
+                    )
+                else:
+                    cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0
+                    )
+                    b64 = base64.b64encode(cleaned_bytes).decode("ascii")
+                    self._send_json(
+                        200,
+                        {
+                            "ok": True,
+                            "totalSlides": total_slides,
+                            "cleanedSlides": cleaned_cnt,
+                            "sourceSlideIds": source_ids,
+                            "pptxBase64": b64,
+                        },
+                    )
             except Exception as ex:
                 self._send_json(500, {"ok": False, "error": str(ex)})
             return

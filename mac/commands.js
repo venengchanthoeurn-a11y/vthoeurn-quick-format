@@ -2,8 +2,9 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "42q";
+  const SCRIPT_VER = "42r";
   const _loadedScripts = Object.create(null);
+  let _activeActionLock = false;
 
   function loadScriptOnce(file) {
     if (_loadedScripts[file]) return _loadedScripts[file];
@@ -55,11 +56,17 @@
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
       };
+      if (_activeActionLock) {
+        done();
+        return;
+      }
+      _activeActionLock = true;
       try {
         await runner(event, done);
       } catch (err) {
         try { console.error("[E.C.THOEURN Ribbon]", err); } catch (e) {}
       } finally {
+        _activeActionLock = false;
         done();
       }
     };
@@ -97,15 +104,21 @@
   }
 
   const CMDS = {
-    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update v42, macOS Version) — matching Windows layout!
-    cmdLangKh: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("kh");
+    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update v42, macOS Version)
+    cmdLangKh: makeDialogCmd(async (done) => {
+      if (!global.VthoeurnMacActions) return done();
+      await global.VthoeurnMacActions.switchLanguageDirect("kh");
+      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "kh" });
     }),
-    cmdLangEn: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("en");
+    cmdLangEn: makeDialogCmd(async (done) => {
+      if (!global.VthoeurnMacActions) return done();
+      await global.VthoeurnMacActions.switchLanguageDirect("en");
+      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "en" });
     }),
-    cmdLangBoth: makeCmd(async () => {
-      if (global.VthoeurnMacActions) await global.VthoeurnMacActions.switchLanguageDirect("both");
+    cmdLangBoth: makeDialogCmd(async (done) => {
+      if (!global.VthoeurnMacActions) return done();
+      await global.VthoeurnMacActions.switchLanguageDirect("both");
+      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "both" });
     }),
     cmdSyncNow: makeDialogCmd((done) => {
       if (!global.VthoeurnMacActions) return done();
