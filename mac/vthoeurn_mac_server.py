@@ -371,6 +371,7 @@ _COMMON_KH_WORDS = sorted([
     "ត្រូវ", "បាន", "មាន", "នឹង", "និង",
     "នៃ", "លើ", "នៅ", "ពី", "ទៅ",
     "មក", "ឱ្យ", "ជា", "គឺ", "មិន", "ការ", "ភាព",
+    "រដ្ឋាភិបាល", "រាជ", "បន្ទុក", "ទំនើប", "ទទួល", "ស្លាយ", "គោល",
 ], key=len, reverse=True)
 _KH_WORDS_BY_FIRST = {}
 for _kw in _COMMON_KH_WORDS:
@@ -521,18 +522,20 @@ def _split_long_kh_span(text, start, end, breaks):
         if cur in breaks:
             last_sp = cur
         nxt = _skip_kh_cluster(text, cur)
-        if cur - last_sp >= 4 and nxt < end and _is_valid_kh_break(text, cur):
+        if cur - last_sp >= 3 and nxt < end and _is_valid_kh_break(text, cur):
             has_v = _has_kh_vowel_after(text, cur)
             has_c = (cur + 2 < end and text[cur + 1] == "\u17D2")
-            if has_v or has_c or (cur - last_sp >= 6):
+            is_final_bare_coda = (not has_v and not has_c and (nxt >= end or text[nxt] in "។៕៖ៗ៚៙,.;:?!)]}»\u201D\u2019\"'%-–—/" or not _is_kh_letter(text[nxt])))
+            is_mid_bare_coda = (not has_v and not has_c and nxt < end and _is_kh_cons_or_indep(text[nxt]) and (_has_kh_vowel_after(text, nxt) or (nxt + 2 < end and text[nxt + 1] == "\u17D2")))
+            if not is_final_bare_coda and not is_mid_bare_coda and (has_v or has_c or (cur - last_sp >= 6)):
                 breaks.add(cur)
                 last_sp = cur
         cur = nxt
 
 
 def _apply_smart_khmer_anti_stretch_py(seg_str):
-    """Replace ONLY isolated ASCII spaces surrounded by long spaceless Khmer spans (leftGap>=20 or rightGap>=20 or sum>=32)
-    with \\u2005\\u200B so PowerPoint for Mac algn='just' NEVER stretches a single space into a giant 1.5cm hole!"""
+    """Replace ONLY true solo ASCII spaces sitting between two long spaceless Khmer spans (leftGap>=30 AND rightGap>=30)
+    with \\u2005\\u200B so multi-space lines share tiny slack evenly across all spaces while solo-space lines NEVER stretch into a crater!"""
     if not seg_str or " " not in seg_str or not _KHMER_RANGE_RE.search(seg_str):
         return seg_str
     n = len(seg_str)
@@ -553,7 +556,7 @@ def _apply_smart_khmer_anti_stretch_py(seg_str):
         next_b = sp_pos[si + 1] if si + 1 < len(sp_pos) else n
         lg = _vgap(prev_b, pos)
         rg = _vgap(pos + 1, next_b)
-        if (lg >= 20 or rg >= 20 or (lg + rg) >= 32) and _kh_near(pos):
+        if (lg >= 30 and rg >= 30) and _kh_near(pos):
             parts.append(seg_str[last:pos])
             parts.append("\u2005\u200B")
             last = pos + 1

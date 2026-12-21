@@ -42,7 +42,8 @@
     "អភិធម្មត្ថសង្គហៈ", "វីថិមុត្តសង្គហៈ", "ព្រះអដ្ឋកថាចារ្យ",
     "សម្មាសម្ពុទ្ធ", "ឧប្បត្តិហេតុ", "វិសុទ្ធិមគ្គ", "ជីវិតិន្ទ្រិយ",
     "បន្តិចបន្តួច", "ចង្កៀងប្រេង", "ពុទ្ធបរិស័ទ", "បច្ចុប្បន្ន",
-    "បាណាតិបាត", "ទ្រុឌទ្រោម", "ក៏ដោយ", "ឡើយ", "ហើយ", "ទៀត"
+    "បាណាតិបាត", "ទ្រុឌទ្រោម", "ក៏ដោយ", "ឡើយ", "ហើយ", "ទៀត",
+    "រដ្ឋាភិបាល", "រាជ", "បន្ទុក", "ទំនើប", "ទទួល", "ស្លាយ", "គោល"
   ].sort((a, b) => b.length - a.length);
 
   // First-character index for O(1) dictionary lookup (100x faster on 100-500 page documents on MacBook M1!)
@@ -255,10 +256,13 @@
       while (cur < end) {
         if (breakSet.has(cur)) lastSplit = cur;
         const next = skipKhmerCluster(text, cur);
-        if (cur - lastSplit >= 4 && next < end && isValidBreakPosition(text, cur)) {
+        if (cur - lastSplit >= 3 && next < end && isValidBreakPosition(text, cur)) {
           const curHasVowel = hasVowelAfterConsonant(text, cur);
           const curHasCoeng = (cur + 2 < end && text[cur + 1] === "\u17D2");
-          if (curHasVowel || curHasCoeng || (cur - lastSplit >= 6)) {
+          // Khmer Coda Guard: NEVER split right before a bare consonant (no vowel, no coeng) that acts as a final/medial syllable coda (e.g. keeps ទំនើប។, ច្បាប់, សន្តិសុខ intact!)
+          const isFinalBareCoda = (!curHasVowel && !curHasCoeng && (next >= end || isClosingPunct(text[next]) || !isKhmerLetter(text[next])));
+          const isMidBareCoda = (!curHasVowel && !curHasCoeng && next < end && isConsonantOrIndep(text[next]) && (hasVowelAfterConsonant(text, next) || (next + 2 < end && text[next + 1] === "\u17D2")));
+          if (!isFinalBareCoda && !isMidBareCoda && (curHasVowel || curHasCoeng || (cur - lastSplit >= 6))) {
             breakSet.add(cur);
             lastSplit = cur;
           }
@@ -942,7 +946,9 @@
       const nextBound = si + 1 < spacePositions.length ? spacePositions[si + 1] : n;
       const leftGap = visGap(prevBound, pos);
       const rightGap = visGap(pos + 1, nextBound);
-      const isolated = (leftGap >= 20 || rightGap >= 20 || (leftGap + rightGap) >= 32);
+      // Only guard TRUE solo spaces sitting between two long spaceless Khmer spans (>= 30 chars on BOTH sides),
+      // so multi-space lines keep ALL their U+0020 spaces alive and distribute tiny slack evenly across every space!
+      const isolated = (leftGap >= 30 && rightGap >= 30);
       if (isolated && hasKhNear(pos)) {
         out += s.slice(last, pos) + "\u2005\u200B";
         last = pos + 1;
