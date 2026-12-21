@@ -539,12 +539,11 @@ def _split_long_kh_span(text, start, end, breaks):
 
 
 def _apply_smart_khmer_anti_stretch_py(seg_str):
-    """Replace spaces inside Khmer paragraphs with \\u2005\\u200B (normal quarter-em uniform space + line break)
-    so PowerPoint for Mac algn='just' NEVER stretches spaces in narrow tables or slides into giant empty craters,
-    while keeping pure English paragraphs untouched!"""
-    if not seg_str or " " not in seg_str or not _KHMER_RANGE_RE.search(seg_str):
+    """Keep normal U+0020 spaces alive so algn='just' pulls BOTH left & right edges flush straight!
+    Micro-space runs (sz='100') at Khmer word boundaries distribute slack evenly so spaces NEVER explode into craters."""
+    if not seg_str:
         return seg_str
-    return seg_str.replace("\u2005\u200B", " ").replace("\u2005", " ").replace(" ", "\u2005\u200B")
+    return seg_str.replace("\u2005\u200B", " ").replace("\u2005", " ")
 
 
 @functools.lru_cache(maxsize=4096)
@@ -887,8 +886,14 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
     block_xml = _FLD_BLOCK_RE.sub(_proc_fld, block_xml)
 
     # 3. Process every <a:p> paragraph cleanly at paragraph level (cross-run aware!)
+    _ppt_micro_re = re.compile(r'<a:r\b[^>]*><a:rPr\b[^>]*\bsz="100"[^>]*/>(?:\s*)<a:t(?:\s+xml:space="preserve")?> </a:t></a:r>', re.DOTALL)
+    _ppt_micro_run = '<a:r><a:rPr lang="km-KH" sz="100" spc="0" noProof="1" err="0" dirty="0"/><a:t xml:space="preserve"> </a:t></a:r>'
+
     def _proc_para(pm):
         p_xml = pm.group(0)
+        # Strip any previously injected 1pt micro-space runs for 100% idempotency!
+        if 'sz="100"' in p_xml:
+            p_xml = _ppt_micro_re.sub("", p_xml)
         p_has_kh = bool(_KHMER_RANGE_RE.search(p_xml))
 
         # Collect all <a:r> matches in this paragraph for exact cross-run text mapping
@@ -907,6 +912,24 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                 if mapped_texts[idx_m].strip():
                     mapped_texts[idx_m] = re.sub(r"^(?:#{1,6}\s+|>\s+)", "", mapped_texts[idx_m])
                     break
+
+        # Determine upfront whether this paragraph will be justified (algn="just") so we can emit
+        # 1pt invisible breakable micro-spaces at Khmer word boundaries for razor-sharp Left & Right alignment!
+        pre_plain = "".join(mapped_texts).replace("\u200B", "").strip()
+        will_justify = False
+        if len(pre_plain) > 0:
+            force_just_pre = bool(explicit_target and not clean_ai)
+            wants_just_pre = force_just_pre or (len(pre_plain) >= 10)
+            ppr_pre = _PPR_BLOCK_RE.search(p_xml)
+            if ppr_pre:
+                al_pre = _ALGN_ATTR_RE.search(ppr_pre.group(0))
+                cur_al_pre = (al_pre.group(1).lower() if al_pre else "")
+                keep_al_pre = (not wants_just_pre) or (
+                    False if force_just_pre else ((cur_al_pre in ("ctr", "r")) or (preserve_center_title and cur_al_pre == ""))
+                )
+                will_justify = not keep_al_pre
+            else:
+                will_justify = wants_just_pre and (force_just_pre or not preserve_center_title)
 
         # Rebuild paragraph with cleaned/segmented runs + strict ECMA-376 <a:rPr> (forcing Normal spc="0"!)
         rebuilt_parts = []
@@ -949,7 +972,7 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                 r_xml = r_xml[:rpr_m.start()] + rpr_new + r_xml[rpr_m.end():]
             else:
                 if clean_ai and run_has_kh:
-                    ins_rpr = (
+                    rpr_new = (
                         '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0">'
                         '<a:latin typeface="Khmer OS Siemreap"/>'
                         '<a:ea typeface="Khmer OS Siemreap"/>'
@@ -957,8 +980,24 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                         '</a:rPr>'
                     )
                 else:
-                    ins_rpr = '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0"/>'
-                r_xml = _RUN_OPEN_RE.sub(r"\1" + ins_rpr, r_xml, count=1)
+                    rpr_new = '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0"/>'
+                r_xml = _RUN_OPEN_RE.sub(r"\1" + rpr_new, r_xml, count=1)
+
+            # For justified Khmer paragraphs on Mac PowerPoint: split \u200B boundaries into 1pt invisible
+            # stretchable micro-space runs so algn="just" pulls both margins straight with 0 giant gaps!
+            if will_justify and "\u200B" in new_raw and tm:
+                parts_kh = new_raw.split("\u200B")
+                if len(parts_kh) > 1:
+                    split_runs = []
+                    for p_i, pt in enumerate(parts_kh):
+                        if pt:
+                            split_runs.append(f'<a:r>{rpr_new}<a:t>{xml_escape(pt)}</a:t></a:r>')
+                        if p_i < len(parts_kh) - 1:
+                            nxt_pt = parts_kh[p_i + 1]
+                            if (pt and pt.endswith(" ")) or (nxt_pt and nxt_pt.startswith(" ")):
+                                continue
+                            split_runs.append(_ppt_micro_run)
+                    r_xml = "".join(split_runs)
 
             rebuilt_parts.append(r_xml)
             last_pos = rm.end()

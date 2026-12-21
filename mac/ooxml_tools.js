@@ -910,18 +910,35 @@
   }
 
   function applyAntiStretchKhmerSpaces(segmented) {
-    // MacBook 100% Uniform Anti-Stretch for Standard Justify (w:jc="both" / algn="just"):
-    // On Word & PowerPoint for Mac (CoreText), w:jc="both" / algn="just" stretches ANY ASCII U+0020 space
-    // in narrow table cells or sparse Khmer lines into huge empty craters (e.g. "បង្កើនការងារសមរម្យ         ទាំង").
-    // Replacing spaces in Khmer paragraphs with \u2005\u200B (normal quarter-em uniform space + line break)
-    // while keeping pure English paragraphs untouched guarantees 100% EVEN spacing, ZERO giant holes,
-    // ZERO Expanded letters, and crisp Smarter Auto-Flow right up to the margin!
-    if (!segmented || !containsKhmer(segmented)) return segmented;
-    return String(segmented).replace(/\u2005\u200B?/g, " ").replace(/ /g, "\u2005\u200B");
+    // Keep normal U+0020 spaces alive so w:jc="both" (with w:w="1" micro-spaces at Khmer word boundaries)
+    // distributes justification slack evenly across EVERY word boundary -> DEAD-STRAIGHT flush Left & Right,
+    // ZERO giant space holes, and 100% Normal letter spacing! Normalize any legacy \u2005 back to U+0020.
+    if (!segmented) return segmented;
+    return String(segmented).replace(/\u2005\u200B?/g, " ");
+  }
+
+  function stripMicroSpaceRunsInContainer(container) {
+    if (!container) return;
+    const runs = Array.from(container.getElementsByTagNameNS(W_NS, "r"));
+    for (let i = runs.length - 1; i >= 0; i--) {
+      const r = runs[i];
+      if (!r.parentNode) continue;
+      const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+      if (!rPr) continue;
+      const wEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "w" && c.namespaceURI === W_NS);
+      if (!wEl) continue;
+      const wVal = wEl.getAttributeNS(W_NS, "val") || wEl.getAttribute("w:val") || "";
+      if (wVal === "1" && (r.textContent || "") === " ") {
+        const hasOnlyRprAndT = Array.from(r.childNodes).every(c => c.nodeType === 1 && c.namespaceURI === W_NS && (c.localName === "rPr" || c.localName === "t"));
+        if (hasOnlyRprAndT) r.parentNode.removeChild(r);
+      }
+    }
   }
 
   function justifyBody(doc, body, opts) {
     const options = opts || {};
+    // Remove any previously inserted 1%-width micro-space runs BEFORE reading text or resetting w:w="100" (100% idempotent!)
+    stripMicroSpaceRunsInContainer(body);
     splitLineBreaksInBody(doc, body);
     stripProofErrNodes(doc.documentElement || body);
     suppressDocProofingInSettings(doc);
@@ -1053,11 +1070,60 @@
       }
 
       // EXACT character-mapped segmentation across direct <w:t> runs (ZERO color bleed / bold shift!)
+      const isJustifiedPara = !keepHeaderOrShortMuol && !keepCenterRight && !keepShortImplicitShape;
       if (directTs.length > 0) {
         const mapped = segmentParagraphRunsExact(directTs.map(t => t.textContent || ""));
         for (let i = 0; i < directTs.length; i++) {
-          directTs[i].textContent = mapped[i];
-          directTs[i].setAttributeNS(XML_NS, "xml:space", "preserve");
+          const segTxt = mapped[i];
+          const tNode = directTs[i];
+          const rNode = tNode.parentNode;
+          // MacBook True Flush-Both Justify with Normal Letters & Zero Giant Holes:
+          // Turn \u200B Khmer word boundaries inside justified paragraphs into invisible 1%-width stretchable
+          // micro-space runs (<w:w w:val="1"/>, 100% ECMA-376 valid) so Word for Mac's w:jc="both" distributes
+          // tiny justification slack evenly across EVERY word boundary — laser-straight Left & Right margins,
+          // 100% Normal letter spacing (0 pt), and ZERO giant craters in body OR narrow table cells!
+          if (isJustifiedPara && segTxt.indexOf("\u200B") !== -1 && rNode && rNode.parentNode === p) {
+            const rKids = Array.from(rNode.childNodes);
+            const tCountInRun = rKids.filter(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === W_NS).length;
+            const otherKids = rKids.filter(c => !(c.nodeType === 1 && c.namespaceURI === W_NS && (c.localName === "rPr" || c.localName === "t")));
+            if (tCountInRun === 1 && otherKids.length === 0) {
+              const rPrOrig = rKids.find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+              const parts = segTxt.split("\u200B");
+              const frag = doc.createDocumentFragment();
+              for (let pi = 0; pi < parts.length; pi++) {
+                const pt = parts[pi];
+                if (pt.length > 0) {
+                  const nr = doc.createElementNS(W_NS, "w:r");
+                  if (rPrOrig) nr.appendChild(rPrOrig.cloneNode(true));
+                  const nt = doc.createElementNS(W_NS, "w:t");
+                  nt.setAttributeNS(XML_NS, "xml:space", "preserve");
+                  nt.textContent = pt;
+                  nr.appendChild(nt);
+                  frag.appendChild(nr);
+                }
+                if (pi < parts.length - 1) {
+                  const nextPt = parts[pi + 1] || "";
+                  if ((pt && pt.endsWith(" ")) || (nextPt && nextPt.startsWith(" "))) continue;
+                  const sr = doc.createElementNS(W_NS, "w:r");
+                  const srPr = rPrOrig ? rPrOrig.cloneNode(true) : doc.createElementNS(W_NS, "w:rPr");
+                  const sw = ensureOrderedWChild(doc, srPr, "w", RPR_SCHEMA_ORDER);
+                  sw.setAttributeNS(W_NS, "w:val", "1");
+                  const ssp = ensureOrderedWChild(doc, srPr, "spacing", RPR_SCHEMA_ORDER);
+                  ssp.setAttributeNS(W_NS, "w:val", "0");
+                  sr.appendChild(srPr);
+                  const st = doc.createElementNS(W_NS, "w:t");
+                  st.setAttributeNS(XML_NS, "xml:space", "preserve");
+                  st.textContent = " ";
+                  sr.appendChild(st);
+                  frag.appendChild(sr);
+                }
+              }
+              p.replaceChild(frag, rNode);
+              continue;
+            }
+          }
+          tNode.textContent = segTxt;
+          tNode.setAttributeNS(XML_NS, "xml:space", "preserve");
         }
       }
     }
@@ -1223,6 +1289,7 @@
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
     const options = opts || {};
+    stripMicroSpaceRunsInContainer(body);
     if (options.unwrapTablesForCell) {
       unwrapOoxmlTablesForCellInsert(doc, body);
     }
