@@ -372,6 +372,7 @@ _COMMON_KH_WORDS = sorted([
     "នៃ", "លើ", "នៅ", "ពី", "ទៅ",
     "មក", "ឱ្យ", "ជា", "គឺ", "មិន", "ការ", "ភាព",
     "រដ្ឋាភិបាល", "រាជ", "បន្ទុក", "ទំនើប", "ទទួល", "ស្លាយ", "គោល",
+    "កម្ពស់", "កាត់បន្ថយ", "លើក", "បន្ថយ", "បង្កើត", "បង្កើន", "សមរម្យ", "បរិមាណ", "គុណភាព", "យុវជន",
 ], key=len, reverse=True)
 _KH_WORDS_BY_FIRST = {}
 for _kw in _COMMON_KH_WORDS:
@@ -490,6 +491,10 @@ def _is_valid_kh_break(s, pos):
     # Khmer phonology guard: NEVER break before a coda consonant carrying Bantoc/Robat/Toandakhiat/Ahsda (ដំណាក់|កាល, ជាក់|ស្ដែង, សំ|ខាន់ៗ)
     if pos + 1 < n and s[pos + 1] in "\u17CB\u17CC\u17CD\u17CF":
         return False
+    # Khmer Prefix-Coeng guard: NEVER split a bare prefix consonant from its Coeng cluster (បន្ថយ, បន្ទុក, បង្កើត, កម្ពស់, សម្រេច)
+    if pos + 1 < n and s[pos + 1] == "\u17D2" and _is_kh_cons_or_indep(prev) and (pos < 2 or s[pos - 2] != "\u17D2"):
+        if pos == 1 or not _is_kh_cons_or_indep(s[pos - 2]):
+            return False
     if curr in "។៕៖ៗ៚៙,.;:?!)]}»\u201D\u2019\"'%-–—/" or prev in "([{«\u201C\u2018$":
         return False
     if prev.isascii() and prev.isalnum() and curr.isascii() and curr.isalnum():
@@ -534,36 +539,12 @@ def _split_long_kh_span(text, start, end, breaks):
 
 
 def _apply_smart_khmer_anti_stretch_py(seg_str):
-    """Replace ONLY true solo ASCII spaces sitting between two long spaceless Khmer spans (leftGap>=30 AND rightGap>=30)
-    with \\u2005\\u200B so multi-space lines share tiny slack evenly across all spaces while solo-space lines NEVER stretch into a crater!"""
+    """Replace spaces inside Khmer paragraphs with \\u2005\\u200B (normal quarter-em uniform space + line break)
+    so PowerPoint for Mac algn='just' NEVER stretches spaces in narrow tables or slides into giant empty craters,
+    while keeping pure English paragraphs untouched!"""
     if not seg_str or " " not in seg_str or not _KHMER_RANGE_RE.search(seg_str):
         return seg_str
-    n = len(seg_str)
-    sp_pos = [i for i, ch in enumerate(seg_str) if ch == " "]
-    if not sp_pos:
-        return seg_str
-
-    def _vgap(a, b):
-        return sum(1 for k in range(a, b) if seg_str[k] != "\u200B")
-
-    def _kh_near(idx):
-        return bool(_KHMER_RANGE_RE.search(seg_str[max(0, idx - 12):min(n, idx + 13)]))
-
-    parts = []
-    last = 0
-    for si, pos in enumerate(sp_pos):
-        prev_b = sp_pos[si - 1] + 1 if si > 0 else 0
-        next_b = sp_pos[si + 1] if si + 1 < len(sp_pos) else n
-        lg = _vgap(prev_b, pos)
-        rg = _vgap(pos + 1, next_b)
-        if (lg >= 30 and rg >= 30) and _kh_near(pos):
-            parts.append(seg_str[last:pos])
-            parts.append("\u2005\u200B")
-            last = pos + 1
-    if last == 0:
-        return seg_str
-    parts.append(seg_str[last:])
-    return "".join(parts)
+    return seg_str.replace("\u2005\u200B", " ").replace("\u2005", " ").replace(" ", "\u2005\u200B")
 
 
 @functools.lru_cache(maxsize=4096)

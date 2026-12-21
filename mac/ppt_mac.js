@@ -973,7 +973,7 @@
 
   async function insertCleanMergedText(rawText) {
     const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText, true);
-    const finalTxt = merged.split("\n").map(ln => VthoeurnOoxml.segmentKhmerText(ln)).join("\r");
+    const finalTxt = merged.split("\n").map(ln => VthoeurnOoxml.applyAntiStretchKhmerSpaces(VthoeurnOoxml.segmentKhmerText(ln))).join("\r");
 
     await PowerPoint.run(async (context) => {
       let insertedIntoSel = false;
@@ -1027,7 +1027,7 @@
         const orig = getItemText(sh);
         if (!orig.trim()) continue;
         const merged = VthoeurnOoxml.mergePdfBrokenLinesText(orig, false);
-        setItemText(sh, merged.split("\n").map(ln => VthoeurnOoxml.segmentKhmerText(ln)).join("\r"));
+        setItemText(sh, merged.split("\n").map(ln => VthoeurnOoxml.applyAntiStretchKhmerSpaces(VthoeurnOoxml.segmentKhmerText(ln))).join("\r"));
         if (!shouldPreserveShapeAlignment(sh, orig, shapes.length)) {
           setItemHorizAlign(sh, (PowerPoint.ParagraphHorizontalAlignment && PowerPoint.ParagraphHorizontalAlignment.justify) || "Justify");
         }

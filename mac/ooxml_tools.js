@@ -43,7 +43,8 @@
     "សម្មាសម្ពុទ្ធ", "ឧប្បត្តិហេតុ", "វិសុទ្ធិមគ្គ", "ជីវិតិន្ទ្រិយ",
     "បន្តិចបន្តួច", "ចង្កៀងប្រេង", "ពុទ្ធបរិស័ទ", "បច្ចុប្បន្ន",
     "បាណាតិបាត", "ទ្រុឌទ្រោម", "ក៏ដោយ", "ឡើយ", "ហើយ", "ទៀត",
-    "រដ្ឋាភិបាល", "រាជ", "បន្ទុក", "ទំនើប", "ទទួល", "ស្លាយ", "គោល"
+    "រដ្ឋាភិបាល", "រាជ", "បន្ទុក", "ទំនើប", "ទទួល", "ស្លាយ", "គោល",
+    "កម្ពស់", "កាត់បន្ថយ", "លើក", "បន្ថយ", "បង្កើត", "បង្កើន", "សមរម្យ", "បរិមាណ", "គុណភាព", "យុវជន"
   ].sort((a, b) => b.length - a.length);
 
   // First-character index for O(1) dictionary lookup (100x faster on 100-500 page documents on MacBook M1!)
@@ -89,6 +90,10 @@
     if (pos + 1 < text.length) {
       const afterCurr = text[pos + 1];
       if (afterCurr === "\u17CB" || afterCurr === "\u17CC" || afterCurr === "\u17CD" || afterCurr === "\u17CF") return false;
+      // Khmer Prefix-Coeng guard: NEVER split a bare prefix consonant from its Coeng cluster (keeps បន្ថយ, បន្ទុក, បង្កើត, កម្ពស់, សម្រេច intact!)
+      if (afterCurr === "\u17D2" && isConsonantOrIndep(prev) && (pos < 2 || text[pos - 2] !== "\u17D2")) {
+        if (pos === 1 || !isConsonantOrIndep(text[pos - 2])) return false;
+      }
     }
     if (isClosingPunct(curr) || isOpeningPunct(prev)) return false;
     if (isAsciiAlphaNum(prev) && isAsciiAlphaNum(curr)) return false;
@@ -905,58 +910,14 @@
   }
 
   function applyAntiStretchKhmerSpaces(segmented) {
-    // MacBook Smart Anti-Stretch for Standard Justify (w:jc="both" / algn="just"):
-    // When a Khmer line has ONLY 1-2 isolated ASCII spaces surrounded by long spaceless Khmer spans
-    // (leftGap >= 20 or rightGap >= 20 or leftGap+rightGap >= 32), Word/PowerPoint for Mac would stretch
-    // that single ASCII space into a giant 1.5cm hole! Replacing ONLY isolated sparse Khmer spaces with
-    // \u2005\u200B (normal quarter-em width + line break) keeps spacing 100% EVEN and UNIFORM while
-    // keeping normal U+0020 on dense-space lines & English!
+    // MacBook 100% Uniform Anti-Stretch for Standard Justify (w:jc="both" / algn="just"):
+    // On Word & PowerPoint for Mac (CoreText), w:jc="both" / algn="just" stretches ANY ASCII U+0020 space
+    // in narrow table cells or sparse Khmer lines into huge empty craters (e.g. "បង្កើនការងារសមរម្យ         ទាំង").
+    // Replacing spaces in Khmer paragraphs with \u2005\u200B (normal quarter-em uniform space + line break)
+    // while keeping pure English paragraphs untouched guarantees 100% EVEN spacing, ZERO giant holes,
+    // ZERO Expanded letters, and crisp Smarter Auto-Flow right up to the margin!
     if (!segmented || !containsKhmer(segmented)) return segmented;
-    const s = String(segmented).replace(/\u2005/g, " ");
-    const n = s.length;
-    // Measure visible char distance between spaces (ignoring \u200B)
-    const spacePositions = [];
-    for (let i = 0; i < n; i++) {
-      if (s[i] === " ") spacePositions.push(i);
-    }
-    if (spacePositions.length === 0) return s;
-
-    const visGap = (from, to) => {
-      let cnt = 0;
-      for (let k = from; k < to; k++) {
-        if (s[k] !== "\u200B") cnt++;
-      }
-      return cnt;
-    };
-    const hasKhNear = (idx) => {
-      const a = Math.max(0, idx - 12);
-      const b = Math.min(n, idx + 13);
-      for (let k = a; k < b; k++) {
-        const code = s.charCodeAt(k);
-        if (code >= 0x1780 && code <= 0x17FF) return true;
-      }
-      return false;
-    };
-
-    let out = "";
-    let last = 0;
-    for (let si = 0; si < spacePositions.length; si++) {
-      const pos = spacePositions[si];
-      const prevBound = si > 0 ? (spacePositions[si - 1] + 1) : 0;
-      const nextBound = si + 1 < spacePositions.length ? spacePositions[si + 1] : n;
-      const leftGap = visGap(prevBound, pos);
-      const rightGap = visGap(pos + 1, nextBound);
-      // Only guard TRUE solo spaces sitting between two long spaceless Khmer spans (>= 30 chars on BOTH sides),
-      // so multi-space lines keep ALL their U+0020 spaces alive and distribute tiny slack evenly across every space!
-      const isolated = (leftGap >= 30 && rightGap >= 30);
-      if (isolated && hasKhNear(pos)) {
-        out += s.slice(last, pos) + "\u2005\u200B";
-        last = pos + 1;
-      }
-    }
-    if (last === 0) return s;
-    out += s.slice(last);
-    return out;
+    return String(segmented).replace(/\u2005\u200B?/g, " ").replace(/ /g, "\u2005\u200B");
   }
 
   function justifyBody(doc, body, opts) {
