@@ -57,8 +57,8 @@
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
       };
-      // Deadlock guard: if an Office.js IPC call stalled >45s, never permanently lock the Ribbon on M1!
-      if (_activeActionLock && (Date.now() - _activeActionLockAt) < 45000) {
+      // Deadlock guard: if an Office.js IPC call stalled >15s, never lock the Ribbon on M1!
+      if (_activeActionLock && (Date.now() - _activeActionLockAt) < 15000) {
         done();
         return;
       }

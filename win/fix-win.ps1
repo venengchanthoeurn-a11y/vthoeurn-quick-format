@@ -103,28 +103,56 @@ $wDllName = if ($meta -and $meta.wordDllName) { [string]$meta.wordDllName } else
 $pDllName = if ($meta -and $meta.pptDllName) { [string]$meta.pptDllName } else { "VthoeurnPptAddin_v" + $ver + ".dll" }
 $wUrl = if ($meta -and $meta.wordDllUrl) { [string]$meta.wordDllUrl } else { $remoteBase + "/win/" + $wDllName }
 $pUrl = if ($meta -and $meta.pptDllUrl) { [string]$meta.pptDllUrl } else { $remoteBase + "/win/" + $pDllName }
+$wSha = if ($meta -and $meta.wordDllSha256) { [string]$meta.wordDllSha256 } else { "" }
+$pSha = if ($meta -and $meta.pptDllSha256) { [string]$meta.pptDllSha256 } else { "" }
+
+function Get-FixSha256Hex {
+    param([string]$FilePath)
+    $sha = [System.Security.Cryptography.SHA256]::Create()
+    $fs = [System.IO.File]::OpenRead($FilePath)
+    try { return ([BitConverter]::ToString($sha.ComputeHash($fs)) -replace "-", "").ToLowerInvariant() }
+    finally { $fs.Dispose(); $sha.Dispose() }
+}
 
 function Ensure-Dll {
-    param([string]$FileName, [string]$Url, [string]$Pattern)
+    param([string]$FileName, [string]$Url, [string]$ExpectedSha, [string]$Pattern)
     $target = Join-Path $installDir $FileName
-    if (-not (Test-Path $target) -or (Get-Item $target).Length -lt 50000) {
+    $needDownload = (-not (Test-Path $target)) -or ((Get-Item $target).Length -lt 50000)
+    if (-not $needDownload -and -not [string]::IsNullOrEmpty($ExpectedSha)) {
         try {
-            Write-Host ("  -> Downloading fresh " + $FileName + "...") -ForegroundColor Cyan
-            $tmp = $target + "." + $ts + ".tmp"
-            $wc = New-FixWebClient
-            $wc.DownloadFile($Url + "?t=" + $ts, $tmp)
-            $wc.Dispose()
-            Remove-MotwFile -FilePath $tmp
-            try {
-                Move-Item -Path $tmp -Destination $target -Force -ErrorAction Stop
-            } catch {
-                $stDir = Join-Path $installDir ("stage_" + $ts)
-                New-Item -Path $stDir -ItemType Directory -Force | Out-Null
-                $alt = Join-Path $stDir $FileName
-                Move-Item -Path $tmp -Destination $alt -Force
-                $target = $alt
+            if ((Get-FixSha256Hex -FilePath $target) -ne $ExpectedSha.ToLowerInvariant()) {
+                $needDownload = $true
             }
-        } catch {
+        } catch { $needDownload = $true }
+    }
+    if ($needDownload) {
+        $downloaded = $false
+        $urls = @($Url, ($remoteMirror + "/win/" + $FileName))
+        foreach ($u in $urls) {
+            try {
+                Write-Host ("  -> Downloading latest verified " + $FileName + "...") -ForegroundColor Cyan
+                $tmp = $target + "." + $ts + ".tmp"
+                $wc = New-FixWebClient
+                $wc.DownloadFile($u + "?t=" + $ts, $tmp)
+                $wc.Dispose()
+                Remove-MotwFile -FilePath $tmp
+                if ((Get-Item $tmp).Length -ge 50000 -and ([string]::IsNullOrEmpty($ExpectedSha) -or (Get-FixSha256Hex -FilePath $tmp) -eq $ExpectedSha.ToLowerInvariant())) {
+                    try {
+                        Move-Item -Path $tmp -Destination $target -Force -ErrorAction Stop
+                    } catch {
+                        $stDir = Join-Path $installDir ("stage_" + $ts)
+                        New-Item -Path $stDir -ItemType Directory -Force | Out-Null
+                        $alt = Join-Path $stDir $FileName
+                        Move-Item -Path $tmp -Destination $alt -Force
+                        $target = $alt
+                    }
+                    $downloaded = $true
+                    break
+                }
+                Remove-Item $tmp -Force -ErrorAction SilentlyContinue
+            } catch {}
+        }
+        if (-not $downloaded) {
             # Offline fallback: use newest existing local DLL
             $existing = Get-ChildItem -Path $installDir -Filter $Pattern -ErrorAction SilentlyContinue | Sort-Object LastWriteTime -Descending | Select-Object -First 1
             if ($existing) { $target = $existing.FullName }
@@ -135,8 +163,8 @@ function Ensure-Dll {
     return $target
 }
 
-$wordDll = Ensure-Dll -FileName $wDllName -Url $wUrl -Pattern "QuickFormatWordAddin_*.dll"
-$pptDll  = Ensure-Dll -FileName $pDllName -Url $pUrl -Pattern "VthoeurnPptAddin_*.dll"
+$wordDll = Ensure-Dll -FileName $wDllName -Url $wUrl -ExpectedSha $wSha -Pattern "QuickFormatWordAddin_*.dll"
+$pptDll  = Ensure-Dll -FileName $pDllName -Url $pUrl -ExpectedSha $pSha -Pattern "VthoeurnPptAddin_*.dll"
 Write-Host ("  -> Word DLL: " + $wordDll) -ForegroundColor Green
 Write-Host ("  -> PPT  DLL: " + $pptDll) -ForegroundColor Green
 

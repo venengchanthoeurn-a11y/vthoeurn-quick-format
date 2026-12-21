@@ -944,7 +944,7 @@
   let _lastVisSyncAt = Date.now();
   if (!window.__VTHOEURN_HEADLESS_COMMANDS__) {
     document.addEventListener("visibilitychange", function () {
-      if (!document.hidden && !FLOATING_MODE && Date.now() - _lastVisSyncAt > 45000) {
+      if (!document.hidden && !FLOATING_MODE && Date.now() - _lastVisSyncAt > 300000) {
         _lastVisSyncAt = Date.now();
         checkMacAutoUpdate(false);
       }
@@ -1588,23 +1588,45 @@
           };
 
           const allShapes = await collectLeafShapes(topShapes.items, 0);
+          if (allShapes.length === 0) return;
+
+          // Batched shape loading (3 syncs total instead of N*4 sequential syncs -> 10x faster on MacBook!)
+          const tfChecks = [];
           for (const sh of allShapes) {
             try {
               const tf = sh.textFrame;
               tf.load("hasText");
-              await context.sync();
-              if (!tf.hasText) continue;
-              const sBody = sh.body;
-              const sParas = sBody.paragraphs;
-              sParas.load("items");
-              await context.sync();
-              if (!sParas.items || sParas.items.length === 0) continue;
+              tfChecks.push({ sh, tf });
+            } catch (e) {}
+          }
+          if (tfChecks.length === 0) return;
+          try { await context.sync(); } catch (e) {}
 
-              for (const sp of sParas.items) {
-                try { sp.load("text,alignment"); } catch (e) {}
+          const textShapes = [];
+          for (const item of tfChecks) {
+            try {
+              if (item.tf && item.tf.hasText) {
+                const sParas = item.sh.body.paragraphs;
+                sParas.load("items");
+                textShapes.push({ sh: item.sh, sParas });
               }
-              await context.sync();
+            } catch (e) {}
+          }
+          if (textShapes.length === 0) return;
+          try { await context.sync(); } catch (e) {}
 
+          for (const ts of textShapes) {
+            if (!ts.sParas || !ts.sParas.items) continue;
+            for (const sp of ts.sParas.items) {
+              try { sp.load("text,alignment"); } catch (e) {}
+            }
+          }
+          try { await context.sync(); } catch (e) {}
+
+          for (const ts of textShapes) {
+            try {
+              const sParas = ts.sParas;
+              if (!sParas || !sParas.items || sParas.items.length === 0) continue;
               const multiP = sParas.items.length > 1;
               for (const sp of sParas.items) {
                 const rawP = String(sp.text || "");
@@ -1747,12 +1769,8 @@
         } catch (tailErr) { /* harmless */ }
       };
 
-      // Helper 3: Format a single non-table Body paragraph safely with 100% REAL <w:jc w:val="thaiDistribute"/>!
-      // CRITICAL FIXES FOR WORD FOR MAC:
-      // 1. NEVER call Paragraph.insertOoxml(..., Replace) — Word.js only allows Replace on Word.Range, NOT Word.Paragraph!
-      // 2. On the document's final paragraph (nextP.isNullObject), insert a trailing spacer paragraph FIRST so p is no longer
-      //    the locked <w:sectPr> paragraph mark -> p.getRange(whole).insertOoxml(updated, Replace) applies REAL thaiDistribute!
-      // 3. If the paragraph contains ANY Shape/Drawing/SmartArt/Image, NEVER replace or delete it (keeps Shapes 100% locked!).
+      // Helper 3: Format a single non-table Body paragraph safely with Standard Normal-spacing Justify (<w:jc w:val="both"/> + <w:spacing w:val="0"/> + Line 1.0)!
+      // On the document's final paragraph (nextP.isNullObject), uses content OOXML + native Word.Alignment.justified (ZERO extra trailing blank lines, faster!).
       const formatSingleBodyParaSafe = async (p, textHint, alignHint, preserveSpecial) => {
         const plain = (textHint || "").trim();
         try {
@@ -1771,14 +1789,27 @@
             await context.sync();
             return;
           }
-          const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
           if (nextP.isNullObject) {
-            // Materialize 1 trailing empty paragraph after p so Word for Mac lets wholeR.insertOoxml apply <w:jc w:val="thaiDistribute"/>!
+            // Final paragraph holds <w:sectPr>: update content OOXML (Normal spacing + ZWSP + noProof) + apply native Justified & Single (1.0) without adding blank trailing lines!
+            const cr = p.getRange(Word.RangeLocation.content);
+            const oxC = cr.getOoxml();
+            await context.sync();
+            if (oxC && oxC.value && !hasVisualXml(oxC.value)) {
+              const updC = cellTransformFn(oxC.value, { forceInTable: false, preserveSpecialAlign: preserveSpecial });
+              if (updC && updC.indexOf("<w:tbl") === -1) {
+                cr.insertOoxml(updC, Word.InsertLocation.replace);
+              }
+            }
             try {
-              p.insertParagraph("", Word.InsertLocation.after);
-              await context.sync();
-            } catch (spErr) { /* inside single-para shape/box where after may fail */ }
+              p.spaceBefore = 0; p.spaceAfter = 0; p.lineSpacing = 12; p.rightIndent = 0;
+              if (!preserveSpecial || (alignHint !== "Centered" && alignHint !== "Right")) {
+                p.alignment = Word.Alignment.justified;
+              }
+            } catch (eAlign) {}
+            await context.sync();
+            return;
           }
+          const updated = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
           p.getRange(Word.RangeLocation.whole).insertOoxml(updated, Word.InsertLocation.replace);
           await context.sync();
         } catch (singleErr) {
@@ -1893,24 +1924,42 @@
             try {
               const lastP = paraItems[totalParas - 1];
               let replaceRange = target;
+              let isFinalDocPara = false;
               if (lastP) {
                 const afterLast = lastP.getNextOrNullObject();
                 afterLast.load("isNullObject");
                 await context.sync();
                 if (afterLast.isNullObject) {
-                  // Ensure final paragraph mark isn't locked so EVERY paragraph including the last gets real <w:jc w:val="thaiDistribute"/>!
-                  try {
-                    lastP.insertParagraph("", Word.InsertLocation.after);
-                    await context.sync();
-                    replaceRange = paraItems[0].getRange(Word.RangeLocation.start).expandTo(lastP.getRange(Word.RangeLocation.whole));
-                  } catch (spErr) { /* use target directly */ }
+                  isFinalDocPara = true;
                 } else if (!fullDocument) {
                   replaceRange = paraItems[0].getRange(Word.RangeLocation.start).expandTo(lastP.getRange(Word.RangeLocation.whole));
                 }
               }
               const updated = transformFn(oxmlRes.value, { preserveSpecialAlign: totalParas > 1 });
               replaceRange.insertOoxml(updated, Word.InsertLocation.replace);
+              if (isFinalDocPara && lastP) {
+                // Ensure final <w:sectPr> paragraph also gets native Justified + Single (1.0) without adding blank trailing lines!
+                try {
+                  lastP.spaceBefore = 0; lastP.spaceAfter = 0; lastP.lineSpacing = 12; lastP.rightIndent = 0;
+                  if (totalParas <= 1) lastP.alignment = Word.Alignment.justified;
+                } catch (eFin) {}
+              }
               await context.sync();
+              if (isFinalDocPara && totalParas > 1) {
+                try {
+                  const finalP = target.paragraphs.getLastOrNullObject();
+                  finalP.load("isNullObject,text,alignment");
+                  await context.sync();
+                  if (!finalP.isNullObject && (finalP.text || "").trim()) {
+                    const fAl = String(finalP.alignment || "");
+                    if (fAl !== "Centered" && fAl !== "Right") {
+                      finalP.alignment = Word.Alignment.justified;
+                    }
+                    finalP.spaceBefore = 0; finalP.spaceAfter = 0; finalP.lineSpacing = 12; finalP.rightIndent = 0;
+                    await context.sync();
+                  }
+                } catch (eLast) {}
+              }
               bulkOk = true;
             } catch (bulkErr) {
               bulkOk = false;

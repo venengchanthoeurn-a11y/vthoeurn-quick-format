@@ -175,9 +175,17 @@ if [ "$MODE" = "offline" ]; then
       printf '{"version":43,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
     fi
 
-    # 2b. Generate 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)
+    # 2b. Generate or auto-repair 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)
+    NEED_CERT=0
     if [ ! -f "$CERT_FILE" ] || [ ! -f "$KEY_FILE" ]; then
+      NEED_CERT=1
+    elif ! openssl x509 -in "$CERT_FILE" -noout -checkend 86400 >/dev/null 2>&1; then
+      echo "• ២. រកឃើញ Local Certificate ចាស់/ខូច — កំពុងជួសជុលបង្កើតថ្មីស្វ័យប្រវត្តិ..."
+      NEED_CERT=1
+    fi
+    if [ "$NEED_CERT" -eq 1 ]; then
       echo "• ២. កំពុងបង្កើត Local HTTPS Certificate សម្រាប់ប្រើ Offline..."
+      rm -f "$CERT_FILE" "$KEY_FILE" 2>/dev/null || true
       CNF_TMP="/tmp/vthoeurn-openssl.$$.cnf"
       cat > "$CNF_TMP" <<'EOF'
 [req]
@@ -407,16 +415,20 @@ rm -rf "$PPT_CONTAINER_ALT/Data/Library/Caches/com.microsoft.PowerPoint/WebKit" 
 rm -rf "$HOME/Library/Group Containers/UBF8T346G9.Office/Wef/"* 2>/dev/null || true
 rm -f "$TMP_MANIFEST" 2>/dev/null || true
 
-# Auto-verify Offline HTTPS taskpane + Ribbon icons & auto-restart LaunchAgent once if needed
+# Auto-verify Offline HTTPS taskpane + Ribbon icons + WEF XML & auto-repair once if needed
 if [ "$OFFLINE_READY" -eq 1 ]; then
   if ! curl -fsSk --max-time 3 "https://localhost:$PORT/assets/ribbon/r_thesis_32.png" -o /dev/null 2>/dev/null || \
-     ! curl -fsSk --max-time 3 "https://localhost:$PORT/commands.html" 2>/dev/null | grep -qi "E\.C\.THOEURN"; then
+     ! curl -fsSk --max-time 3 "https://localhost:$PORT/commands.html" 2>/dev/null | grep -qi "E\.C\.THOEURN" || \
+     ! curl -fsSk --max-time 3 "https://localhost:$PORT/api/health" 2>/dev/null | grep -q '"ok"'; then
     echo "• កំពុងជួសជុលស្វ័យប្រវត្តិ (Restart Local Offline Server)..."
-    launchctl kickstart -k "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1 || true
+    lsof -ti :"$PORT" 2>/dev/null | xargs kill -9 2>/dev/null || true
+    sleep 1
+    launchctl kickstart -k "gui/$(id -u)/$AGENT_LABEL" >/dev/null 2>&1 || launchctl load -w "$AGENT_PLIST" >/dev/null 2>&1 || true
     sleep 2
   fi
-  if curl -fsSk --max-time 3 "https://localhost:$PORT/assets/ribbon/r_thesis_32.png" -o /dev/null 2>/dev/null; then
-    echo "✓ ផ្ទៀងផ្ទាត់និមិត្តសញ្ញា Ribbon លើ https://localhost:$PORT ដំណើរការ 100%!"
+  if curl -fsSk --max-time 3 "https://localhost:$PORT/assets/ribbon/r_thesis_32.png" -o /dev/null 2>/dev/null && \
+     curl -fsSk --max-time 3 "https://localhost:$PORT/api/health" 2>/dev/null | grep -q '"ok"'; then
+    echo "✓ ផ្ទៀងផ្ទាត់ Local Server + និមិត្តសញ្ញា Ribbon លើ https://localhost:$PORT ដំណើរការ 100%!"
   fi
 fi
 

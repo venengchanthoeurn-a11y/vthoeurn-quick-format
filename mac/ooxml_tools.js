@@ -921,11 +921,11 @@
         }
       }
 
-      // Super Thai Distributed (w:jc="thaiDistribute") — 100% Windows V41 Parity:
+      // MacBook Standard Justify (w:jc="both") + Normal Character Spacing (w:spacing="0", w:w="100") + Khmer ICU ZWSP:
+      // NOTE: On Word for Mac (CoreText), w:jc="thaiDistribute" expands inter-character spacing (Expanded letters!).
+      // Using standard w:jc="both" with dictionary/ICU Khmer ZWSP (\u200B) keeps 100% Normal character spacing while justifying flush Left & Right!
       // 1. Always preserve Centered/Right alignment inside Shapes, and preserve Centered/Right in multi-para selections/tables
       // 2. Preserve ONLY short Table Header Row 1 labels (<35 chars, e.g. ល.រ / បរិយាយ) & short Muol labels (<22 chars) in multi-cell tables
-      //    so 5-row Timeline/Info tables whose Row 1 contains full prose (>=35 chars) STILL get razor-sharp Thai Distributed!
-      // 3. For short spaceless narrow table/shape labels (<35 chars, no spaces), use "both" so individual consonants never stretch apart!
       const keepCenterRight = (curJcVal === "center" || curJcVal === "right") && (preserveSpecialAlign || inShape);
       const keepHeaderOrShortMuol = inTbl && !tblMeta.isSingleCell && ((tblMeta.isHeaderRow && pPlain.length < 35) || (pHasMuol && pPlain.length < 22));
       const keepShortImplicitShape = inShape && !curJcVal && pPlain.length < 30;
@@ -935,9 +935,8 @@
           jc.setAttributeNS(W_NS, "w:val", "left");
         }
       } else if (!keepCenterRight && !keepShortImplicitShape) {
-        const shortSpaceless = (inTbl || inShape) && pPlain.length < 35 && pPlain.indexOf(" ") === -1;
         const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
-        jc.setAttributeNS(W_NS, "w:val", shortSpaceless ? "both" : "thaiDistribute");
+        jc.setAttributeNS(W_NS, "w:val", "both");
       }
 
       // V41 EXACT Image 1 Standard: Alignment Justified, Right 0", Before 0pt, After 0pt, Line spacing Single (240), Don't add space between paragraphs of same style (contextualSpacing)!
@@ -970,8 +969,13 @@
       const adjRight = ensureOrderedWChild(doc, pPr, "adjustRightInd", PPR_SCHEMA_ORDER);
       adjRight.setAttributeNS(W_NS, "w:val", "0");
 
-      // Also put <w:noProof/> inside pPr/rPr so Mac Word NEVER re-triggers spellchecking on this paragraph!
+      // Also put <w:noProof/> + explicit Normal char spacing (w:spacing="0", w:w="100") inside pPr/rPr so Mac Word NEVER inherits Expanded spacing or re-triggers red underlines!
       const pRpr = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
+      const pCharSp = ensureOrderedWChild(doc, pRpr, "spacing", RPR_SCHEMA_ORDER);
+      pCharSp.setAttributeNS(W_NS, "w:val", "0");
+      const pCharW = ensureOrderedWChild(doc, pRpr, "w", RPR_SCHEMA_ORDER);
+      pCharW.setAttributeNS(W_NS, "w:val", "100");
+      removeDirectChild(pRpr, W_NS, "kern");
       applyNoProofRun(doc, pRpr);
 
       // Process ONLY direct <w:r> children of this paragraph (so nested textbox runs are handled cleanly in their own paragraph!)
@@ -979,9 +983,13 @@
       const directTs = [];
       for (const r of directRuns) {
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
-        removeDirectChild(rPr, W_NS, "spacing");
-        removeDirectChild(rPr, W_NS, "w");
+        // Explicitly force Normal character spacing (0 pt) & 100% width scale to override any style-inherited Expanded spacing!
+        const rCharSp = ensureOrderedWChild(doc, rPr, "spacing", RPR_SCHEMA_ORDER);
+        rCharSp.setAttributeNS(W_NS, "w:val", "0");
+        const rCharW = ensureOrderedWChild(doc, rPr, "w", RPR_SCHEMA_ORDER);
+        rCharW.setAttributeNS(W_NS, "w:val", "100");
         removeDirectChild(rPr, W_NS, "kern");
+        removeDirectChild(rPr, W_NS, "position");
         if (hasMuolFontInRPr(rPr)) disableSyntheticBoldForMuolRun(doc, rPr);
         applyNoProofRun(doc, rPr);
         for (const rk of Array.from(r.childNodes)) {
@@ -1001,7 +1009,7 @@
       }
     }
 
-    // Also justify DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML with true Thai Distributed (thaiDist) & strict ECMA-376 child order!
+    // Also justify DrawingML SmartArt (<a:p> / <a:r> / <a:t>) inside OOXML with standard Normal-spacing Justify (algn="just") & strict ECMA-376 child order!
     const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
     const aParas = Array.from(doc.getElementsByTagNameNS(A_NS, "p"));
     for (const ap of aParas) {
@@ -1015,7 +1023,7 @@
       const apPlain = (ap.textContent || "").trim();
       // Preserve centered/right SmartArt nodes & short implicit-center diagram labels (<35 chars)
       if (!(curAlgn === "ctr" || curAlgn === "r") && (curAlgn === "l" || apPlain.length >= 35)) {
-        apPr.setAttribute("algn", "thaiDist");
+        apPr.setAttribute("algn", "just");
       }
       apPr.setAttribute("marR", "0");
       const lnSpc = ensureOrderedAChild(doc, apPr, A_NS, "lnSpc", A_PPR_SCHEMA_ORDER);
@@ -1047,11 +1055,11 @@
         arPr.setAttribute("noProof", "1");
         arPr.setAttribute("err", "0");
         arPr.setAttribute("dirty", "0");
-        arPr.removeAttribute("spc");
+        arPr.setAttribute("spc", "0");
         const at = Array.from(ar.childNodes).find(c => c.nodeType === 1 && c.localName === "t" && c.namespaceURI === A_NS);
         if (at) aTs.push(at);
       }
-      // Patch or append <a:endParaRPr> so editing SmartArt text NEVER brings back red underlines!
+      // Patch or append <a:endParaRPr> so editing SmartArt text NEVER brings back red underlines or expanded spacing!
       let endRpr = Array.from(ap.childNodes).find(c => c.nodeType === 1 && c.localName === "endParaRPr" && c.namespaceURI === A_NS);
       if (!endRpr) {
         endRpr = doc.createElementNS(A_NS, "a:endParaRPr");
@@ -1061,6 +1069,7 @@
       endRpr.setAttribute("noProof", "1");
       endRpr.setAttribute("err", "0");
       endRpr.setAttribute("dirty", "0");
+      endRpr.setAttribute("spc", "0");
 
       if (aTs.length > 0) {
         const mapped = segmentParagraphRunsExact(aTs.map(t => t.textContent || ""));
@@ -1370,7 +1379,7 @@
       arPr.setAttribute("err", "0");
       arPr.setAttribute("dirty", "0");
       if (isMuol) arPr.setAttribute("b", "0");
-      arPr.removeAttribute("spc");
+      arPr.setAttribute("spc", "0");
       removeDirectChild(arPr, A_NS, "highlight");
       for (const ftag of ["latin", "ea", "cs"]) {
         const fel = ensureOrderedAChild(doc, arPr, A_NS, ftag, A_RPR_SCHEMA_ORDER);

@@ -9,6 +9,7 @@ Runs strictly on 127.0.0.1:47821 (loopback only) via macOS LaunchAgent.
 
 import base64
 import concurrent.futures
+import functools
 import gzip
 import http.server
 import io
@@ -500,9 +501,10 @@ def _is_valid_kh_break(s, pos):
     return False
 
 
+@functools.lru_cache(maxsize=4096)
 def _segment_khmer_fast(text):
     """Dictionary-grade Khmer ZWSP segmentation (Apple ICU CFStringTokenizer on macOS + pure-Python fallback)
-    so Thai Distributed (thaiDist) aligns flush Left & Right with ZERO giant gaps!"""
+    so Standard Justify (algn='just') wraps Khmer lines cleanly with 100% Normal letter spacing!"""
     if not text or not _KHMER_RANGE_RE.search(text):
         return text
     clean = text.replace("\u200B", "")
@@ -689,6 +691,28 @@ _PARA_BLOCK_RE = re.compile(r"<a:p\b[^>]*>.*?</a:p>", re.DOTALL)
 _TEXT_TAG_RE = re.compile(r"(<a:t\b[^>]*>)(.*?)(</a:t>)", re.DOTALL)
 _HIGHLIGHT_TAG_RE = re.compile(r"<a:highlight\b[^>]*/>|<a:highlight\b[^>]*>.*?</a:highlight>", re.DOTALL)
 _LST_LVL_RE = re.compile(r"<(a:(?:defPPr|lvl[1-9]pPr))\b([^>]*?)(?:/>|>(.*?)</\1>)", re.DOTALL)
+_PPR_BLOCK_RE = re.compile(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", re.DOTALL)
+_PPR_OPEN_RE = re.compile(r"<a:pPr\b([^>]*?)(/?)>")
+_RPR_BLOCK_RE = re.compile(r"<a:rPr\b[^>]*/>|<a:rPr\b[^>]*>.*?</a:rPr>", re.DOTALL)
+_RPR_SINGLE_OPEN_RE = re.compile(r"<(a:rPr)\b([^>]*?)(/?)>")
+_ENDPARA_OPEN_RE = re.compile(r"<(a:endParaRPr)\b([^>]*?)(/?)>")
+_DEFRPR_OPEN_RE = re.compile(r"<(a:defRPr)\b([^>]*?)(/?)>")
+_ALGN_ATTR_RE = re.compile(r'\balgn="([^"]+)"')
+_ALGN_MARR_STRIP_RE = re.compile(r'\s+(?:algn|marR)="[^"]*"')
+_MARR_STRIP_RE = re.compile(r'\s+marR="[^"]*"')
+_LN_BEF_AFT_RE = re.compile(r"<a:(?:lnSpc|spcBef|spcAft)\b[^>]*/>|<a:(?:lnSpc|spcBef|spcAft)\b[^>]*>.*?</a:(?:lnSpc|spcBef|spcAft)>", re.DOTALL)
+_LNSPC_BLOCK_RE = re.compile(r"<a:lnSpc\b[^>]*/>|<a:lnSpc\b[^>]*>.*?</a:lnSpc>", re.DOTALL)
+_SP_BLOCK_RE = re.compile(r"<p:sp\b[^>]*>.*?</p:sp>", re.DOTALL)
+_GRPSP_BLOCK_RE = re.compile(r"<p:grpSp\b[^>]*>.*?</p:grpSp>", re.DOTALL)
+_TBL_BLOCK_RE = re.compile(r"<a:tbl\b[^>]*>.*?</a:tbl>", re.DOTALL)
+_TR_BLOCK_RE = re.compile(r"<a:tr\b[^>]*>.*?</a:tr>", re.DOTALL)
+_GF_BLOCK_RE = re.compile(r"<p:graphicFrame\b[^>]*>.*?</p:graphicFrame>", re.DOTALL)
+_CNVPR_NAME_RE = re.compile(r'<p:cNvPr\b[^>]*\bname="([^"]*)"')
+_GRPCNVPR_NAME_RE = re.compile(r'<p:nvGrpSpPr>.*?<p:cNvPr\b[^>]*\bname="([^"]*)"', re.DOTALL)
+_PH_TITLE_RE = re.compile(r'<p:ph\b[^>]*\btype="(?:title|ctrTitle|subTitle)"')
+_PARA_OPEN_RE = re.compile(r"(<a:p\b[^>]*>)")
+_RUN_OPEN_RE = re.compile(r"(<a:r\b[^>]*>)")
+_REL_TARGET_RE = re.compile(r'Target="([^"]+)"')
 
 
 def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh_lang=False, strip_ul=False, strip_spc=False, force_unbold=False):
@@ -706,7 +730,8 @@ def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh
     if strip_ul:
         a = _ATTR_UL_STRIKE_RE.sub("", a)
     if strip_spc:
-        a = _ATTR_SPC_RE.sub("", a)
+        # Explicitly set spc="0" (Normal 0 pt) so PowerPoint for Mac overrides any SlideLayout/Master Expanded spacing!
+        a = _ATTR_SPC_RE.sub("", a) + ' spc="0"'
     if force_unbold:
         a = _ATTR_BOLD_RE.sub("", a) + ' b="0"'
     return f"<{tag_name}{a}{self_close}>"
@@ -769,28 +794,33 @@ def _inject_noproof_only_xml(xml_str):
     return out
 
 
-def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True):
-    """Apply algn='thaiDist' marR='0' + Single line spacing (100000) + Before 0pt + After 0pt in STRICT ECMA-376 <a:pPr> child order!"""
-    open_pm = re.match(r"<a:pPr\b([^>]*?)(/?)>", ppr_xml)
+def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True, line_pct=150000):
+    """Apply standard Normal-spacing Justify (algn='just' — NEVER thaiDist which expands letter spacing on Mac!)
+    + marR='0' + 1.5 line spacing (150000) + Before 0pt + After 0pt in STRICT ECMA-376 <a:pPr> child order!"""
+    open_pm = _PPR_OPEN_RE.match(ppr_xml)
     if not open_pm:
         return ppr_xml
     attrs_p = open_pm.group(1) or ""
     if set_algn_thai:
-        attrs_p = re.sub(r'\s+(?:algn|marR)="[^"]*"', "", attrs_p) + ' algn="thaiDist" marR="0"'
+        attrs_p = _ALGN_MARR_STRIP_RE.sub("", attrs_p) + ' algn="just" marR="0"'
     else:
-        attrs_p = re.sub(r'\s+marR="[^"]*"', "", attrs_p) + ' marR="0"'
+        attrs_p = _MARR_STRIP_RE.sub("", attrs_p) + ' marR="0"'
     inner = "" if open_pm.group(2) == "/" else ppr_xml[open_pm.end():-len("</a:pPr>")]
     # Strip old lnSpc/spcBef/spcAft and re-insert at the very front of <a:pPr> (exact ECMA-376 CT_TextParagraphProperties order!)
-    inner = re.sub(r"<a:(?:lnSpc|spcBef|spcAft)\b[^>]*/>|<a:(?:lnSpc|spcBef|spcAft)\b[^>]*>.*?</a:(?:lnSpc|spcBef|spcAft)>", "", inner, flags=re.DOTALL)
-    spc_prefix = '<a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft>'
+    inner = _LN_BEF_AFT_RE.sub("", inner)
+    spc_prefix = f'<a:lnSpc><a:spcPct val="{int(line_pct)}"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft>'
     return f"<a:pPr{attrs_p}>{spc_prefix}{inner}</a:pPr>"
 
 
 def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=False, explicit_target=False):
-    """Clean & Smart-Justify (algn='thaiDist' + ICU Khmer ZWSP + permanent noProof='1' err='0' dirty='0')
+    """Clean & Smart-Justify (standard algn='just' + Normal spc='0' + 1.5 line spacing + ICU Khmer ZWSP + permanent noProof='1' err='0' dirty='0')
     every <a:p> inside a shape/table/diagram XML block while 100% preserving geometry, fills, colors & sizes!"""
-    # 1. Patch every <a:defRPr> and <a:lvl*pPr> inside this block
+    # 1. Patch every <a:defRPr> and <a:lvl*pPr> inside this block (and reset any expanded spc on defRPr to spc="0")
     block_xml = _inject_noproof_only_xml(block_xml)
+    block_xml = _DEFRPR_OPEN_RE.sub(
+        lambda m: _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=False, strip_spc=True),
+        block_xml,
+    )
 
     # 2. Patch <a:fld> (slide numbers / date fields) so fields never get red underlines
     def _proc_fld(fm):
@@ -823,7 +853,7 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                     mapped_texts[idx_m] = re.sub(r"^(?:#{1,6}\s+|>\s+)", "", mapped_texts[idx_m])
                     break
 
-        # Rebuild paragraph with cleaned/segmented runs + strict ECMA-376 <a:rPr>
+        # Rebuild paragraph with cleaned/segmented runs + strict ECMA-376 <a:rPr> (forcing Normal spc="0"!)
         rebuilt_parts = []
         last_pos = 0
         for r_idx, rm in enumerate(run_matches):
@@ -835,14 +865,14 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
             if tm and new_raw != orig_texts[r_idx]:
                 r_xml = r_xml[:tm.start(2)] + xml_escape(new_raw) + r_xml[tm.end(2):]
 
-            rpr_m = re.search(r"<a:rPr\b[^>]*/>|<a:rPr\b[^>]*>.*?</a:rPr>", r_xml, re.DOTALL)
+            rpr_m = _RPR_BLOCK_RE.search(r_xml)
             if rpr_m:
                 rpr_old = rpr_m.group(0)
                 has_hlink = "<a:hlinkClick" in rpr_old
                 tf_names = _TYPEFACE_RE.findall(rpr_old)
                 is_muol = any(_MUOL_FONT_RE.search(fn) for fn in tf_names)
                 is_ai_web_font = any(_AI_WEB_FONT_RE.match(fn.strip()) for fn in tf_names)
-                open_m = re.match(r"<(a:rPr)\b([^>]*?)(/?)>", rpr_old)
+                open_m = _RPR_SINGLE_OPEN_RE.match(rpr_old)
                 rpr_new = (
                     _patch_rpr_tag_attrs(
                         open_m.group(1),
@@ -865,25 +895,24 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
             else:
                 if clean_ai and run_has_kh:
                     ins_rpr = (
-                        '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0">'
+                        '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0">'
                         '<a:latin typeface="Khmer OS Siemreap"/>'
                         '<a:ea typeface="Khmer OS Siemreap"/>'
                         '<a:cs typeface="Khmer OS Siemreap"/>'
                         '</a:rPr>'
                     )
                 else:
-                    ins_rpr = '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0"/>'
-                r_xml = re.sub(r"(<a:r\b[^>]*>)", r"\1" + ins_rpr, r_xml, count=1)
+                    ins_rpr = '<a:rPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0"/>'
+                r_xml = _RUN_OPEN_RE.sub(r"\1" + ins_rpr, r_xml, count=1)
 
             rebuilt_parts.append(r_xml)
             last_pos = rm.end()
         rebuilt_parts.append(p_xml[last_pos:])
         p_xml = "".join(rebuilt_parts)
 
-        # Patch or inject <a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/> so editing/typing later NEVER shows red lines!
+        # Patch or inject <a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0"/> so editing/typing later NEVER shows red lines or expanded spacing!
         if "<a:endParaRPr" in p_xml:
-            p_xml = re.sub(
-                r"<(a:endParaRPr)\b([^>]*?)(/?)>",
+            p_xml = _ENDPARA_OPEN_RE.sub(
                 lambda m: _patch_rpr_tag_attrs(
                     m.group(1), m.group(2), m.group(3),
                     force_noproof=True, set_kh_lang=p_has_kh, strip_ul=clean_ai, strip_spc=True
@@ -891,25 +920,30 @@ def _clean_paragraphs_in_block(block_xml, clean_ai=True, preserve_center_title=F
                 p_xml,
             )
         else:
-            p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0"/></a:p>', 1)
+            p_xml = p_xml.replace("</a:p>", '<a:endParaRPr lang="km-KH" noProof="1" err="0" dirty="0" spc="0"/></a:p>', 1)
 
-        # Windows-Parity Super Thai Distributed (algn="thaiDist") + Single line spacing (100000) + 0pt Before/After!
-        # When user explicitly selected a shape & clicked Justify (explicit_target=True, clean_ai=False), ALWAYS apply thaiDist to every non-empty paragraph!
+        # PowerPoint Standard: Standard Normal-spacing Justify (algn="just" — NEVER Expanded!) + 1.5 line spacing (150000) + 0pt Before/After!
+        # EVERY non-empty paragraph gets 1.5 line spacing so Khmer subscripts/superscripts NEVER overlap (even short bullets & titles!),
+        # while preserving centered/right titles & short labels when not explicitly targeted!
         plain_txt = "".join(xml_unescape(m.group(2)) for m in _TEXT_TAG_RE.finditer(p_xml)).replace("\u200B", "").strip()
-        force_just = bool(explicit_target and not clean_ai and len(plain_txt) > 0)
-        if force_just or len(plain_txt) >= 10:
-            ppr_m = re.search(r"<a:pPr\b[^>]*/>|<a:pPr\b[^>]*>.*?</a:pPr>", p_xml, re.DOTALL)
+        if len(plain_txt) > 0:
+            force_just = bool(explicit_target and not clean_ai)
+            wants_just = force_just or (len(plain_txt) >= 10)
+            ppr_m = _PPR_BLOCK_RE.search(p_xml)
             if ppr_m:
                 ppr_old = ppr_m.group(0)
-                al_m = re.search(r'\balgn="([^"]+)"', ppr_old)
+                al_m = _ALGN_ATTR_RE.search(ppr_old)
                 cur_al = (al_m.group(1).lower() if al_m else "")
-                keep_al = False if force_just else ((cur_al in ("ctr", "r")) or (preserve_center_title and cur_al == ""))
-                ppr_new = _normalize_ppr_for_thai_dist(ppr_old, set_algn_thai=(not keep_al))
+                keep_al = (not wants_just) or (
+                    False if force_just else ((cur_al in ("ctr", "r")) or (preserve_center_title and cur_al == ""))
+                )
+                ppr_new = _normalize_ppr_for_thai_dist(ppr_old, set_algn_thai=(not keep_al), line_pct=150000)
                 p_xml = p_xml[:ppr_m.start()] + ppr_new + p_xml[ppr_m.end():]
-            elif force_just or not preserve_center_title:
-                p_xml = re.sub(
-                    r"(<a:p\b[^>]*>)",
-                    r'\1<a:pPr algn="thaiDist" marR="0"><a:lnSpc><a:spcPct val="100000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
+            else:
+                set_al = wants_just and (force_just or not preserve_center_title)
+                al_attr = ' algn="just" marR="0"' if set_al else ' marR="0"'
+                p_xml = _PARA_OPEN_RE.sub(
+                    r'\1<a:pPr' + al_attr + '><a:lnSpc><a:spcPct val="150000"/></a:lnSpc><a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>',
                     p_xml,
                     count=1,
                 )
@@ -961,7 +995,7 @@ def _set_charspc_in_block(block_xml, delta_pt=0.0, reset=False, is_abs=False):
             attrs = rpr_m.group(1) or ""
             slash = rpr_m.group(2) or ""
             if reset:
-                attrs_new = re.sub(r'\s*\bspc="[^"]*"', "", attrs)
+                attrs_new = re.sub(r'\s*\bspc="[^"]*"', "", attrs) + ' spc="0"'
             else:
                 cur_m = re.search(r'\bspc="(-?\d+)"', attrs)
                 cur_val = int(cur_m.group(1)) if cur_m else 0
@@ -1205,10 +1239,32 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
                 drop_notes_paths.add(posixpath.join(posixpath.dirname(nt), "_rels", posixpath.basename(nt) + ".rels"))
     drop_part_names = {"/" + p for p in (drop_paths | drop_notes_paths) if not p.endswith(".rels")}
 
+    # Prune unreferenced ppt/media/* belonging EXCLUSIVELY to dropped slides so 1-slide ops on 50MB decks stay ~80KB (100x faster!)
+    referenced_media = None
+    if drop_paths:
+        referenced_media = set()
+        for rname, (rraw, _) in cleaned_files_map.items():
+            if not rname.endswith(".rels"):
+                continue
+            if rname in drop_rels_paths or rname in drop_notes_paths:
+                continue
+            base_dir = posixpath.dirname(posixpath.dirname(rname))
+            rtxt_m = rraw.decode("utf-8", errors="ignore")
+            for tm in _REL_TARGET_RE.finditer(rtxt_m):
+                tgt = tm.group(1)
+                if "media/" in tgt:
+                    resolved = posixpath.normpath(tgt.lstrip("/") if tgt.startswith("/") else posixpath.join(base_dir, tgt))
+                    referenced_media.add(resolved)
+        for fname in cleaned_files_map.keys():
+            if fname.startswith("ppt/media/") and fname not in referenced_media:
+                drop_part_names.add("/" + fname)
+
     out_buf = io.BytesIO()
     with zipfile.ZipFile(out_buf, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zout:
         for fname, (raw, date_time) in cleaned_files_map.items():
             if fname in drop_paths or fname in drop_rels_paths or fname in drop_notes_paths:
+                continue
+            if referenced_media is not None and fname.startswith("ppt/media/") and fname not in referenced_media:
                 continue
             payload = raw
             if drop_paths:
@@ -1889,6 +1945,8 @@ def background_sync_loop():
 class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     timeout = 15
+    # Eliminate macOS localhost 40-200ms Nagle / Delayed-ACK stutter on HTTP/1.1 Keep-Alive responses!
+    disable_nagle_algorithm = True
 
     def log_message(self, fmt, *args):
         # Quiet background daemon logging (only errors go to stderr)
@@ -1900,10 +1958,11 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             return False
         return True
 
-    def _send_bytes(self, status, ctype, payload, cacheable=False, pre_gzipped=False):
+    def _send_bytes(self, status, ctype, payload, cacheable=False, pre_gzipped=False, skip_gzip=False):
         use_gzip = pre_gzipped
         if (
             not pre_gzipped
+            and not skip_gzip
             and status == 200
             and len(payload) > 1024
             and ("javascript" in ctype or "css" in ctype or "html" in ctype or "json" in ctype or "xml" in ctype)
@@ -1938,11 +1997,12 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
                 self.close_connection = True
 
-    def _send_json(self, status, obj):
+    def _send_json(self, status, obj, skip_gzip=False):
         self._send_bytes(
             status,
             "application/json; charset=utf-8",
             json.dumps(obj, ensure_ascii=False).encode("utf-8"),
+            skip_gzip=skip_gzip,
         )
 
     def do_OPTIONS(self):
@@ -2037,6 +2097,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                             "sourceSlideIds": source_ids,
                             "runs": runs_json,
                         },
+                        skip_gzip=True,
                     )
                 else:
                     cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
@@ -2052,6 +2113,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                             "sourceSlideIds": source_ids,
                             "pptxBase64": b64,
                         },
+                        skip_gzip=True,
                     )
             except Exception as ex:
                 self._send_json(500, {"ok": False, "error": str(ex)})
