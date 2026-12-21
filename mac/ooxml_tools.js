@@ -83,13 +83,19 @@
     const curr = text[pos];
     if (/\s/.test(prev) || /\s/.test(curr) || prev === "\u200B" || curr === "\u200B") return false;
     if (prev === "\u17D2" || curr === "\u17D2" || prev === "\u17D0" || isDependentVowelOrSign(curr)) return false;
+    // Khmer phonology guard: NEVER break before a final coda consonant carrying Bantoc (\u17CB), Robat (\u17CC), Toandakhiat (\u17CD), or Ahsda (\u17CF)
+    // e.g. keeps ដំណាក់|កាល, ជាក់|ស្ដែង, សំ|ខាន់ៗ 100% grammatically intact!
+    if (pos + 1 < text.length) {
+      const afterCurr = text[pos + 1];
+      if (afterCurr === "\u17CB" || afterCurr === "\u17CC" || afterCurr === "\u17CD" || afterCurr === "\u17CF") return false;
+    }
     if (isClosingPunct(curr) || isOpeningPunct(prev)) return false;
     if (isAsciiAlphaNum(prev) && isAsciiAlphaNum(curr)) return false;
     if (isKhmerDigit(prev) && isKhmerDigit(curr)) return false;
 
     if (isKhmerLetter(prev) && isConsonantOrIndep(curr)) return true;
     if (isKhmerLetter(prev) && (isKhmerDigit(curr) || isAsciiAlphaNum(curr) || isOpeningPunct(curr))) return true;
-    if ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»") &&
+    if ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»" || prev === "-" || prev === "\u2013" || prev === "\u2014" || prev === "/") &&
         (isConsonantOrIndep(curr) || isKhmerDigit(curr))) return true;
     return false;
   }
@@ -277,13 +283,18 @@
     return _cachedKhmerSegmenter;
   }
 
+  const _segCache = new Map();
   function segmentKhmerText(text) {
     if (!text || !containsKhmer(text)) return text;
     const clean = text.replace(/\u200B/g, "");
+    const cached = _segCache.get(clean);
+    if (cached !== undefined) return cached;
     const breakSet = new Set();
     let usedSeg = false;
 
-    // Atomic dictionary scan (O(1) first-char indexed): lock interiors of known words so segmenter never splits mid-word
+    // Atomic dictionary scan (O(1) first-char indexed):
+    // Lock interiors ONLY for short indivisible words (<= 6 chars) so long multi-syllable Khmer compounds
+    // (e.g. រាជរដ្ឋាភិបាល, គោលនយោបាយ, ដំណាក់កាល, យុទ្ធសាស្ត្រ, សាកលវិទ្យាល័យ) auto-flow cleanly between syllables!
     const locked = new Uint8Array(clean.length);
     let scanPos = 0;
     while (scanPos < clean.length) {
@@ -305,7 +316,11 @@
       }
       if (hit) {
         if (isValidBreakPosition(clean, scanPos)) breakSet.add(scanPos);
-        for (let k = scanPos + 1; k < scanPos + hit.length; k++) locked[k] = 1;
+        if (hit.length <= 6) {
+          for (let k = scanPos + 1; k < scanPos + hit.length; k++) locked[k] = 1;
+        } else {
+          splitLongUnbrokenSegment(clean, scanPos, scanPos + hit.length, breakSet);
+        }
         scanPos += hit.length;
         if (scanPos < clean.length && isValidBreakPosition(clean, scanPos)) breakSet.add(scanPos);
       } else {
@@ -325,8 +340,8 @@
           if (origPos > 0 && origPos < clean.length && !locked[origPos] && isValidBreakPosition(clean, origPos)) {
             breakSet.add(origPos);
           }
-          // Smooth wrap for unrecognized long Khmer compounds (>= 14 chars) so next-line words flow up without giant justify gaps!
-          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 14) && containsKhmer(part.segment)) {
+          // Auto-flow long Khmer compounds (>= 7 chars, e.g. ដំណាក់|កាល, យុទ្ធ|សាស្ត្រ, បញ្ច|កោណ) so next-line syllables flow up & fill gaps!
+          if (origPrev >= 0 && origPos <= clean.length && (origPos - origPrev >= 7) && containsKhmer(part.segment)) {
             splitLongUnbrokenSegment(clean, origPrev, origPos, breakSet);
           }
         }
@@ -335,7 +350,7 @@
       }
     }
 
-    if (!usedSeg || (breakSet.size === 0 && clean.length >= 10)) {
+    if (!usedSeg || (breakSet.size === 0 && clean.length >= 7)) {
       splitLongUnbrokenSegment(clean, 0, clean.length, breakSet);
     }
 
@@ -344,13 +359,35 @@
       const curr = clean[i];
       const boundary =
         (isKhmerLetter(prev) && (isKhmerDigit(curr) || isAsciiAlphaNum(curr) || isOpeningPunct(curr))) ||
-        ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»") && isConsonantOrIndep(curr));
+        ((isKhmerDigit(prev) || isAsciiAlphaNum(prev) || prev === ")" || prev === "]" || prev === "»" || prev === "-" || prev === "\u2013" || prev === "\u2014" || prev === "/") && isConsonantOrIndep(curr));
       if (boundary && !locked[i] && isValidBreakPosition(clean, i)) {
         breakSet.add(i);
       }
     }
 
-    if (breakSet.size === 0) return clean;
+    // Final safety sweep: break any remaining unbroken Khmer span >= 7 chars (between breaks or spaces) at clean syllable boundaries
+    const splitPoints = new Set(Array.from(breakSet).filter(idx => !locked[idx]));
+    for (let i = 0; i < clean.length; i++) {
+      if (clean[i] === " ") { splitPoints.add(i); splitPoints.add(i + 1); }
+    }
+    const sortedPre = Array.from(splitPoints).sort((a, b) => a - b);
+    let prevPt = 0;
+    for (let si = 0; si <= sortedPre.length; si++) {
+      const nextPt = (si < sortedPre.length) ? sortedPre[si] : clean.length;
+      if (nextPt - prevPt >= 7) {
+        const sub = clean.slice(prevPt, nextPt);
+        if (containsKhmer(sub)) {
+          splitLongUnbrokenSegment(clean, prevPt, nextPt, breakSet);
+        }
+      }
+      prevPt = nextPt;
+    }
+
+    if (breakSet.size === 0) {
+      if (_segCache.size >= 2048) _segCache.clear();
+      _segCache.set(clean, clean);
+      return clean;
+    }
     const indices = Array.from(breakSet).filter(idx => !locked[idx]).sort((a, b) => a - b);
     let out = "";
     let last = 0;
@@ -361,6 +398,8 @@
       }
     }
     out += clean.slice(last);
+    if (_segCache.size >= 2048) _segCache.clear();
+    _segCache.set(clean, out);
     return out;
   }
 
@@ -830,7 +869,7 @@
 
     const clean = cleanedChars.slice(startIdx, endIdx).join("");
     const hasKh = containsKhmer(clean);
-    const segStr = hasKh ? segmentKhmerText(clean) : clean;
+    const segStr = hasKh ? applyAntiStretchKhmerSpaces(segmentKhmerText(clean)) : clean;
 
     // Walk segStr aligned 1:1 with clean (skipping inserted \u200B markers) so EVERY character stays in its EXACT original <w:r> with 0% color shift!
     let cleanPos = 0;
@@ -862,9 +901,56 @@
   }
 
   function applyAntiStretchKhmerSpaces(segmented) {
-    // V41 Deep Fix: Keep normal stretchable ASCII spaces ' ' (normalize any legacy \u2005 back to ' ')
-    // so Thai Distributed (w:jc="thaiDistribute") justifies 100% flush Left & Right without ragged edges!
-    return segmented ? String(segmented).replace(/\u2005/g, " ") : segmented;
+    // MacBook Smart Anti-Stretch for Standard Justify (w:jc="both" / algn="just"):
+    // When a Khmer line has ONLY 1-2 isolated ASCII spaces surrounded by long spaceless Khmer spans
+    // (leftGap >= 20 or rightGap >= 20 or leftGap+rightGap >= 32), Word/PowerPoint for Mac would stretch
+    // that single ASCII space into a giant 1.5cm hole! Replacing ONLY isolated sparse Khmer spaces with
+    // \u2005\u200B (normal quarter-em width + line break) keeps spacing 100% EVEN and UNIFORM while
+    // keeping normal U+0020 on dense-space lines & English!
+    if (!segmented || !containsKhmer(segmented)) return segmented;
+    const s = String(segmented).replace(/\u2005/g, " ");
+    const n = s.length;
+    // Measure visible char distance between spaces (ignoring \u200B)
+    const spacePositions = [];
+    for (let i = 0; i < n; i++) {
+      if (s[i] === " ") spacePositions.push(i);
+    }
+    if (spacePositions.length === 0) return s;
+
+    const visGap = (from, to) => {
+      let cnt = 0;
+      for (let k = from; k < to; k++) {
+        if (s[k] !== "\u200B") cnt++;
+      }
+      return cnt;
+    };
+    const hasKhNear = (idx) => {
+      const a = Math.max(0, idx - 12);
+      const b = Math.min(n, idx + 13);
+      for (let k = a; k < b; k++) {
+        const code = s.charCodeAt(k);
+        if (code >= 0x1780 && code <= 0x17FF) return true;
+      }
+      return false;
+    };
+
+    let out = "";
+    let last = 0;
+    for (let si = 0; si < spacePositions.length; si++) {
+      const pos = spacePositions[si];
+      const prevBound = si > 0 ? (spacePositions[si - 1] + 1) : 0;
+      const nextBound = si + 1 < spacePositions.length ? spacePositions[si + 1] : n;
+      const leftGap = visGap(prevBound, pos);
+      const rightGap = visGap(pos + 1, nextBound);
+      const isolated = (leftGap >= 20 || rightGap >= 20 || (leftGap + rightGap) >= 32);
+      if (isolated && hasKhNear(pos)) {
+        out += s.slice(last, pos) + "\u2005\u200B";
+        last = pos + 1;
+      }
+    }
+    if (last === 0) return s;
+    out += s.slice(last);
+    return out;
   }
 
   function justifyBody(doc, body, opts) {

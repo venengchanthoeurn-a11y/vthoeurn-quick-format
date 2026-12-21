@@ -486,6 +486,9 @@ def _is_valid_kh_break(s, pos):
         return False
     if prev == "\u17D2" or curr == "\u17D2" or prev == "\u17D0" or _is_kh_dep_or_sign(curr):
         return False
+    # Khmer phonology guard: NEVER break before a coda consonant carrying Bantoc/Robat/Toandakhiat/Ahsda (ដំណាក់|កាល, ជាក់|ស្ដែង, សំ|ខាន់ៗ)
+    if pos + 1 < n and s[pos + 1] in "\u17CB\u17CC\u17CD\u17CF":
+        return False
     if curr in "។៕៖ៗ៚៙,.;:?!)]}»\u201D\u2019\"'%-–—/" or prev in "([{«\u201C\u2018$":
         return False
     if prev.isascii() and prev.isalnum() and curr.isascii() and curr.isalnum():
@@ -496,15 +499,74 @@ def _is_valid_kh_break(s, pos):
         return True
     if _is_kh_letter(prev) and (("\u17E0" <= curr <= "\u17E9") or (curr.isascii() and curr.isalnum()) or curr in "([{«"):
         return True
-    if (("\u17E0" <= prev <= "\u17E9") or (prev.isascii() and prev.isalnum()) or prev in ")]»") and (_is_kh_cons_or_indep(curr) or ("\u17E0" <= curr <= "\u17E9")):
+    if (("\u17E0" <= prev <= "\u17E9") or (prev.isascii() and prev.isalnum()) or prev in ")]»-\u2013\u2014/") and (_is_kh_cons_or_indep(curr) or ("\u17E0" <= curr <= "\u17E9")):
         return True
     return False
 
 
+def _has_kh_vowel_after(s, idx):
+    n = len(s)
+    j = idx + 1
+    while j + 1 < n and s[j] == "\u17D2" and _is_kh_cons_or_indep(s[j + 1]):
+        j += 2
+    return j < n and _is_kh_dep_or_sign(s[j])
+
+
+def _split_long_kh_span(text, start, end, breaks):
+    if end - start < 6:
+        return
+    cur = start
+    last_sp = start
+    while cur < end:
+        if cur in breaks:
+            last_sp = cur
+        nxt = _skip_kh_cluster(text, cur)
+        if cur - last_sp >= 4 and nxt < end and _is_valid_kh_break(text, cur):
+            has_v = _has_kh_vowel_after(text, cur)
+            has_c = (cur + 2 < end and text[cur + 1] == "\u17D2")
+            if has_v or has_c or (cur - last_sp >= 6):
+                breaks.add(cur)
+                last_sp = cur
+        cur = nxt
+
+
+def _apply_smart_khmer_anti_stretch_py(seg_str):
+    """Replace ONLY isolated ASCII spaces surrounded by long spaceless Khmer spans (leftGap>=20 or rightGap>=20 or sum>=32)
+    with \\u2005\\u200B so PowerPoint for Mac algn='just' NEVER stretches a single space into a giant 1.5cm hole!"""
+    if not seg_str or " " not in seg_str or not _KHMER_RANGE_RE.search(seg_str):
+        return seg_str
+    n = len(seg_str)
+    sp_pos = [i for i, ch in enumerate(seg_str) if ch == " "]
+    if not sp_pos:
+        return seg_str
+
+    def _vgap(a, b):
+        return sum(1 for k in range(a, b) if seg_str[k] != "\u200B")
+
+    def _kh_near(idx):
+        return bool(_KHMER_RANGE_RE.search(seg_str[max(0, idx - 12):min(n, idx + 13)]))
+
+    parts = []
+    last = 0
+    for si, pos in enumerate(sp_pos):
+        prev_b = sp_pos[si - 1] + 1 if si > 0 else 0
+        next_b = sp_pos[si + 1] if si + 1 < len(sp_pos) else n
+        lg = _vgap(prev_b, pos)
+        rg = _vgap(pos + 1, next_b)
+        if (lg >= 20 or rg >= 20 or (lg + rg) >= 32) and _kh_near(pos):
+            parts.append(seg_str[last:pos])
+            parts.append("\u2005\u200B")
+            last = pos + 1
+    if last == 0:
+        return seg_str
+    parts.append(seg_str[last:])
+    return "".join(parts)
+
+
 @functools.lru_cache(maxsize=4096)
 def _segment_khmer_fast(text):
-    """Dictionary-grade Khmer ZWSP segmentation (Apple ICU CFStringTokenizer on macOS + pure-Python fallback)
-    so Standard Justify (algn='just') wraps Khmer lines cleanly with 100% Normal letter spacing!"""
+    """Dictionary-grade Khmer ZWSP segmentation (Apple ICU CFStringTokenizer on macOS + syllable auto-flow + smart anti-stretch)
+    so Standard Justify (algn='just') wraps Khmer lines cleanly with 100% Normal letter spacing & ZERO giant space gaps!"""
     if not text or not _KHMER_RANGE_RE.search(text):
         return text
     clean = text.replace("\u200B", "")
@@ -532,8 +594,12 @@ def _segment_khmer_fast(text):
         if hit:
             if _is_valid_kh_break(clean, pos):
                 breaks.add(pos)
-            for k in range(pos + 1, pos + len(hit)):
-                locked[k] = 1
+            # Only lock short indivisible words (<= 6 chars) so multi-syllable compounds auto-flow smoothly!
+            if len(hit) <= 6:
+                for k in range(pos + 1, pos + len(hit)):
+                    locked[k] = 1
+            else:
+                _split_long_kh_span(clean, pos, pos + len(hit), breaks)
             pos += len(hit)
             if _is_valid_kh_break(clean, pos):
                 breaks.add(pos)
@@ -547,26 +613,31 @@ def _segment_khmer_fast(text):
             if 0 < b < n and not locked[b] and _is_valid_kh_break(clean, b):
                 breaks.add(b)
 
-    # Secondary gentle syllable-cluster breaks for any long unbroken Khmer spans (>= 10 chars) so narrow Shapes/Tables wrap smoothly!
-    cur = 0
-    last_brk = 0
-    while cur < n:
-        if cur in breaks or clean[cur].isspace():
-            last_brk = cur
-            cur += 1
-            continue
-        if not _is_kh_letter(clean[cur]):
-            last_brk = cur
-            cur += 1
-            continue
-        nxt = _skip_kh_cluster(clean, cur)
-        if cur > last_brk + 5 and not locked[cur] and _is_valid_kh_break(clean, cur):
-            breaks.add(cur)
-            last_brk = cur
-        cur = nxt
+    # Ensure breaks after -, –, —, / before Khmer consonants & around digits/ASCII
+    for i in range(1, n):
+        if not locked[i] and _is_valid_kh_break(clean, i):
+            prev, curr = clean[i - 1], clean[i]
+            if prev in "-\u2013\u2014/)]»" or (prev.isascii() and prev.isalnum()) or ("\u17E0" <= prev <= "\u17E9") or (curr.isascii() and curr.isalnum()) or ("\u17E0" <= curr <= "\u17E9"):
+                breaks.add(i)
+
+    # Auto-flow sweep: split any remaining unbroken Khmer span >= 7 chars (between breaks or spaces) at clean syllable boundaries!
+    split_pts = {b for b in breaks if 0 < b < n and not locked[b]}
+    for i, ch in enumerate(clean):
+        if ch == " ":
+            split_pts.add(i)
+            if i + 1 < n:
+                split_pts.add(i + 1)
+    sorted_pre = sorted(split_pts)
+    prev_pt = 0
+    for next_pt in sorted_pre + [n]:
+        if next_pt - prev_pt >= 7:
+            sub = clean[prev_pt:next_pt]
+            if _KHMER_RANGE_RE.search(sub):
+                _split_long_kh_span(clean, prev_pt, next_pt, breaks)
+        prev_pt = next_pt
 
     if not breaks:
-        return clean
+        return _apply_smart_khmer_anti_stretch_py(clean)
     out = []
     prev = 0
     for idx in sorted(breaks):
@@ -575,7 +646,7 @@ def _segment_khmer_fast(text):
             out.append("\u200B")
             prev = idx
     out.append(clean[prev:])
-    return "".join(out)
+    return _apply_smart_khmer_anti_stretch_py("".join(out))
 
 
 def _clean_ai_run_text(raw, clean_ai=True):
