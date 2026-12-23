@@ -2423,6 +2423,30 @@
       }
       if (tocFields.length > 0) {
         await context.sync();
+        // Clean any leaked direct color/bold/underline/font ONLY inside the live TOC result (NEVER touches document body!)
+        try {
+          for (let ti = 0; ti < tocFields.length; ti++) {
+            const tRes = tocFields[ti].result;
+            const tParas = tRes.paragraphs;
+            tParas.load("items/style");
+            await context.sync();
+            for (let pi = 0; pi < tParas.items.length; pi++) {
+              const tp = tParas.items[pi];
+              const st = String(tp.style || "").toUpperCase();
+              if (st.indexOf("TOC") === -1) continue;
+              const isToc1 = /1\s*$/.test(st);
+              const isToc5 = /5\s*$/.test(st);
+              const f = tp.font;
+              f.color = "#000000";
+              f.underline = Word.UnderlineType.none;
+              f.italic = false;
+              f.bold = false;
+              f.name = (isToc1 || isToc5) ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
+              f.size = isToc1 ? (isWestern ? 13 : 12) : 11;
+            }
+          }
+          await context.sync();
+        } catch (eClean) { /* best effort style clean inside TOC result */ }
       }
 
       // Pass 2: Reload fields after TOC rebuild so we get the fresh PAGEREF fields inside the TOC

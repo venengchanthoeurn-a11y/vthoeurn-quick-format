@@ -1784,11 +1784,12 @@
     return 0;
   }
 
-  function ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, khmerMode) {
-    // Upserts built-in Word Heading1..Heading6 & TOC1..TOC6 styles in /word/styles.xml
-    // so Microsoft Word (MacBook M1 & Windows) renders our EXACT Khmer TOC layout NATIVELY
-    // on insert AND after any native "Update Table -> Update entire table" / "Add Text -> Level 1..4"!
+  function ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, khmerMode, includeHeadings) {
+    // Upserts built-in Word TOC1..TOC6 styles (and Heading1..Heading6 ONLY when includeHeadings === true!)
+    // in /word/styles.xml so Microsoft Word (MacBook M1 & Windows) renders our EXACT pure-black Khmer TOC layout
+    // NATIVELY without EVER disturbing user heading styles during Auto TOC or +Level!
     const isKh = khmerMode !== false;
+    const withHeadings = includeHeadings !== false;
     const headFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
     const bodyFont = isKh ? THESIS_KHMER_BODY : "Times New Roman";
     const tabPos = isWestern ? 8618 : 9071;
@@ -1823,33 +1824,34 @@
     const mkRPr = (font, halfPt, bold) =>
       `<w:rPr><w:rFonts w:ascii="${escXmlThesis(font)}" w:hAnsi="${escXmlThesis(font)}" w:cs="${escXmlThesis(font)}" w:eastAsia="${escXmlThesis(font)}"/>` +
       `<w:b w:val="${bold ? "1" : "0"}"/><w:bCs w:val="${bold ? "1" : "0"}"/><w:i w:val="0"/><w:iCs w:val="0"/>` +
-      `<w:color w:val="000000"/><w:noProof/><w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/></w:rPr>`;
+      `<w:color w:val="000000"/><w:u w:val="none"/><w:noProof/><w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/></w:rPr>`;
 
     const headBold = !isKh;
-    // Heading1..Heading6 (clean style-driven formatting -> ZERO direct font/bold leaks into Word TOC!)
-    const headingDefs = [
-      { id: "Heading1", name: "heading 1", lvl: 0, sz: 28, jc: "center", bef: 80, aft: 40 },
-      { id: "Heading2", name: "heading 2", lvl: 1, sz: isWestern ? 22 : 24, jc: "left", bef: 80, aft: isWestern ? 0 : 40 },
-      { id: "Heading3", name: "heading 3", lvl: 2, sz: 22, jc: "left", bef: 60, aft: 40 },
-      { id: "Heading4", name: "heading 4", lvl: 3, sz: 22, jc: "left", bef: 40, aft: 40 },
-      { id: "Heading5", name: "heading 5", lvl: 4, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 },
-      { id: "Heading6", name: "heading 6", lvl: 5, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 }
-    ];
-    for (const hd of headingDefs) {
-      const xml =
-        `<w:style xmlns:w="${W_NS}" w:type="paragraph" w:styleId="${hd.id}">` +
-        `<w:name w:val="${hd.name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>` +
-        `<w:pPr><w:keepNext/><w:spacing w:before="${hd.bef}" w:after="${hd.aft}" w:line="240" w:lineRule="auto"/>` +
-        `<w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${hd.jc}"/><w:outlineLvl w:val="${hd.lvl}"/></w:pPr>` +
-        mkRPr(headFont, hd.sz, headBold) +
-        `</w:style>`;
-      upsertStyleXml(hd.id, xml);
+    if (withHeadings) {
+      const headingDefs = [
+        { id: "Heading1", name: "heading 1", lvl: 0, sz: 28, jc: "center", bef: 80, aft: 40 },
+        { id: "Heading2", name: "heading 2", lvl: 1, sz: isWestern ? 22 : 24, jc: "left", bef: 80, aft: isWestern ? 0 : 40 },
+        { id: "Heading3", name: "heading 3", lvl: 2, sz: 22, jc: "left", bef: 60, aft: 40 },
+        { id: "Heading4", name: "heading 4", lvl: 3, sz: 22, jc: "left", bef: 40, aft: 40 },
+        { id: "Heading5", name: "heading 5", lvl: 4, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 },
+        { id: "Heading6", name: "heading 6", lvl: 5, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 }
+      ];
+      for (const hd of headingDefs) {
+        const xml =
+          `<w:style xmlns:w="${W_NS}" w:type="paragraph" w:styleId="${hd.id}">` +
+          `<w:name w:val="${hd.name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>` +
+          `<w:pPr><w:keepNext/><w:spacing w:before="${hd.bef}" w:after="${hd.aft}" w:line="240" w:lineRule="auto"/>` +
+          `<w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${hd.jc}"/><w:outlineLvl w:val="${hd.lvl}"/></w:pPr>` +
+          mkRPr(headFont, hd.sz, headBold) +
+          `</w:style>`;
+        upsertStyleXml(hd.id, xml);
+      }
     }
 
-    // TOC1..TOC6 (NO w:autoRedefine so Word never overwrites them; TOC1 centered Muol Light, TOC2..4/6 left Siemreap + dot leader, TOC5 left Muol Light + dot leader!)
+    // TOC1..TOC6 (NO w:autoRedefine; TOC1 centered Muol Light pure black, TOC2..4/6 flush-left Siemreap + dot leader, TOC5 left Muol Light + dot leader!)
     const lnBody = isWestern ? "250" : "276";
     const tocDefs = [
-      { id: "TOC1", name: "toc 1", font: headFont, sz: isWestern ? 26 : 24, bold: headBold, jc: "center", ind: 0, bef: 80, aft: 20, line: "260", dots: false },
+      { id: "TOC1", name: "toc 1", font: headFont, sz: isWestern ? 26 : 24, bold: headBold, jc: "center", ind: 0, bef: 100, aft: 30, line: "270", dots: false },
       { id: "TOC2", name: "toc 2", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 0, bef: 20, aft: 40, line: lnBody, dots: true },
       { id: "TOC3", name: "toc 3", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 360, bef: 20, aft: 40, line: lnBody, dots: true },
       { id: "TOC4", name: "toc 4", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 720, bef: 20, aft: 40, line: lnBody, dots: true },
@@ -1888,33 +1890,44 @@
   function applyCleanHeadingStyleToPara(doc, p, level1To6, stripDirectRuns) {
     if (!p || level1To6 < 1 || level1To6 > 6) return;
     const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+    if (!stripDirectRuns) {
+      // Non-destructive mode (e.g. Format Thesis with Typography unchecked): ONLY write outlineLvl, NEVER overwrite user's Style or Design!
+      removeDirectChild(pPr, W_NS, "outlineLvl");
+      const ol = doc.createElementNS(W_NS, "w:outlineLvl");
+      ol.setAttributeNS(W_NS, "w:val", String(level1To6 - 1));
+      let sectEl = null;
+      for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
+        if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
+      }
+      if (sectEl) pPr.insertBefore(ol, sectEl);
+      else pPr.appendChild(ol);
+      return;
+    }
     removeDirectChild(pPr, W_NS, "pStyle");
     removeDirectChild(pPr, W_NS, "outlineLvl");
     const ps = doc.createElementNS(W_NS, "w:pStyle");
     ps.setAttributeNS(W_NS, "w:val", "Heading" + level1To6);
     pPr.insertBefore(ps, pPr.firstChild);
 
-    if (stripDirectRuns) {
-      // Strip direct font/bold/color overrides on plain text runs so Heading N style controls body look
-      // AND Word's native { TOC } field receives ZERO direct Muol/Bold leaks!
-      const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
-      for (const r of runs) {
-        if (isInsideMathOrDrawing(r)) continue;
-        if (r.getElementsByTagNameNS(W_NS, "footnoteReference").length > 0 ||
-            r.getElementsByTagNameNS(W_NS, "endnoteReference").length > 0) continue;
-        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
-        if (rPr) {
-          removeDirectChild(rPr, W_NS, "rFonts");
-          removeDirectChild(rPr, W_NS, "b");
-          removeDirectChild(rPr, W_NS, "bCs");
-          removeDirectChild(rPr, W_NS, "i");
-          removeDirectChild(rPr, W_NS, "iCs");
-          removeDirectChild(rPr, W_NS, "u");
-          removeDirectChild(rPr, W_NS, "color");
-          removeDirectChild(rPr, W_NS, "sz");
-          removeDirectChild(rPr, W_NS, "szCs");
-          ensureChild(doc, rPr, W_NS, "noProof", false);
-        }
+    // Strip direct font/bold/color overrides on plain text runs so Heading N style controls body look
+    // AND Word's native { TOC } field receives ZERO direct Muol/Bold leaks!
+    const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
+    for (const r of runs) {
+      if (isInsideMathOrDrawing(r)) continue;
+      if (r.getElementsByTagNameNS(W_NS, "footnoteReference").length > 0 ||
+          r.getElementsByTagNameNS(W_NS, "endnoteReference").length > 0) continue;
+      const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+      if (rPr) {
+        removeDirectChild(rPr, W_NS, "rFonts");
+        removeDirectChild(rPr, W_NS, "b");
+        removeDirectChild(rPr, W_NS, "bCs");
+        removeDirectChild(rPr, W_NS, "i");
+        removeDirectChild(rPr, W_NS, "iCs");
+        removeDirectChild(rPr, W_NS, "u");
+        removeDirectChild(rPr, W_NS, "color");
+        removeDirectChild(rPr, W_NS, "sz");
+        removeDirectChild(rPr, W_NS, "szCs");
+        ensureChild(doc, rPr, W_NS, "noProof", false);
       }
     }
   }
@@ -1943,7 +1956,7 @@
 
     const tocBeginRuns =
       `<w:r><w:fldChar w:fldCharType="begin"/></w:r>` +
-      `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-6" \\n "1-1" \\h \\z \\u </w:instrText></w:r>` +
+      `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-6" \\n "1-1" \\z \\u </w:instrText></w:r>` +
       `<w:r><w:fldChar w:fldCharType="separate"/></w:r>`;
     const tocEndRun = `<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
 
@@ -1951,7 +1964,7 @@
     const list = Array.isArray(entries) ? entries : [];
     if (list.length === 0) {
       fieldParasXml =
-        `<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>${tocBeginRuns}` +
+        `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:outlineLvl w:val="9"/></w:pPr>${tocBeginRuns}` +
         `<w:r><w:t>...</w:t></w:r>${tocEndRun}</w:p>`;
     } else {
       for (let i = 0; i < list.length; i++) {
@@ -1965,13 +1978,10 @@
         const suffixRuns = isLast ? tocEndRun : "";
 
         if (tocLvl === 1) {
-          // Level 1 (Chapters & Chapter Titles): Centered Khmer OS Muol Light via TOC1 style, NO tab & NO page number!
+          // Level 1 (Chapters & Chapter Titles): Centered pure-black Khmer OS Muol Light via TOC1 style, NO underline, NO tab & NO page number!
           const inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
-          const wrapped = it.bmName
-            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
-            : inner;
           fieldParasXml +=
-            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/></w:pPr>${prefixRuns}${wrapped}${suffixRuns}</w:p>`;
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${prefixRuns}${inner}${suffixRuns}</w:p>`;
         } else {
           // Level 2..6: Left-aligned via TOC2..TOC6 style + dotted right tab leader + live PAGEREF field!
           let pgLabel = it.cachedPage || (it.isFront ? "i" : (pageNumMode === "arabic" ? "1" : (pageNumMode === "roman" ? "i" : "១")));
@@ -1979,22 +1989,20 @@
             pgLabel = String(resolvedPageMap[it.bmName]);
           }
           const pgFieldRuns = it.bmName
-            ? `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>` +
-              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:instrText xml:space="preserve"> PAGEREF ${escXmlThesis(it.bmName)} \\h </w:instrText></w:r>` +
-              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>` +
-              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>` +
-              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`
-            : `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
+            ? `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>` +
+              `<w:r><w:rPr><w:noProof/></w:rPr><w:instrText xml:space="preserve"> PAGEREF ${escXmlThesis(it.bmName)} \\h </w:instrText></w:r>` +
+              `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>` +
+              `<w:r><w:rPr><w:noProof/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>` +
+              `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`
+            : `<w:r><w:rPr><w:noProof/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
 
+          const indLeft = tocLvl === 3 ? 360 : (tocLvl === 4 ? 720 : 0);
           const inner =
             `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>` +
-            `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:tab/></w:r>` +
+            `<w:r><w:rPr><w:noProof/></w:rPr><w:tab/></w:r>` +
             pgFieldRuns;
-          const wrapped = it.bmName
-            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
-            : inner;
           fieldParasXml +=
-            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs></w:pPr>${prefixRuns}${wrapped}${suffixRuns}</w:p>`;
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs><w:ind w:left="${indLeft}" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>${prefixRuns}${inner}${suffixRuns}</w:p>`;
         }
       }
     }
@@ -2004,22 +2012,27 @@
   }
 
   function setOutlineLevelInOoxml(oxml, level1Based) {
+    // 100% NON-DESTRUCTIVE (identical to Word's native References -> Add Text):
+    // ONLY sets <w:outlineLvl> — NEVER alters user's Style, Font, Color, Size, Bold, Shading, Borders, or Alignment!
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
-    const isKh = containsKhmer(body.textContent || "");
-    if (level1Based >= 1 && level1Based <= 6) {
-      ensureNativeTocAndHeadingStylesInDoc(doc, false, isKh);
-    }
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
       if (isInsideMathOrDrawing(p)) continue;
+      const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+      removeDirectChild(pPr, W_NS, "outlineLvl");
       if (level1Based >= 1 && level1Based <= 6) {
-        applyCleanHeadingStyleToPara(doc, p, level1Based, true);
+        const ol = doc.createElementNS(W_NS, "w:outlineLvl");
+        ol.setAttributeNS(W_NS, "w:val", String(level1Based - 1)); // OOXML is 0-based
+        let sectEl = null;
+        for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
+          if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
+        }
+        if (sectEl) pPr.insertBefore(ol, sectEl);
+        else pPr.appendChild(ol);
       } else {
-        const pPr = ensureChild(doc, p, W_NS, "pPr", true);
         const st = getParaStyleVal(p);
         if (/^(?:heading|ចំណងជើង)\s*[1-9]$/i.test(st)) removeDirectChild(pPr, W_NS, "pStyle");
-        removeDirectChild(pPr, W_NS, "outlineLvl");
         const ol = doc.createElementNS(W_NS, "w:outlineLvl");
         ol.setAttributeNS(W_NS, "w:val", "9");
         let sectEl = null;
@@ -2199,9 +2212,9 @@
     }
     const coverMaxSec = frontSec > 1 ? (frontSec - 1) : (totalSecs >= 3 && !chapterSecs.has(1) ? 1 : 0);
 
-    // Ensure real Word Heading1..6 & TOC1..6 styles + auto-updateFields are embedded in package!
+    // Ensure real Word TOC1..6 styles + auto-updateFields are embedded (includeHeadings = FALSE so user's Heading styles & body design are NEVER altered!)
     const docHasKhmer = containsKhmer(body.textContent || "");
-    ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer);
+    ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer, false);
     ensureUpdateFieldsInSettingsDoc(doc);
 
     // 3. Direct body paragraphs scan (strictly skips <w:tbl> & shapes/textboxes & Cover section!)
@@ -2219,11 +2232,8 @@
     let estBodyPage = 1;
     let bodyCharsOnPage = 0;
 
+    // 100% NON-DESTRUCTIVE: ONLY writes <w:outlineLvl>, NEVER changes w:pStyle to Heading1..6 and NEVER strips user's fonts/colors/shading/borders!
     const setParaOutlineClean = (p, lvl0BasedOr9) => {
-      if (lvl0BasedOr9 >= 0 && lvl0BasedOr9 <= 5) {
-        applyCleanHeadingStyleToPara(doc, p, lvl0BasedOr9 + 1, true);
-        return;
-      }
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       if (lvl0BasedOr9 === 9) {
         const st = getParaStyleVal(p);
@@ -5414,7 +5424,7 @@
     // Keep body.insertOoxml 100% macOS-Office.js safe: DO NOT inject custom /word/vth_hdr_*.xml parts into body OOXML
     // (macOS Word strips/rejects headerReference parts in body.insertOoxml; taskpane.js applies SECTION-aware Headers/Footers cleanly!)
     if (o.applyStructureAndToc) {
-      ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, true);
+      ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, true, !!o.applyTypography);
       ensureUpdateFieldsInSettingsDoc(doc);
     }
 

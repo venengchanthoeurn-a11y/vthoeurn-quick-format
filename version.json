@@ -2,11 +2,11 @@
     "version": 44,
     "displayVersion": "V1.2.0",
     "macVersion": "44.0.0.0",
-    "updatedAt": "2026-12-23T20:19:27+07:00",
+    "updatedAt": "2026-12-23T20:41:50+07:00",
     "notes": "V1.2.0: Full Footnotes, Endnotes & APA/IEEE Suite on Windows & MacBook M1 (AI/Web/Superscript auto-convert, bottom separator repair, continuous 1..N numbering, Copy All + Footnotes Ctrl+A / Cmd+A, Delete by Selection/All/Page/Number, and CleanAI/FormatThesis/SmartPaste Footnote preservation).",
     "wordDllName": "QuickFormatWordAddin_v44.dll",
     "wordDllUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v44.dll",
-    "wordDllSha256": "ECBC40EDB989C115B2DA07499452312F94484FEB58324151B35B603510A1080C",
+    "wordDllSha256": "AAD3C04405BFCB16B26766405CCF9BB29565CB6AE4C8D33189928DB14976A1D7",
     "pptDllName": "VthoeurnPptAddin_v44.dll",
     "pptDllUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v44.dll",
     "pptDllSha256": "E066725392935F10762A4C94169C6EC2A9ED78560DAD83DA05C02C201CADF09F",
@@ -20,6 +20,6 @@
     "winFixUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1",
     "macCheckUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh",
     "macFixUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh",
-    "winZipSha256": "6B18B11093216176AB810B5CA21B0907299FC657F875D336640DD96AA3052E78",
-    "macZipSha256": "1201CCAFC04563D1227FEAD33769F3CABF0B539B3B517C4FDABBED4B39070B2A"
+    "winZipSha256": "F2D465C002F3C98A6336282D0A36762E574035DA03F4FEAA85CE21DD4357C52B",
+    "macZipSha256": "F129147E8E02DB53049333FF4350207FB8AD4E35200AB5A1BD18A74DDBB3B20B"
 }
