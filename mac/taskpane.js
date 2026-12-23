@@ -2358,26 +2358,108 @@
     return headings;
   }
 
-  async function runAutoToc() {
-    await Word.run(async (context) => {
-      setStatus("កំពុងស្វែងរកចំណុចក្បាល់ៗ និងបង្កើតមាតិកា...");
-      const headings = await scanAndCollectHeadings(context);
-      const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
+  async function syncAutoTocRealPagesMac(context, tocEntries, sdtTag, pageNumMode, isWestern) {
+    if (!tocEntries || tocEntries.length === 0) return;
+    try {
+      if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
+        const flds = context.document.body.fields;
+        flds.load("items/code");
+        await context.sync();
 
-      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
-      existing.load("items");
-      await context.sync();
+        const pageRefFields = [];
+        const seenBm = Object.create(null);
+        for (let i = 0; i < flds.items.length; i++) {
+          const code = String(flds.items[i].code || "").trim();
+          if (code.indexOf("PAGEREF") === 0 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
+            const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
+            if (mBm && !seenBm[mBm[1]]) {
+              seenBm[mBm[1]] = true;
+              if (typeof flds.items[i].updateResult === "function") {
+                flds.items[i].updateResult();
+              }
+              pageRefFields.push(flds.items[i]);
+            }
+          }
+        }
+        if (pageRefFields.length > 0) {
+          await context.sync();
+          for (let i = 0; i < pageRefFields.length; i++) pageRefFields[i].load("code,result");
+          await context.sync();
 
-      if (existing.items.length > 0) {
-        existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
-      } else {
-        const sel = context.document.getSelection();
-        const r = sel.getRange(Word.RangeLocation.start);
-        r.insertOoxml(tocOoxml, Word.InsertLocation.start);
+          const resolvedMap = Object.create(null);
+          let resolvedCount = 0;
+          for (let i = 0; i < pageRefFields.length; i++) {
+            const code = String(pageRefFields[i].code || "");
+            const rawRes = String(pageRefFields[i].result || "").trim();
+            const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
+            if (!mBm) continue;
+            const bm = mBm[1];
+            const pgInt = parsePageResultInt(rawRes);
+            if (pgInt <= 0) continue;
+            if (bm.indexOf("_VthFm_") === 0) {
+              resolvedMap[bm] = VthoeurnOoxml.toLowerRoman(pgInt);
+            } else {
+              resolvedMap[bm] = VthoeurnOoxml.formatThesisPageLabel(pgInt, pageNumMode || "khmer");
+            }
+            resolvedCount++;
+          }
+          if (resolvedCount > 0) {
+            const ccs = context.document.contentControls.getByTag(sdtTag || "VTHOEURN_TOC");
+            ccs.load("items");
+            await context.sync();
+            if (ccs.items.length > 0) {
+              const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(tocEntries, pageNumMode || "khmer", resolvedMap, !!isWestern);
+              ccs.items[0].getRange().insertOoxml(tocFlatOpc, Word.InsertLocation.replace);
+              await context.sync();
+            }
+          }
+        }
       }
+    } catch (e) { /* keep PAGEREF cached pages if older WordApi */ }
+  }
+
+  async function runAutoTocInternal(rescanHeadings, requireExisting) {
+    await Word.run(async (context) => {
+      setStatus(t("កំពុងស្វែងរកចំណុចក្បាល់ៗ និងបង្កើតមាតិកាស្វ័យប្រវត្តិ...", "Scanning headings & generating Auto TOC..."), "busy");
+
+      if (requireExisting) {
+        const c1 = context.document.contentControls.getByTag("VTHOEURN_TOC");
+        const c2 = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
+        c1.load("items");
+        c2.load("items");
+        await context.sync();
+        if (c1.items.length === 0 && c2.items.length === 0) {
+          setStatus(t("មិនទាន់មានមាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»", "No TOC found yet. Click Auto Generate TOC first."), "error");
+          return;
+        }
+      }
+
+      const bodyRange = context.document.body.getRange();
+      const oxRes = bodyRange.getOoxml();
       await context.sync();
-      setStatus("បានបង្កើត/Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
+
+      const pageMode = (window.VthoeurnI18n && window.VthoeurnI18n.getLang && window.VthoeurnI18n.getLang() === "en") ? "arabic" : "khmer";
+      const res = VthoeurnOoxml.generateAutoTocInOoxml(oxRes.value, {
+        pageNumMode: pageMode,
+        isWestern: false,
+        rescanHeadings: !!rescanHeadings
+      });
+
+      if (!res || !res.count) {
+        setStatus(t("មិនទាន់រកឃើញចំណុចក្បាល់ៗ (ជំពូកទី១, ១.១, ១.១.១...) ទេ", "No headings detected (Chapter 1, 1.1, 1.1.1...)"), "error");
+        return;
+      }
+
+      bodyRange.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+
+      await syncAutoTocRealPagesMac(context, res.tocEntries, res.sdtTag, pageMode, false);
+      setStatus(t("✓ បានបង្កើត/Update មាតិកាស្វ័យប្រវត្តិ (" + res.count + " ចំណុច — គ្មានខ្លឹមសារលាយឡំ) រួចរាល់!", "✓ Generated/Updated Auto TOC (" + res.count + " entries) successfully!"), "ok");
     });
+  }
+
+  async function runAutoToc() {
+    await runAutoTocInternal(true, false);
   }
 
   async function runSetHeadingLevel(level1Based) {
@@ -2389,40 +2471,21 @@
       target.insertOoxml(updated, Word.InsertLocation.replace);
       await context.sync();
 
-      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
-      const existingThesis = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
-      existing.load("items");
-      existingThesis.load("items");
+      const c1 = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      const c2 = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
+      c1.load("items");
+      c2.load("items");
       await context.sync();
-      const targetCc = existing.items.length > 0 ? existing.items[0] : (existingThesis.items.length > 0 ? existingThesis.items[0] : null);
-      if (targetCc) {
-        const headings = await scanAndCollectHeadings(context);
-        const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
-        targetCc.getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
-        await context.sync();
+      if (c1.items.length > 0 || c2.items.length > 0) {
+        await runAutoTocInternal(false, true);
+      } else {
+        setStatus(level1Based <= 4 ? "បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " រួចរាល់" : "បានដកចេញពីមាតិកា", "ok");
       }
-      setStatus(level1Based <= 4 ? "បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " និង Update រួចរាល់" : "បានដកចេញពីមាតិកា", "ok");
     });
   }
 
   async function runUpdateToc() {
-    await Word.run(async (context) => {
-      const headings = await scanAndCollectHeadings(context);
-      const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
-      const existingThesis = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
-      existing.load("items");
-      existingThesis.load("items");
-      await context.sync();
-      const targetCc = existing.items.length > 0 ? existing.items[0] : (existingThesis.items.length > 0 ? existingThesis.items[0] : null);
-      if (!targetCc) {
-        setStatus("មិនទាន់មានមាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»", "error");
-        return;
-      }
-      const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
-      targetCc.getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
-      await context.sync();
-      setStatus("បាន Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
-    });
+    await runAutoTocInternal(true, true);
   }
 
   async function runApplyHeadingStyles() {
