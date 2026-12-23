@@ -172,7 +172,7 @@ if [ "$MODE" = "offline" ]; then
     elif curl -fsSL --max-time 8 "$REMOTE_RAW_BASE/version.json?t=$(date +%s)" -o "$WWW_DIR/.sync_state.json" 2>/dev/null; then
       :
     elif [ ! -f "$WWW_DIR/.sync_state.json" ]; then
-      printf '{"version":43,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
+      printf '{"version":44,"updatedAt":""}\n' > "$WWW_DIR/.sync_state.json"
     fi
 
     # 2b. Generate or auto-repair 10-year SAN TLS cert for localhost + 127.0.0.1 (works on ALL macOS LibreSSL & OpenSSL versions!)

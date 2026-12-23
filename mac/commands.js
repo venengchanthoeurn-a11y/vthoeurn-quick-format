@@ -264,6 +264,27 @@
     cmdFixList: runAction("fixListIndent"),
     cmdListRestart: runAction("listRestart1"),
 
+    // Footnotes, Endnotes & Citations (V1.2.0)
+    cmdFnConvert: runAction("fnAutoConvert"),
+    cmdFnFix: runAction("fnFixStandard"),
+    cmdFnRenum: runAction("fnRenumber"),
+    cmdFnCopyAll: runAction("fnCopyAll"),
+    cmdFnPasteKeep: runAction("fnPasteKeep"),
+    cmdFnApa: runAction("fnStyleApa"),
+    cmdFnIeee: runAction("fnStyleIeee"),
+    cmdFnEnd2Fn: runAction("fnEndnotesToFootnotes"),
+    cmdFnDelDlg: makeCmd(async () => {
+      try {
+        if (global.Office && global.Office.addin && typeof global.Office.addin.showAsTaskpane === "function") {
+          await global.Office.addin.showAsTaskpane();
+        }
+      } catch (e) {}
+      if (global.VthoeurnMacActions && typeof global.VthoeurnMacActions.handleAction === "function") {
+        await global.VthoeurnMacActions.handleAction("openFootnotesSection");
+        await global.VthoeurnMacActions.handleAction("fnToggleDeleteBox");
+      }
+    }),
+
     cmdPage3Parts: runAction("pageSetup3Parts"),
     cmdPageKhmer: runAction("pageNumKhmer"),
     cmdPageRoman: runAction("pageNumRoman"),

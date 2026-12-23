@@ -6,15 +6,19 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Format Thesis &amp; Auto Slide — E.C.THOEURN-Q-FORMAT V1.2.0</title>
+  <title>&nbsp;</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
       var src = isLocal ? "officejs/office.js" : "https://appsforoffice.microsoft.com/lib/1/hosted/office.js";
       document.write('<script src="' + src + '"><\/script>');
+      var _cb = Date.now();
       if (window.location.search.indexOf("mode=autoslide") !== -1) {
-        document.write('<script src="khmer_templates.js?v=38"><\/script>');
-        document.write('<script src="ppt_mac.js?v=38"><\/script>');
+        document.write('<script src="khmer_templates.js?v=42&t=' + _cb + '"><\/script>');
+        document.write('<script src="ppt_mac.js?v=42&t=' + _cb + '"><\/script>');
+      } else if (window.location.search.indexOf("mode=kh") !== -1) {
+        document.write('<script src="khmer_templates.js?v=42&t=' + _cb + '"><\/script>');
+        document.write('<script src="khmer_tools.js?v=42&t=' + _cb + '"><\/script>');
       }
     })();
   </script>
@@ -88,6 +92,55 @@
     .as-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--teal-lt); flex-shrink: 0; }
     .as-err { color: #b91c1c; font-size: 10.8px; font-weight: 600; margin-top: 4px; display: none; }
     .as-err.show { display: block; }
+
+    /* V42 Khmer Smart Suite (macOS Safari Khmer-Safe Header — ZERO vertical clipping!) */
+    .ks-hdr { min-height: 70px; height: auto !important; padding: 10px 16px !important; background: linear-gradient(115deg, #0f766e 0%, #165e91 52%, #1d4ed8 100%) !important; border-bottom: 0 !important; display: flex !important; align-items: center !important; justify-content: space-between !important; gap: 12px !important; box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14) !important; overflow: visible !important; }
+    .ks-hdr-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .ks-avatar { width: 44px; height: 44px; border-radius: 50%; border: 2px solid #e0f2fe; object-fit: cover; flex-shrink: 0; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+    .ks-hdr-txt { min-width: 0; flex: 1; overflow: visible; }
+    .ks-title { margin: 0; padding: 2px 0; font-size: 13.5px; line-height: 1.6; font-weight: 700; color: #ffffff; font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", sans-serif; overflow: visible; }
+    .ks-sub { margin: 1px 0 0; font-size: 10.6px; line-height: 1.45; color: #e0f2fe; overflow: visible; }
+    .ks-badge { padding: 4px 13px; border-radius: 999px; background: rgba(255, 255, 255, 0.18); border: 1.2px solid rgba(255, 255, 255, 0.55); color: #ffffff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 11px; font-weight: 700; flex-shrink: 0; letter-spacing: 0.2px; }
+    .ks-match-bar { margin-top: 7px; padding: 6px 10px; border-radius: 7px; background: #ecfdf5; border: 1px solid #86efac; color: #047857; font-size: 11.2px; font-weight: 700; }
+    .ks-match-bar.err { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .ks-tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; padding: 7px 16px; background: #edf3f9; border-bottom: 1px solid #d7e2f0; flex-shrink: 0; }
+    .ks-tab { border: 1.3px solid #cbd5e1; background: #ffffff; color: #334155; border-radius: 8px; padding: 6px 8px; font-family: inherit; font-size: 11.2px; font-weight: 700; cursor: pointer; transition: all .14s; }
+    .ks-tab:hover { border-color: #1d4ed8; background: #eff6ff; }
+    .ks-tab.active { background: linear-gradient(135deg, #0f766e, #1d4ed8); border-color: #0f766e; color: #ffffff; box-shadow: 0 2px 8px rgba(15, 118, 110, .2); }
+    .ks-band { background: #f0fdfa; border: 1px solid #99f6e4; border-left: 4px solid #0f766e; border-radius: 6px; padding: 4px 9px; margin-bottom: 8px; font-size: 11.2px; font-weight: 700; color: #0f294a; font-family: "Khmer OS Muol Light", "Khmer OS Siemreap", sans-serif; }
+    .ks-band-blue { background: #eff6ff; border-color: #bfdbfe; border-left-color: #1d4ed8; }
+    .ks-band-amber { background: #fffbeb; border-color: #fde68a; border-left-color: #d97706; }
+    .ks-hint { font-size: 10.4px; color: #475569; margin: 0 0 6px; display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
+    .ks-ex-row { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin: 6px 0 8px; }
+    .ks-ex-lbl { font-size: 10.4px; font-weight: 700; color: #64748b; }
+    .ks-ex-chip { border: 1px solid #cbd5e1; background: #f8fafc; color: #0f766e; border-radius: 999px; padding: 2.5px 9px; font-family: inherit; font-size: 10.4px; font-weight: 600; cursor: pointer; transition: all .12s; }
+    .ks-ex-chip:hover { background: #ecfdf5; border-color: #0f766e; }
+    .ks-row { display: flex; gap: 7px; align-items: center; flex-wrap: wrap; }
+    .ks-lbl-inline { font-size: 11px; font-weight: 600; color: #334155; white-space: nowrap; }
+    .ks-inp { width: 100%; padding: 6px 9px; border: 1.2px solid #cbd5e1; border-radius: 7px; background: #f8fafc; color: #0f172a; font-family: inherit; font-size: 11.6px; }
+    .ks-inp:focus { outline: none; border-color: #1d4ed8; background: #ffffff; box-shadow: 0 0 0 2.5px rgba(29, 78, 216, .14); }
+    .ks-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+    .ks-grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+    .ks-grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+    .ks-grid-5 { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
+    .ks-pill { border: 1.2px solid #cbd5e1; background: #f8fafc; color: #334155; border-radius: 7px; padding: 6px 7px; font-family: inherit; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .14s; }
+    .ks-pill:hover { border-color: #1d4ed8; background: #eff6ff; }
+    .ks-pill.active { background: linear-gradient(135deg, #0f766e, #1d4ed8); border-color: #0f766e; color: #ffffff; }
+    .ks-shape-preview { position: relative; border: 1.4px dashed #64748b; background: #f0fdf8; border-radius: 3px; padding: 12px 16px; text-align: center; font-family: "Khmer OS Siemreap", sans-serif; font-size: 14px; line-height: 1.65; color: #0f172a; white-space: pre-line; min-height: 64px; display: flex; align-items: center; justify-content: center; }
+    .ks-shape-preview .ks-dot { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffffff; border: 1.4px solid #475569; }
+    .ks-shape-preview .d-tl { top: -3.5px; left: -3.5px; } .ks-shape-preview .d-tc { top: -3.5px; left: calc(50% - 3px); } .ks-shape-preview .d-tr { top: -3.5px; right: -3.5px; }
+    .ks-shape-preview .d-bl { bottom: -3.5px; left: -3.5px; } .ks-shape-preview .d-bc { bottom: -3.5px; left: calc(50% - 3px); } .ks-shape-preview .d-br { bottom: -3.5px; right: -3.5px; }
+    .ks-out { width: 100%; padding: 8px 10px; border: 1.2px solid #86efac; border-radius: 8px; background: #ecfdf5; color: #0f294a; font-family: inherit; font-size: 12px; line-height: 1.55; resize: vertical; }
+    .ks-en-box { margin-top: 6px; padding: 6px 10px; border-radius: 7px; background: #f1f5f9; color: #475569; font-size: 11px; }
+    .ks-calc-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 10px; }
+    @media (max-width: 660px) { .ks-calc-split { grid-template-columns: 1fr; } .ks-grid-5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    .ks-trend { padding: 7px 10px; border-radius: 8px; font-size: 11.4px; font-weight: 700; border: 1.2px solid #93c5fd; background: #eff6ff; color: #1d4ed8; margin-bottom: 7px; }
+    .ks-trend.up { background: #ecfdf5; border-color: #6ee7b7; color: #047857; }
+    .ks-trend.down { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .ks-canvas { width: 100%; height: auto; display: block; margin-top: 7px; border: 1px solid #cbd5e1; border-radius: 8px; background: #fafcff; }
+    .ks-btn-pri { background: linear-gradient(135deg, #0f766e, #1d4ed8) !important; color: #ffffff !important; border: 0 !important; }
+    .ks-btn-blue { background: linear-gradient(135deg, #2563eb, #1d4ed8) !important; color: #ffffff !important; border: 0 !important; }
+    .ks-btn-teal { background: #0d9488 !important; color: #ffffff !important; border: 0 !important; }
 
     /* ==================== HEADER BANNER ==================== */
     .dlg-hdr {
@@ -535,7 +588,7 @@
         <h1 class="dlg-title">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (Auto)</h1>
         <p class="dlg-sub" id="thHeaderSub">E.C.THOEURN-Q-FORMAT • A4 (2.5 / 2.5 / 3 / 2 cm) • 14 / 13 / 12 / 11 / 11 / 9 / 10 pt</p>
       </div>
-      <span class="dlg-ver-pill">v38 AUTO</span>
+      <span class="dlg-ver-pill">v41 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -673,7 +726,7 @@
         <h1 class="dlg-title">Auto Slide Design — បង្កើតស្លាយស្វ័យប្រវត្តិ (Smart AI)</h1>
         <p class="dlg-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ • មាត្រាច្បាប់ • Flowchart • KPI • Compare</p>
       </div>
-      <span class="dlg-ver-pill">v38 AUTO</span>
+      <span class="dlg-ver-pill">v41 AUTO</span>
     </header>
 
     <main class="dlg-body">
@@ -789,9 +842,213 @@
     </footer>
   </div>
 
+  <!-- ==================== V42 KHMER SMART SUITE (WINDOWS-IDENTICAL EXECUTIVE UI) ==================== -->
+  <div class="dlg-shell" id="khmerSmartShell" style="display:none;">
+    <header class="dlg-hdr ks-hdr">
+      <div class="ks-hdr-left">
+        <img src="assets/icon-80.png" class="ks-avatar" alt="E.C.THOEURN" />
+        <div class="ks-hdr-txt">
+          <h1 class="ks-title" id="ksHdrTitle">ប្រតិទិនខ្មែរ — បង្កើត &amp; បម្លែងថ្ងៃខែស្វ័យប្រវត្តិ</h1>
+          <p class="ks-sub" id="ksHdrSub">ចន្ទគតិ ព.ស. ↔ សុរិយគតិ • គាំទ្រលេខខ្មែរ &amp; លេខបារាំង</p>
+        </div>
+      </div>
+      <span class="ks-badge">V1.2.0</span>
+    </header>
+
+    <div class="ks-tabs">
+      <button type="button" class="ks-tab active" data-kstab="date">ប្រតិទិនខ្មែរ (ចន្ទគតិ ↔ សុរិយគតិ)</button>
+      <button type="button" class="ks-tab" data-kstab="words">លេខ → អក្សរខ្មែរ</button>
+      <button type="button" class="ks-tab" data-kstab="calc">គណនា Excel &amp; Chart</button>
+    </div>
+
+    <main class="dlg-body" style="flex:1;overflow-y:auto;padding:10px 16px;">
+      <!-- TAB 1: KHMER LUNAR <-> SOLAR DATE -->
+      <div id="ksPaneDate">
+        <section class="card">
+          <div class="ks-band">១. ជ្រើសទិសដៅបម្លែង &amp; ថ្ងៃខែឆ្នាំ (លេខខ្មែរ ឬ លេខបារាំង)</div>
+          <div class="ks-grid-2" id="ksDateDirGrp" style="margin-bottom:8px;">
+            <button type="button" class="ks-pill active" data-dir="solar">សុរិយគតិ → ចន្ទគតិ (Solar → Khmer)</button>
+            <button type="button" class="ks-pill" data-dir="lunar">ចន្ទគតិ → សុរិយគតិ (Khmer → Solar)</button>
+          </div>
+
+          <!-- SUB-PANEL A: Solar -> Lunar (with exact Windows ថ្ងៃទី / ខែ / ឆ្នាំ dropdowns!) -->
+          <div id="ksSubSolar">
+            <div class="ks-row" style="margin-bottom:7px;">
+              <span class="ks-lbl-inline">វាយរហ័ស (ថ្ងៃ ខែ ឆ្នាំ):</span>
+              <input id="ksDateQuick" class="ks-inp" type="text" placeholder="ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026" style="flex:1;min-width:155px;" />
+              <button type="button" id="ksDateToday" class="btn ks-btn-blue" style="padding:5.5px 11px;">ថ្ងៃនេះ (Today)</button>
+              <button type="button" id="ksDateTmr" class="btn ks-btn-teal" style="padding:5.5px 11px;">ថ្ងៃស្អែក (+1)</button>
+            </div>
+            <div class="ks-row" style="margin-bottom:7px;">
+              <span class="ks-lbl-inline">ថ្ងៃទី:</span>
+              <select id="ksSelDay" class="ks-inp" style="width:94px;"></select>
+              <span class="ks-lbl-inline">ខែ:</span>
+              <select id="ksSelMonth" class="ks-inp" style="flex:1;min-width:140px;"></select>
+              <span class="ks-lbl-inline">ឆ្នាំ:</span>
+              <select id="ksSelYear" class="ks-inp" style="width:138px;"></select>
+            </div>
+          </div>
+
+          <!-- SUB-PANEL B: Lunar -> Solar (ចន្ទគតិ → សុរិយគតិ) -->
+          <div id="ksSubLunar" style="display:none;">
+            <div class="ks-row" style="margin-bottom:6px;">
+              <span class="ks-lbl-inline">ថ្ងៃ:</span>
+              <select id="ksSelLDay" class="ks-inp" style="width:86px;"></select>
+              <select id="ksSelLPhase" class="ks-inp" style="width:84px;">
+                <option value="0">កើត</option>
+                <option value="1">រោច</option>
+              </select>
+              <span class="ks-lbl-inline">ខែ:</span>
+              <select id="ksSelLMonth" class="ks-inp" style="flex:1;min-width:130px;"></select>
+              <span class="ks-lbl-inline">ព.ស.:</span>
+              <select id="ksSelLBeYear" class="ks-inp" style="width:136px;"></select>
+            </div>
+            <div id="ksLunarMatchBar" class="ks-match-bar">✓ សុរិយគតិត្រូវនឹង៖ ...</div>
+          </div>
+
+          <div class="ks-row" style="margin-top:7px;">
+            <span class="ks-lbl-inline">ឈ្មោះទីតាំង:</span>
+            <input id="ksDateLoc" class="ks-inp" type="text" value="..............." placeholder="ឧ. ............... ឬ រាជធានីភ្នំពេញ" style="flex:1;" />
+            <select id="ksDateLocPreset" class="ks-inp" style="width:195px;">
+              <option value="">ជ្រើសទីតាំងរហ័ស...</option>
+              <option value="...............">...............</option>
+              <option value="រាជធានីភ្នំពេញ">រាជធានីភ្នំពេញ</option>
+              <option value="ខេត្តបាត់ដំបង">ខេត្តបាត់ដំបង</option>
+              <option value="ខេត្តសៀមរាប">ខេត្តសៀមរាប</option>
+              <option value="ខេត្តកំពង់ចាម">ខេត្តកំពង់ចាម</option>
+              <option value="ខេត្តបន្ទាយមានជ័យ">ខេត្តបន្ទាយមានជ័យ</option>
+              <option value="វត្តថ្មគោល">វត្តថ្មគោល</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">២. ទម្រង់បង្ហាញថ្ងៃខែ (ចុចជ្រើសតាមតម្រូវការ — ភ្ជាប់ពាក្យ «ថ្ងៃ» ជានិច្ច)</div>
+          <div class="ks-grid-2" id="ksDateFmtGrp">
+            <button type="button" class="ks-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាលផ្លូវការ</button>
+            <button type="button" class="ks-pill" data-fmt="single">១ បន្ទាត់ពេញ (ចន្ទគតិ+សុរិយគតិ)</button>
+            <button type="button" class="ks-pill" data-fmt="formal">ចន្ទគតិពេញ (ពុទ្ធសករាជ)</button>
+            <button type="button" class="ks-pill" data-fmt="bilingual">សុរិយគតិ ខ្មែរ + English</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">៣. លទ្ធផលជាក់ស្តែង (Live Preview)</div>
+          <div class="ks-shape-preview" id="ksDatePreview">
+            <span id="ksDatePreviewText">...</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- TAB 2: NUMBER TO KHMER WORDS -->
+      <div id="ksPaneWords" style="display:none;">
+        <section class="card">
+          <div class="ks-band">១. បញ្ចូលចំនួនលេខ ឬទឹកប្រាក់ (ស្វ័យប្រវត្តិពីអត្ថបទដែលបាន Select)</div>
+          <div class="ks-row" style="margin-bottom:4px;">
+            <input id="ksNumInput" class="ks-inp" type="text" value="១,២៣០,០០០៛" placeholder="ឧ. ១,២៣០,០០០៛ ឬ ១,២៤០,០០០ ឬ $1,250.50" style="flex:1;font-size:14px;font-weight:600;" />
+            <label class="as-chk"><input type="checkbox" id="ksNumExact" checked /> បន្ថែមពាក្យ «គត់» (ប្រាក់)</label>
+          </div>
+          <div class="ks-ex-row">
+            <span class="ks-ex-lbl">ឧទាហរណ៍ចុចសាកល្បង៖</span>
+            <button type="button" class="ks-ex-chip" data-exnum="១,២៣០,០០០៛">១,២៣០,០០០៛</button>
+            <button type="button" class="ks-ex-chip" data-exnum="១,២៤០,០០០">១,២៤០,០០០</button>
+            <button type="button" class="ks-ex-chip" data-exnum="$1,250.50">$1,250.50</button>
+            <button type="button" class="ks-ex-chip" data-exnum="85.5%">85.5%</button>
+          </div>
+          <div class="ks-grid-5" id="ksNumUnitGrp">
+            <button type="button" class="ks-pill active" data-unit="auto">ស្វ័យប្រវត្តិ</button>
+            <button type="button" class="ks-pill" data-unit="plain">ចំនួនលេខធម្មតា</button>
+            <button type="button" class="ks-pill" data-unit="riel">ប្រាក់រៀល (៛)</button>
+            <button type="button" class="ks-pill" data-unit="usd">ដុល្លារ ($)</button>
+            <button type="button" class="ks-pill" data-unit="percent">ភាគរយ (%)</button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="ks-band ks-band-blue">២. ជ្រើសទម្រង់បញ្ចូល &amp; លទ្ធផលជាក់ស្តែង (Live Preview)</div>
+          <div class="ks-grid-3" id="ksNumStyleGrp" style="margin-bottom:8px;">
+            <button type="button" class="ks-pill active" data-style="words">អក្សរខ្មែរតែម្តង</button>
+            <button type="button" class="ks-pill" data-style="both">លេខ + (អក្សរខ្មែរ)</button>
+            <button type="button" class="ks-pill" data-style="en">ខ្មែរ + English Words</button>
+          </div>
+          <textarea id="ksNumPreview" class="ks-out" rows="3" readonly></textarea>
+          <div id="ksNumEnHint" class="ks-en-box">English: --</div>
+        </section>
+      </div>
+
+      <!-- TAB 3: EXCEL CALCULATOR + TREND + CHART -->
+      <div id="ksPaneCalc" style="display:none;">
+        <div class="ks-calc-split">
+          <section class="card" style="margin:0;">
+            <div class="ks-band">១. ទិន្នន័យលេខ (ស្វ័យប្រវត្តិពី Select / តារាង)</div>
+            <div class="ks-hint">
+              <span>របៀបវាយ៖ ១ ជួរ = <b>ឈ្មោះ: លេខ</b> (ឧ. មករា: 120,000) ឬវាយតែលេខ</span>
+              <span style="display:flex;gap:4px;">
+                <button type="button" id="ksCalcSampleBtn" class="ks-ex-chip">ឧទាហរណ៍</button>
+                <button type="button" id="ksCalcClearBtn" class="ks-ex-chip" style="color:#b91c1c;">សម្អាត</button>
+              </span>
+            </div>
+            <textarea id="ksCalcInput" class="ks-inp" rows="5" style="resize:vertical;" placeholder="មករា: 120,000&#10;កុម្ភៈ: 145,000&#10;មីនា: 138,000&#10;មេសា: 175,000&#10;ឧសភា: 210,000">មករា: 120,000
+កុម្ភៈ: 145,000
+មីនា: 138,000
+មេសា: 175,000
+ឧសភា: 210,000</textarea>
+            <div class="ks-grid-2" id="ksCalcOpGrp" style="margin-top:7px;">
+              <button type="button" class="ks-pill active" data-op="sum">+ បូកសរុប (SUM)</button>
+              <button type="button" class="ks-pill" data-op="sub">− ដក (SUB −)</button>
+              <button type="button" class="ks-pill" data-op="mul">× គុណ (MUL ×)</button>
+              <button type="button" class="ks-pill" data-op="div">÷ ចែក (DIV ÷)</button>
+              <button type="button" class="ks-pill" data-op="avg">មធ្យមភាគ (AVG)</button>
+              <button type="button" class="ks-pill" data-op="pct">ភាគរយ (%)</button>
+            </div>
+            <div class="ks-row" style="margin-top:7px;">
+              <span class="ks-lbl-inline">គណនា % (នៃសរុប):</span>
+              <input id="ksCalcPct" class="ks-inp" type="number" step="0.5" value="10" style="width:64px;padding:4px 6px;" />
+              <label class="as-chk"><input type="checkbox" id="ksCalcKhDig" /> បង្ហាញលេខខ្មែរ</label>
+              <label class="as-chk"><input type="checkbox" id="ksCalcAddW" /> ភ្ជាប់អក្សរខ្មែរ</label>
+            </div>
+            <textarea id="ksCalcOut" class="ks-out" rows="4" readonly style="margin-top:7px;"></textarea>
+          </section>
+
+          <section class="card" style="margin:0;">
+            <div class="ks-band ks-band-blue">២. វិភាគនិន្នាការ (ឡើង/ចុះ/ស្មើ) &amp; គំរូ Chart</div>
+            <div id="ksTrendBanner" class="ks-trend">និន្នាការ៖ --</div>
+            <div class="ks-grid-4" id="ksChartTypeGrp" style="margin-bottom:6px;">
+              <button type="button" class="ks-pill active" data-ctype="column">សសរ (Column)</button>
+              <button type="button" class="ks-pill" data-ctype="line">បន្ទាត់ (Line)</button>
+              <button type="button" class="ks-pill" data-ctype="bar">ផ្តេក (Bar)</button>
+              <button type="button" class="ks-pill" data-ctype="pie">វង់មូល (Pie)</button>
+            </div>
+            <div class="ks-row" style="margin-bottom:2px;">
+              <span class="ks-lbl-inline">ចំណងជើង Chart:</span>
+              <input id="ksChartTitle" class="ks-inp" type="text" value="ការវិភាគនិន្នាការទិន្នន័យ" style="flex:1;" />
+            </div>
+            <canvas id="ksChartCanvas" width="680" height="390" class="ks-canvas"></canvas>
+          </section>
+        </div>
+      </div>
+    </main>
+
+    <footer class="dlg-ftr">
+      <div class="ftr-actions">
+        <label class="as-chk" id="ksDateShapeWrap" style="color:#0f766e;font-weight:700;">
+          <input type="checkbox" id="ksChkAsShape" checked /> បញ្ចូលជាប្រអប់អាចទាញដាក់បាន
+        </label>
+        <button type="button" id="ksBtnCopy" class="btn ks-btn-blue" style="padding:7px 14px;">ចម្លង (Copy)</button>
+      </div>
+      <div class="ftr-actions">
+        <button type="button" id="ksBtnCancel" class="btn btn-cancel">បិទ</button>
+        <button type="button" id="ksBtnInsertText" class="btn ks-btn-pri">បញ្ចូលថ្ងៃខែ (Insert)</button>
+        <button type="button" id="ksBtnInsertChart" class="btn ks-btn-pri" style="display:none;">បង្កើត Chart ក្នុងឯកសារ</button>
+      </div>
+    </footer>
+  </div>
+
   <script>
     (function () {
-      const IS_AUTOSLIDE = window.location.search.indexOf("mode=autoslide") !== -1;
+      const QS = window.location.search || "";
+      const IS_AUTOSLIDE = QS.indexOf("mode=autoslide") !== -1;
+      const IS_KHMER_SMART = QS.indexOf("mode=kh") !== -1;
 
       function sendToParent(payload) {
         const msg = JSON.stringify(payload);
@@ -803,6 +1060,411 @@
         } else if (window.parent && window.parent !== window) {
           window.parent.postMessage(msg, "*");
         }
+      }
+
+      if (IS_KHMER_SMART) {
+        document.getElementById("thesisShell").style.display = "none";
+        document.getElementById("autoSlideShell").style.display = "none";
+        document.getElementById("khmerSmartShell").style.display = "flex";
+        document.title = "\u00A0";
+
+        const KT = window.VthoeurnKhmerTools;
+        const $ = (id) => document.getElementById(id);
+        const pad2 = n => String(n).padStart(2, "0");
+
+        let activeTab = QS.indexOf("mode=khwords") !== -1 ? "words" : (QS.indexOf("mode=khcalc") !== -1 ? "calc" : "date");
+        let dateDir = "solar"; // "solar" (Solar->Lunar) or "lunar" (Lunar->Solar)
+        let dateFmt = "two";
+        let numUnit = "auto";
+        let numStyle = "words";
+        let calcOp = "sum";
+        let chartType = "column";
+        let curDateOut = "";
+        let curWordsOut = "";
+        let curCalcOut = "";
+        let curPoints = [];
+        let curSummary = null;
+
+        // Populate exact Windows-style Solar (ថ្ងៃទី/ខែ/ឆ្នាំ) & Lunar (ថ្ងៃ/ខែចន្ទគតិ/ព.ស.) Dropdowns!
+        const sDayEl = $("ksSelDay"), sMonEl = $("ksSelMonth"), sYrEl = $("ksSelYear");
+        for (let d = 1; d <= 31; d++) {
+          const o = document.createElement("option"); o.value = String(d);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")";
+          sDayEl.appendChild(o);
+        }
+        const solMonths = (KT && KT.SOLAR_MONTHS_KH) || ["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];
+        for (let m = 1; m <= 12; m++) {
+          const o = document.createElement("option"); o.value = String(m);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(m)) : pad2(m)) + " - " + solMonths[m - 1];
+          sMonEl.appendChild(o);
+        }
+        for (let y = 1900; y <= 2100; y++) {
+          const o = document.createElement("option"); o.value = String(y);
+          o.textContent = (KT ? KT.toKhmerDigits(y) : y) + " (" + y + ")";
+          sYrEl.appendChild(o);
+        }
+        const lDayEl = $("ksSelLDay"), lPhaseEl = $("ksSelLPhase"), lMonEl = $("ksSelLMonth"), lBeEl = $("ksSelLBeYear");
+        for (let d = 1; d <= 15; d++) {
+          const o = document.createElement("option"); o.value = String(d);
+          o.textContent = (KT ? KT.toKhmerDigits(pad2(d)) : pad2(d)) + " (" + d + ")";
+          lDayEl.appendChild(o);
+        }
+        const lunMonths = (KT && KT.LUNAR_MONTHS_KH) || ["មិគសិរ","បុស្ស","មាឃ","ផល្គុន","ចេត្រ","ពិសាខ","ជេស្ឋ","អាសាឍ","ស្រាពណ៍","ភទ្របទ","អស្សុជ","កត្ដិក","បឋមាសាឍ","ទុតិយាសាឍ"];
+        lunMonths.forEach((nm, idx) => {
+          const o = document.createElement("option"); o.value = String(idx); o.textContent = nm;
+          lMonEl.appendChild(o);
+        });
+        for (let by = 2443; by <= 2644; by++) {
+          const o = document.createElement("option"); o.value = String(by);
+          o.textContent = (KT ? KT.toKhmerDigits(by) : by) + " (" + by + ")";
+          lBeEl.appendChild(o);
+        }
+
+        let initSel = "";
+        try { initSel = localStorage.getItem("vthoeurn_kh_init_sel") || ""; } catch (e) { /* ignore */ }
+        try {
+          const svLoc = localStorage.getItem("vthoeurn_kh_loc");
+          if (svLoc) $("ksDateLoc").value = svLoc;
+        } catch (e) { /* ignore */ }
+
+        function setSolarDropdowns(dt, updateQuick) {
+          sYrEl.value = String(Math.max(1900, Math.min(2100, dt.getFullYear())));
+          sMonEl.value = String(dt.getMonth() + 1);
+          sDayEl.value = String(dt.getDate());
+          if (updateQuick) {
+            $("ksDateQuick").value = pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear();
+          }
+          if (KT) {
+            const li = KT.fromSolarDate(dt, "", "two");
+            const rawDt = dt;
+            // Sync lunar pickers to match this solar date
+            const probe = KT.convertKhmerToSolar ? null : null;
+            // Parse lunar day/phase/month from shortLunar or compute via findLunar
+            lBeEl.value = String(Math.max(2443, Math.min(2644, li.beYear)));
+            const mL = (li.shortLunar || "").match(/([\u17E0-\u17E9]{2})(កើត|រោច)\s+ខែ([^\s]+)/);
+            if (mL) {
+              lDayEl.value = String(parseInt(KT.toArabicDigits(mL[1]), 10) || 1);
+              lPhaseEl.value = mL[2] === "រោច" ? "1" : "0";
+              const mi = lunMonths.indexOf(mL[3]);
+              if (mi >= 0) lMonEl.value = String(mi);
+            }
+          }
+        }
+
+        const parsedSelDate = (KT && initSel) ? KT.parseFlexibleDate(initSel) : null;
+        const startDt = parsedSelDate || new Date();
+        setSolarDropdowns(startDt, !parsedSelDate);
+        if (parsedSelDate) $("ksDateQuick").value = initSel;
+
+        const isDateText = KT && typeof KT.isLikelyKhmerDateText === "function" && KT.isLikelyKhmerDateText(initSel);
+        if (KT && initSel && !isDateText && KT.parseFlexibleNumber(initSel).isValid) {
+          $("ksNumInput").value = initSel;
+        }
+        if (KT && initSel && !isDateText && KT.extractDataPoints(initSel).points.length > 0) {
+          $("ksCalcInput").value = initSel;
+        }
+
+        function refreshDate() {
+          if (!KT) return;
+          let dt = new Date();
+          if (dateDir === "solar") {
+            const y = parseInt(sYrEl.value, 10) || 2026;
+            const m = parseInt(sMonEl.value, 10) || 1;
+            const maxD = new Date(y, m, 0).getDate();
+            const d = Math.min(maxD, parseInt(sDayEl.value, 10) || 1);
+            dt = new Date(y, m - 1, d);
+          } else {
+            const lDay = parseInt(lDayEl.value, 10) || 1;
+            const lPhase = parseInt(lPhaseEl.value, 10) || 0;
+            const lMon = parseInt(lMonEl.value, 10) || 0;
+            const lBe = parseInt(lBeEl.value, 10) || 2570;
+            const res = KT.convertKhmerToSolar(lDay, lPhase, lMon, lBe);
+            const mb = $("ksLunarMatchBar");
+            if (!res.ok) {
+              mb.className = "ks-match-bar err";
+              mb.textContent = "⚠ " + res.errorKh;
+              curDateOut = res.errorKh;
+              $("ksDatePreviewText").textContent = curDateOut;
+              return;
+            }
+            dt = res.solarDate;
+            const wKh = (KT.WEEKDAYS_KH || ["អាទិត្យ","ចន្ទ","អង្គារ","ពុធ","ព្រហស្បតិ៍","សុក្រ","សៅរ៍"])[dt.getDay()];
+            mb.className = "ks-match-bar";
+            mb.textContent = "✓ សុរិយគតិត្រូវនឹង៖ ថ្ងៃ" + wKh + " ទី" + KT.toKhmerDigits(pad2(dt.getDate())) + " ខែ" + solMonths[dt.getMonth()] + " ឆ្នាំ" + KT.toKhmerDigits(dt.getFullYear()) + " (" + pad2(dt.getDate()) + "/" + pad2(dt.getMonth() + 1) + "/" + dt.getFullYear() + ")";
+          }
+          const loc = ($("ksDateLoc").value || "").trim() || "...............";
+          try { localStorage.setItem("vthoeurn_kh_loc", loc); } catch (e) { /* ignore */ }
+          const info = KT.fromSolarDate(dt, loc, dateFmt);
+          if (dateFmt === "two") curDateOut = info.formatAdminTwoLines(loc);
+          else if (dateFmt === "single") curDateOut = info.formatAdminSingleLine(loc);
+          else if (dateFmt === "formal") curDateOut = info.formatFormalLunar() + "\n" + info.formatSolarLine(loc);
+          else curDateOut = info.formatBilingualSolar();
+          $("ksDatePreviewText").textContent = curDateOut;
+        }
+
+        function refreshWords() {
+          if (!KT) return;
+          const raw = $("ksNumInput").value || "";
+          const p = KT.parseFlexibleNumber(raw);
+          if (!p.isValid) {
+            curWordsOut = "";
+            $("ksNumPreview").value = "សូមបញ្ចូលលេខត្រឹមត្រូវ (ឧ. ១,២៣០,០០០៛ ឬ 1,240,000)";
+            $("ksNumEnHint").textContent = "English: --";
+            return;
+          }
+          const kind = numUnit === "auto" ? p.kind : numUnit;
+          const ex = !!$("ksNumExact").checked;
+          const khW = KT.numberToKhmerWords(p.value, kind, ex);
+          const enW = KT.numberToEnglishWords(p.value, kind, ex);
+          if (numStyle === "both") curWordsOut = raw.trim() + " (" + khW + ")";
+          else if (numStyle === "en") curWordsOut = khW + " (" + enW + ")";
+          else curWordsOut = khW;
+          $("ksNumPreview").value = curWordsOut;
+          $("ksNumEnHint").textContent = "English: " + enW;
+        }
+
+        function drawChart() {
+          const canvas = $("ksChartCanvas");
+          if (!canvas || !KT) return;
+          const ctx = canvas.getContext("2d");
+          const W = canvas.width, H = canvas.height;
+          ctx.clearRect(0, 0, W, H);
+          ctx.fillStyle = "#fafcff";
+          ctx.fillRect(0, 0, W, H);
+          const pts = curPoints.slice(0, 12);
+          const titleStr = (($("ksChartTitle").value || "").trim() || "ការវិភាគនិន្នាការទិន្នន័យ") + (curSummary ? (" — " + curSummary.trendLabelKh) : "");
+          ctx.fillStyle = "#0f294a";
+          let tSz = 17;
+          ctx.font = "bold " + tSz + "px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+          while (tSz > 11 && ctx.measureText(titleStr).width > W - 32) {
+            tSz -= 1;
+            ctx.font = "bold " + tSz + "px 'Khmer OS Siemreap', 'Khmer Sangam MN', sans-serif";
+          }
+          ctx.textAlign = "center";
+          ctx.fillText(titleStr, W / 2, 30, W - 28);
+          if (!pts.length) return;
+          const palette = ["#0f766e", "#1d4ed8", "#0d9488", "#3b82f6", "#d97706", "#6366f1", "#e11d48"];
+          const maxV = Math.max(1, ...pts.map(p => Math.abs(p.value)));
+          const sumPos = pts.reduce((a, b) => a + Math.abs(b.value), 0) || 1;
+          if (chartType === "pie") {
+            const cx = 188, cy = 212, r = 128;
+            let ang = -Math.PI / 2;
+            pts.forEach((p, i) => {
+              const sw = (Math.abs(p.value) / sumPos) * Math.PI * 2;
+              ctx.beginPath(); ctx.moveTo(cx, cy); ctx.arc(cx, cy, r, ang, ang + sw); ctx.closePath();
+              ctx.fillStyle = palette[i % palette.length]; ctx.fill();
+              ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5; ctx.stroke();
+              ang += sw;
+              const ly = 72 + i * 26;
+              if (ly < H - 16) {
+                ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(354, ly - 12, 14, 14);
+                ctx.fillStyle = "#334155"; ctx.font = "14px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "left";
+                ctx.fillText(p.label + " (" + (Math.abs(p.value) / sumPos * 100).toFixed(1) + "%)", 376, ly);
+              }
+            });
+            return;
+          }
+          if (chartType === "bar") {
+            const px = 144, py = 54, pw = 450, ph = 305;
+            const step = Math.max(24, Math.floor(ph / pts.length));
+            pts.forEach((p, i) => {
+              const y = py + i * step;
+              const bw = Math.max(8, Math.round((Math.abs(p.value) / maxV) * pw));
+              ctx.fillStyle = "#334155"; ctx.font = "14px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "right";
+              ctx.fillText(p.label, px - 10, y + step * 0.58);
+              ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(px, y + 4, bw, Math.max(14, step - 10));
+              ctx.fillStyle = "#0f294a"; ctx.textAlign = "left";
+              ctx.fillText(KT.formatNumber(p.value, "", false), px + bw + 8, y + step * 0.58);
+            });
+            return;
+          }
+          const px = 42, py = 58, pw = 596, ph = 258;
+          ctx.strokeStyle = "#e2e8f0"; ctx.lineWidth = 1;
+          for (let g = 0; g <= 4; g++) { const gy = py + (ph * g) / 4; ctx.beginPath(); ctx.moveTo(px, gy); ctx.lineTo(px + pw, gy); ctx.stroke(); }
+          const slot = pw / pts.length, coords = [];
+          pts.forEach((p, i) => {
+            const h = Math.round((Math.abs(p.value) / maxV) * (ph - 26));
+            const cx = px + i * slot + slot / 2, ty = py + ph - h;
+            coords.push({ x: cx, y: ty });
+            if (chartType === "column") {
+              const bw = Math.max(18, Math.min(54, slot - 16));
+              const grd = ctx.createLinearGradient(0, ty, 0, py + ph);
+              grd.addColorStop(0, "#0f766e"); grd.addColorStop(1, "#1d4ed8");
+              ctx.fillStyle = grd; ctx.fillRect(cx - bw / 2, ty, bw, Math.max(4, h));
+            }
+            ctx.fillStyle = "#0f294a"; ctx.font = "bold 13px 'Khmer OS Siemreap', sans-serif"; ctx.textAlign = "center";
+            ctx.fillText(KT.formatNumber(p.value, "", false), cx, Math.max(py - 4, ty - 8));
+            ctx.fillStyle = "#475569"; ctx.font = "13px 'Khmer OS Siemreap', sans-serif";
+            ctx.fillText(p.label, cx, py + ph + 24);
+          });
+          if (chartType === "line" && coords.length >= 2) {
+            ctx.strokeStyle = "#1d4ed8"; ctx.lineWidth = 3.5; ctx.beginPath();
+            coords.forEach((c, i) => i === 0 ? ctx.moveTo(c.x, c.y) : ctx.lineTo(c.x, c.y));
+            ctx.stroke();
+            coords.forEach(c => { ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2); ctx.fillStyle = "#0f766e"; ctx.fill(); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2; ctx.stroke(); });
+          }
+        }
+
+        function refreshCalc() {
+          if (!KT) return;
+          const ex = KT.extractDataPoints($("ksCalcInput").value || "");
+          curPoints = ex.points;
+          curSummary = KT.analyzeDataPoints(ex.points, ex.symbol);
+          const tb = $("ksTrendBanner");
+          tb.textContent = "និន្នាការ៖ " + curSummary.trendLabelKh + "  •  ចំនួន: " + curSummary.count + "  •  អប្បបរមា: " + KT.formatNumber(curSummary.min, curSummary.currencySymbol, false) + "  •  អតិបរមា: " + KT.formatNumber(curSummary.max, curSummary.currencySymbol, false);
+          tb.className = "ks-trend " + (curSummary.trendDir > 0 ? "up" : (curSummary.trendDir < 0 ? "down" : ""));
+          if (!ex.points.length) {
+            curCalcOut = "";
+            $("ksCalcOut").value = "មិនទាន់មានលេខសម្រាប់គណនាទេ — សូមវាយ ឬ Select តារាងលេខ!";
+            drawChart(); return;
+          }
+          const kh = !!$("ksCalcKhDig").checked;
+          const pct = parseFloat($("ksCalcPct").value || "10") || 0;
+          let val = curSummary.sum, lbl = "ផលបូកសរុប (SUM)";
+          if (calcOp === "sub") { val = curSummary.subtractSeq; lbl = "ផលដក (SUB)"; }
+          else if (calcOp === "mul") { val = curSummary.product; lbl = "ផលគុណ (MUL)"; }
+          else if (calcOp === "div") { val = curSummary.divideSeq; lbl = "ផលចែក (DIV)"; }
+          else if (calcOp === "avg") { val = curSummary.average; lbl = "មធ្យមភាគ (AVG)"; }
+          else if (calcOp === "pct") { val = curSummary.sum * pct / 100; lbl = pct + "% នៃសរុប"; }
+          let fmt = KT.formatNumber(val, curSummary.currencySymbol, kh);
+          if ($("ksCalcAddW").checked) {
+            const uk = curSummary.currencySymbol === "៛" ? "riel" : (curSummary.currencySymbol === "$" ? "usd" : (curSummary.currencySymbol === "%" ? "percent" : "plain"));
+            fmt += " (" + KT.numberToKhmerWords(val, uk, true) + ")";
+          }
+          curCalcOut = fmt;
+          $("ksCalcOut").value = [
+            "★ " + lbl + " = " + fmt,
+            "• សរុប: " + KT.formatNumber(curSummary.sum, curSummary.currencySymbol, kh) + "  |  មធ្យមភាគ: " + KT.formatNumber(curSummary.average, curSummary.currencySymbol, kh),
+            "• " + pct + "% នៃសរុប: " + KT.formatNumber(curSummary.sum * pct / 100, curSummary.currencySymbol, kh),
+            "• និន្នាការ: " + curSummary.trendLabelKh
+          ].join("\n");
+          drawChart();
+        }
+
+        function setTab(t) {
+          activeTab = t;
+          document.querySelectorAll("#khmerSmartShell .ks-tab").forEach(b => b.classList.toggle("active", b.dataset.kstab === t));
+          $("ksPaneDate").style.display = (t === "date") ? "block" : "none";
+          $("ksPaneWords").style.display = (t === "words") ? "block" : "none";
+          $("ksPaneCalc").style.display = (t === "calc") ? "block" : "none";
+          $("ksDateShapeWrap").style.display = (t === "date") ? "inline-flex" : "none";
+          $("ksBtnInsertChart").style.display = (t === "calc") ? "inline-flex" : "none";
+          if (t === "date") {
+            $("ksHdrTitle").textContent = "ប្រតិទិនខ្មែរ — បង្កើត & បម្លែងថ្ងៃខែស្វ័យប្រវត្តិ";
+            $("ksHdrSub").textContent = "ចន្ទគតិ ព.ស. ↔ សុរិយគតិ • គាំទ្រលេខខ្មែរ & លេខបារាំង";
+            $("ksBtnInsertText").textContent = "បញ្ចូលថ្ងៃខែ (Insert)";
+            refreshDate();
+          } else if (t === "words") {
+            $("ksHdrTitle").textContent = "បម្លែងលេខទៅជាអក្សរខ្មែរ (ប្រាក់រៀល • ដុល្លារ • ចំនួនលេខ)";
+            $("ksHdrSub").textContent = "ឧ. ១,២៣០,០០០៛ → មួយលានពីរសែនបីម៉ឺនរៀលគត់ • គាំទ្រលេខខ្មែរ & លេខបារាំង";
+            $("ksBtnInsertText").textContent = "បញ្ចូលចូលឯកសារ (Insert)";
+            refreshWords();
+          } else {
+            $("ksHdrTitle").textContent = "គណនាលេខដូច Excel (+ − × ÷ %) & Chart វិភាគទិន្នន័យ";
+            $("ksHdrSub").textContent = "គណនាបូក ដក គុណ ចែក មធ្យមភាគ ភាគរយ វិភាគនិន្នាការឡើង/ចុះ/ស្មើ និងបង្កើត Chart ភ្លាមៗ";
+            $("ksBtnInsertText").textContent = "បញ្ចូលលទ្ធផលចូលឯកសារ";
+            refreshCalc();
+          }
+        }
+
+        document.querySelectorAll("#ksDateDirGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          dateDir = b.dataset.dir;
+          document.querySelectorAll("#ksDateDirGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          $("ksSubSolar").style.display = dateDir === "solar" ? "block" : "none";
+          $("ksSubLunar").style.display = dateDir === "lunar" ? "block" : "none";
+          refreshDate();
+        }));
+        [sDayEl, sMonEl, sYrEl].forEach(el => el.addEventListener("change", () => {
+          const y = parseInt(sYrEl.value, 10) || 2026;
+          const m = parseInt(sMonEl.value, 10) || 1;
+          const maxD = new Date(y, m, 0).getDate();
+          const d = Math.min(maxD, parseInt(sDayEl.value, 10) || 1);
+          setSolarDropdowns(new Date(y, m - 1, d), true);
+          refreshDate();
+        }));
+        [lDayEl, lPhaseEl, lMonEl, lBeEl].forEach(el => el.addEventListener("change", refreshDate));
+        document.querySelectorAll("[data-exnum]").forEach(btn => btn.addEventListener("click", () => {
+          $("ksNumInput").value = btn.getAttribute("data-exnum") || "";
+          refreshWords();
+        }));
+        $("ksCalcSampleBtn").addEventListener("click", () => {
+          $("ksCalcInput").value = "មករា: 120,000\nកុម្ភៈ: 145,000\nមីនា: 138,000\nមេសា: 175,000\nឧសភា: 210,000";
+          refreshCalc();
+        });
+        $("ksCalcClearBtn").addEventListener("click", () => {
+          $("ksCalcInput").value = "";
+          $("ksCalcInput").focus();
+          refreshCalc();
+        });
+
+        document.querySelectorAll("#khmerSmartShell .ks-tab").forEach(b => b.addEventListener("click", () => setTab(b.dataset.kstab)));
+        $("ksDateQuick").addEventListener("input", () => {
+          const d = KT && KT.parseFlexibleDate($("ksDateQuick").value);
+          if (d) { setSolarDropdowns(d, false); refreshDate(); }
+        });
+        $("ksDateLoc").addEventListener("input", refreshDate);
+        $("ksDateLocPreset").addEventListener("change", () => {
+          if ($("ksDateLocPreset").value) { $("ksDateLoc").value = $("ksDateLocPreset").value; refreshDate(); }
+        });
+        $("ksDateToday").addEventListener("click", () => {
+          setSolarDropdowns(new Date(), true);
+          refreshDate();
+        });
+        $("ksDateTmr").addEventListener("click", () => {
+          const d = new Date(); d.setDate(d.getDate() + 1);
+          setSolarDropdowns(d, true);
+          refreshDate();
+        });
+        document.querySelectorAll("#ksDateFmtGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          dateFmt = b.dataset.fmt;
+          document.querySelectorAll("#ksDateFmtGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshDate();
+        }));
+        $("ksNumInput").addEventListener("input", refreshWords);
+        $("ksNumExact").addEventListener("change", refreshWords);
+        document.querySelectorAll("#ksNumUnitGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          numUnit = b.dataset.unit;
+          document.querySelectorAll("#ksNumUnitGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshWords();
+        }));
+        document.querySelectorAll("#ksNumStyleGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          numStyle = b.dataset.style;
+          document.querySelectorAll("#ksNumStyleGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshWords();
+        }));
+        ["ksCalcInput", "ksCalcPct", "ksCalcKhDig", "ksCalcAddW"].forEach(id => $(id).addEventListener($(id).type === "checkbox" ? "change" : "input", refreshCalc));
+        $("ksChartTitle").addEventListener("input", drawChart);
+        document.querySelectorAll("#ksCalcOpGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          calcOp = b.dataset.op;
+          document.querySelectorAll("#ksCalcOpGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          refreshCalc();
+        }));
+        document.querySelectorAll("#ksChartTypeGrp .ks-pill").forEach(b => b.addEventListener("click", () => {
+          chartType = b.dataset.ctype;
+          document.querySelectorAll("#ksChartTypeGrp .ks-pill").forEach(x => x.classList.toggle("active", x === b));
+          drawChart();
+        }));
+        $("ksBtnCopy").addEventListener("click", () => {
+          const txt = activeTab === "date" ? curDateOut : (activeTab === "words" ? curWordsOut : curCalcOut);
+          if (txt && navigator.clipboard) navigator.clipboard.writeText(txt).then(() => { $("ksBtnCopy").textContent = "✓ បានចម្លង!"; setTimeout(() => { $("ksBtnCopy").textContent = "ចម្លង (Copy)"; }, 1400); });
+        });
+        $("ksBtnCancel").addEventListener("click", () => sendToParent({ action: "cancel" }));
+        $("ksBtnInsertText").addEventListener("click", () => {
+          if (activeTab === "date") {
+            sendToParent({ action: "khDateInsert", text: curDateOut, asShape: !!$("ksChkAsShape").checked });
+          } else if (activeTab === "words") {
+            sendToParent({ action: "khTextInsert", text: curWordsOut });
+          } else {
+            sendToParent({ action: "khTextInsert", text: curCalcOut });
+          }
+        });
+        $("ksBtnInsertChart").addEventListener("click", () => {
+          const b64 = $("ksChartCanvas").toDataURL("image/png").replace(/^data:image\/png;base64,/, "");
+          sendToParent({ action: "khChartInsert", pngBase64: b64 });
+        });
+
+        setTab(activeTab);
+        return;
       }
 
       if (IS_AUTOSLIDE) {
@@ -1115,6 +1777,25 @@
       } else {
         document.addEventListener("DOMContentLoaded", init);
       }
+
+      // Live bilingual/English UI support reading vthoeurn_mac_lang
+      (function applyDialogLang() {
+        let lang = "kh";
+        try { lang = localStorage.getItem("vthoeurn_mac_lang") || "kh"; } catch (e) {}
+        if (lang !== "en" && lang !== "both") return;
+        const pick = (kh, en) => (lang === "en" ? en : (kh + " / " + en));
+        const setTxt = (sel, kh, en) => {
+          const el = document.querySelector(sel);
+          if (el) el.textContent = pick(kh, en);
+        };
+        setTxt("#btnApply", "Format Thesis ស្វ័យប្រវត្តិ (Apply All)", "Format Thesis (Apply All)");
+        setTxt("#btnCancel", "បិទ", "Close");
+        setTxt(".dlg-title", "Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ", "Format Thesis — Auto Academic Formatter");
+        setTxt("#ksBtnCancel", "បិទ", "Close");
+        setTxt("#ksBtnCopy", "ចម្លង (Copy)", "Copy");
+        setTxt("#ksBtnInsertText", "បញ្ចូល (Insert)", "Insert");
+        setTxt("#ksBtnInsertChart", "បង្កើត Chart ក្នុងឯកសារ", "Insert Chart");
+      })();
     })();
   </script>
 </body>

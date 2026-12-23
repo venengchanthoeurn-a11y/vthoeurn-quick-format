@@ -180,6 +180,16 @@ RIBBON_STRINGS_EN = {
     "I.HRm": "Remove from TOC",
     "I.FxL": "Fix List Indent",
     "I.Rs1": "Restart Numbering at 1",
+    "B.Fn": "Footnotes+",
+    "I.FnC": "Convert AI/Web → Footnotes",
+    "I.FnF": "Fix & Standardize Footnotes",
+    "I.FnR": "Renumber Footnotes 1, 2, 3...",
+    "I.FnCp": "Copy All + Footnotes ⌘A",
+    "I.FnPs": "Paste & Keep Footnotes",
+    "I.FnDl": "Delete Footnotes Select/Page",
+    "I.FnAp": "Format APA 7th Standard",
+    "I.FnIe": "Format IEEE [1] Standard",
+    "I.FnEn": "Convert Endnotes → Footnotes",
     "B.Pg": "Pages+",
     "I.Pg3": "3-Part Page Setup (Thesis)",
     "I.PgK": "Khmer Numbers (១, ២, ៣)",
@@ -286,6 +296,16 @@ RIBBON_STRINGS_BOTH = {
     "I.HRm": "ដកពីមាតិកា • Remove TOC",
     "I.FxL": "តម្រៀបបញ្ជី • Fix Indent",
     "I.Rs1": "ចាប់ផ្តើម ១ • Restart 1",
+    "B.Fn": "Footnotes+",
+    "I.FnC": "បម្លែង AI/Web → Footnotes",
+    "I.FnF": "ជួសជុល Footnotes ស្ដង់ដារ",
+    "I.FnR": "រៀបលេខរៀង 1, 2, 3...",
+    "I.FnCp": "Copy ទាំងអស់+Footnotes ⌘A",
+    "I.FnPs": "Paste រក្សា/បម្លែង Footnotes",
+    "I.FnDl": "លុប Footnotes តាមចិត្ត...",
+    "I.FnAp": "ស្តង់ដារ APA 7th",
+    "I.FnIe": "ស្តង់ដារ IEEE [1]",
+    "I.FnEn": "Endnotes → Footnotes",
     "B.Pg": "ទំព័រ•Pg+",
     "I.Pg3": "លេខ ៣ ផ្នែក • 3-Part",
     "I.PgK": "លេខខ្មែរ • Khmer (១,២)",
@@ -1809,7 +1829,7 @@ def sync_office_manifests_best_effort(ts):
         for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
             try:
                 cand = fetch_bytes(f"{base_u}/manifest-offline.xml?t={ts}", timeout=12)
-                if b"<OfficeApp" in cand and b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" in cand:
+                if b"<OfficeApp" in cand and b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" in cand and b"ECThoeurn.WordTab" in cand:
                     mdata = cand
                     break
             except Exception:

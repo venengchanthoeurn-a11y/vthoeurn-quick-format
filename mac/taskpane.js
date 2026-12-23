@@ -1049,6 +1049,14 @@
           const wantOpen = qp.get("open");
           if (wantTab) switchTab(wantTab);
           if (wantOpen === "fontsync") openFontSyncInTools();
+          else if (wantOpen === "footnotes") {
+            switchTab("tools");
+            try {
+              const fc = document.getElementById("secFootnotesCard");
+              if (fc) { fc.classList.remove("collapsed"); fc.scrollIntoView({ behavior: "smooth", block: "start" }); }
+            } catch (e) {}
+            toggleFootnotesDeletePanel();
+          }
           else if (wantOpen === "paste") runSmartPaste();
         } catch (e) { /* ignore */ }
         if (currentHost === "word") {

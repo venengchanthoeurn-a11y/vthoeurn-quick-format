@@ -6,7 +6,7 @@
   <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>Auto Slide Design &amp; Redesign — E.C.THOEURN-Q-FORMAT V1.2.0</title>
+  <title>Auto Slide Design & Redesign — E.C.THOEURN-Q-FORMAT V1.2.0</title>
   <script>
     (function () {
       var isLocal = window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1";
@@ -14,9 +14,9 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_templates.js?v=38"></script>
-  <script src="ppt_mac.js?v=38"></script>
-  <script src="auto_slide_mac.js?v=38"></script>
+  <script src="khmer_templates.js?v=42j"></script>
+  <script src="ppt_mac.js?v=42j"></script>
+  <script src="auto_slide_mac.js?v=42j"></script>
   <style>
     :root {
       --navy: #0d2348; --navy-mid: #163b72; --blue: #1b4a8b;
@@ -141,7 +141,7 @@
         <h1 class="dlg-title">Auto Slide AI &amp; Redesign — បង្កើត &amp; រចនាស្លាយឡើងវិញ V1.2.0</h1>
         <p class="dlg-sub">Smart Images + Captions • Custom Header/Footer/Font គ្រប់ស្លាយ • Redesign ឯកសារ .pptx ចាស់</p>
       </div>
-      <span class="dlg-ver-pill">V1.2.0</span>
+      <span class="dlg-ver-pill">v41 PRO</span>
     </header>
 
     <main class="dlg-body">
@@ -607,7 +607,21 @@
         sendToParent({ action: "generate", opts });
       };
 
-      function boot() { restoreSaved(); updateLivePreview(); }
+      function boot() {
+        restoreSaved();
+        updateLivePreview();
+        let lang = "kh";
+        try { lang = localStorage.getItem("vthoeurn_mac_lang") || "kh"; } catch (e) {}
+        if (lang === "en" || lang === "both") {
+          const pick = (kh, en) => (lang === "en" ? en : (kh + " / " + en));
+          const setT = (sel, kh, en) => { const el = document.querySelector(sel); if (el) el.textContent = pick(kh, en); };
+          setT(".dlg-title", "បង្កើត & រចនាស្លាយស្វ័យប្រវត្តិ (Auto Slide)", "Auto Slide Design & Redesign");
+          setT("#btnCancel", "បិទ", "Close");
+          setT("#btnUpdLayout", "↻ Update ទម្រង់", "↻ Update Layout");
+          setT("#btnUpdTpl", "↻ Update គម្រូ", "↻ Update Theme");
+          setT("#btnGenerate", "បង្កើតស្លាយស្វ័យប្រវត្តិ", "Generate Slides");
+        }
+      }
       if (typeof Office !== "undefined" && typeof Office.onReady === "function") Office.onReady(boot);
       else boot();
     })();

@@ -3,9 +3,6 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
-  <meta http-equiv="Pragma" content="no-cache" />
-  <meta http-equiv="Expires" content="0" />
   <title>E.C.THOEURN-Q-FORMAT</title>
   <script>
     (function () {
@@ -14,19 +11,13 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="math_omml.js?v=44"></script>
-  <script src="ooxml_tools.js?v=44"></script>
-  <script src="visual_templates.js?v=44"></script>
-  <script src="visual_catalog.js?v=44"></script>
-  <script src="ppt_mac.js?v=44"></script>
-  <script src="icons.js?v=44"></script>
-  <script src="lang.js?v=44"></script>
-  <script src="chart_editor.js?v=44"></script>
-  <script src="kbach_textures.js?v=44"></script>
-  <script src="ume_logos.js?v=44"></script>
-  <script src="khmer_templates.js?v=44"></script>
-  <script src="auto_slide_mac.js?v=44"></script>
-  <link rel="stylesheet" href="taskpane.css?v=44" />
+  <script src="math_omml.js?v=44a"></script>
+  <script src="ooxml_tools.js?v=44a"></script>
+  <script src="ppt_mac.js?v=44a"></script>
+  <script src="icons.js?v=44a"></script>
+  <script src="lang.js?v=44a"></script>
+  <script src="khmer_tools.js?v=44a"></script>
+  <link rel="stylesheet" href="taskpane.css?v=44a" />
 </head>
 <body data-host="unknown" data-net="checking">
   <header class="app-header">
@@ -35,8 +26,6 @@
       <div class="brand-text">
         <div class="brand-title-line">
           <h1 data-i18n="brandName">អ.ច.ធឿន</h1>
-          <span id="hostBadge" class="host-badge">Mac V1.2.0</span>
-          <span id="osBadge" class="host-badge" style="background:rgba(14,165,233,0.22);border-color:rgba(125,211,252,0.45);color:#e0f2fe;" title="ប្រព័ន្ធប្រតិបត្តិការរបស់ឧបករណ៍">macOS</span>
           <button type="button" id="netStatusPill" class="net-pill net-checking" title="ស្ថានភាពអ៊ីនធឺណិត (ចុចដើម្បីពិនិត្យឡើងវិញ)">
             <span class="net-dot"></span>
             <span id="netStatusText">...</span>
@@ -45,6 +34,11 @@
         <p class="subtitle" data-i18n="subtitle">E.C.THOEURN-Q-FORMAT • MacBook V1.2.0</p>
       </div>
       <button id="btnMacReload" class="header-reload-btn" data-i18n="btnMacReload" title="ពិនិត្យ Update / Reload កម្មវិធី">↻</button>
+    </div>
+
+    <div class="header-meta-row">
+      <span id="hostBadge" class="host-badge">Mac V1.2.0</span>
+      <span id="osBadge" class="os-badge" title="ប្រព័ន្ធប្រតិបត្តិការរបស់ឧបករណ៍">macOS</span>
     </div>
 
     <div class="header-controls">
@@ -108,6 +102,9 @@
             </button>
             <button class="btn" data-action="qCharts" data-icon="secVisual" data-i18n="qCharts">Chart (+Excel)</button>
             <button class="btn" data-action="mathSel" data-icon="mathSel" data-i18n="qMathAI">គណិត AI</button>
+            <button class="btn btn-kh-teal" data-action="openKhmerDate">📅 ថ្ងៃខែខ្មែរ (ចន្ទគតិ)</button>
+            <button class="btn btn-kh-amber" data-action="openNumWords">🔢 លេខ → អក្សរខ្មែរ</button>
+            <button class="btn btn-kh-blue full-span" data-action="openSmartCalc">📊 គណនា Excel (+ − × ÷ %) &amp; បង្កើត Chart</button>
             <button class="btn word-only full-span" data-action="openFootnotesSection" data-icon="tocAuto" data-i18n="qFootnotes">Footnotes, Endnotes &amp; Copy All ⌘+A</button>
             <button class="btn full-span" data-action="toggleFontSyncHome" data-icon="khmerEnFontSync" data-i18n="qFontSync">ផ្គូផ្គង Font ខ្មែរ + EN</button>
           </div>
@@ -414,7 +411,7 @@
     <div class="chart-modal-card thesis-modal-card">
       <div class="chart-modal-hdr thesis-modal-hdr">
         <div class="thesis-hdr-txt">
-          <div id="thesisModalHeading" class="thesis-hdr-title" data-i18n="thesisModalTitle">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ V1.2.0</div>
+          <div id="thesisModalHeading" class="thesis-hdr-title" data-i18n="thesisModalTitle">Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (v40)</div>
           <div class="thesis-hdr-sub">UME &amp; Western University (WU) • A4 • ស្វ័យប្រវត្តិ 100%</div>
         </div>
         <button type="button" id="closeThesisModal" class="xl-close-btn" aria-label="Close">✕</button>
@@ -522,7 +519,7 @@
         <div class="thesis-hdr-brand">
           <img src="assets/icon-80.png" class="thesis-hdr-avatar" alt="E.C.THOEURN" />
           <div>
-            <h3 id="autoSlideModalTitle">Auto Slide Design V1.2.0</h3>
+            <h3 id="autoSlideModalTitle">Auto Slide Design (v31)</h3>
             <p class="thesis-hdr-sub">ក្បាលស្លាយ Executive + Logo ឆ្វេង/ស្តាំ • ប្តូរពណ៌តាមអត្ថន័យ</p>
           </div>
         </div>
@@ -609,12 +606,167 @@
     </div>
   </div>
 
+  <!-- Khmer Smart Productivity Studio Modal (v43: Khmer Date, Number->Words, Excel Calc & Chart) -->
+  <div id="khmerSmartModal" class="chart-modal hidden" role="dialog" aria-modal="true" aria-labelledby="khSmartTitle">
+    <div class="chart-modal-box kh-smart-box">
+      <div class="chart-modal-hdr kh-smart-hdr">
+        <div class="thesis-hdr-brand">
+          <img src="assets/icon-80.png" class="thesis-hdr-avatar" alt="E.C.THOEURN" />
+          <div>
+            <h3 id="khSmartTitle">ឧបករណ៍ឆ្លាតវៃខ្មែរ V1.2.0</h3>
+            <p id="khSmartSub" class="thesis-hdr-sub">ប្រតិទិនចន្ទគតិ • លេខ→អក្សរ • គណនា Excel &amp; Chart</p>
+          </div>
+        </div>
+        <button type="button" id="closeKhSmartModal" class="chart-modal-x" title="Close">✕</button>
+      </div>
+
+      <div class="kh-smart-tabs">
+        <button type="button" class="kh-tab active" data-khtab="date">📅 ថ្ងៃខែខ្មែរ</button>
+        <button type="button" class="kh-tab" data-khtab="words">🔢 លេខ→អក្សរ</button>
+        <button type="button" class="kh-tab" data-khtab="calc">📊 គណនា &amp; Chart</button>
+      </div>
+
+      <div class="chart-modal-body" style="flex:1;min-height:0;overflow-y:auto;">
+        <!-- PANEL 1: KHMER DATE -->
+        <div id="khPaneDate" class="kh-pane">
+          <div class="kh-card">
+            <div class="kh-band">១. ជ្រើសទិសដៅបម្លែង &amp; ថ្ងៃខែឆ្នាំ (លេខខ្មែរ ឬ លេខបារាំង)</div>
+            <div class="kh-pill-grid-2" id="khDateDirGroup" style="margin-bottom:6px;">
+              <button type="button" class="kh-pill active" data-dir="solar">សុរិយគតិ → ចន្ទគតិ</button>
+              <button type="button" class="kh-pill" data-dir="lunar">ចន្ទគតិ → សុរិយគតិ</button>
+            </div>
+            <div id="khInlineSolar">
+              <div class="form-field">
+                <label for="khDateQuick">វាយរហ័ស (ឧ. ១៩ ១២ ២០២៦ ឬ 19/12/2026):</label>
+                <div style="display:flex;gap:5px;">
+                  <input id="khDateQuick" class="xl-title-inp" type="text" placeholder="១៩ ១២ ២០២៦" style="flex:1;" />
+                  <button type="button" id="khDateTodayBtn" class="btn btn-kh-teal" style="padding:4px 8px;flex-shrink:0;">ថ្ងៃនេះ</button>
+                </div>
+              </div>
+              <div style="display:grid;grid-template-columns:1fr 1.5fr 1.2fr;gap:4px;margin-top:5px;">
+                <select id="khSelDay" class="xl-title-inp" title="ថ្ងៃទី"></select>
+                <select id="khSelMonth" class="xl-title-inp" title="ខែ"></select>
+                <select id="khSelYear" class="xl-title-inp" title="ឆ្នាំ"></select>
+              </div>
+            </div>
+            <div id="khInlineLunar" class="hidden">
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:4px;">
+                <select id="khSelLDay" class="xl-title-inp" title="ថ្ងៃ"></select>
+                <select id="khSelLPhase" class="xl-title-inp" title="កើត/រោច">
+                  <option value="0">កើត</option>
+                  <option value="1">រោច</option>
+                </select>
+                <select id="khSelLMonth" class="xl-title-inp" title="ខែចន្ទគតិ"></select>
+                <select id="khSelLBeYear" class="xl-title-inp" title="ឆ្នាំ ព.ស."></select>
+              </div>
+              <div id="khInlineLunarMatch" class="kh-en-hint" style="margin-top:5px;color:#047857;font-weight:700;">✓ សុរិយគតិ៖ ...</div>
+            </div>
+            <div class="form-field" style="margin-top:5px;">
+              <label for="khDateLoc">ឈ្មោះទីតាំង (ឧ. ............... ឬ រាជធានីភ្នំពេញ):</label>
+              <input id="khDateLoc" class="xl-title-inp" type="text" value="..............." />
+            </div>
+          </div>
+
+          <div class="kh-card">
+            <div class="kh-band kh-band-blue">២. ជ្រើសទម្រង់ &amp; លទ្ធផលជាក់ស្តែង (Live Preview)</div>
+            <div class="kh-pill-grid-2" id="khDateFmtGroup">
+              <button type="button" class="kh-pill active" data-fmt="two">២ បន្ទាត់រដ្ឋបាលផ្លូវការ</button>
+              <button type="button" class="kh-pill" data-fmt="single">១ បន្ទាត់ពេញ</button>
+              <button type="button" class="kh-pill" data-fmt="formal">ផ្លូវការ ពុទ្ធសករាជ</button>
+              <button type="button" class="kh-pill" data-fmt="bilingual">សុរិយគតិ ខ្មែរ+EN</button>
+            </div>
+            <textarea id="khDatePreview" class="kh-preview" readonly rows="3"></textarea>
+            <div class="kh-actions-row">
+              <button type="button" id="khDateCopyBtn" class="btn btn-secondary">ចម្លង (Copy)</button>
+              <button type="button" id="khDateInsertBtn" class="btn btn-kh-primary">បញ្ចូលថ្ងៃខែ (Insert)</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 2: NUMBER TO KHMER WORDS -->
+        <div id="khPaneWords" class="kh-pane hidden">
+          <div class="kh-card">
+            <div class="kh-band kh-band-amber">១. វាយ ឬ Select ចំនួនលេខ / ប្រាក់</div>
+            <div class="form-field">
+              <label for="khNumInput">ចំនួនលេខ (ឧ. ១,២៣០,០០០៛ ឬ ១,២៤០,០០០ ឬ $1,250.50):</label>
+              <input id="khNumInput" class="xl-title-inp" type="text" value="១,២៣០,០០០៛" />
+            </div>
+            <div class="kh-pill-row" id="khNumUnitGroup" style="margin-top:6px;">
+              <button type="button" class="kh-pill active" data-unit="auto">ស្វ័យប្រវត្តិ</button>
+              <button type="button" class="kh-pill" data-unit="riel">រៀល (៛)</button>
+              <button type="button" class="kh-pill" data-unit="usd">ដុល្លារ ($)</button>
+              <button type="button" class="kh-pill" data-unit="percent">ភាគរយ (%)</button>
+              <button type="button" class="kh-pill" data-unit="plain">លេខធម្មតា</button>
+            </div>
+            <label class="th-chk" style="margin-top:6px;"><input type="checkbox" id="khNumExact" checked /> <span>បន្ថែមពាក្យ «គត់» សម្រាប់ប្រាក់គត់ (ឧ. ...រៀលគត់)</span></label>
+          </div>
+
+          <div class="kh-card">
+            <div class="kh-band kh-band-blue">២. ទម្រង់ &amp; លទ្ធផលអក្សរខ្មែរ</div>
+            <div class="kh-pill-row" id="khNumStyleGroup">
+              <button type="button" class="kh-pill active" data-style="words">តែអក្សរខ្មែរ</button>
+              <button type="button" class="kh-pill" data-style="both">លេខ + (អក្សរ)</button>
+              <button type="button" class="kh-pill" data-style="en">ខ្មែរ + English</button>
+            </div>
+            <textarea id="khNumPreview" class="kh-preview" readonly rows="3"></textarea>
+            <div id="khNumEnHint" class="kh-en-hint">English: --</div>
+            <div class="kh-actions-row">
+              <button type="button" id="khNumCopyBtn" class="btn btn-secondary">ចម្លង (Copy)</button>
+              <button type="button" id="khNumInsertBtn" class="btn btn-kh-primary">បញ្ចូលចូលឯកសារ</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- PANEL 3: EXCEL CALCULATOR + TREND + CHART -->
+        <div id="khPaneCalc" class="kh-pane hidden">
+          <div class="kh-card">
+            <div class="kh-band">១. ទិន្នន័យលេខ (ស្វ័យប្រវត្តិពី Select ឬវាយផ្ទាល់)</div>
+            <textarea id="khCalcInput" class="kh-data-box" rows="4" placeholder="មករា: 120,000&#10;កុម្ភៈ: 145,000&#10;មីនា: 138,000&#10;មេសា: 175,000&#10;ឧសភា: 210,000"></textarea>
+            <div class="kh-pill-grid-3" id="khCalcOpGroup" style="margin-top:6px;">
+              <button type="button" class="kh-pill active" data-op="sum">➕ បូក (SUM)</button>
+              <button type="button" class="kh-pill" data-op="sub">➖ ដក (SUB)</button>
+              <button type="button" class="kh-pill" data-op="mul">✖ គុណ (MUL)</button>
+              <button type="button" class="kh-pill" data-op="div">➗ ចែក (DIV)</button>
+              <button type="button" class="kh-pill" data-op="avg">📊 មធ្យម (AVG)</button>
+              <button type="button" class="kh-pill" data-op="pct">💯 ភាគរយ (%)</button>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap;">
+              <label style="font-size:10.5px;font-weight:600;color:#475569;">គណនា %:</label>
+              <input id="khCalcPct" type="number" step="0.5" value="10" style="width:62px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:6px;font-size:11px;" />
+              <label class="th-chk" style="margin:0;"><input type="checkbox" id="khCalcKhDigits" /> <span>លេខខ្មែរ</span></label>
+              <label class="th-chk" style="margin:0;"><input type="checkbox" id="khCalcAddWords" /> <span>ភ្ជាប់អក្សរខ្មែរ</span></label>
+            </div>
+            <textarea id="khCalcOut" class="kh-preview" readonly rows="4" style="margin-top:6px;"></textarea>
+          </div>
+
+          <div class="kh-card">
+            <div class="kh-band kh-band-blue">២. វិភាគនិន្នាការ (ឡើង/ចុះ/ស្មើ) &amp; Chart</div>
+            <div id="khTrendBanner" class="kh-trend-banner kh-trend-flat">និន្នាការ៖ --</div>
+            <div class="kh-pill-row" id="khChartTypeGroup" style="margin-top:5px;">
+              <button type="button" class="kh-pill active" data-ctype="column">សសរ (Column)</button>
+              <button type="button" class="kh-pill" data-ctype="line">បន្ទាត់ (Line)</button>
+              <button type="button" class="kh-pill" data-ctype="bar">ផ្តេក (Bar)</button>
+              <button type="button" class="kh-pill" data-ctype="pie">វង់មូល (Pie)</button>
+            </div>
+            <input id="khChartTitle" class="xl-title-inp" type="text" value="ការវិភាគនិន្នាការទិន្នន័យ" style="margin-top:5px;" />
+            <canvas id="khChartCanvas" width="680" height="380" class="kh-chart-canvas"></canvas>
+            <div class="kh-actions-row">
+              <button type="button" id="khCalcInsertResBtn" class="btn btn-kh-blue">បញ្ចូលលទ្ធផល</button>
+              <button type="button" id="khCalcInsertChartBtn" class="btn btn-kh-primary">📊 បង្កើត Chart</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer class="status-dock" role="status" aria-live="polite">
     <span id="statusDot" class="status-dot"></span>
     <div id="statusBar" class="status-bar" data-i18n="statusReady">រួចរាល់សម្រាប់ប្រើប្រាស់ V1.2.0</div>
   </footer>
 
-  <script src="taskpane.js?v=44"></script>
+  <script src="taskpane.js?v=44a"></script>
+  <script src="commands.js?v=44a"></script>
 </body>
 </html>
 

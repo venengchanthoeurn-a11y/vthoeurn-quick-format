@@ -2,7 +2,7 @@
     "version":  44,
     "displayVersion":  "V1.2.0",
     "macVersion":  "44.0.0.0",
-    "updatedAt":  "2026-12-23T12:59:03+07:00",
+    "updatedAt":  "2026-12-23T13:27:56+07:00",
     "notes":  "V1.2.0: Full Footnotes, Endnotes \u0026 APA/IEEE Suite on Windows \u0026 MacBook M1 (AI/Web/Superscript auto-convert, bottom separator repair, continuous 1..N numbering, Copy All + Footnotes Ctrl+A / Cmd+A, Delete by Selection/All/Page/Number, and CleanAI/FormatThesis/SmartPaste Footnote preservation).",
     "wordDllName":  "QuickFormatWordAddin_v44.dll",
     "wordDllUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v44.dll",
@@ -21,5 +21,5 @@
     "macCheckUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh",
     "macFixUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh",
     "winZipSha256":  "32E0E328298A37137164A44CD5AB6D85C2A116BD1E9E535B5D074A30C998386B",
-    "macZipSha256":  "D77D9D1C541C2CE374C7BE414C3125D133EDBE95305FFE62231ACEA1F4FB0C9D"
+    "macZipSha256":  "D582C2925CD2D3FA883B0707F2EEABEB89735448986E9A97389C412B60C41647"
 }
