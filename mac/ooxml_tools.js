@@ -1784,17 +1784,250 @@
     return 0;
   }
 
+  function ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, khmerMode) {
+    // Upserts built-in Word Heading1..Heading6 & TOC1..TOC6 styles in /word/styles.xml
+    // so Microsoft Word (MacBook M1 & Windows) renders our EXACT Khmer TOC layout NATIVELY
+    // on insert AND after any native "Update Table -> Update entire table" / "Add Text -> Level 1..4"!
+    const isKh = khmerMode !== false;
+    const headFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
+    const bodyFont = isKh ? THESIS_KHMER_BODY : "Times New Roman";
+    const tabPos = isWestern ? 8618 : 9071;
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    let stylesRoot = null;
+    for (const part of parts) {
+      const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
+      if (pName === "/word/styles.xml") {
+        const els = part.getElementsByTagNameNS(W_NS, "styles");
+        if (els.length > 0) { stylesRoot = els[0]; break; }
+      }
+    }
+    if (!stylesRoot) return;
+
+    const upsertStyleXml = (styleId, styleXml) => {
+      const existing = Array.from(stylesRoot.childNodes).find(
+        n => n.nodeType === 1 && n.localName === "style" &&
+          (n.getAttributeNS(W_NS, "styleId") || n.getAttribute("w:styleId") || "") === styleId
+      );
+      const parsed = new DOMParser().parseFromString(styleXml, "application/xml");
+      const newNode = parsed && parsed.documentElement && parsed.documentElement.localName !== "parsererror"
+        ? doc.importNode(parsed.documentElement, true)
+        : null;
+      if (!newNode) return;
+      if (existing && existing.parentNode === stylesRoot) {
+        stylesRoot.replaceChild(newNode, existing);
+      } else {
+        stylesRoot.appendChild(newNode);
+      }
+    };
+
+    const mkRPr = (font, halfPt, bold) =>
+      `<w:rPr><w:rFonts w:ascii="${escXmlThesis(font)}" w:hAnsi="${escXmlThesis(font)}" w:cs="${escXmlThesis(font)}" w:eastAsia="${escXmlThesis(font)}"/>` +
+      `<w:b w:val="${bold ? "1" : "0"}"/><w:bCs w:val="${bold ? "1" : "0"}"/><w:i w:val="0"/><w:iCs w:val="0"/>` +
+      `<w:color w:val="000000"/><w:noProof/><w:sz w:val="${halfPt}"/><w:szCs w:val="${halfPt}"/></w:rPr>`;
+
+    const headBold = !isKh;
+    // Heading1..Heading6 (clean style-driven formatting -> ZERO direct font/bold leaks into Word TOC!)
+    const headingDefs = [
+      { id: "Heading1", name: "heading 1", lvl: 0, sz: 28, jc: "center", bef: 80, aft: 40 },
+      { id: "Heading2", name: "heading 2", lvl: 1, sz: isWestern ? 22 : 24, jc: "left", bef: 80, aft: isWestern ? 0 : 40 },
+      { id: "Heading3", name: "heading 3", lvl: 2, sz: 22, jc: "left", bef: 60, aft: 40 },
+      { id: "Heading4", name: "heading 4", lvl: 3, sz: 22, jc: "left", bef: 40, aft: 40 },
+      { id: "Heading5", name: "heading 5", lvl: 4, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 },
+      { id: "Heading6", name: "heading 6", lvl: 5, sz: isWestern ? 28 : 26, jc: "center", bef: 40, aft: 80 }
+    ];
+    for (const hd of headingDefs) {
+      const xml =
+        `<w:style xmlns:w="${W_NS}" w:type="paragraph" w:styleId="${hd.id}">` +
+        `<w:name w:val="${hd.name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:qFormat/>` +
+        `<w:pPr><w:keepNext/><w:spacing w:before="${hd.bef}" w:after="${hd.aft}" w:line="240" w:lineRule="auto"/>` +
+        `<w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="${hd.jc}"/><w:outlineLvl w:val="${hd.lvl}"/></w:pPr>` +
+        mkRPr(headFont, hd.sz, headBold) +
+        `</w:style>`;
+      upsertStyleXml(hd.id, xml);
+    }
+
+    // TOC1..TOC6 (NO w:autoRedefine so Word never overwrites them; TOC1 centered Muol Light, TOC2..4/6 left Siemreap + dot leader, TOC5 left Muol Light + dot leader!)
+    const lnBody = isWestern ? "250" : "276";
+    const tocDefs = [
+      { id: "TOC1", name: "toc 1", font: headFont, sz: isWestern ? 26 : 24, bold: headBold, jc: "center", ind: 0, bef: 80, aft: 20, line: "260", dots: false },
+      { id: "TOC2", name: "toc 2", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 0, bef: 20, aft: 40, line: lnBody, dots: true },
+      { id: "TOC3", name: "toc 3", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 360, bef: 20, aft: 40, line: lnBody, dots: true },
+      { id: "TOC4", name: "toc 4", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 720, bef: 20, aft: 40, line: lnBody, dots: true },
+      { id: "TOC5", name: "toc 5", font: headFont, sz: 22, bold: headBold, jc: "left", ind: 0, bef: 100, aft: 30, line: lnBody, dots: true },
+      { id: "TOC6", name: "toc 6", font: bodyFont, sz: 22, bold: false, jc: "left", ind: 0, bef: 20, aft: 40, line: lnBody, dots: true }
+    ];
+    for (const td of tocDefs) {
+      const tabsXml = td.dots ? `<w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs>` : "";
+      const xml =
+        `<w:style xmlns:w="${W_NS}" w:type="paragraph" w:styleId="${td.id}">` +
+        `<w:name w:val="${td.name}"/><w:basedOn w:val="Normal"/><w:next w:val="Normal"/><w:uiPriority w:val="39"/><w:unhideWhenUsed/>` +
+        `<w:pPr>${tabsXml}<w:spacing w:before="${td.bef}" w:after="${td.aft}" w:line="${td.line}" w:lineRule="auto"/>` +
+        `<w:ind w:left="${td.ind}" w:right="0" w:firstLine="0"/><w:jc w:val="${td.jc}"/></w:pPr>` +
+        mkRPr(td.font, td.sz, td.bold) +
+        `</w:style>`;
+      upsertStyleXml(td.id, xml);
+    }
+  }
+
+  function ensureUpdateFieldsInSettingsDoc(doc) {
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    for (const part of parts) {
+      const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
+      if (pName === "/word/settings.xml") {
+        const settingsEls = part.getElementsByTagNameNS(W_NS, "settings");
+        if (settingsEls.length > 0) {
+          removeDirectChild(settingsEls[0], W_NS, "updateFields");
+          const uf = doc.createElementNS(W_NS, "w:updateFields");
+          uf.setAttributeNS(W_NS, "w:val", "true");
+          settingsEls[0].appendChild(uf);
+        }
+      }
+    }
+  }
+
+  function applyCleanHeadingStyleToPara(doc, p, level1To6, stripDirectRuns) {
+    if (!p || level1To6 < 1 || level1To6 > 6) return;
+    const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+    removeDirectChild(pPr, W_NS, "pStyle");
+    removeDirectChild(pPr, W_NS, "outlineLvl");
+    const ps = doc.createElementNS(W_NS, "w:pStyle");
+    ps.setAttributeNS(W_NS, "w:val", "Heading" + level1To6);
+    pPr.insertBefore(ps, pPr.firstChild);
+
+    if (stripDirectRuns) {
+      // Strip direct font/bold/color overrides on plain text runs so Heading N style controls body look
+      // AND Word's native { TOC } field receives ZERO direct Muol/Bold leaks!
+      const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
+      for (const r of runs) {
+        if (isInsideMathOrDrawing(r)) continue;
+        if (r.getElementsByTagNameNS(W_NS, "footnoteReference").length > 0 ||
+            r.getElementsByTagNameNS(W_NS, "endnoteReference").length > 0) continue;
+        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+        if (rPr) {
+          removeDirectChild(rPr, W_NS, "rFonts");
+          removeDirectChild(rPr, W_NS, "b");
+          removeDirectChild(rPr, W_NS, "bCs");
+          removeDirectChild(rPr, W_NS, "i");
+          removeDirectChild(rPr, W_NS, "iCs");
+          removeDirectChild(rPr, W_NS, "u");
+          removeDirectChild(rPr, W_NS, "color");
+          removeDirectChild(rPr, W_NS, "sz");
+          removeDirectChild(rPr, W_NS, "szCs");
+          ensureChild(doc, rPr, W_NS, "noProof", false);
+        }
+      }
+    }
+  }
+
+  function buildNativeWordTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern, khmerMode) {
+    // REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/>)
+    // wrapping the preserved column header row ("ចំណងជើង  ទំព័រ") + LIVE native { TOC \o "1-6" \n "1-1" \h \z \u } field!
+    const isKh = khmerMode !== false;
+    const tabPos = isWestern ? 8618 : 9071;
+    const hdrFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
+    const hdrRPr = buildThesisRPr(hdrFont, 22, "000000", !isKh);
+    const colLeft = isKh ? "ចំណងជើង" : "Title";
+    const colRight = isKh ? "ទំព័រ" : "Page";
+
+    const headerRowXml = isWestern
+      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:before="20" w:after="80" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/><w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:r>${hdrRPr}<w:t>${escXmlThesis(colRight)}</w:t></w:r></w:p>`
+      : `<w:p><w:pPr><w:pStyle w:val="Normal"/>` +
+        `<w:tabs><w:tab w:val="right" w:pos="${tabPos}"/></w:tabs>` +
+        `<w:spacing w:before="20" w:after="100" w:line="276" w:lineRule="auto"/>` +
+        `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
+        `<w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:r>${hdrRPr}<w:t>${escXmlThesis(colLeft)}</w:t></w:r>` +
+        `<w:r>${hdrRPr}<w:tab/></w:r>` +
+        `<w:r>${hdrRPr}<w:t>${escXmlThesis(colRight)}</w:t></w:r></w:p>`;
+
+    const tocBeginRuns =
+      `<w:r><w:fldChar w:fldCharType="begin"/></w:r>` +
+      `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-6" \\n "1-1" \\h \\z \\u </w:instrText></w:r>` +
+      `<w:r><w:fldChar w:fldCharType="separate"/></w:r>`;
+    const tocEndRun = `<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+
+    let fieldParasXml = "";
+    const list = Array.isArray(entries) ? entries : [];
+    if (list.length === 0) {
+      fieldParasXml =
+        `<w:p><w:pPr><w:pStyle w:val="TOC1"/></w:pPr>${tocBeginRuns}` +
+        `<w:r><w:t>...</w:t></w:r>${tocEndRun}</w:p>`;
+    } else {
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        const isFirst = (i === 0);
+        const isLast = (i === list.length - 1);
+        const tocLvl = it.isFront ? 6 : (it.isBackMajor ? 5 : Math.max(1, Math.min(6, Number(it.level) || 2)));
+        const styleId = "TOC" + tocLvl;
+        const tClean = String(it.title || "").trim();
+        const prefixRuns = isFirst ? tocBeginRuns : "";
+        const suffixRuns = isLast ? tocEndRun : "";
+
+        if (tocLvl === 1) {
+          // Level 1 (Chapters & Chapter Titles): Centered Khmer OS Muol Light via TOC1 style, NO tab & NO page number!
+          const inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
+          const wrapped = it.bmName
+            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
+            : inner;
+          fieldParasXml +=
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/></w:pPr>${prefixRuns}${wrapped}${suffixRuns}</w:p>`;
+        } else {
+          // Level 2..6: Left-aligned via TOC2..TOC6 style + dotted right tab leader + live PAGEREF field!
+          let pgLabel = it.cachedPage || (it.isFront ? "i" : (pageNumMode === "arabic" ? "1" : (pageNumMode === "roman" ? "i" : "១")));
+          if (resolvedPageMap && it.bmName && resolvedPageMap[it.bmName] != null) {
+            pgLabel = String(resolvedPageMap[it.bmName]);
+          }
+          const pgFieldRuns = it.bmName
+            ? `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>` +
+              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:instrText xml:space="preserve"> PAGEREF ${escXmlThesis(it.bmName)} \\h </w:instrText></w:r>` +
+              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>` +
+              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>` +
+              `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`
+            : `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
+
+          const inner =
+            `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>` +
+            `<w:r><w:rPr><w:noProof/><w:webHidden/></w:rPr><w:tab/></w:r>` +
+            pgFieldRuns;
+          const wrapped = it.bmName
+            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
+            : inner;
+          fieldParasXml +=
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs></w:pPr>${prefixRuns}${wrapped}${suffixRuns}</w:p>`;
+        }
+      }
+    }
+
+    const sdtId = String(184000000 + Math.floor(Math.random() * 899999));
+    return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:id w:val="${sdtId}"/><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtContent>${headerRowXml}${fieldParasXml}</w:sdtContent></w:sdt>`;
+  }
+
   function setOutlineLevelInOoxml(oxml, level1Based) {
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
+    const isKh = containsKhmer(body.textContent || "");
+    if (level1Based >= 1 && level1Based <= 6) {
+      ensureNativeTocAndHeadingStylesInDoc(doc, false, isKh);
+    }
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
       if (isInsideMathOrDrawing(p)) continue;
-      const pPr = ensureChild(doc, p, W_NS, "pPr", true);
-      removeDirectChild(pPr, W_NS, "outlineLvl");
-      if (level1Based >= 1 && level1Based <= 4) {
-        const ol = ensureChild(doc, pPr, W_NS, "outlineLvl", false);
-        ol.setAttributeNS(W_NS, "w:val", String(level1Based - 1)); // OOXML is 0-based
+      if (level1Based >= 1 && level1Based <= 6) {
+        applyCleanHeadingStyleToPara(doc, p, level1Based, true);
+      } else {
+        const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+        const st = getParaStyleVal(p);
+        if (/^(?:heading|ចំណងជើង)\s*[1-9]$/i.test(st)) removeDirectChild(pPr, W_NS, "pStyle");
+        removeDirectChild(pPr, W_NS, "outlineLvl");
+        const ol = doc.createElementNS(W_NS, "w:outlineLvl");
+        ol.setAttributeNS(W_NS, "w:val", "9");
+        let sectEl = null;
+        for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
+          if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
+        }
+        if (sectEl) pPr.insertBefore(ol, sectEl);
+        else pPr.appendChild(ol);
       }
     }
     return serializePackage(doc);
@@ -1966,6 +2199,11 @@
     }
     const coverMaxSec = frontSec > 1 ? (frontSec - 1) : (totalSecs >= 3 && !chapterSecs.has(1) ? 1 : 0);
 
+    // Ensure real Word Heading1..6 & TOC1..6 styles + auto-updateFields are embedded in package!
+    const docHasKhmer = containsKhmer(body.textContent || "");
+    ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer);
+    ensureUpdateFieldsInSettingsDoc(doc);
+
     // 3. Direct body paragraphs scan (strictly skips <w:tbl> & shapes/textboxes & Cover section!)
     const directParas = Array.from(body.childNodes).filter(n => n.nodeType === 1 && n.localName === "p");
     const tocEntries = [];
@@ -1982,6 +2220,10 @@
     let bodyCharsOnPage = 0;
 
     const setParaOutlineClean = (p, lvl0BasedOr9) => {
+      if (lvl0BasedOr9 >= 0 && lvl0BasedOr9 <= 5) {
+        applyCleanHeadingStyleToPara(doc, p, lvl0BasedOr9 + 1, true);
+        return;
+      }
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       if (lvl0BasedOr9 === 9) {
         const st = getParaStyleVal(p);
@@ -2006,13 +2248,13 @@
           const c = pPr.childNodes[ci];
           if (c.nodeType === 1 && c.localName === "outlineLvl") {
             const v = parseInt(c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "9", 10);
-            if (v >= 0 && v <= 3) return v + 1;
+            if (v >= 0 && v <= 5) return v + 1;
             return 0;
           }
         }
       }
       const st = getParaStyleVal(p);
-      const sm = st.match(/^(?:heading|ចំណងជើង)\s*([1-4])$/i);
+      const sm = st.match(/^(?:heading|ចំណងជើង)\s*([1-6])$/i);
       return sm ? parseInt(sm[1], 10) : 0;
     };
 
@@ -2043,39 +2285,47 @@
 
       if (maj.isToc && !tocHeadingEl) tocHeadingEl = p;
 
-      // Manual-level preserve mode (used when user clicks + Level 1..4 / Remove from TOC)
+      // Manual-level preserve mode (used when user clicks + Level 1..4 / Remove from TOC / Update TOC)
       if (!o.rescanHeadings) {
         if (isFrontSec) {
-          if (maj.isMajor && maj.fmIdx >= 0) {
+          if (maj.isMajor && maj.fmIdx >= 0 && !maj.isToc) {
             fmPageCounter++;
             const bmName = "_VthFm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
+            tocEntries.push({ title: txt, level: 6, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
           }
           if (endsSection) curSec++;
           continue;
         }
         if (maj.isToc) { if (endsSection) curSec++; continue; }
         const exLvl = getExistingOutlineLevel1Based(p);
-        if (exLvl >= 1 && exLvl <= 4 && !bodyProse) {
-          const bmName = "_VthBm_" + bmCounter;
+        if (exLvl >= 1 && exLvl <= 6 && !bodyProse) {
+          const bmName = (exLvl === 6 ? "_VthFm_" : "_VthBm_") + bmCounter;
           addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-          tocEntries.push({ title: txt, level: exLvl, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
+          tocEntries.push({
+            title: txt,
+            level: exLvl,
+            isFront: exLvl === 6,
+            isBackMajor: exLvl === 5,
+            bmName,
+            cachedPage: exLvl === 6 ? toLowerRoman(++fmPageCounter) : formatThesisPageLabel(estBodyPage, o.pageNumMode)
+          });
         }
         if (endsSection) curSec++;
         continue;
       }
 
-      // Full strict 6-Category Auto-Scan
+      // Full strict 6-Category Auto-Scan (maps cleanly to Heading1..Heading6 -> TOC1..TOC6!)
       if (txt.length <= 180 && !bodyProse) {
         if (isFrontSec) {
           expectChTitle = false;
-          if (maj.isMajor && maj.fmIdx >= 0) {
-            setParaOutlineClean(p, maj.isToc ? 9 : 0);
+          if (maj.isMajor && maj.fmIdx >= 0 && !maj.isToc) {
+            setParaOutlineClean(p, 5); // Heading6 -> TOC6 (left Siemreap + Roman dots)
             fmPageCounter++;
             const bmName = "_VthFm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
+            tocEntries.push({ title: txt, level: 6, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
+            hasFrontMatterItem = true;
           } else {
             setParaOutlineClean(p, 9);
           }
@@ -2083,7 +2333,7 @@
           continue;
         }
 
-        // Category 1: Chapter (1-line or 2-line)
+        // Category 1: Chapter (1-line or 2-line) -> Heading1 -> TOC1 (centered Muol Light, NO page num!)
         const mCh = txt.match(RX_THESIS_CH);
         if (mCh) {
           const rest = (mCh[2] || "").trim();
@@ -2094,24 +2344,11 @@
             if (seenAnyChapter) { estBodyPage++; bodyCharsOnPage = 0; }
             seenAnyChapter = true;
             expectChTitle = !rest;
-            setParaOutlineClean(p, 0);
+            setParaOutlineClean(p, 0); // Heading1 -> TOC1
 
-            let label = txt.replace(/[:៖ៈ។]+$/, "").trim();
-            let mergedNextTitle = false;
-            if (!rest) {
-              for (let k = i + 1; k < directParas.length; k++) {
-                const nxtTxt = getParaTextClean(directParas[k]);
-                if (!nxtTxt) continue;
-                if (nxtTxt.length <= 120 && !isThesisBodyProse(nxtTxt) && !RX_KH_NARRATIVE_CUE.test(nxtTxt) && !RX_THESIS_CH.test(nxtTxt) && !RX_THESIS_SUB.test(nxtTxt) && !RX_THESIS_SUBSUB.test(nxtTxt) && !RX_THESIS_SUBSUB4.test(nxtTxt)) {
-                  label = label + "៖ " + nxtTxt;
-                  mergedNextTitle = true;
-                }
-                break;
-              }
-            }
             const bmName = "_VthBm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: label, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode), skipNextTitle: mergedNextTitle });
+            tocEntries.push({ title: txt, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
             if (endsSection) curSec++;
             continue;
           }
@@ -2121,48 +2358,40 @@
         const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
         const isFollowTitle = expectChTitle && !isBullet && !isPlaceholder && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt);
 
-        // Single-section doc with Front Matter titles BEFORE first chapter:
-        // Only include មាតិកា itself when real Front Matter exists (100% idempotent on standalone chapter re-runs!)
+        // Single-section doc with Front Matter titles BEFORE first chapter -> Heading6 -> TOC6
         if (!seenAnyChapter && maj.isMajor && maj.fmIdx >= 0) {
           expectChTitle = false;
-          setParaOutlineClean(p, maj.isToc ? 9 : 0);
-          if (!maj.isToc || hasFrontMatterItem) {
+          if (!maj.isToc) {
+            setParaOutlineClean(p, 5); // Heading6 -> TOC6
             fmPageCounter++;
             const bmName = "_VthFm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: formatThesisPageLabel(fmPageCounter, o.pageNumMode) });
-            if (!maj.isToc) hasFrontMatterItem = true;
+            tocEntries.push({ title: txt, level: 6, isFront: true, bmName, cachedPage: formatThesisPageLabel(fmPageCounter, o.pageNumMode) });
+            hasFrontMatterItem = true;
+          } else {
+            setParaOutlineClean(p, 9);
           }
           if (endsSection) curSec++;
           continue;
         }
 
-        // Category 2: Chapter Title / Back Matter (ឧបសម្ព័ន្ធ, ឯកសារយោង, គន្ថនិទ្ទេស)
+        // Category 2: Follow-up Chapter Title (Heading1 -> TOC1) OR Back Matter (Heading5 -> TOC5)
         if ((maj.isMajor && !maj.isToc) || isFollowTitle) {
-          const wasFollow = isFollowTitle && !maj.isRef && !maj.isApp && maj.fmIdx < 0;
+          const isBack = !!(maj.isRef || maj.isApp);
           expectChTitle = false;
           if (maj.isRef) { inReferences = true; inAppendix = false; }
           else if (maj.isApp) { inAppendix = true; inReferences = false; }
-          setParaOutlineClean(p, 0);
 
-          if (!wasFollow) {
-            const prevEntry = tocEntries.length > 0 ? tocEntries[tocEntries.length - 1] : null;
-            if (!(prevEntry && prevEntry.skipNextTitle)) {
-              const bmName = "_VthBm_" + bmCounter;
-              addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-              tocEntries.push({ title: txt, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
-            } else {
-              prevEntry.skipNextTitle = false;
-            }
-          } else if (tocEntries.length > 0) {
-            tocEntries[tocEntries.length - 1].skipNextTitle = false;
-          }
+          const targetLvl = isBack ? 5 : 1;
+          setParaOutlineClean(p, targetLvl - 1);
+          const bmName = "_VthBm_" + bmCounter;
+          addBookmarkToParagraph(doc, p, bmCounter++, bmName);
+          tocEntries.push({ title: txt, level: targetLvl, isFront: false, isBackMajor: isBack, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
           if (endsSection) curSec++;
           continue;
         }
 
         expectChTitle = false;
-        if (tocEntries.length > 0) tocEntries[tocEntries.length - 1].skipNextTitle = false;
 
         if (maj.isToc) {
           setParaOutlineClean(p, 9);
@@ -2170,7 +2399,7 @@
           continue;
         }
 
-        // Category 6: Reference subheadings ONLY (never citations!)
+        // Category 6: Reference subheadings ONLY (never citations!) -> Heading2 -> TOC2
         if (inReferences) {
           if (isRefCategorySubheading(txt, false, false, 0)) {
             setParaOutlineClean(p, 1);
@@ -2200,7 +2429,6 @@
         }
       } else {
         expectChTitle = false;
-        if (tocEntries.length > 0) tocEntries[tocEntries.length - 1].skipNextTitle = false;
       }
 
       // Reset non-heading body paragraph so ZERO body prose leaks!
@@ -2214,10 +2442,8 @@
       return { oxml: serializePackage(doc), tocEntries: [], count: 0, sdtTag };
     }
 
-    // 4. Insert clean SDT TOC with real PAGEREF fields (updating in place if existing, or right under មាតិកា, or at top!)
-    const rowsXml = buildThesisTocRowsXml(tocEntries, o.pageNumMode, null, isWestern, true);
-    const sdtId = String(184000000 + Math.floor(Math.random() * 900000));
-    const sdtXml = `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:alias w:val="មាតិកា (E.C.THOEURN-Q-FORMAT Auto TOC)"/><w:tag w:val="${sdtTag}"/><w:id w:val="${sdtId}"/></w:sdtPr><w:sdtContent>${rowsXml}</w:sdtContent></w:sdt>`;
+    // 4. Insert REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/> + { TOC \o "1-6" \n "1-1" \h \z \u })!
+    const sdtXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, docHasKhmer);
     const tocDoc = new DOMParser().parseFromString(sdtXml, "application/xml");
     const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
 
@@ -5188,19 +5414,8 @@
     // Keep body.insertOoxml 100% macOS-Office.js safe: DO NOT inject custom /word/vth_hdr_*.xml parts into body OOXML
     // (macOS Word strips/rejects headerReference parts in body.insertOoxml; taskpane.js applies SECTION-aware Headers/Footers cleanly!)
     if (o.applyStructureAndToc) {
-      const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
-      for (const part of parts) {
-        const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
-        if (pName === "/word/settings.xml") {
-          const settingsEls = part.getElementsByTagNameNS(W_NS, "settings");
-          if (settingsEls.length > 0) {
-            removeDirectChild(settingsEls[0], W_NS, "updateFields");
-            const uf = doc.createElementNS(W_NS, "w:updateFields");
-            uf.setAttributeNS(W_NS, "w:val", "true");
-            settingsEls[0].appendChild(uf);
-          }
-        }
-      }
+      ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, true);
+      ensureUpdateFieldsInSettingsDoc(doc);
     }
 
     // 3. Format & Repair Footnotes part (V1.2.0: restores bottom separator, continuous 1..N numbering, preserves italics!) & Styles part
@@ -5340,7 +5555,7 @@
 
       // Strict 6-Category Heading Classifier (ZERO body prose / bold-list / stray-Muol / stray-Heading-style leaks!)
       if (txt.length <= 180 && !bodyProse) {
-        // Category 1: Chapter label: ជំពូកទី១ / ជំពូក ១ / ជំពូកទី១៖ ... / ជំពូកទី១ៈ ...
+        // Category 1: Chapter label: ជំពូកទី១ / ជំពូក ១ / ជំពូកទី១៖ ... / ជំពូកទី១ៈ ... -> Heading1 -> TOC1 (centered Muol Light, NO page num!)
         const mCh = txt.match(RX_THESIS_CH);
         if (mCh && isMainSec) {
           const rest = (mCh[2] || "").trim();
@@ -5349,51 +5564,34 @@
             inReferences = false;
             inAppendix = false;
             if (o.applyTypography) {
-              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 28, true, null, null, isWestern); // 14pt Muol Light
               applyThesisPPr(doc, p, {
                 jc: "center", before: 120, after: 80, keepNext: true,
-                pageBreakBefore: seenFirstCh, outlineLvl: 0, isWestern
+                pageBreakBefore: seenFirstCh, isWestern
               });
+              applyCleanHeadingStyleToPara(doc, p, 1, true);
             } else {
-              const pPr0 = ensureChild(doc, p, W_NS, "pPr", true);
-              removeDirectChild(pPr0, W_NS, "outlineLvl");
-              const ol0 = doc.createElementNS(W_NS, "w:outlineLvl"); ol0.setAttributeNS(W_NS, "w:val", "0"); pPr0.appendChild(ol0);
+              applyCleanHeadingStyleToPara(doc, p, 1, false);
             }
             if (seenFirstCh) { estBodyPage++; bodyCharsOnPage = 0; }
             seenFirstCh = true;
             expectChTitle = !rest;
             stats.chapters++;
 
-            let label = txt.replace(/[:៖ៈ។]+$/, "").trim();
-            let mergedNextTitle = false;
-            // Peek next non-empty para if standalone chapter label
-            if (!rest) {
-              for (let k = i + 1; k < finalParas.length; k++) {
-                const nxtTxt = getParaText(finalParas[k]);
-                if (!nxtTxt) continue;
-                if (nxtTxt.length <= 120 && !isThesisBodyProse(nxtTxt) && !RX_KH_NARRATIVE_CUE.test(nxtTxt) && !RX_THESIS_CH.test(nxtTxt) && !RX_THESIS_SUB.test(nxtTxt) && !RX_THESIS_SUBSUB.test(nxtTxt) && !RX_THESIS_SUBSUB4.test(nxtTxt)) {
-                  label = label + "៖ " + nxtTxt;
-                  mergedNextTitle = true;
-                }
-                break;
-              }
-            }
             const bmName = "_VthBm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: label, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode), skipNextTitle: mergedNextTitle, wuChapterOnly: isWestern });
+            tocEntries.push({ title: txt, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
             if (endsSection) curSec++;
             continue;
           }
         }
 
-        // Category 2: Major Title or Chapter Title right after ជំពូក (13pt Muol Light; 14pt for WU/UME official front-matter titles)
+        // Category 2: Chapter Title (Heading1 -> TOC1), Back Matter (Heading5 -> TOC5), Front Matter (Heading6 -> TOC6)
         const cues = getParaHeadingCues(p);
         const isBullet = RX_THESIS_BULLET.test(txt);
         const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
         const maj = classifyThesisMajor(txt, isWestern);
         const isFollowTitle = isMainSec && expectChTitle && !isBullet && !isPlaceholder && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt);
         if ((maj.isMajor && (isFrontSec ? maj.fmIdx >= 0 : true)) || isFollowTitle) {
-          const wasFollow = isFollowTitle && !maj.isRef && !maj.isApp && maj.fmIdx < 0;
           expectChTitle = false;
           if (maj.isRef) { inReferences = true; inAppendix = false; }
           else if (maj.isApp) { inAppendix = true; inReferences = false; }
@@ -5401,11 +5599,12 @@
 
           if (maj.isToc && !tocHeadingEl) tocHeadingEl = p;
 
+          let targetLvl = 1;
+          if (maj.isToc) targetLvl = 10;
+          else if (isFrontSec && maj.fmIdx >= 0) targetLvl = 6;
+          else if (maj.isRef || maj.isApp) targetLvl = 5;
+
           if (o.applyTypography) {
-            const headHalfPt = isWestern
-              ? ((maj.fmIdx >= 0 || maj.isRef || maj.isApp) ? 28 : 26)
-              : ((maj.fmIdx >= 0 && maj.fmIdx <= 3) ? 28 : 26);
-            applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, headHalfPt, true, null, null, isWestern);
             let pb = false;
             if (maj.fmIdx >= 0 && isFrontSec) {
               pb = seenFirstFm;
@@ -5415,48 +5614,55 @@
               estBodyPage++;
               bodyCharsOnPage = 0;
             }
-            applyThesisPPr(doc, p, {
-              jc: "center", before: 80, after: 160, keepNext: true,
-              pageBreakBefore: pb, outlineLvl: maj.isToc ? 9 : 0, isWestern
-            });
+            if (maj.isToc) {
+              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, isWestern ? 28 : 26, true, null, null, isWestern);
+              applyThesisPPr(doc, p, {
+                jc: "center", before: 80, after: 160, keepNext: true,
+                pageBreakBefore: pb, outlineLvl: 9, isWestern
+              });
+            } else {
+              applyThesisPPr(doc, p, {
+                jc: "center", before: 80, after: 160, keepNext: true,
+                pageBreakBefore: pb, isWestern
+              });
+              applyCleanHeadingStyleToPara(doc, p, targetLvl, true);
+            }
           } else {
-            const pPr1 = ensureChild(doc, p, W_NS, "pPr", true);
-            removeDirectChild(pPr1, W_NS, "outlineLvl");
-            const ol1 = doc.createElementNS(W_NS, "w:outlineLvl"); ol1.setAttributeNS(W_NS, "w:val", maj.isToc ? "9" : "0"); pPr1.appendChild(ol1);
+            if (targetLvl >= 1 && targetLvl <= 6) {
+              applyCleanHeadingStyleToPara(doc, p, targetLvl, false);
+            } else {
+              const pPr1 = ensureChild(doc, p, W_NS, "pPr", true);
+              removeDirectChild(pPr1, W_NS, "outlineLvl");
+              const ol1 = doc.createElementNS(W_NS, "w:outlineLvl"); ol1.setAttributeNS(W_NS, "w:val", "9"); pPr1.appendChild(ol1);
+            }
           }
           stats.headings++;
 
-          if (isFrontSec && maj.isMajor && maj.fmIdx >= 0) {
+          if (isFrontSec && maj.isMajor && maj.fmIdx >= 0 && !maj.isToc) {
             fmPageCounter++;
             fmCharsOnPage = 0;
             const bmName = "_VthFm_" + bmCounter;
             addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-            tocEntries.push({ title: txt, level: 1, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
-          } else if (isMainSec && !wasFollow && !maj.isToc) {
-            const prevEntry = tocEntries.length > 0 ? tocEntries[tocEntries.length - 1] : null;
-            if (!(prevEntry && prevEntry.skipNextTitle)) {
-              const bmName = "_VthBm_" + bmCounter;
-              addBookmarkToParagraph(doc, p, bmCounter++, bmName);
-              tocEntries.push({ title: txt, level: 1, isFront: false, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
-            } else {
-              prevEntry.skipNextTitle = false;
-            }
-          } else if (tocEntries.length > 0) {
-            tocEntries[tocEntries.length - 1].skipNextTitle = false;
+            tocEntries.push({ title: txt, level: 6, isFront: true, bmName, cachedPage: toLowerRoman(fmPageCounter) });
+          } else if (isMainSec && !maj.isToc) {
+            const bmName = "_VthBm_" + bmCounter;
+            addBookmarkToParagraph(doc, p, bmCounter++, bmName);
+            tocEntries.push({ title: txt, level: targetLvl, isFront: false, isBackMajor: targetLvl === 5, bmName, cachedPage: formatThesisPageLabel(estBodyPage, o.pageNumMode) });
           }
           if (endsSection) curSec++;
           continue;
         }
 
         expectChTitle = false;
-        if (tocEntries.length > 0) tocEntries[tocEntries.length - 1].skipNextTitle = false;
 
-        // Category 6: Inside References (ឯកសារយោង) -> ONLY short non-citation category headings, NEVER reference entries!
+        // Category 6: Inside References (ឯកសារយោង) -> ONLY short non-citation category headings -> Heading2 -> TOC2
         if (inReferences && isMainSec) {
           if (isRefCategorySubheading(txt, cues.allMuol, cues.allBold, cues.styleLvl)) {
             if (o.applyTypography) {
-              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, isWestern ? 22 : 24, true, null, null, isWestern);
-              applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, outlineLvl: 1, isWestern });
+              applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, isWestern });
+              applyCleanHeadingStyleToPara(doc, p, 2, true);
+            } else {
+              applyCleanHeadingStyleToPara(doc, p, 2, false);
             }
             stats.headings++;
             const bmName = "_VthBm_" + bmCounter;
@@ -5469,11 +5675,13 @@
         } else if (isMainSec && !inAppendix) {
           const hasNarr = RX_KH_NARRATIVE_CUE.test(txt);
 
-          // Category 4a: Level 4 Sub-sub-sub-heading (១.៤.១.១ ...)
+          // Category 4a: Level 4 Sub-sub-sub-heading (១.៤.១.១ ...) -> Heading4 -> TOC4
           if (!isBullet && !hasNarr && RX_THESIS_SUBSUB4.test(txt) && !isDecimalMeasurementOrRange(txt)) {
             if (o.applyTypography) {
-              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true, null, null, isWestern);
-              applyThesisPPr(doc, p, { jc: "left", before: 60, after: 40, keepNext: true, outlineLvl: 3, isWestern });
+              applyThesisPPr(doc, p, { jc: "left", before: 60, after: 40, keepNext: true, isWestern });
+              applyCleanHeadingStyleToPara(doc, p, 4, true);
+            } else {
+              applyCleanHeadingStyleToPara(doc, p, 4, false);
             }
             stats.headings++;
             const bmName = "_VthBm_" + bmCounter;
@@ -5483,12 +5691,14 @@
             continue;
           }
 
-          // Category 4b: ចំណងជើងតូច (១.៤.១ ..., ២.១.១ ..., ៥.២.១ ...)
+          // Category 4b: ចំណងជើងតូច (១.៤.១ ..., ២.១.១ ..., ៥.២.១ ...) -> Heading3 -> TOC3
           const isNumSubSub = !isBullet && !hasNarr && RX_THESIS_SUBSUB.test(txt) && !isDecimalMeasurementOrRange(txt);
           if (isNumSubSub) {
             if (o.applyTypography) {
-              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, 22, true, null, null, isWestern);
-              applyThesisPPr(doc, p, { jc: "left", before: 80, after: 60, keepNext: true, outlineLvl: 2, isWestern });
+              applyThesisPPr(doc, p, { jc: "left", before: 80, after: 60, keepNext: true, isWestern });
+              applyCleanHeadingStyleToPara(doc, p, 3, true);
+            } else {
+              applyCleanHeadingStyleToPara(doc, p, 3, false);
             }
             stats.headings++;
             const bmName = "_VthBm_" + bmCounter;
@@ -5498,15 +5708,17 @@
             continue;
           }
 
-          // Category 3 & 5: ចំណងជើងរង (១.១ ..., ២.១ ..., I. II.) & strict ចំណុចសំខាន់ៗ (ប្រវត្តិសង្ខេប, ក្របខ័ណ្ឌគំនិត, ការវិភាគ SWOT)
+          // Category 3 & 5: ចំណងជើងរង (១.១ ..., ២.១ ..., I. II.) & strict ចំណុចសំខាន់ៗ -> Heading2 -> TOC2
           const isNumSub = !isBullet && !hasNarr && RX_THESIS_SUB.test(txt) && !isDecimalMeasurementOrRange(txt);
           const isRomanSub = !isBullet && !hasNarr && txt.length <= 95 && RX_THESIS_ROMAN_SUB.test(txt);
           const isKeyMainPoint = !isBullet && !isPlaceholder && isKeyNamedHeading(txt);
 
           if (isNumSub || isRomanSub || isKeyMainPoint) {
             if (o.applyTypography) {
-              applyThesisRunFormat(doc, p, THESIS_KHMER_HEAD, isWestern ? 22 : 24, true, null, null, isWestern);
-              applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, outlineLvl: 1, isWestern });
+              applyThesisPPr(doc, p, { jc: "left", before: 120, after: 80, keepNext: true, isWestern });
+              applyCleanHeadingStyleToPara(doc, p, 2, true);
+            } else {
+              applyCleanHeadingStyleToPara(doc, p, 2, false);
             }
             stats.headings++;
             const bmName = "_VthBm_" + bmCounter;
@@ -5598,7 +5810,7 @@
         }
       }
 
-      const tocXml = buildThesisTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true);
+      const tocXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true);
       const tocDoc = new DOMParser().parseFromString(tocXml, "application/xml");
       const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
       if (tocRoot) {

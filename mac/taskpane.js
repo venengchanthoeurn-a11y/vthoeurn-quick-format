@@ -2392,84 +2392,94 @@
   }
 
   async function syncAutoTocRealPagesMac(context, tocEntries, sdtTag, pageNumMode, isWestern) {
-    if (!tocEntries || tocEntries.length === 0) return;
+    // 100% Native Word TOC Sync (NEVER flattens or replaces the live { TOC } field with static text!):
+    // 1. Calls updateResult() on any live { TOC } field so Mac Word natively pulls all Heading 1..6 & Add Text headings + real page numbers.
+    // 2. Updates live { PAGEREF } fields and converts main-body ASCII digits to Khmer digits (១, ២, ៣...) IN-PLACE on fld.result
+    //    while keeping Roman (i, ii, iii) untouched AND keeping { TOC } / { PAGEREF } / <w:docPartGallery="Table of Contents"/> 100% live!
+    const mode = pageNumMode || "khmer";
     try {
-      if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
-        const flds = context.document.body.fields;
-        flds.load("items/code");
-        await context.sync();
+      localStorage.setItem("vthoeurn_last_toc_mode", JSON.stringify({ pageNumMode: mode, isWestern: !!isWestern }));
+    } catch (e) { /* ignore */ }
 
-        const pageRefFields = [];
-        const seenBm = Object.create(null);
-        for (let i = 0; i < flds.items.length; i++) {
-          const code = String(flds.items[i].code || "").trim();
-          if (code.indexOf("PAGEREF") === 0 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
-            const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
-            if (mBm && !seenBm[mBm[1]]) {
-              seenBm[mBm[1]] = true;
-              if (typeof flds.items[i].updateResult === "function") {
-                flds.items[i].updateResult();
-              }
-              pageRefFields.push(flds.items[i]);
-            }
-          }
-        }
-        if (pageRefFields.length > 0) {
-          await context.sync();
-          for (let i = 0; i < pageRefFields.length; i++) pageRefFields[i].load("code,result");
-          await context.sync();
+    let updatedLiveToc = false;
+    try {
+      if (!context.document.body.fields || typeof context.document.body.fields.load !== "function") return false;
 
-          const resolvedMap = Object.create(null);
-          let resolvedCount = 0;
-          for (let i = 0; i < pageRefFields.length; i++) {
-            const code = String(pageRefFields[i].code || "");
-            const rawRes = String(pageRefFields[i].result || "").trim();
-            const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
-            if (!mBm) continue;
-            const bm = mBm[1];
-            const pgInt = parsePageResultInt(rawRes);
-            if (pgInt <= 0) continue;
-            if (bm.indexOf("_VthFm_") === 0) {
-              resolvedMap[bm] = VthoeurnOoxml.toLowerRoman(pgInt);
-            } else {
-              resolvedMap[bm] = VthoeurnOoxml.formatThesisPageLabel(pgInt, pageNumMode || "khmer");
-            }
-            resolvedCount++;
+      // Pass 1: Update live { TOC } field(s) natively
+      const flds = context.document.body.fields;
+      flds.load("items/code");
+      await context.sync();
+
+      const tocFields = [];
+      for (let i = 0; i < flds.items.length; i++) {
+        const code = String(flds.items[i].code || "").trim();
+        if (/^TOC\b/i.test(code)) {
+          if (typeof flds.items[i].updateResult === "function") {
+            flds.items[i].updateResult();
+            updatedLiveToc = true;
           }
-          if (resolvedCount > 0) {
-            const ccs = context.document.contentControls.getByTag(sdtTag || "VTHOEURN_TOC");
-            ccs.load("items");
-            await context.sync();
-            if (ccs.items.length > 0) {
-              const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(tocEntries, pageNumMode || "khmer", resolvedMap, !!isWestern);
-              ccs.items[0].getRange().insertOoxml(tocFlatOpc, Word.InsertLocation.replace);
-              await context.sync();
-            }
-          }
+          tocFields.push(flds.items[i]);
         }
       }
-    } catch (e) { /* keep PAGEREF cached pages if older WordApi */ }
+      if (tocFields.length > 0) {
+        await context.sync();
+      }
+
+      // Pass 2: Reload fields after TOC rebuild so we get the fresh PAGEREF fields inside the TOC
+      const flds2 = context.document.body.fields;
+      flds2.load("items/code");
+      await context.sync();
+
+      const pageRefFields = [];
+      for (let i = 0; i < flds2.items.length; i++) {
+        const code = String(flds2.items[i].code || "").trim();
+        if (/^PAGEREF\b/i.test(code)) {
+          if (!updatedLiveToc && typeof flds2.items[i].updateResult === "function") {
+            flds2.items[i].updateResult();
+          }
+          pageRefFields.push(flds2.items[i]);
+        }
+      }
+
+      if (pageRefFields.length > 0 && mode === "khmer") {
+        await context.sync();
+        for (let i = 0; i < pageRefFields.length; i++) {
+          pageRefFields[i].load("result/text");
+        }
+        await context.sync();
+
+        let convertedAny = false;
+        for (let i = 0; i < pageRefFields.length; i++) {
+          try {
+            const resRange = pageRefFields[i].result;
+            const rawRes = String((resRange && resRange.text) || "").trim();
+            if (/^\d+$/.test(rawRes) && typeof resRange.insertText === "function") {
+              resRange.insertText(VthoeurnOoxml.toKhmerDigits(rawRes), Word.InsertLocation.replace);
+              convertedAny = true;
+            }
+          } catch (eP) { /* ignore individual field */ }
+        }
+        if (convertedAny) await context.sync();
+      }
+    } catch (e) { /* older WordApi auto-updates via w:updateFields */ }
+    return updatedLiveToc;
   }
 
   async function runAutoTocInternal(rescanHeadings, requireExisting) {
     await Word.run(async (context) => {
       setStatus(t("កំពុងស្វែងរកចំណុចក្បាល់ៗ និងបង្កើតមាតិកាស្វ័យប្រវត្តិ...", "Scanning headings & generating Auto TOC..."), "busy");
 
+      const bodyRange = context.document.body.getRange();
+      const oxRes = bodyRange.getOoxml();
+      await context.sync();
+
       if (requireExisting) {
-        const c1 = context.document.contentControls.getByTag("VTHOEURN_TOC");
-        const c2 = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
-        c1.load("items");
-        c2.load("items");
-        await context.sync();
-        if (c1.items.length === 0 && c2.items.length === 0) {
+        const hasAnyToc = /Table of Contents|VTHOEURN_TOC|VTHOEURN_THESIS_TOC|\bTOC\s+\\o/i.test(oxRes.value || "");
+        if (!hasAnyToc) {
           setStatus(t("មិនទាន់មានមាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»", "No TOC found yet. Click Auto Generate TOC first."), "error");
           return;
         }
       }
-
-      const bodyRange = context.document.body.getRange();
-      const oxRes = bodyRange.getOoxml();
-      await context.sync();
 
       const pageMode = (window.VthoeurnI18n && window.VthoeurnI18n.getLang && window.VthoeurnI18n.getLang() === "en") ? "arabic" : "khmer";
       const res = VthoeurnOoxml.generateAutoTocInOoxml(oxRes.value, {
@@ -2487,7 +2497,7 @@
       await context.sync();
 
       await syncAutoTocRealPagesMac(context, res.tocEntries, res.sdtTag, pageMode, false);
-      setStatus(t("✓ បានបង្កើត/Update មាតិកាស្វ័យប្រវត្តិ (" + res.count + " ចំណុច — គ្មានខ្លឹមសារលាយឡំ) រួចរាល់!", "✓ Generated/Updated Auto TOC (" + res.count + " entries) successfully!"), "ok");
+      setStatus(t("✓ បានបង្កើតមាតិកាស្វ័យប្រវត្តិ (Real Word Table of Contents — " + res.count + " ចំណុច) រួចរាល់! អាចចុច Update Table / Add Text បានតាមចិត្ត។", "✓ Generated real Word Table of Contents (" + res.count + " entries)! You can click Update Table / Add Text anytime."), "ok");
     });
   }
 
@@ -2504,21 +2514,54 @@
       target.insertOoxml(updated, Word.InsertLocation.replace);
       await context.sync();
 
-      const c1 = context.document.contentControls.getByTag("VTHOEURN_TOC");
-      const c2 = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
-      c1.load("items");
-      c2.load("items");
-      await context.sync();
-      if (c1.items.length > 0 || c2.items.length > 0) {
-        await runAutoTocInternal(false, true);
+      let savedMode = (window.VthoeurnI18n && window.VthoeurnI18n.getLang && window.VthoeurnI18n.getLang() === "en") ? "arabic" : "khmer";
+      let savedW = false;
+      try {
+        const s = JSON.parse(localStorage.getItem("vthoeurn_last_toc_mode") || "null");
+        if (s && s.pageNumMode) savedMode = s.pageNumMode;
+        if (s && s.isWestern) savedW = !!s.isWestern;
+      } catch (e) { /* ignore */ }
+
+      const updatedNative = await syncAutoTocRealPagesMac(context, null, null, savedMode, savedW);
+      if (updatedNative) {
+        setStatus(level1Based <= 4 ? t("✓ បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " និង Update Table of Contents រួចរាល់!", "✓ Added to TOC Level " + level1Based + " & updated TOC!") : t("✓ បានដកចេញពីមាតិកា និង Update Table of Contents រួចរាល់!", "✓ Removed from TOC & updated TOC!"), "ok");
       } else {
-        setStatus(level1Based <= 4 ? "បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " រួចរាល់" : "បានដកចេញពីមាតិកា", "ok");
+        // Fallback if legacy static TOC SDT existed without a live TOC field
+        const c1 = context.document.contentControls.getByTag("VTHOEURN_TOC");
+        const c2 = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
+        c1.load("items");
+        c2.load("items");
+        await context.sync();
+        if (c1.items.length > 0 || c2.items.length > 0) {
+          await runAutoTocInternal(false, true);
+        } else {
+          setStatus(level1Based <= 4 ? t("បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " រួចរាល់", "Added to TOC Level " + level1Based) : t("បានដកចេញពីមាតិកា", "Removed from TOC"), "ok");
+        }
       }
     });
   }
 
   async function runUpdateToc() {
-    await runAutoTocInternal(true, true);
+    let didNative = false;
+    await Word.run(async (context) => {
+      setStatus(t("កំពុង Update មាតិកា (Table of Contents)...", "Updating Table of Contents..."), "busy");
+      let savedMode = (window.VthoeurnI18n && window.VthoeurnI18n.getLang && window.VthoeurnI18n.getLang() === "en") ? "arabic" : "khmer";
+      let savedW = false;
+      try {
+        const s = JSON.parse(localStorage.getItem("vthoeurn_last_toc_mode") || "null");
+        if (s && s.pageNumMode) savedMode = s.pageNumMode;
+        if (s && s.isWestern) savedW = !!s.isWestern;
+      } catch (e) { /* ignore */ }
+
+      didNative = await syncAutoTocRealPagesMac(context, null, null, savedMode, savedW);
+      if (didNative) {
+        setStatus(t("✓ បាន Update មាតិកា (Table of Contents) រួចរាល់!", "✓ Updated Table of Contents successfully!"), "ok");
+      }
+    });
+    if (!didNative) {
+      // Upgrade legacy static TOC (or build in-place if existing TOC SDT found) into a REAL live Word Table of Contents!
+      await runAutoTocInternal(true, true);
+    }
   }
 
   async function runApplyHeadingStyles() {
@@ -3021,68 +3064,9 @@
         }
       }
 
-      // 5. Ultra-Fast Exact TOC Page Number Sync (1 lightweight PAGEREF per row -> read real layout page numbers -> write crisp Khmer/Roman/Arabic directly into TOC!)
+      // 5. Native Word TOC Live Update & Khmer Page Number Sync (keeps { TOC \o "1-6" \n "1-1" \h \z \u } & Table of Contents Gallery SDT 100% live!)
       if (opts.applyStructureAndToc && res.tocEntries && res.tocEntries.length > 0) {
-        try {
-          if (context.document.body.fields && typeof context.document.body.fields.load === "function") {
-            const flds = context.document.body.fields;
-            flds.load("items/code");
-            await context.sync();
-
-            const pageRefFields = [];
-            const seenBm = Object.create(null);
-            for (let i = 0; i < flds.items.length; i++) {
-              const code = String(flds.items[i].code || "").trim();
-              if (code.indexOf("PAGEREF") === 0 && (code.indexOf("_VthFm_") !== -1 || code.indexOf("_VthBm_") !== -1)) {
-                const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
-                if (mBm && !seenBm[mBm[1]]) {
-                  seenBm[mBm[1]] = true;
-                  if (typeof flds.items[i].updateResult === "function") {
-                    flds.items[i].updateResult();
-                  }
-                  pageRefFields.push(flds.items[i]);
-                }
-              }
-            }
-            if (pageRefFields.length > 0) {
-              await context.sync();
-              for (let i = 0; i < pageRefFields.length; i++) {
-                pageRefFields[i].load("code,result");
-              }
-              await context.sync();
-
-              const resolvedMap = Object.create(null);
-              let resolvedCount = 0;
-              for (let i = 0; i < pageRefFields.length; i++) {
-                const code = String(pageRefFields[i].code || "");
-                const rawRes = String(pageRefFields[i].result || "").trim();
-                const mBm = code.match(/(_Vth(?:Fm|Bm)_\d+)/);
-                if (!mBm) continue;
-                const bm = mBm[1];
-                const pgInt = parsePageResultInt(rawRes);
-                if (pgInt <= 0) continue;
-                if (bm.indexOf("_VthFm_") === 0) {
-                  resolvedMap[bm] = VthoeurnOoxml.toLowerRoman(pgInt);
-                } else {
-                  resolvedMap[bm] = VthoeurnOoxml.formatThesisPageLabel(pgInt, opts.pageNumMode);
-                }
-                resolvedCount++;
-              }
-
-              // Rewrite TOC SDT once with exact real rendered page numbers (zero slow nested IF fields!)
-              if (resolvedCount > 0) {
-                const ccs = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
-                ccs.load("items");
-                await context.sync();
-                if (ccs.items.length > 0) {
-                  const tocFlatOpc = VthoeurnOoxml.buildThesisTocFlatOpc(res.tocEntries, opts.pageNumMode, resolvedMap, isW);
-                  ccs.items[0].getRange().insertOoxml(tocFlatOpc, Word.InsertLocation.replace);
-                  await context.sync();
-                }
-              }
-            }
-          }
-        } catch (e) { /* older WordApi auto-updates via w:updateFields */ }
+        await syncAutoTocRealPagesMac(context, res.tocEntries, "VTHOEURN_THESIS_TOC", opts.pageNumMode || "khmer", isW);
       }
 
       const secElapsed = ((Date.now() - t0) / 1000).toFixed(1);
