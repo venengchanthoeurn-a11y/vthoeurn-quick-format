@@ -481,7 +481,7 @@
     await Word.run(async (context) => {
       const sel = context.document.getSelection();
       const r = sel.getRange(Word.RangeLocation.end);
-      r.insertOoxml(ooxml, Word.InsertLocation.replace);
+      r.insertOoxml(ooxml, Word.InsertLocation.after);
       await context.sync();
     });
   }

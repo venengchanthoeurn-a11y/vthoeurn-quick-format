@@ -2,8 +2,9 @@
 (function () {
   "use strict";
 
-  const CURRENT_MAC_VERSION = 43;
-  const ASSET_VER = "43a";
+  const CURRENT_MAC_VERSION = 44;
+  const DISPLAY_MAC_VERSION = "V1.2.0";
+  const ASSET_VER = "44a";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -118,7 +119,7 @@
     }
     if (mode === "sync") {
       return {
-        title: t("ពិនិត្យ & អាប់ដេតកម្មវិធី (Auto-Sync v" + CURRENT_MAC_VERSION + ")", "Check & Sync Updates (Auto-Sync v" + CURRENT_MAC_VERSION + ")"),
+        title: t("ពិនិត្យ & អាប់ដេតកម្មវិធី Auto-Sync " + DISPLAY_MAC_VERSION, "Check & Sync Updates Auto-Sync " + DISPLAY_MAC_VERSION),
         sub: t("ពិនិត្យកំណែថ្មីបំផុតពី GitHub និងធ្វើបច្ចុប្បន្នភាពដោយស្វ័យប្រវត្តិ", "Check latest GitHub release and sync local offline files automatically")
       };
     }
@@ -170,7 +171,7 @@
         '</div>' +
       '</div>' +
       '<div class="floating-dlg-hdr-right">' +
-        '<span class="floating-dlg-pill">v' + CURRENT_MAC_VERSION + ' PRO</span>' +
+        '<span class="floating-dlg-pill">' + DISPLAY_MAC_VERSION + '</span>' +
         '<button type="button" id="floatingDlgCloseBtn" class="floating-dlg-close">✕ ' + t("បិទ", "Close") + '</button>' +
       '</div>';
     document.body.insertBefore(hdr, document.body.firstChild);
@@ -290,7 +291,7 @@
     mount.innerHTML =
       '<div class="sysinfo-shell">' +
         '<div class="sysinfo-titlebar" style="background:#0f766e;">' +
-          '<span>E.C.THOEURN-Q-FORMAT — Update (v' + CURRENT_MAC_VERSION + ')</span>' +
+          '<span>E.C.THOEURN-Q-FORMAT — Update ' + DISPLAY_MAC_VERSION + '</span>' +
           '<button type="button" id="sysInfoCloseX" class="sysinfo-close-x" aria-label="Close">✕</button>' +
         '</div>' +
         '<div class="sysinfo-body">' +
@@ -299,12 +300,12 @@
             '<div class="sysinfo-heading">' + t("ពិនិត្យកំណែកម្មវិធី (Add-in Update)", "Add-in Version & Auto-Update") + '</div>' +
             '<hr class="sysinfo-divider" />' +
             '<ul class="sysinfo-list">' +
-              '<li>• ' + t("កំណែបច្ចុប្បន្ន (Current Version):", "Current Version:") + ' <strong>v<span id="sysAddinVer">' + CURRENT_MAC_VERSION + '</span></strong></li>' +
+              '<li>• ' + t("កំណែបច្ចុប្បន្ន (Current Version):", "Current Version:") + ' <strong><span id="sysAddinVer">' + DISPLAY_MAC_VERSION + '</span></strong></li>' +
               '<li>• ' + t("កម្មវិធី:", "Host App:") + ' <span>' + hostApp + '</span></li>' +
               '<li>• ' + t("ស្ថានភាព:", "Connection:") + ' <span id="sysNetMode">...</span></li>' +
-              '<li>• ' + t("កំណែថ្មីបំផុត (Cloud):", "Latest Cloud:") + ' <span id="sysCloudVer">v' + CURRENT_MAC_VERSION + '</span></li>' +
+              '<li>• ' + t("កំណែថ្មីបំផុត (Cloud):", "Latest Cloud:") + ' <span id="sysCloudVer">' + DISPLAY_MAC_VERSION + '</span></li>' +
             '</ul>' +
-            '<div id="fcpSyncStatus" class="sysinfo-status-pill is-busy">⏳ ' + t("កំពុងពិនិត្យការអាប់ដេតថ្មីបំផុត (v" + CURRENT_MAC_VERSION + ")...", "Checking for latest updates (v" + CURRENT_MAC_VERSION + ")...") + '</div>' +
+            '<div id="fcpSyncStatus" class="sysinfo-status-pill is-busy">⏳ ' + t("កំពុងពិនិត្យការអាប់ដេតថ្មីបំផុត " + DISPLAY_MAC_VERSION + "...", "Checking for latest updates " + DISPLAY_MAC_VERSION + "...") + '</div>' +
           '</div>' +
         '</div>' +
         '<div class="sysinfo-footer">' +
@@ -332,32 +333,33 @@
         if (!r || !r.ok) throw new Error("HTTP " + (r ? r.status : "ERR"));
         const info = await r.json();
         const ver = parseInt(info && info.version, 10) || CURRENT_MAC_VERSION;
-        if (verEl) verEl.textContent = String(ver);
-        if (cloudEl) cloudEl.textContent = "v" + ver + (info && info.updatedAt ? (" (" + String(info.updatedAt).slice(0, 10) + ")") : "");
+        const disp = (info && info.displayVersion) || DISPLAY_MAC_VERSION;
+        if (verEl) verEl.textContent = disp;
+        if (cloudEl) cloudEl.textContent = disp + (info && info.updatedAt ? (" • " + String(info.updatedAt).slice(0, 10)) : "");
         if (netEl) netEl.textContent = (info && info.online) ? "Online (Auto-Sync Active)" : "Offline (100% Ready)";
         if (info && info.error) {
           statusEl.className = "sysinfo-status-pill is-warn";
           statusEl.textContent = "⚠ " + t("Sync មានការរំខានបណ្តោះអាសន្ន៖ ", "Sync warning: ") + info.error;
         } else if (info && !info.online) {
           statusEl.className = "sysinfo-status-pill is-warn";
-          statusEl.textContent = "📡 " + t("ម៉ូដ Offline — អ្នកកំពុងប្រើកំណែ v" + ver + " (100% Ready)", "Offline — Running v" + ver + " (100% Ready)");
+          statusEl.textContent = "📡 " + t("ម៉ូដ Offline — អ្នកកំពុងប្រើកំណែ " + disp + " 100% Ready", "Offline — Running " + disp + " 100% Ready");
         } else if (info && info.updated) {
           statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ v" + ver + " (" + (info.files || 0) + " ឯកសារ) — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Updated to v" + ver + " (" + (info.files || 0) + " files) — Reloading live...");
+          statusEl.textContent = "✅ " + t("អាប់ដេតជោគជ័យ " + disp + " — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Updated to " + disp + " — Reloading live...");
           broadcastMacBus({ type: "syncDone", version: ver, updated: true, reloadNow: true });
           sendToParentDialog({ action: "reloadRuntime", version: ver });
         } else if (ver > CURRENT_MAC_VERSION) {
           statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("រកឃើញកំណែថ្មី v" + ver + " — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Loaded v" + ver + " — Reloading live...");
+          statusEl.textContent = "✅ " + t("រកឃើញកំណែថ្មី " + disp + " — កំពុងផ្ទុកឡើងវិញស្វ័យប្រវត្តិ...", "Loaded " + disp + " — Reloading live...");
           broadcastMacBus({ type: "syncDone", version: ver, updated: true, reloadNow: true });
           sendToParentDialog({ action: "reloadRuntime", version: ver });
         } else {
           statusEl.className = "sysinfo-status-pill";
-          statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ (v" + ver + ")!", "You are using the latest version (v" + ver + ")!");
+          statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ " + disp + "!", "You are using the latest version " + disp + "!");
         }
       } catch (err) {
         statusEl.className = "sysinfo-status-pill is-warn";
-        statusEl.textContent = "📡 " + t("អ្នកកំពុងប្រើកំណែ v" + CURRENT_MAC_VERSION + " (Offline 100%)", "Running v" + CURRENT_MAC_VERSION + " (Offline 100%)");
+        statusEl.textContent = "📡 " + t("អ្នកកំពុងប្រើកំណែ " + DISPLAY_MAC_VERSION + " Offline 100%", "Running " + DISPLAY_MAC_VERSION + " Offline 100%");
         if (netEl) netEl.textContent = "Offline 100%";
       }
       return;
@@ -368,16 +370,17 @@
       if (!resp || !resp.ok) throw new Error("Offline");
       const data = await resp.json();
       const rv = parseInt(data.version, 10) || CURRENT_MAC_VERSION;
+      const rDisp = data.displayVersion || DISPLAY_MAC_VERSION;
       await primeFreshAssetsForVersion(rv);
-      if (verEl) verEl.textContent = String(rv);
-      if (cloudEl) cloudEl.textContent = "v" + rv;
+      if (verEl) verEl.textContent = rDisp;
+      if (cloudEl) cloudEl.textContent = rDisp;
       if (netEl) netEl.textContent = "Online (Cloud)";
       statusEl.className = "sysinfo-status-pill";
-      statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ (v" + rv + ")!", "You are using the latest version (v" + rv + ")!");
+      statusEl.textContent = "✅ " + t("អ្នកកំពុងប្រើកំណែថ្មីបំផុតហើយ " + rDisp + "!", "You are using the latest version " + rDisp + "!");
       broadcastMacBus({ type: "syncDone", version: rv });
     } catch (e) {
       statusEl.className = "sysinfo-status-pill is-warn";
-      statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ (v" + CURRENT_MAC_VERSION + ")", "Offline (v" + CURRENT_MAC_VERSION + ")");
+      statusEl.textContent = "⚠ " + t("មិនអាចភ្ជាប់អ៊ីនធឺណិតបានទេ " + DISPLAY_MAC_VERSION, "Offline " + DISPLAY_MAC_VERSION);
       if (netEl) netEl.textContent = "Offline";
     }
   }
@@ -392,7 +395,7 @@
     mount.innerHTML =
       '<div class="sysinfo-shell">' +
         '<div class="sysinfo-titlebar">' +
-          '<span id="sysInfoWinTitle">E.C.THOEURN-Q-FORMAT v' + CURRENT_MAC_VERSION + ' — ' + fallbackOs + '</span>' +
+          '<span id="sysInfoWinTitle">E.C.THOEURN-Q-FORMAT ' + DISPLAY_MAC_VERSION + ' — ' + fallbackOs + '</span>' +
           '<button type="button" id="sysInfoCloseX" class="sysinfo-close-x" aria-label="Close">✕</button>' +
         '</div>' +
         '<div class="sysinfo-body">' +
@@ -407,7 +410,7 @@
               '<li>• Chip / CPU: <span id="sysChip">Apple Silicon / Intel</span></li>' +
               '<li>• Host App: <span>' + hostApp + '</span></li>' +
               '<li>• Mode: <span id="sysNetMode">Offline 100% + Auto-Sync</span></li>' +
-              '<li>• Add-in: <strong>E.C.THOEURN-Q-FORMAT v' + CURRENT_MAC_VERSION + '</strong></li>' +
+              '<li>• Add-in: <strong>E.C.THOEURN-Q-FORMAT ' + DISPLAY_MAC_VERSION + '</strong></li>' +
             '</ul>' +
           '</div>' +
         '</div>' +
@@ -438,7 +441,7 @@
             if (hd.osBuild && osBuildEl) osBuildEl.textContent = hd.osBuild;
             if (hd.deviceName && devNameEl) devNameEl.textContent = hd.deviceName;
             if (hd.chip && chipEl) chipEl.textContent = hd.chip;
-            if (hd.osLabel && titleEl) titleEl.textContent = "E.C.THOEURN-Q-FORMAT v" + CURRENT_MAC_VERSION + " — " + hd.osLabel;
+            if (hd.osLabel && titleEl) titleEl.textContent = "E.C.THOEURN-Q-FORMAT " + DISPLAY_MAC_VERSION + " — " + hd.osLabel;
             if (netEl) netEl.textContent = hd.online ? "Offline 100% + Auto-Sync (Online)" : "Offline 100% (Local Server)";
           }
         }
@@ -612,7 +615,7 @@
     const tplHeading = document.getElementById("khmerTemplatesHeading");
 
     if (host === "powerpoint") {
-      if (badge) badge.textContent = "PPT v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "PPT " + DISPLAY_MAC_VERSION;
       if (tabIco) tabIco.textContent = "🎞️";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabSlides");
@@ -623,7 +626,7 @@
         tplHeading.textContent = t("គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", "Khmer Hol & Kbach Slides (100)");
       }
     } else if (host === "word") {
-      if (badge) badge.textContent = "Word v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "Word " + DISPLAY_MAC_VERSION;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) {
         tabLbl.setAttribute("data-i18n", "tabCoverbook");
@@ -634,7 +637,7 @@
         tplHeading.textContent = t("គម្រប Coverbook សាលា (77 ម៉ូដ)", "School Coverbooks (77 Templates)");
       }
     } else {
-      if (badge) badge.textContent = "Mac v" + CURRENT_MAC_VERSION;
+      if (badge) badge.textContent = "Mac " + DISPLAY_MAC_VERSION;
       if (tabIco) tabIco.textContent = "📘";
       if (tabLbl) tabLbl.textContent = t("គំរូ", "Templates");
       if (tplHeading) tplHeading.textContent = t("កំពុងភ្ជាប់កម្មវិធី Office...", "Connecting to Office...");
@@ -884,7 +887,7 @@
         }
         if (manual) {
           if (info && info.online) {
-            setStatus(t("Online • អ្នកកំពុងប្រើកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + "!", "Online • Up to date v" + CURRENT_MAC_VERSION + "!"), "ok");
+            setStatus(t("Online • អ្នកកំពុងប្រើកំណែថ្មីបំផុត " + DISPLAY_MAC_VERSION + "!", "Online • Up to date " + DISPLAY_MAC_VERSION + "!"), "ok");
           } else {
             setStatus(t("Offline • នៅតែប្រើបាន ១០០% ដោយគ្មានអ៊ីនធឺណិត!", "Offline • 100% Ready without internet!"), "ok");
           }
@@ -926,7 +929,7 @@
           return;
         }
       } else if (manual) {
-        setStatus(t("កំពុងផ្ទុកកំណែថ្មីបំផុត v" + CURRENT_MAC_VERSION + "...", "Reloading latest v" + CURRENT_MAC_VERSION + "..."), "busy");
+        setStatus(t("កំពុងផ្ទុកកំណែថ្មីបំផុត " + DISPLAY_MAC_VERSION + "...", "Reloading latest " + DISPLAY_MAC_VERSION + "..."), "busy");
         await primeFreshAssetsForVersion(Math.max(CURRENT_MAC_VERSION, remoteVer));
         const url = new URL(window.location.href);
         url.searchParams.set("v", String(Math.max(CURRENT_MAC_VERSION, remoteVer)));
@@ -1049,11 +1052,11 @@
           else if (wantOpen === "paste") runSmartPaste();
         } catch (e) { /* ignore */ }
         if (currentHost === "word") {
-          setStatus(t("បានភ្ជាប់ Microsoft Word រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft Word (v" + CURRENT_MAC_VERSION + ")"), "ok");
+          setStatus(t("បានភ្ជាប់ Microsoft Word រួចរាល់ " + DISPLAY_MAC_VERSION, "Connected to Microsoft Word " + DISPLAY_MAC_VERSION), "ok");
         } else if (currentHost === "powerpoint") {
-          setStatus(t("បានភ្ជាប់ Microsoft PowerPoint រួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Connected to Microsoft PowerPoint (v" + CURRENT_MAC_VERSION + ")"), "ok");
+          setStatus(t("បានភ្ជាប់ Microsoft PowerPoint រួចរាល់ " + DISPLAY_MAC_VERSION, "Connected to Microsoft PowerPoint " + DISPLAY_MAC_VERSION), "ok");
         } else {
-          setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ (v" + CURRENT_MAC_VERSION + ")", "Ready to use (v" + CURRENT_MAC_VERSION + ")"), "ok");
+          setStatus(t("រួចរាល់សម្រាប់ប្រើប្រាស់ " + DISPLAY_MAC_VERSION, "Ready to use " + DISPLAY_MAC_VERSION), "ok");
         }
         if (!document.hidden) {
           setTimeout(() => checkMacAutoUpdate(false), 1800);
@@ -1110,13 +1113,22 @@
       btn.addEventListener("click", () => {
         const lang = btn.getAttribute("data-lang") || "kh";
         switchLanguageDirect(lang);
-        setStatus(t("បានប្តូរភាសារួចរាល់ (v" + CURRENT_MAC_VERSION + ")", "Language updated (v" + CURRENT_MAC_VERSION + ")"), "ok");
+        setStatus(t("បានប្តូរភាសារួចរាល់ " + DISPLAY_MAC_VERSION, "Language updated " + DISPLAY_MAC_VERSION), "ok");
       });
     });
 
     document.querySelectorAll("[data-action]").forEach(btn => {
       btn.addEventListener("click", () => handleAction(btn.getAttribute("data-action")));
     });
+    const btnFnDelConfirm = document.getElementById("btnFnDelConfirm");
+    if (btnFnDelConfirm) btnFnDelConfirm.addEventListener("click", () => executeFootnotesDelete());
+    const btnFnDelCancel = document.getElementById("btnFnDelCancel");
+    if (btnFnDelCancel) {
+      btnFnDelCancel.addEventListener("click", () => {
+        const b = document.getElementById("fnDeleteBox");
+        if (b) b.classList.add("hidden");
+      });
+    }
     document.querySelectorAll("[data-tpl]").forEach(btn => {
       btn.addEventListener("click", () => insertTemplate(btn.getAttribute("data-tpl")));
     });
@@ -2154,6 +2166,19 @@
       setStatus(msg, "ok");
       return;
     }
+    // V1.2.0 Footnote-Aware Smart Paste: detects AI/Internet/Markdown footnotes & inserts REAL Word Footnotes!
+    if (typeof VthoeurnOoxml.buildFootnotePackageFromParsedText === "function") {
+      const fnPkg = VthoeurnOoxml.buildFootnotePackageFromParsedText(rawText, { styleMode: "academic" });
+      if (fnPkg && fnPkg.hasFootnotes && fnPkg.oxml) {
+        await Word.run(async (context) => {
+          const sel = context.document.getSelection();
+          sel.insertOoxml(fnPkg.oxml, Word.InsertLocation.replace);
+          await context.sync();
+        });
+        setStatus(t("បាន Paste និងបម្លែង Footnotes ពី AI/Web ចំនួន " + fnPkg.count + " ទៅជា Word Footnotes ស្ដង់ដារ!", "Pasted & converted " + fnPkg.count + " AI/Web footnotes into native Word Footnotes!"), "ok");
+        return;
+      }
+    }
     const merged = VthoeurnOoxml.mergePdfBrokenLinesText(rawText, true);
     await Word.run(async (context) => {
       const sel = context.document.getSelection();
@@ -2931,24 +2956,8 @@
         } catch (covErr) { /* best effort cover insertion */ }
       }
 
-      // 3. Apply Native Footnote Font (UME: Khmer OS Siemreap 9pt | WU: Khmer OS Siemreap 8pt) on ALL footnotes!
-      let nativeFnCount = 0;
-      if (opts.applyTypography) {
-        try {
-          if (context.document.body.footnotes && typeof context.document.body.footnotes.load === "function") {
-            const fns = context.document.body.footnotes;
-            fns.load("items");
-            await context.sync();
-            for (let i = 0; i < fns.items.length; i++) {
-              const fnBody = fns.items[i].body;
-              fnBody.font.name = "Khmer OS Siemreap";
-              fnBody.font.size = isW ? 8 : 9;
-              nativeFnCount++;
-            }
-            if (nativeFnCount > 0) await context.sync();
-          }
-        } catch (e) { /* older WordApi uses styles.xml FootnoteText */ }
-      }
+      // 3. Footnotes already repaired & formatted inside formatThesisInOoxml (V1.2.0: preserves italics, separator line & continuous numbering!)
+      const nativeFnCount = Number(res && res.stats && res.stats.footnotes) || 0;
 
       // 4. Apply SECTION-Conditional Header & Footer (UME or Western University WU)
       if (opts.applyStructureAndToc && secCount > 0) {
@@ -3083,6 +3092,208 @@
         ),
         "ok"
       );
+    });
+  }
+
+  // ==================== V1.2.0 MAC FOOTNOTES, ENDNOTES & CITATIONS RUNNERS ====================
+  async function runFootnotesAutoConvert() {
+    setStatus(t("កំពុងស្កេន និងបម្លែង Footnotes ពី AI/Web...", "Detecting & converting AI/Web footnotes..."), "busy");
+    await Word.run(async (context) => {
+      const bodyR = context.document.body.getRange();
+      const ox = bodyR.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.convertDetectedFootnotesInOoxml(ox.value, { styleMode: "academic" });
+      bodyR.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      if (res.convertedCount > 0) {
+        setStatus(t("✓ បានបម្លែង Footnotes ចំនួន " + res.convertedCount + " (សរុប " + res.remainingCount + ") + បន្ទាត់ខណ្ឌ & លេខរៀង 1.." + res.remainingCount + "!", "✓ Converted " + res.convertedCount + " footnotes (total " + res.remainingCount + ") with standard separator & sequential numbering!"), "ok");
+      } else {
+        setStatus(t("✓ បានជួសជុល Footnotes ចំនួន " + res.remainingCount + " + បន្ទាត់ខណ្ឌ & លេខរៀង 1.." + res.remainingCount + "!", "✓ Repaired " + res.remainingCount + " footnotes with standard separator & continuous numbering!"), "ok");
+      }
+    });
+  }
+
+  async function runFootnotesFixStandard(styleMode) {
+    const mode = styleMode || "academic";
+    setStatus(t("កំពុងជួសជុល Footnotes, បន្ទាត់ខណ្ឌ & លេខរៀង...", "Repairing Footnotes, separator & numbering..."), "busy");
+    await Word.run(async (context) => {
+      const bodyR = context.document.body.getRange();
+      const ox = bodyR.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.repairFootnotesInOoxml(ox.value, { styleMode: mode });
+      bodyR.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      const lbl = mode === "apa" ? "APA 7th" : (mode === "ieee" ? "IEEE [1]" : "ស្ដង់ដារ");
+      setStatus(t("✓ បានជួសជុល Footnotes (" + lbl + ") សរុប " + res.remainingCount + " + បន្ទាត់ខណ្ឌ & លេខរៀងត្រឹមត្រូវ ១០០%!", "✓ Standardized " + res.remainingCount + " Footnotes (" + lbl + ") with separator & sequential numbering!"), "ok");
+    });
+  }
+
+  async function runFootnotesEndnotesToFootnotes() {
+    setStatus(t("កំពុងបម្លែង Endnotes → Footnotes...", "Converting Endnotes to Footnotes..."), "busy");
+    await Word.run(async (context) => {
+      const bodyR = context.document.body.getRange();
+      const ox = bodyR.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.convertEndnotesToFootnotesInOoxml(ox.value, { styleMode: "academic" });
+      bodyR.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      setStatus(t("✓ បានបម្លែង Endnotes ចំនួន " + (res.convertedCount || 0) + " → Footnotes (សរុប " + (res.remainingCount || 0) + ")!", "✓ Converted " + (res.convertedCount || 0) + " Endnotes to Footnotes (total " + (res.remainingCount || 0) + ")!"), "ok");
+    });
+  }
+
+  async function runFootnotesCopyAll() {
+    setStatus(t("កំពុង Select & Copy ឯកសារ + Footnotes ទាំងអស់...", "Copying full document + all Footnotes..."), "busy");
+    let payload = null;
+    await Word.run(async (context) => {
+      const bodyR = context.document.body.getRange();
+      try { bodyR.select(); } catch (e) {}
+      const ox = bodyR.getOoxml();
+      await context.sync();
+      payload = VthoeurnOoxml.extractCopyAllPayloadFromOoxml(ox.value);
+    });
+    if (!payload || (!payload.plainText && !payload.wordHtml)) {
+      setStatus(t("មិនមានខ្លឹមសារសម្រាប់ Copy ទេ", "Document is empty"), "warn");
+      return;
+    }
+    let copied = false;
+    // Layer 1: Native macOS NSPasteboard via local server (writes public.rtf + public.html + public.utf8-plain-text simultaneously!)
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        const resp = await fetchWithTimeout("/api/copy-rich-clipboard", 8000, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ html: payload.wordHtml, text: payload.plainText })
+        });
+        if (resp && resp.ok) {
+          const j = await resp.json();
+          if (j && j.ok) copied = true;
+        }
+      } catch (e) {}
+    }
+    // Layer 2: Browser Clipboard API (HTML + Plain Text)
+    if (!copied && navigator.clipboard) {
+      try {
+        if (typeof ClipboardItem !== "undefined" && typeof navigator.clipboard.write === "function") {
+          const item = new ClipboardItem({
+            "text/html": new Blob([payload.wordHtml], { type: "text/html" }),
+            "text/plain": new Blob([payload.plainText], { type: "text/plain" })
+          });
+          await navigator.clipboard.write([item]);
+          copied = true;
+        } else if (typeof navigator.clipboard.writeText === "function") {
+          await navigator.clipboard.writeText(payload.plainText);
+          copied = true;
+        }
+      } catch (e) {}
+    }
+    if (copied) {
+      setStatus(t("✓ បាន Copy ឯកសារទាំងមូល + Footnotes ចំនួន " + payload.footnoteCount + "! ចុច ⌘+V ក្នុង Word ឬ AI បានភ្លាម!", "✓ Copied full document + " + payload.footnoteCount + " Footnotes! Press ⌘+V in Word or AI!"), "ok");
+    } else {
+      setStatus(t("⚠ មិនអាចចូល Clipboard បានទេ សូមពិនិត្យសិទ្ធិ Mac", "⚠ Clipboard write blocked"), "warn");
+    }
+  }
+
+  async function runFootnotesPasteKeep() {
+    setStatus(t("កំពុងអាន Clipboard & រក្សា/បម្លែង Footnotes...", "Reading clipboard & preserving/converting Footnotes..."), "busy");
+    let htmlClip = "", textClip = "";
+    if (IS_LOCAL_OFFLINE_HOST) {
+      try {
+        const r = await fetchWithTimeout("/api/read-rich-clipboard?t=" + Date.now(), 5000);
+        if (r && r.ok) {
+          const j = await r.json();
+          htmlClip = (j && j.html) || "";
+          textClip = (j && j.text) || "";
+        }
+      } catch (e) {}
+    }
+    if (!textClip && navigator.clipboard && typeof navigator.clipboard.readText === "function") {
+      try { textClip = await navigator.clipboard.readText(); } catch (e) {}
+    }
+    // If HTML has Word footnote markup (mso-element:footnote), convert HTML italics/supers into structured text and build real Word Footnotes package!
+    if (htmlClip && /mso-element:\s*footnote|mso-footnote-id/i.test(htmlClip)) {
+      await Word.run(async (context) => {
+        const sel = context.document.getSelection();
+        sel.insertHtml(htmlClip, Word.InsertLocation.replace);
+        await context.sync();
+        const bodyR = context.document.body.getRange();
+        const ox = bodyR.getOoxml();
+        await context.sync();
+        const rep = VthoeurnOoxml.repairFootnotesInOoxml(ox.value, { styleMode: "academic" });
+        bodyR.insertOoxml(rep.oxml, Word.InsertLocation.replace);
+        await context.sync();
+        setStatus(t("✓ បាន Paste រក្សា Footnotes ដើម (សរុប " + rep.remainingCount + ") + បន្ទាត់ខណ្ឌស្ដង់ដារ!", "✓ Pasted preserving native Footnotes (total " + rep.remainingCount + ") with standard separator!"), "ok");
+      });
+      return;
+    }
+    if (textClip && textClip.trim()) {
+      await insertCleanMergedText(textClip);
+      return;
+    }
+    await runSmartPaste();
+  }
+
+  async function toggleFootnotesDeletePanel() {
+    const box = document.getElementById("fnDeleteBox");
+    if (!box) return;
+    const willOpen = box.classList.contains("hidden");
+    box.classList.toggle("hidden");
+    if (!willOpen) return;
+    const infoEl = document.getElementById("fnDeleteInfo");
+    if (infoEl) infoEl.textContent = t("កំពុងស្កេន Footnotes...", "Scanning Footnotes...");
+    try {
+      await Word.run(async (context) => {
+        const ox = context.document.body.getRange().getOoxml();
+        await context.sync();
+        const info = VthoeurnOoxml.inspectFootnotesInOoxml(ox.value);
+        const pgTxt = info.pages.length > 0 ? info.pages.join(", ") : "-";
+        if (infoEl) {
+          infoEl.textContent = t(
+            "សរុប Footnotes៖ " + info.total + " • មានលើទំព័រ៖ " + pgTxt,
+            "Total Footnotes: " + info.total + " • On Pages: " + pgTxt
+          );
+        }
+        const pgIn = document.getElementById("fnDelPageInput");
+        if (pgIn && !pgIn.value && info.pages.length > 0) pgIn.value = String(info.pages[0]);
+      });
+    } catch (e) {
+      if (infoEl) infoEl.textContent = t("សូមជ្រើសរើសវិធីលុប Footnotes ខាងក្រោម", "Select Footnote deletion mode below");
+    }
+  }
+
+  async function executeFootnotesDelete() {
+    const modeEl = document.querySelector('input[name="fnDelMode"]:checked');
+    const mode = modeEl ? modeEl.value : "selection";
+    const pageSpec = (document.getElementById("fnDelPageInput") || {}).value || "";
+    const numSpec = (document.getElementById("fnDelNumInput") || {}).value || "";
+    const autoRenum = !!(document.getElementById("fnDelRenumber") || { checked: true }).checked;
+
+    setStatus(t("កំពុងលុប Footnotes...", "Deleting Footnotes..."), "busy");
+    await Word.run(async (context) => {
+      let selIds = [];
+      if (mode === "selection") {
+        const selOx = context.document.getSelection().getOoxml();
+        await context.sync();
+        const selInfo = VthoeurnOoxml.inspectFootnotesInOoxml(selOx.value);
+        selIds = selInfo.items.map(it => it.id);
+        if (selIds.length === 0) {
+          setStatus(t("មិនមាន Footnote ត្រង់កន្លែងដែលបាន Select ទេ!", "No Footnotes found in current Selection!"), "warn");
+          return;
+        }
+      }
+      const bodyR = context.document.body.getRange();
+      const ox = bodyR.getOoxml();
+      await context.sync();
+      const res = VthoeurnOoxml.deleteFootnotesInOoxml(ox.value, {
+        mode: mode === "selection" ? "ids" : mode,
+        ids: selIds,
+        spec: mode === "pages" ? pageSpec : numSpec,
+        autoRenumber: autoRenum
+      });
+      bodyR.insertOoxml(res.oxml, Word.InsertLocation.replace);
+      await context.sync();
+      const box = document.getElementById("fnDeleteBox");
+      if (box) box.classList.add("hidden");
+      setStatus(t("✓ បានលុប Footnotes ចំនួន " + res.deletedCount + " (នៅសល់ " + res.remainingCount + ")!", "✓ Deleted " + res.deletedCount + " Footnotes (" + res.remainingCount + " remaining)!"), "ok");
     });
   }
 
@@ -3925,6 +4136,22 @@
         case "mathDoc": await runMathConvert(true); break;
 
         case "formatThesis": openThesisModal(); break;
+        case "openFootnotesSection":
+          switchTab("tools");
+          try {
+            const fc = document.getElementById("secFootnotesCard");
+            if (fc) { fc.classList.remove("collapsed"); fc.scrollIntoView({ behavior: "smooth", block: "start" }); }
+          } catch (e) {}
+          break;
+        case "fnAutoConvert": await runFootnotesAutoConvert(); break;
+        case "fnFixStandard": await runFootnotesFixStandard("academic"); break;
+        case "fnRenumber": await runFootnotesFixStandard("academic"); break;
+        case "fnStyleApa": await runFootnotesFixStandard("apa"); break;
+        case "fnStyleIeee": await runFootnotesFixStandard("ieee"); break;
+        case "fnEndnotesToFootnotes": await runFootnotesEndnotesToFootnotes(); break;
+        case "fnCopyAll": await runFootnotesCopyAll(); break;
+        case "fnPasteKeep": await runFootnotesPasteKeep(); break;
+        case "fnToggleDeleteBox": await toggleFootnotesDeletePanel(); break;
         case "tocAuto": await runAutoToc(); break;
         case "tocL1": await runSetHeadingLevel(1); break;
         case "tocL2": await runSetHeadingLevel(2); break;

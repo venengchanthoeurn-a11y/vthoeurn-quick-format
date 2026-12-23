@@ -20,7 +20,7 @@ REMOTE_BASE = 'https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format'
 SYNC_FILES = %w[
   taskpane.html thesis_dialog.html slide_dialog.html taskpane.js taskpane.css icons.js lang.js
   chart_editor.js ooxml_tools.js math_omml.js visual_templates.js visual_catalog.js
-  kbach_textures.js ume_logos.js khmer_templates.js khmer_tools.js auto_slide_mac.js ppt_mac.js
+  kbach_textures.js ume_logos.js khmer_templates.js auto_slide_mac.js ppt_mac.js
   assets/icon-16.png assets/icon-32.png assets/icon-80.png assets/wu_logo.png
 ]
 

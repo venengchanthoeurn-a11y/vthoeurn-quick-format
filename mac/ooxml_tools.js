@@ -1052,6 +1052,13 @@
       const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
       const directTs = [];
       for (const r of directRuns) {
+        // V1.2.0 Footnote/Endnote Reference Guard: NEVER clobber FootnoteReference superscript/position styling!
+        const hasNoteRef = Array.from(r.childNodes).some(c => c.nodeType === 1 && (c.localName === "footnoteReference" || c.localName === "endnoteReference" || c.localName === "footnoteRef" || c.localName === "endnoteRef"));
+        if (hasNoteRef) {
+          const nrPr = ensureChild(doc, r, W_NS, "rPr", true);
+          applyNoProofRun(doc, nrPr);
+          continue;
+        }
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
         // Explicitly force Normal character spacing (0 pt) & 100% width scale to override any style-inherited Expanded spacing!
         const rCharSp = ensureOrderedWChild(doc, rPr, "spacing", RPR_SCHEMA_ORDER);
@@ -1318,11 +1325,12 @@
     // 2. Strip ALL <w:proofErr/> nodes across body, tables, shapes, and drawings to eliminate red lines
     stripProofErrNodes(doc.documentElement || body);
 
-    // 2b. Remove raw Markdown code-fence lines (```python, ```) BEFORE inline backtick stripping (preserving visual anchors & keeping >=1 <w:p> inside table cell)
+    // 2b. Remove raw Markdown code-fence lines (```python, ```) BEFORE inline backtick stripping (preserving visual anchors & footnotes & keeping >=1 <w:p> inside table cell)
     const preParas = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
     for (let i = preParas.length - 1; i >= 0; i--) {
       const cur = preParas[i];
       if (paragraphHasVisualObject(cur)) continue;
+      if (cur.getElementsByTagNameNS(W_NS, "footnoteReference").length > 0 || cur.getElementsByTagNameNS(W_NS, "endnoteReference").length > 0) continue;
       if (options.unwrapTablesForCell && preParas.length <= 1) continue;
       const curTxt = (cur.textContent || "").trim();
       if (RX_MD_FENCE.test(curTxt) || RX_AI_DIVIDER.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
@@ -1370,6 +1378,13 @@
       const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
       let firstT = null;
       for (const r of directRuns) {
+        // V1.2.0 Footnote/Endnote Reference Guard: NEVER clobber FootnoteReference superscript styling with 11pt normal text!
+        const hasNoteRef = Array.from(r.childNodes).some(c => c.nodeType === 1 && (c.localName === "footnoteReference" || c.localName === "endnoteReference" || c.localName === "footnoteRef" || c.localName === "endnoteRef"));
+        if (hasNoteRef) {
+          const nrPr = ensureChild(doc, r, W_NS, "rPr", true);
+          applyNoProofRun(doc, nrPr);
+          continue;
+        }
         const rPr = ensureChild(doc, r, W_NS, "rPr", true);
         let runIsMuol = paraIsMuol || hasMuolFontInRPr(rPr);
         const rStyle = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rStyle" && c.namespaceURI === W_NS);
@@ -1509,11 +1524,12 @@
       if (at) at.textContent = stripAiInlineArtifacts(at.textContent || "");
     }
 
-    // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math anchors or sole table cell <w:p>!)
+    // 4. Remove AI dividers (---, ***, ___), code fences (```python), chatbot filler lines & consecutive blank lines safely (NEVER deleting Shape/Image/Chart/Math/Footnote anchors or sole table cell <w:p>!)
     const afterParas = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
     for (let i = afterParas.length - 1; i >= 0; i--) {
       const cur = afterParas[i];
       if (paragraphHasVisualObject(cur)) continue;
+      if (cur.getElementsByTagNameNS(W_NS, "footnoteReference").length > 0 || cur.getElementsByTagNameNS(W_NS, "endnoteReference").length > 0) continue;
       if (options.unwrapTablesForCell && afterParas.length <= 1) continue;
       const curTxt = (cur.textContent || "").trim();
       if (RX_AI_DIVIDER.test(curTxt) || RX_MD_FENCE.test(curTxt) || RX_AI_FILLER.test(curTxt)) {
@@ -5187,26 +5203,17 @@
       }
     }
 
-    // 3. Format Footnotes part & Styles part if present in package (UME: 9pt Siemreap | WU: 8pt KH Siemreap / 9pt EN TNR)
+    // 3. Format & Repair Footnotes part (V1.2.0: restores bottom separator, continuous 1..N numbering, preserves italics!) & Styles part
     if (o.applyTypography) {
+      const fnRep = repairFootnotesInOoxmlDoc(doc, body, { styleMode: isWestern ? "thesis_wu" : "thesis_ume" });
+      stats.footnotes = fnRep.remainingCount || 0;
       const fnKhHalf = isWestern ? 16 : 18;
       const fnEnHalf = isWestern ? 18 : 18;
-      const fnEnFont = isWestern ? THESIS_EN_BODY : THESIS_KHMER_BODY;
+      const fnEnFont = isWestern ? THESIS_EN_BODY : "Times New Roman";
       const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
       for (const part of parts) {
         const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
-        if (pName === "/word/footnotes.xml") {
-          const fns = Array.from(part.getElementsByTagNameNS(W_NS, "footnote"));
-          for (const fn of fns) {
-            const fType = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
-            if (fType === "separator" || fType === "continuationSeparator") continue;
-            const fnPs = Array.from(fn.getElementsByTagNameNS(W_NS, "p"));
-            for (const fp of fnPs) {
-              applyThesisRunFormat(doc, fp, THESIS_KHMER_BODY, fnKhHalf, true, fnEnFont, fnEnHalf);
-              stats.footnotes++;
-            }
-          }
-        } else if (pName === "/word/styles.xml") {
+        if (pName === "/word/styles.xml") {
           const styles = Array.from(part.getElementsByTagNameNS(W_NS, "style"));
           for (const st of styles) {
             const stId = st.getAttributeNS(W_NS, "styleId") || st.getAttribute("w:styleId") || "";
@@ -5812,6 +5819,1362 @@
     return out;
   }
 
+  // ==================== V1.2.0 FOOTNOTES, ENDNOTES & CITATIONS ENGINE (MAC OOXML) ====================
+  const FN_SUPER_TO_DIGIT = {
+    "\u2070": "0", "\u00B9": "1", "\u00B2": "2", "\u00B3": "3",
+    "\u2074": "4", "\u2075": "5", "\u2076": "6", "\u2077": "7",
+    "\u2078": "8", "\u2079": "9"
+  };
+  const FN_DIGIT_TO_SUPER = ["\u2070", "\u00B9", "\u00B2", "\u00B3", "\u2074", "\u2075", "\u2076", "\u2077", "\u2078", "\u2079"];
+  const FN_RX_DIVIDER = /^[\s\-_=─━═—–\*•·]{3,}$/;
+  const FN_RX_HEADING = /^(?:footnotes?|endnotes?|notes?|references?|bibliography|sources?|citations?|កំណត់សម្គាល់|កំណត់ចំណាំ|លេខយោង|ឯកសារយោង|គន្ថនិទ្ទេស|ប្រភពឯកសារ|ប្រភព)[\s:៖\.\-]*$/i;
+  const FN_RX_MD_DEF = /^\s*\[\^([^\]]{1,24})\]:\s*(.+)$/;
+  const FN_RX_SUPER_DEF = /^\s*([\u00B9\u00B2\u00B3\u2070\u2074-\u2079]{1,3})\s*[\.\)]?\s*(.+)$/;
+  const FN_RX_BRACKET_DEF = /^\s*\[([0-9\u17E0-\u17E9]{1,3})\]\s*[:\.\-]?\s*(.+)$/;
+  const FN_RX_CARET_DEF = /^\s*\^([0-9\u17E0-\u17E9]{1,3})[\.\:\)]?\s+(.+)$/;
+  const FN_RX_NUM_DEF = /^\s*([0-9\u17E0-\u17E9]{1,3})(?:[\.\)\:]|\s+)\s*(.+)$/;
+  const FN_RX_CITE_CLUE = /(?:\b(?:18|19|20)\d{2}\b|pp?\.\s*\d+|Vol\.|No\.|Ed\.|Press\b|University|Journal|Review|Wiley|McGraw|Prentice|Oxford|Cambridge|Routledge|Springer|Elsevier|https?:\/\/|doi:|ISBN|ISSN|ទំព័រ|បោះពុម្ព|សៀវភៅ|ផ្ទៀងផ្ទាត់ទំព័រ|\*[^\*]{3,120}\*|,\s*[A-Z][a-z]+)/i;
+  const FN_RX_MATH_BEFORE = /(?:^|[\s\(\[\+\-\*\/=])(?:[mckdnµu]?m|[kMG]?[gWVAHz]|cm|mm|km|dm|ha|ft|in|yd|mi|sq|x|y|z|a|b|n|r|e|i|\d+|10|CO|H|O|N)$/;
+  const FN_RX_DUP_LEAD = /^[\s\t]*([\u00B9\u00B2\u00B3\u2070\u2074-\u2079]{1,3}|\[[0-9\u17E0-\u17E9]{1,3}\]|\[\^[0-9a-zA-Z_\-]{1,12}\]:?|[0-9\u17E0-\u17E9]{1,3}[\.\)])\s+/;
+
+  function fnNormalizeDigits(s) {
+    if (!s) return "";
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      const code = ch.charCodeAt(0);
+      if (code >= 0x17E0 && code <= 0x17E9) out += String(code - 0x17E0);
+      else if (FN_SUPER_TO_DIGIT[ch]) out += FN_SUPER_TO_DIGIT[ch];
+      else out += ch;
+    }
+    return out;
+  }
+
+  function fnToUnicodeSuper(n) {
+    return String(n).replace(/[0-9]/g, d => FN_DIGIT_TO_SUPER[Number(d)] || d);
+  }
+
+  function fnParseNumberSpec(spec, maxVal) {
+    const set = new Set();
+    if (!spec || !String(spec).trim()) return set;
+    const norm = fnNormalizeDigits(String(spec)).replace(/[\u2013\u2014]/g, "-").replace(/;/g, ",");
+    const parts = norm.split(/[,\s]+/).filter(Boolean);
+    for (const token of parts) {
+      const dash = token.indexOf("-");
+      if (dash > 0 && dash < token.length - 1) {
+        let a = parseInt(token.slice(0, dash), 10);
+        let b = parseInt(token.slice(dash + 1), 10);
+        if (!isNaN(a) && !isNaN(b)) {
+          if (a > b) { const tmp = a; a = b; b = tmp; }
+          if (a < 1) a = 1;
+          if (maxVal > 0 && b > maxVal) b = maxVal;
+          for (let k = a; k <= b; k++) set.add(k);
+        }
+      } else {
+        const v = parseInt(token, 10);
+        if (!isNaN(v) && v >= 1 && (!maxVal || v <= maxVal)) set.add(v);
+      }
+    }
+    return set;
+  }
+
+  function fnIsMathContext(text, idx) {
+    if (idx <= 0) return false;
+    const before = text.slice(Math.max(0, idx - 8), idx);
+    return FN_RX_MATH_BEFORE.test(before);
+  }
+
+  function fnTryParseDefLine(trimmed) {
+    if (!trimmed) return null;
+    let m = FN_RX_MD_DEF.exec(trimmed);
+    if (m) return { key: fnNormalizeDigits(m[1].trim()), text: m[2].trim(), kind: "md" };
+    m = FN_RX_SUPER_DEF.exec(trimmed);
+    if (m && m[2].trim()) return { key: fnNormalizeDigits(m[1]), text: m[2].trim(), kind: "super" };
+    m = FN_RX_BRACKET_DEF.exec(trimmed);
+    if (m && m[2].trim()) return { key: fnNormalizeDigits(m[1]), text: m[2].trim(), kind: "bracket" };
+    m = FN_RX_CARET_DEF.exec(trimmed);
+    if (m && m[2].trim()) return { key: fnNormalizeDigits(m[1]), text: m[2].trim(), kind: "caret" };
+    m = FN_RX_NUM_DEF.exec(trimmed);
+    if (m) {
+      const k = fnNormalizeDigits(m[1]);
+      const v = m[2].trim();
+      const n = parseInt(k, 10);
+      if (!isNaN(n) && n >= 1 && n <= 500 && v.length >= 4) return { key: k, text: v, kind: "num" };
+    }
+    return null;
+  }
+
+  function fnFindBottomBlockStart(lines) {
+    for (let i = lines.length - 1; i >= 1; i--) {
+      const ln = lines[i].trim();
+      if (FN_RX_DIVIDER.test(ln) || FN_RX_HEADING.test(ln)) {
+        let defCount = 0;
+        for (let j = i + 1; j < lines.length; j++) {
+          if (fnTryParseDefLine(lines[j].trim())) defCount++;
+        }
+        if (defCount >= 1) return i;
+      }
+    }
+    let lastNonEmpty = lines.length - 1;
+    while (lastNonEmpty >= 0 && !lines[lastNonEmpty].trim()) lastNonEmpty--;
+    if (lastNonEmpty < 1) return -1;
+    let scanStart = lastNonEmpty;
+    let found = 0, strong = 0, citeLike = 0, nonDefStreak = 0;
+    for (let i = lastNonEmpty; i >= 1; i--) {
+      const ln = lines[i].trim();
+      if (!ln) {
+        if (found > 0 && nonDefStreak > 0) break;
+        continue;
+      }
+      const parsed = fnTryParseDefLine(ln);
+      if (parsed) {
+        found++;
+        if (parsed.kind !== "num") strong++;
+        if (FN_RX_CITE_CLUE.test(parsed.text)) citeLike++;
+        scanStart = i;
+        nonDefStreak = 0;
+      } else {
+        if (ln.length <= 85 && nonDefStreak === 0 && i > 1) {
+          nonDefStreak++;
+          continue;
+        }
+        break;
+      }
+    }
+    if (found >= 1 && (strong >= 1 || (found >= 2 && citeLike >= 1))) return scanStart;
+    return -1;
+  }
+
+  function parseTextWithFootnotes(rawText) {
+    const out = { cleanBodyText: rawText || "", anchors: [], definitions: {}, hasFootnotes: false };
+    if (!rawText) return out;
+    const norm = String(rawText).replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    const lines = norm.split("\n");
+    if (lines.length < 2) return out;
+
+    const defs = Object.create(null);
+    const defMask = new Array(lines.length).fill(false);
+
+    // Pass 1: Markdown [^key]: text
+    for (let i = 0; i < lines.length; i++) {
+      const m = FN_RX_MD_DEF.exec(lines[i]);
+      if (m) {
+        const key = fnNormalizeDigits(m[1].trim());
+        let val = m[2].trim();
+        defMask[i] = true;
+        let j = i + 1;
+        while (j < lines.length && (/^(?:  |\t)/.test(lines[j])) && lines[j].trim() && !FN_RX_MD_DEF.test(lines[j])) {
+          val += " " + lines[j].trim();
+          defMask[j] = true;
+          j++;
+        }
+        defs[key] = val;
+        i = j - 1;
+      }
+    }
+
+    // Pass 2: Bottom footnote section (after divider/heading or trailing citation block)
+    if (Object.keys(defs).length === 0) {
+      const bStart = fnFindBottomBlockStart(lines);
+      if (bStart >= 0) {
+        let curKey = null;
+        for (let i = bStart; i < lines.length; i++) {
+          const ln = lines[i].trim();
+          if (!ln) { if (curKey) defMask[i] = true; continue; }
+          if (FN_RX_DIVIDER.test(ln) || FN_RX_HEADING.test(ln)) {
+            defMask[i] = true;
+            curKey = null;
+            continue;
+          }
+          const d = fnTryParseDefLine(ln);
+          if (d) {
+            defs[d.key] = d.text;
+            defMask[i] = true;
+            curKey = d.key;
+          } else if (curKey) {
+            defs[curKey] += " " + ln;
+            defMask[i] = true;
+          }
+        }
+      }
+    }
+
+    if (Object.keys(defs).length === 0) return out;
+
+    const firstDef = defMask.indexOf(true);
+    if (firstDef > 0) {
+      let back = firstDef - 1;
+      while (back >= 0 && !lines[back].trim()) back--;
+      if (back >= 0 && (FN_RX_DIVIDER.test(lines[back].trim()) || FN_RX_HEADING.test(lines[back].trim()))) {
+        for (let k = back; k < firstDef; k++) defMask[k] = true;
+      }
+    }
+
+    const bodyLines = [];
+    for (let i = 0; i < lines.length; i++) if (!defMask[i]) bodyLines.push(lines[i]);
+    while (bodyLines.length > 0 && !bodyLines[bodyLines.length - 1].trim()) bodyLines.pop();
+    const rawBody = bodyLines.join("\n");
+
+    const matches = [];
+    const scanRe = (re, prio, checkMath, groupPick) => {
+      re.lastIndex = 0;
+      let m;
+      while ((m = re.exec(rawBody)) !== null) {
+        const rawKey = groupPick ? groupPick(m) : m[1];
+        const key = fnNormalizeDigits((rawKey || "").trim());
+        if (!Object.prototype.hasOwnProperty.call(defs, key)) continue;
+        if (checkMath && fnIsMathContext(rawBody, m.index)) continue;
+        matches.push({ start: m.index, len: m[0].length, key, prio });
+      }
+    };
+    scanRe(/\[\^([^\]]{1,24})\]/g, 1, false);
+    scanRe(/\^(?:\(?([0-9\u17E0-\u17E9]{1,3})\)?|\[([0-9\u17E0-\u17E9]{1,3})\])/g, 2, true, m => m[1] || m[2]);
+    scanRe(/([\u00B9\u00B2\u00B3\u2070\u2074-\u2079]{1,3})/g, 3, true);
+    scanRe(/\[([0-9\u17E0-\u17E9]{1,3})\]/g, 4, false);
+
+    if (matches.length === 0) return out;
+    matches.sort((a, b) => (a.start !== b.start ? a.start - b.start : a.prio - b.prio));
+    const cleanMatches = [];
+    let lastEnd = -1;
+    for (const cm of matches) {
+      if (cm.start >= lastEnd) {
+        cleanMatches.push(cm);
+        lastEnd = cm.start + cm.len;
+      }
+    }
+
+    let cleanBody = "";
+    let cur = 0;
+    for (const cm of cleanMatches) {
+      cleanBody += rawBody.slice(cur, cm.start);
+      out.anchors.push({ bodyIndex: cleanBody.length, key: cm.key, definitionText: defs[cm.key] });
+      cur = cm.start + cm.len;
+    }
+    cleanBody += rawBody.slice(cur);
+    out.cleanBodyText = cleanBody;
+    out.definitions = defs;
+    out.hasFootnotes = out.anchors.length > 0;
+    return out;
+  }
+
+  function fnSplitItalicRuns(raw) {
+    const runs = [];
+    if (!raw) return runs;
+    let i = 0;
+    let buf = "";
+    const flush = (italic) => { if (buf) { runs.push({ text: buf, italic }); buf = ""; } };
+    while (i < raw.length) {
+      if (raw[i] === "*" && raw[i + 1] !== "*") {
+        const close = raw.indexOf("*", i + 1);
+        if (close > i + 1 && close - i <= 220 && raw.indexOf("\n", i) === -1) {
+          flush(false);
+          runs.push({ text: raw.slice(i + 1, close), italic: true });
+          i = close + 1;
+          continue;
+        }
+      } else if (raw[i] === "_" && raw[i + 1] !== "_" && (i === 0 || !/[A-Za-z0-9]/.test(raw[i - 1]))) {
+        const close = raw.indexOf("_", i + 1);
+        if (close > i + 1 && close - i <= 220 && (close + 1 >= raw.length || !/[A-Za-z0-9]/.test(raw[close + 1]))) {
+          flush(false);
+          runs.push({ text: raw.slice(i + 1, close), italic: true });
+          i = close + 1;
+          continue;
+        }
+      }
+      buf += raw[i++];
+    }
+    flush(false);
+    return runs;
+  }
+
+  function fnBuildFootnoteRunsXml(defText, latinHalfPt, khHalfPt) {
+    const runs = fnSplitItalicRuns(" " + String(defText || "").trim());
+    let xml = "";
+    for (const seg of runs) {
+      xml += '<w:r><w:rPr>' +
+        '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Khmer OS Siemreap" w:eastAsia="Khmer OS Siemreap"/>' +
+        (seg.italic ? '<w:i/><w:iCs/>' : '') +
+        '<w:noProof/>' +
+        '<w:sz w:val="' + latinHalfPt + '"/><w:szCs w:val="' + khHalfPt + '"/>' +
+        '</w:rPr><w:t xml:space="preserve">' + escapeXml(seg.text) + '</w:t></w:r>';
+    }
+    return xml;
+  }
+
+  function buildFootnotePackageFromParsedText(rawText, opts) {
+    const parsed = parseTextWithFootnotes(rawText);
+    if (!parsed.hasFootnotes) return { hasFootnotes: false, oxml: null, count: 0 };
+    const styleMode = (opts && opts.styleMode) || "academic";
+    const latinHalf = styleMode === "thesis_ume" ? 18 : (styleMode === "thesis_wu" ? 18 : 20);
+    const khHalf = styleMode === "thesis_ume" ? 18 : (styleMode === "thesis_wu" ? 16 : 20);
+
+    // Map anchors to body paragraphs cleanly
+    const body = parsed.cleanBodyText;
+    const byOff = new Map();
+    parsed.anchors.forEach((a, idx) => {
+      if (!byOff.has(a.bodyIndex)) byOff.set(a.bodyIndex, []);
+      byOff.get(a.bodyIndex).push({ id: idx + 1, text: a.definitionText });
+    });
+
+    const paraXmlList = [];
+    let curParaRuns = [];
+    let buf = "";
+    const pushBuf = () => {
+      if (!buf) return;
+      const seg = containsKhmer(buf) ? segmentKhmerText(buf) : buf;
+      curParaRuns.push('<w:r><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Khmer OS Siemreap" w:eastAsia="Khmer OS Siemreap"/><w:noProof/><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr><w:t xml:space="preserve">' + escapeXml(seg) + '</w:t></w:r>');
+      buf = "";
+    };
+    const flushPara = () => {
+      pushBuf();
+      if (curParaRuns.length > 0) {
+        paraXmlList.push('<w:p><w:pPr><w:jc w:val="both"/><w:spacing w:before="0" w:after="0" w:line="240" w:lineRule="auto"/><w:contextualSpacing/></w:pPr>' + curParaRuns.join("") + '</w:p>');
+        curParaRuns = [];
+      }
+    };
+
+    for (let i = 0; i <= body.length; i++) {
+      if (byOff.has(i)) {
+        pushBuf();
+        for (const fnItem of byOff.get(i)) {
+          curParaRuns.push('<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Khmer OS Siemreap"/><w:noProof/><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteReference w:id="' + fnItem.id + '"/></w:r>');
+        }
+      }
+      if (i < body.length) {
+        if (body[i] === "\n") flushPara();
+        else buf += body[i];
+      }
+    }
+    flushPara();
+
+    let fnEntriesXml =
+      '<w:footnote w:type="separator" w:id="-1"><w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:separator/></w:r></w:p></w:footnote>' +
+      '<w:footnote w:type="continuationSeparator" w:id="0"><w:p><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/></w:pPr><w:r><w:continuationSeparator/></w:r></w:p></w:footnote>';
+
+    parsed.anchors.forEach((a, idx) => {
+      const id = idx + 1;
+      fnEntriesXml +=
+        '<w:footnote w:id="' + id + '"><w:p>' +
+        '<w:pPr><w:pStyle w:val="FootnoteText"/><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>' +
+        '<w:r><w:rPr><w:rStyle w:val="FootnoteReference"/><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/><w:noProof/><w:vertAlign w:val="superscript"/></w:rPr><w:footnoteRef/></w:r>' +
+        fnBuildFootnoteRunsXml(a.definitionText, latinHalf, khHalf) +
+        '</w:p></w:footnote>';
+    });
+
+    const pkgXml =
+      '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+      '<pkg:package xmlns:pkg="http://schemas.microsoft.com/office/2006/xmlPackage">' +
+      '<pkg:part pkg:name="/_rels/.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">' +
+      '<pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>' +
+      '</Relationships></pkg:xmlData></pkg:part>' +
+      '<pkg:part pkg:name="/word/_rels/document.xml.rels" pkg:contentType="application/vnd.openxmlformats-package.relationships+xml">' +
+      '<pkg:xmlData><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+      '<Relationship Id="rIdStyles" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+      '<Relationship Id="rIdSettings" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/settings" Target="settings.xml"/>' +
+      '<Relationship Id="rIdFootnotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes" Target="footnotes.xml"/>' +
+      '</Relationships></pkg:xmlData></pkg:part>' +
+      '<pkg:part pkg:name="/word/document.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml">' +
+      '<pkg:xmlData><w:document xmlns:w="' + W_NS + '" xmlns:r="' + R_NS + '"><w:body>' +
+      paraXmlList.join("") +
+      '<w:sectPr><w:footnotePr><w:numFmt w:val="decimal"/><w:numStart w:val="1"/><w:numRestart w:val="continuous"/></w:footnotePr></w:sectPr>' +
+      '</w:body></w:document></pkg:xmlData></pkg:part>' +
+      '<pkg:part pkg:name="/word/footnotes.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml">' +
+      '<pkg:xmlData><w:footnotes xmlns:w="' + W_NS + '" xmlns:r="' + R_NS + '">' + fnEntriesXml + '</w:footnotes></pkg:xmlData></pkg:part>' +
+      '<pkg:part pkg:name="/word/styles.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml">' +
+      '<pkg:xmlData><w:styles xmlns:w="' + W_NS + '">' +
+      '<w:style w:type="paragraph" w:styleId="FootnoteText"><w:name w:val="footnote text"/><w:pPr><w:spacing w:before="0" w:after="40" w:line="240" w:lineRule="auto"/></w:pPr><w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Khmer OS Siemreap" w:eastAsia="Khmer OS Siemreap"/><w:noProof/><w:sz w:val="' + latinHalf + '"/><w:szCs w:val="' + khHalf + '"/></w:rPr></w:style>' +
+      '<w:style w:type="character" w:styleId="FootnoteReference"><w:name w:val="footnote reference"/><w:rPr><w:vertAlign w:val="superscript"/></w:rPr></w:style>' +
+      '</w:styles></pkg:xmlData></pkg:part>' +
+      '<pkg:part pkg:name="/word/settings.xml" pkg:contentType="application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml">' +
+      '<pkg:xmlData><w:settings xmlns:w="' + W_NS + '"><w:footnotePr><w:numFmt w:val="decimal"/><w:numStart w:val="1"/><w:numRestart w:val="continuous"/><w:footnote w:id="-1"/><w:footnote w:id="0"/></w:footnotePr></w:settings></pkg:xmlData></pkg:part>' +
+      '</pkg:package>';
+
+    return { hasFootnotes: true, oxml: pkgXml, count: parsed.anchors.length };
+  }
+
+  function fnGetOrCreatePkgPart(doc, partName, contentType, rootTag, rootNs) {
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    for (const p of parts) {
+      const pn = p.getAttribute("pkg:name") || p.getAttribute("name") || "";
+      if (pn === partName) return p;
+    }
+    const pkg = doc.documentElement;
+    const part = doc.createElementNS(PKG_NS, "pkg:part");
+    part.setAttributeNS(PKG_NS, "pkg:name", partName);
+    part.setAttributeNS(PKG_NS, "pkg:contentType", contentType);
+    const xd = doc.createElementNS(PKG_NS, "pkg:xmlData");
+    const root = doc.createElementNS(rootNs, rootTag);
+    xd.appendChild(root);
+    part.appendChild(xd);
+    pkg.appendChild(part);
+    return part;
+  }
+
+  function fnEnsureDocumentRel(doc, relType, target) {
+    const relPart = fnGetOrCreatePkgPart(
+      doc, "/word/_rels/document.xml.rels",
+      "application/vnd.openxmlformats-package.relationships+xml",
+      "Relationships", "http://schemas.openxmlformats.org/package/2006/relationships"
+    );
+    const relsRoot = relPart.getElementsByTagNameNS("http://schemas.openxmlformats.org/package/2006/relationships", "Relationships")[0] ||
+      relPart.getElementsByTagName("Relationships")[0];
+    if (!relsRoot) return;
+    const existing = Array.from(relsRoot.childNodes).filter(c => c.nodeType === 1 && c.localName === "Relationship");
+    let maxId = 10;
+    for (const rel of existing) {
+      if ((rel.getAttribute("Type") || "") === relType) return;
+      const m = /^rId(\d+)$/.exec(rel.getAttribute("Id") || "");
+      if (m) maxId = Math.max(maxId, parseInt(m[1], 10));
+    }
+    const newRel = doc.createElementNS("http://schemas.openxmlformats.org/package/2006/relationships", "Relationship");
+    newRel.setAttribute("Id", "rId" + (maxId + 1));
+    newRel.setAttribute("Type", relType);
+    newRel.setAttribute("Target", target);
+    relsRoot.appendChild(newRel);
+  }
+
+  function fnEnsureFootnoteStylesAndSettings(doc, body, latinHalf, khHalf) {
+    // 1. Ensure styles.xml has FootnoteText & FootnoteReference
+    const stylesPart = fnGetOrCreatePkgPart(
+      doc, "/word/styles.xml",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.styles+xml",
+      "w:styles", W_NS
+    );
+    const stylesRoot = stylesPart.getElementsByTagNameNS(W_NS, "styles")[0];
+    if (stylesRoot) {
+      const styles = Array.from(stylesRoot.getElementsByTagNameNS(W_NS, "style"));
+      let hasFnText = false, hasFnRef = false;
+      for (const st of styles) {
+        const sid = st.getAttributeNS(W_NS, "styleId") || st.getAttribute("w:styleId") || "";
+        if (sid === "FootnoteText") {
+          hasFnText = true;
+          const srPr = ensureChild(doc, st, W_NS, "rPr", false);
+          removeDirectChild(srPr, W_NS, "rFonts");
+          removeDirectChild(srPr, W_NS, "sz");
+          removeDirectChild(srPr, W_NS, "szCs");
+          const rf = doc.createElementNS(W_NS, "w:rFonts");
+          rf.setAttributeNS(W_NS, "w:ascii", "Times New Roman");
+          rf.setAttributeNS(W_NS, "w:hAnsi", "Times New Roman");
+          rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
+          rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+          srPr.insertBefore(rf, srPr.firstChild);
+          const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", String(latinHalf));
+          const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", String(khHalf));
+          srPr.appendChild(sz); srPr.appendChild(szCs);
+          applyNoProofRun(doc, srPr);
+        } else if (sid === "FootnoteReference") {
+          hasFnRef = true;
+          const srPr = ensureChild(doc, st, W_NS, "rPr", false);
+          const va = ensureOrderedWChild(doc, srPr, "vertAlign", RPR_SCHEMA_ORDER);
+          va.setAttributeNS(W_NS, "w:val", "superscript");
+        }
+      }
+      if (!hasFnText) {
+        const st = doc.createElementNS(W_NS, "w:style");
+        st.setAttributeNS(W_NS, "w:type", "paragraph");
+        st.setAttributeNS(W_NS, "w:styleId", "FootnoteText");
+        const nm = doc.createElementNS(W_NS, "w:name"); nm.setAttributeNS(W_NS, "w:val", "footnote text");
+        st.appendChild(nm);
+        const rPr = doc.createElementNS(W_NS, "w:rPr");
+        const rf = doc.createElementNS(W_NS, "w:rFonts");
+        rf.setAttributeNS(W_NS, "w:ascii", "Times New Roman"); rf.setAttributeNS(W_NS, "w:hAnsi", "Times New Roman");
+        rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap"); rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+        rPr.appendChild(rf);
+        const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", String(latinHalf));
+        const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", String(khHalf));
+        rPr.appendChild(sz); rPr.appendChild(szCs);
+        applyNoProofRun(doc, rPr);
+        st.appendChild(rPr);
+        stylesRoot.appendChild(st);
+      }
+      if (!hasFnRef) {
+        const st = doc.createElementNS(W_NS, "w:style");
+        st.setAttributeNS(W_NS, "w:type", "character");
+        st.setAttributeNS(W_NS, "w:styleId", "FootnoteReference");
+        const nm = doc.createElementNS(W_NS, "w:name"); nm.setAttributeNS(W_NS, "w:val", "footnote reference");
+        st.appendChild(nm);
+        const rPr = doc.createElementNS(W_NS, "w:rPr");
+        const va = doc.createElementNS(W_NS, "w:vertAlign"); va.setAttributeNS(W_NS, "w:val", "superscript");
+        rPr.appendChild(va);
+        st.appendChild(rPr);
+        stylesRoot.appendChild(st);
+      }
+    }
+
+    // 2. Enforce continuous 1, 2, 3... footnote numbering in settings.xml AND all <w:sectPr>
+    const setPart = fnGetOrCreatePkgPart(
+      doc, "/word/settings.xml",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.settings+xml",
+      "w:settings", W_NS
+    );
+    const setRoot = setPart.getElementsByTagNameNS(W_NS, "settings")[0];
+    if (setRoot) {
+      removeDirectChild(setRoot, W_NS, "footnotePr");
+      const fpr = doc.createElementNS(W_NS, "w:footnotePr");
+      const nf = doc.createElementNS(W_NS, "w:numFmt"); nf.setAttributeNS(W_NS, "w:val", "decimal");
+      const ns = doc.createElementNS(W_NS, "w:numStart"); ns.setAttributeNS(W_NS, "w:val", "1");
+      const nr = doc.createElementNS(W_NS, "w:numRestart"); nr.setAttributeNS(W_NS, "w:val", "continuous");
+      const f1 = doc.createElementNS(W_NS, "w:footnote"); f1.setAttributeNS(W_NS, "w:id", "-1");
+      const f2 = doc.createElementNS(W_NS, "w:footnote"); f2.setAttributeNS(W_NS, "w:id", "0");
+      fpr.appendChild(nf); fpr.appendChild(ns); fpr.appendChild(nr); fpr.appendChild(f1); fpr.appendChild(f2);
+      setRoot.appendChild(fpr);
+    }
+
+    if (body) {
+      const sectPrs = Array.from(body.getElementsByTagNameNS(W_NS, "sectPr"));
+      for (const sp of sectPrs) {
+        removeDirectChild(sp, W_NS, "footnotePr");
+        const fpr = doc.createElementNS(W_NS, "w:footnotePr");
+        const nf = doc.createElementNS(W_NS, "w:numFmt"); nf.setAttributeNS(W_NS, "w:val", "decimal");
+        const ns = doc.createElementNS(W_NS, "w:numStart"); ns.setAttributeNS(W_NS, "w:val", "1");
+        const nr = doc.createElementNS(W_NS, "w:numRestart"); nr.setAttributeNS(W_NS, "w:val", "continuous");
+        fpr.appendChild(nf); fpr.appendChild(ns); fpr.appendChild(nr);
+        sp.insertBefore(fpr, sp.firstChild);
+      }
+    }
+  }
+
+  function fnEnsureSeparatorsInFootnotesRoot(doc, fnsRoot) {
+    const existing = Array.from(fnsRoot.childNodes).filter(c => c.nodeType === 1 && c.localName === "footnote");
+    let hasSep = false, hasCont = false;
+    for (const fn of existing) {
+      const tp = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
+      if (tp === "separator") {
+        hasSep = true;
+        if (fn.getElementsByTagNameNS(W_NS, "separator").length === 0) {
+          while (fn.firstChild) fn.removeChild(fn.firstChild);
+          const p = doc.createElementNS(W_NS, "w:p");
+          const r = doc.createElementNS(W_NS, "w:r");
+          r.appendChild(doc.createElementNS(W_NS, "w:separator"));
+          p.appendChild(r); fn.appendChild(p);
+        }
+      } else if (tp === "continuationSeparator") {
+        hasCont = true;
+        if (fn.getElementsByTagNameNS(W_NS, "continuationSeparator").length === 0) {
+          while (fn.firstChild) fn.removeChild(fn.firstChild);
+          const p = doc.createElementNS(W_NS, "w:p");
+          const r = doc.createElementNS(W_NS, "w:r");
+          r.appendChild(doc.createElementNS(W_NS, "w:continuationSeparator"));
+          p.appendChild(r); fn.appendChild(p);
+        }
+      }
+    }
+    if (!hasCont) {
+      const cfn = doc.createElementNS(W_NS, "w:footnote");
+      cfn.setAttributeNS(W_NS, "w:type", "continuationSeparator");
+      cfn.setAttributeNS(W_NS, "w:id", "0");
+      const p = doc.createElementNS(W_NS, "w:p");
+      const r = doc.createElementNS(W_NS, "w:r");
+      r.appendChild(doc.createElementNS(W_NS, "w:continuationSeparator"));
+      p.appendChild(r); cfn.appendChild(p);
+      fnsRoot.insertBefore(cfn, fnsRoot.firstChild);
+    }
+    if (!hasSep) {
+      const sfn = doc.createElementNS(W_NS, "w:footnote");
+      sfn.setAttributeNS(W_NS, "w:type", "separator");
+      sfn.setAttributeNS(W_NS, "w:id", "-1");
+      const p = doc.createElementNS(W_NS, "w:p");
+      const pPr = doc.createElementNS(W_NS, "w:pPr");
+      const spc = doc.createElementNS(W_NS, "w:spacing");
+      spc.setAttributeNS(W_NS, "w:before", "0"); spc.setAttributeNS(W_NS, "w:after", "40");
+      spc.setAttributeNS(W_NS, "w:line", "240"); spc.setAttributeNS(W_NS, "w:lineRule", "auto");
+      pPr.appendChild(spc); p.appendChild(pPr);
+      const r = doc.createElementNS(W_NS, "w:r");
+      r.appendChild(doc.createElementNS(W_NS, "w:separator"));
+      p.appendChild(r); sfn.appendChild(p);
+      fnsRoot.insertBefore(sfn, fnsRoot.firstChild);
+    }
+    return true;
+  }
+
+  function repairFootnotesInOoxmlDoc(doc, body, opts) {
+    const mode = ((opts && opts.styleMode) || "academic").toLowerCase();
+    const isWu = mode === "thesis_wu";
+    const isUme = mode === "thesis_ume";
+    const isApa = mode === "apa";
+    const isIeee = mode === "ieee";
+    const latinHalf = isUme ? 18 : (isWu ? 18 : 20);
+    const khHalf = isUme ? 18 : (isWu ? 16 : 20);
+
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const fnPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/footnotes.xml");
+    const bodyRefs = body ? Array.from(body.getElementsByTagNameNS(W_NS, "footnoteReference")) : [];
+
+    let repairedCount = 0;
+    let renumberedCount = 0;
+    let separatorRepaired = false;
+
+    if (fnPart) {
+      const fnsRoot = fnPart.getElementsByTagNameNS(W_NS, "footnotes")[0];
+      if (fnsRoot) {
+        separatorRepaired = fnEnsureSeparatorsInFootnotesRoot(doc, fnsRoot);
+        const byOldId = new Map();
+        const regularNodes = [];
+        for (const fn of Array.from(fnsRoot.childNodes)) {
+          if (fn.nodeType !== 1 || fn.localName !== "footnote") continue;
+          const tp = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
+          if (tp === "separator" || tp === "continuationSeparator" || tp === "continuationNotice") continue;
+          const oldId = fn.getAttributeNS(W_NS, "id") || fn.getAttribute("w:id") || "";
+          byOldId.set(oldId, fn);
+          regularNodes.push(fn);
+        }
+
+        // Renumber strictly sequentially 1, 2, 3... following EXACT document body reference order!
+        const orderedFns = [];
+        const usedNodes = new Set();
+        let seqId = 1;
+        for (const ref of bodyRefs) {
+          const oldId = ref.getAttributeNS(W_NS, "id") || ref.getAttribute("w:id") || "";
+          // Remove broken customMarkFollows so Word auto-numbers cleanly!
+          try { ref.removeAttributeNS(W_NS, "customMarkFollows"); } catch (e) {}
+          ref.removeAttribute("w:customMarkFollows");
+          const fnNode = byOldId.get(oldId);
+          if (!fnNode) continue;
+          const newIdStr = String(seqId++);
+          if (oldId !== newIdStr) renumberedCount++;
+          ref.setAttributeNS(W_NS, "w:id", newIdStr);
+          fnNode.setAttributeNS(W_NS, "w:id", newIdStr);
+          // Ensure parent <w:r> of footnoteReference has clean FootnoteReference superscript rPr
+          const prRun = ref.parentNode;
+          if (prRun && prRun.localName === "r") {
+            const rrPr = ensureChild(doc, prRun, W_NS, "rPr", true);
+            const rSt = ensureOrderedWChild(doc, rrPr, "rStyle", RPR_SCHEMA_ORDER);
+            rSt.setAttributeNS(W_NS, "w:val", "FootnoteReference");
+            const va = ensureOrderedWChild(doc, rrPr, "vertAlign", RPR_SCHEMA_ORDER);
+            va.setAttributeNS(W_NS, "w:val", "superscript");
+            applyNoProofRun(doc, rrPr);
+          }
+          orderedFns.push(fnNode);
+          usedNodes.add(fnNode);
+        }
+        // Remove orphaned footnotes that no longer have a body reference
+        for (const fn of regularNodes) {
+          if (!usedNodes.has(fn) && fn.parentNode) fn.parentNode.removeChild(fn);
+        }
+        // Re-append in exact sequential order 1..N and format WITHOUT clobbering <w:i/> italics!
+        for (const fn of orderedFns) {
+          fnsRoot.appendChild(fn);
+          const fnPs = Array.from(fn.getElementsByTagNameNS(W_NS, "p"));
+          for (const fp of fnPs) {
+            const pPr = ensureChild(doc, fp, W_NS, "pPr", true);
+            const pSt = ensureOrderedWChild(doc, pPr, "pStyle", PPR_SCHEMA_ORDER);
+            pSt.setAttributeNS(W_NS, "w:val", "FootnoteText");
+            const jc = ensureOrderedWChild(doc, pPr, "jc", PPR_SCHEMA_ORDER);
+            jc.setAttributeNS(W_NS, "w:val", "left");
+            const spc = ensureOrderedWChild(doc, pPr, "spacing", PPR_SCHEMA_ORDER);
+            spc.setAttributeNS(W_NS, "w:before", "0");
+            spc.setAttributeNS(W_NS, "w:after", isWu ? "0" : "40");
+            spc.setAttributeNS(W_NS, "w:line", "240");
+            spc.setAttributeNS(W_NS, "w:lineRule", "auto");
+            const ind = ensureOrderedWChild(doc, pPr, "ind", PPR_SCHEMA_ORDER);
+            ind.setAttributeNS(W_NS, "w:left", "0");
+            ind.setAttributeNS(W_NS, "w:right", "0");
+            ind.setAttributeNS(W_NS, "w:firstLine", "0");
+
+            const runs = Array.from(fp.childNodes).filter(c => c.nodeType === 1 && c.localName === "r");
+            let sawFnRef = false;
+            let trimmedFirst = false;
+            for (const r of runs) {
+              const isRef = Array.from(r.childNodes).some(c => c.nodeType === 1 && c.localName === "footnoteRef");
+              const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+              if (isRef) {
+                sawFnRef = true;
+                const rSt = ensureOrderedWChild(doc, rPr, "rStyle", RPR_SCHEMA_ORDER);
+                rSt.setAttributeNS(W_NS, "w:val", "FootnoteReference");
+                const va = ensureOrderedWChild(doc, rPr, "vertAlign", RPR_SCHEMA_ORDER);
+                va.setAttributeNS(W_NS, "w:val", "superscript");
+                applyNoProofRun(doc, rPr);
+                continue;
+              }
+              // Keep <w:i/>, <w:iCs/>, <w:b/> 100% untouched! Only standardize fonts, sizes & noProof
+              removeDirectChild(rPr, W_NS, "highlight");
+              removeDirectChild(rPr, W_NS, "shd");
+              removeDirectChild(rPr, W_NS, "spacing");
+              const rf = ensureOrderedWChild(doc, rPr, "rFonts", RPR_SCHEMA_ORDER);
+              rf.setAttributeNS(W_NS, "w:ascii", "Times New Roman");
+              rf.setAttributeNS(W_NS, "w:hAnsi", "Times New Roman");
+              rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap");
+              rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+              const sz = ensureOrderedWChild(doc, rPr, "sz", RPR_SCHEMA_ORDER);
+              sz.setAttributeNS(W_NS, "w:val", String(latinHalf));
+              const szCs = ensureOrderedWChild(doc, rPr, "szCs", RPR_SCHEMA_ORDER);
+              szCs.setAttributeNS(W_NS, "w:val", String(khHalf));
+              applyNoProofRun(doc, rPr);
+
+              if (!trimmedFirst) {
+                const tEl = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "t");
+                if (tEl && (tEl.textContent || "").trim()) {
+                  let tx = tEl.textContent || "";
+                  tx = tx.replace(FN_RX_DUP_LEAD, "");
+                  tx = " " + tx.replace(/^[\s\t]+/, "");
+                  tEl.textContent = tx;
+                  tEl.setAttributeNS(XML_NS, "xml:space", "preserve");
+                  trimmedFirst = true;
+                }
+              }
+            }
+            if (!sawFnRef) {
+              // Ensure leading <w:footnoteRef/> mark exists!
+              const refR = doc.createElementNS(W_NS, "w:r");
+              const rrPr = doc.createElementNS(W_NS, "w:rPr");
+              const rSt = doc.createElementNS(W_NS, "w:rStyle"); rSt.setAttributeNS(W_NS, "w:val", "FootnoteReference");
+              const va = doc.createElementNS(W_NS, "w:vertAlign"); va.setAttributeNS(W_NS, "w:val", "superscript");
+              rrPr.appendChild(rSt); rrPr.appendChild(va);
+              refR.appendChild(rrPr);
+              refR.appendChild(doc.createElementNS(W_NS, "w:footnoteRef"));
+              const afterPpr = pPr.nextSibling;
+              if (afterPpr) fp.insertBefore(refR, afterPpr);
+              else fp.appendChild(refR);
+            }
+          }
+          repairedCount++;
+        }
+        fnEnsureFootnoteStylesAndSettings(doc, body, latinHalf, khHalf);
+        fnEnsureDocumentRel(doc, "http://schemas.openxmlformats.org/officeDocument/2006/relationships/footnotes", "footnotes.xml");
+      }
+    }
+
+    // Format APA / IEEE bibliography section in body if requested
+    if ((isApa || isIeee) && body) {
+      const topPs = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
+      let inRef = false;
+      let ieeeIdx = 1;
+      for (const p of topPs) {
+        const txt = (p.textContent || "").trim();
+        if (!txt) continue;
+        if (!inRef) {
+          if (FN_RX_HEADING.test(txt)) inRef = true;
+          continue;
+        }
+        if (/^(?:ឧបសម្ព័ន្ធ|Appendix|ជំពូក|Chapter)\b/i.test(txt)) break;
+        if (txt.length < 12) continue;
+        const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+        const ind = ensureOrderedWChild(doc, pPr, "ind", PPR_SCHEMA_ORDER);
+        const spc = ensureOrderedWChild(doc, pPr, "spacing", PPR_SCHEMA_ORDER);
+        spc.setAttributeNS(W_NS, "w:before", "0");
+        spc.setAttributeNS(W_NS, "w:line", "240");
+        spc.setAttributeNS(W_NS, "w:lineRule", "auto");
+        if (isApa) {
+          ind.setAttributeNS(W_NS, "w:left", "720");
+          ind.setAttributeNS(W_NS, "w:hanging", "720");
+          try { ind.removeAttributeNS(W_NS, "firstLine"); } catch (e) {}
+          ind.removeAttribute("w:firstLine");
+          spc.setAttributeNS(W_NS, "w:after", "120");
+        } else if (isIeee) {
+          ind.setAttributeNS(W_NS, "w:left", "504");
+          ind.setAttributeNS(W_NS, "w:hanging", "504");
+          try { ind.removeAttributeNS(W_NS, "firstLine"); } catch (e) {}
+          ind.removeAttribute("w:firstLine");
+          spc.setAttributeNS(W_NS, "w:after", "80");
+          const firstT = p.getElementsByTagNameNS(W_NS, "t")[0];
+          if (firstT) {
+            let ft = firstT.textContent || "";
+            if (!new RegExp("^\\[" + ieeeIdx + "\\]\\s+").test(ft)) {
+              ft = "[" + ieeeIdx + "] " + ft.replace(/^(?:\[\d+\]|\d+[\.\)])\s*/, "");
+              firstT.textContent = ft;
+              firstT.setAttributeNS(XML_NS, "xml:space", "preserve");
+            }
+          }
+          ieeeIdx++;
+        }
+      }
+    }
+
+    return {
+      repairedCount,
+      renumberedCount,
+      remainingCount: repairedCount,
+      separatorRepaired
+    };
+  }
+
+  function repairFootnotesInOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return { oxml, repairedCount: 0, renumberedCount: 0, remainingCount: 0, separatorRepaired: false };
+    const r = repairFootnotesInOoxmlDoc(doc, body, opts);
+    r.oxml = serializePackage(doc);
+    return r;
+  }
+
+  function fnIsRunSuperscript(r) {
+    const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+    if (!rPr) return false;
+    const va = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "vertAlign");
+    if (va && (va.getAttributeNS(W_NS, "val") || va.getAttribute("w:val") || "") === "superscript") return true;
+    const rSt = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "rStyle");
+    if (rSt && /footnote|endnote|super/i.test(rSt.getAttributeNS(W_NS, "val") || rSt.getAttribute("w:val") || "")) return true;
+    return false;
+  }
+
+  function fnCloneRunsForFootnote(doc, srcPara, stripLeadChars, latinHalf, khHalf) {
+    const outRuns = [];
+    let toSkip = stripLeadChars || 0;
+    const runs = Array.from(srcPara.childNodes).filter(c => c.nodeType === 1 && c.localName === "r");
+    for (const r of runs) {
+      const tNodes = Array.from(r.childNodes).filter(c => c.nodeType === 1 && c.localName === "t");
+      const rTxt = tNodes.map(t => t.textContent || "").join("");
+      if (!rTxt) continue;
+      if (toSkip >= rTxt.length) {
+        toSkip -= rTxt.length;
+        continue;
+      }
+      const kept = rTxt.slice(toSkip);
+      toSkip = 0;
+      if (!kept) continue;
+      const srcRpr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+      const hasItalic = !!(srcRpr && Array.from(srcRpr.childNodes).some(c => c.nodeType === 1 && (c.localName === "i" || c.localName === "iCs") && (c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "1") !== "0"));
+      const subParts = hasItalic ? [{ text: kept, italic: true }] : fnSplitItalicRuns(kept);
+      for (const sp of subParts) {
+        const nr = doc.createElementNS(W_NS, "w:r");
+        const nrPr = doc.createElementNS(W_NS, "w:rPr");
+        const rf = doc.createElementNS(W_NS, "w:rFonts");
+        rf.setAttributeNS(W_NS, "w:ascii", "Times New Roman"); rf.setAttributeNS(W_NS, "w:hAnsi", "Times New Roman");
+        rf.setAttributeNS(W_NS, "w:cs", "Khmer OS Siemreap"); rf.setAttributeNS(W_NS, "w:eastAsia", "Khmer OS Siemreap");
+        nrPr.appendChild(rf);
+        if (sp.italic) {
+          nrPr.appendChild(doc.createElementNS(W_NS, "w:i"));
+          nrPr.appendChild(doc.createElementNS(W_NS, "w:iCs"));
+        }
+        applyNoProofRun(doc, nrPr);
+        const sz = doc.createElementNS(W_NS, "w:sz"); sz.setAttributeNS(W_NS, "w:val", String(latinHalf));
+        const szCs = doc.createElementNS(W_NS, "w:szCs"); szCs.setAttributeNS(W_NS, "w:val", String(khHalf));
+        nrPr.appendChild(sz); nrPr.appendChild(szCs);
+        nr.appendChild(nrPr);
+        const nt = doc.createElementNS(W_NS, "w:t");
+        nt.setAttributeNS(XML_NS, "xml:space", "preserve");
+        nt.textContent = sp.text;
+        nr.appendChild(nt);
+        outRuns.push(nr);
+      }
+    }
+    return outRuns;
+  }
+
+  function convertDetectedFootnotesInOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return { oxml, convertedCount: 0, repairedCount: 0, remainingCount: 0, separatorRepaired: false };
+    const styleMode = (opts && opts.styleMode) || "academic";
+    const latinHalf = styleMode === "thesis_ume" ? 18 : (styleMode === "thesis_wu" ? 18 : 20);
+    const khHalf = styleMode === "thesis_ume" ? 18 : (styleMode === "thesis_wu" ? 16 : 20);
+
+    const topParas = Array.from(body.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
+    if (topParas.length < 2) {
+      const r0 = repairFootnotesInOoxmlDoc(doc, body, opts);
+      r0.convertedCount = 0; r0.oxml = serializePackage(doc);
+      return r0;
+    }
+
+    // 1. Identify definition paragraphs (Superscript-led OR Markdown [^k]: OR Unicode ¹¹ OR [k] OR bottom citations)
+    const defMap = new Map(); // key -> { para, leadChars, continuations: [] }
+    const defParaSet = new Set();
+    const dividerParas = [];
+    let afterDivider = false;
+    let lastDefEntry = null;
+
+    const getParaSuperLead = (p) => {
+      const runs = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r");
+      let leadOffset = 0;
+      for (const r of runs) {
+        const txt = Array.from(r.childNodes).filter(c => c.nodeType === 1 && c.localName === "t").map(t => t.textContent || "").join("");
+        if (!txt) continue;
+        if (!txt.trim()) { leadOffset += txt.length; continue; }
+        if (fnIsRunSuperscript(r)) {
+          const m = /^\s*([0-9\u17E0-\u17E9]{1,3})[\.\)]?\s*$/.exec(txt);
+          if (m) {
+            const fullTxt = p.textContent || "";
+            let skip = leadOffset + txt.length;
+            while (skip < fullTxt.length && /[\s\.\)\t]/.test(fullTxt[skip])) skip++;
+            if (skip < fullTxt.length) return { key: fnNormalizeDigits(m[1]), leadChars: skip };
+          }
+        }
+        break;
+      }
+      return null;
+    };
+
+    for (let i = 0; i < topParas.length; i++) {
+      const p = topParas[i];
+      const rawTxt = p.textContent || "";
+      const trimmed = rawTxt.trim();
+      if (!trimmed) continue;
+
+      if (FN_RX_DIVIDER.test(trimmed) || FN_RX_HEADING.test(trimmed)) {
+        let upcoming = false;
+        for (let k = i + 1; k < Math.min(topParas.length, i + 5); k++) {
+          const kt = (topParas[k].textContent || "").trim();
+          if (!kt) continue;
+          if (getParaSuperLead(topParas[k]) || fnTryParseDefLine(kt)) { upcoming = true; break; }
+          break;
+        }
+        if (upcoming) {
+          afterDivider = true;
+          lastDefEntry = null;
+          if (FN_RX_DIVIDER.test(trimmed)) dividerParas.push(p);
+          continue;
+        }
+      }
+
+      const supLead = getParaSuperLead(p);
+      if (supLead && !defMap.has(supLead.key)) {
+        const entry = { para: p, leadChars: supLead.leadChars, continuations: [] };
+        defMap.set(supLead.key, entry);
+        defParaSet.add(p);
+        lastDefEntry = entry;
+        continue;
+      }
+
+      const mdM = FN_RX_MD_DEF.exec(trimmed);
+      if (mdM) {
+        const key = fnNormalizeDigits(mdM[1].trim());
+        if (!defMap.has(key)) {
+          const leadChars = Math.max(0, rawTxt.indexOf(mdM[2]));
+          const entry = { para: p, leadChars, continuations: [] };
+          defMap.set(key, entry);
+          defParaSet.add(p);
+          lastDefEntry = entry;
+          continue;
+        }
+      }
+
+      const parsed = fnTryParseDefLine(trimmed);
+      const isBottom = i >= Math.max(1, topParas.length - 40);
+      if (parsed && (afterDivider || isBottom)) {
+        const accept = afterDivider || parsed.kind !== "num" || FN_RX_CITE_CLUE.test(parsed.text);
+        if (accept && !defMap.has(parsed.key)) {
+          const leadChars = Math.max(0, rawTxt.indexOf(parsed.text));
+          const entry = { para: p, leadChars, continuations: [] };
+          defMap.set(parsed.key, entry);
+          defParaSet.add(p);
+          lastDefEntry = entry;
+          continue;
+        }
+      }
+
+      if (afterDivider && lastDefEntry && trimmed.length <= 140 && !FN_RX_HEADING.test(trimmed)) {
+        lastDefEntry.continuations.push(p);
+        defParaSet.add(p);
+      } else {
+        afterDivider = false;
+        lastDefEntry = null;
+      }
+    }
+
+    if (defMap.size === 0) {
+      const r0 = repairFootnotesInOoxmlDoc(doc, body, opts);
+      r0.convertedCount = 0; r0.oxml = serializePackage(doc);
+      return r0;
+    }
+
+    // Prepare /word/footnotes.xml part
+    const fnPart = fnGetOrCreatePkgPart(
+      doc, "/word/footnotes.xml",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
+      "w:footnotes", W_NS
+    );
+    const fnsRoot = fnPart.getElementsByTagNameNS(W_NS, "footnotes")[0];
+    fnEnsureSeparatorsInFootnotesRoot(doc, fnsRoot);
+    let nextFnId = 1000;
+    for (const fn of Array.from(fnsRoot.getElementsByTagNameNS(W_NS, "footnote"))) {
+      const idVal = parseInt(fn.getAttributeNS(W_NS, "id") || fn.getAttribute("w:id") || "0", 10);
+      if (!isNaN(idVal) && idVal >= nextFnId) nextFnId = idVal + 1;
+    }
+
+    let convertedCount = 0;
+    const usedDefs = new Set();
+
+    const makeFootnoteRefRun = (fnId) => {
+      const r = doc.createElementNS(W_NS, "w:r");
+      const rPr = doc.createElementNS(W_NS, "w:rPr");
+      const rSt = doc.createElementNS(W_NS, "w:rStyle"); rSt.setAttributeNS(W_NS, "w:val", "FootnoteReference");
+      const va = doc.createElementNS(W_NS, "w:vertAlign"); va.setAttributeNS(W_NS, "w:val", "superscript");
+      rPr.appendChild(rSt); rPr.appendChild(va);
+      applyNoProofRun(doc, rPr);
+      r.appendChild(rPr);
+      const ref = doc.createElementNS(W_NS, "w:footnoteReference");
+      ref.setAttributeNS(W_NS, "w:id", String(fnId));
+      r.appendChild(ref);
+      return r;
+    };
+
+    const appendFootnoteNode = (fnId, entry) => {
+      const fnEl = doc.createElementNS(W_NS, "w:footnote");
+      fnEl.setAttributeNS(W_NS, "w:id", String(fnId));
+      const fp = doc.createElementNS(W_NS, "w:p");
+      const pPr = doc.createElementNS(W_NS, "w:pPr");
+      const pSt = doc.createElementNS(W_NS, "w:pStyle"); pSt.setAttributeNS(W_NS, "w:val", "FootnoteText");
+      pPr.appendChild(pSt);
+      fp.appendChild(pPr);
+      const leadR = doc.createElementNS(W_NS, "w:r");
+      const lrPr = doc.createElementNS(W_NS, "w:rPr");
+      const lrSt = doc.createElementNS(W_NS, "w:rStyle"); lrSt.setAttributeNS(W_NS, "w:val", "FootnoteReference");
+      const lva = doc.createElementNS(W_NS, "w:vertAlign"); lva.setAttributeNS(W_NS, "w:val", "superscript");
+      lrPr.appendChild(lrSt); lrPr.appendChild(lva);
+      leadR.appendChild(lrPr);
+      leadR.appendChild(doc.createElementNS(W_NS, "w:footnoteRef"));
+      fp.appendChild(leadR);
+
+      const contentRuns = fnCloneRunsForFootnote(doc, entry.para, entry.leadChars, latinHalf, khHalf);
+      for (const contP of entry.continuations) {
+        const spR = doc.createElementNS(W_NS, "w:r");
+        const spT = doc.createElementNS(W_NS, "w:t");
+        spT.setAttributeNS(XML_NS, "xml:space", "preserve"); spT.textContent = " ";
+        spR.appendChild(spT);
+        contentRuns.push(spR);
+        for (const cr of fnCloneRunsForFootnote(doc, contP, 0, latinHalf, khHalf)) contentRuns.push(cr);
+      }
+      for (const cr of contentRuns) fp.appendChild(cr);
+      fnEl.appendChild(fp);
+      fnsRoot.appendChild(fnEl);
+    };
+
+    // 2. Scan body paragraphs for inline markers (Word superscript run OR text pattern [^k] / ^k / ¹¹ / [k])
+    const allBodyParas = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
+    for (const p of allBodyParas) {
+      if (defParaSet.has(p) || isInsideMathOrDrawing(p)) continue;
+      const runs = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r");
+      for (const r of runs) {
+        const tNodes = Array.from(r.childNodes).filter(c => c.nodeType === 1 && c.localName === "t");
+        if (tNodes.length === 0) continue;
+        const rTxt = tNodes.map(t => t.textContent || "").join("");
+        if (!rTxt) continue;
+
+        // 2a. Direct Word Superscript run containing a matching key (e.g. <w:vertAlign w:val="superscript"/> + "11")
+        if (fnIsRunSuperscript(r)) {
+          const mSup = /^\s*\[?([0-9\u17E0-\u17E9]{1,3})\]?\s*$/.exec(rTxt);
+          if (mSup) {
+            const key = fnNormalizeDigits(mSup[1]);
+            const entry = defMap.get(key);
+            if (entry) {
+              const fnId = nextFnId++;
+              appendFootnoteNode(fnId, entry);
+              p.replaceChild(makeFootnoteRefRun(fnId), r);
+              usedDefs.add(entry);
+              convertedCount++;
+              continue;
+            }
+          }
+        }
+
+        // 2b. Inline text patterns inside a run ([^k], ^k, ¹¹, [k])
+        const reAll = /\[\^([^\]]{1,24})\]|\^(?:\(?([0-9\u17E0-\u17E9]{1,3})\)?|\[([0-9\u17E0-\u17E9]{1,3})\])|([\u00B9\u00B2\u00B3\u2070\u2074-\u2079]{1,3})|\[([0-9\u17E0-\u17E9]{1,3})\]/g;
+        const hits = [];
+        let m;
+        while ((m = reAll.exec(rTxt)) !== null) {
+          const key = fnNormalizeDigits((m[1] || m[2] || m[3] || m[4] || m[5] || "").trim());
+          if (!defMap.has(key)) continue;
+          if ((m[2] || m[3] || m[4]) && fnIsMathContext(rTxt, m.index)) continue;
+          hits.push({ start: m.index, len: m[0].length, key });
+        }
+        if (hits.length > 0) {
+          let cur = 0;
+          const rPrOrig = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+          const frag = doc.createDocumentFragment();
+          for (const h of hits) {
+            const before = rTxt.slice(cur, h.start);
+            if (before) {
+              const br = doc.createElementNS(W_NS, "w:r");
+              if (rPrOrig) br.appendChild(rPrOrig.cloneNode(true));
+              const bt = doc.createElementNS(W_NS, "w:t");
+              bt.setAttributeNS(XML_NS, "xml:space", "preserve"); bt.textContent = before;
+              br.appendChild(bt);
+              frag.appendChild(br);
+            }
+            const entry = defMap.get(h.key);
+            const fnId = nextFnId++;
+            appendFootnoteNode(fnId, entry);
+            frag.appendChild(makeFootnoteRefRun(fnId));
+            usedDefs.add(entry);
+            convertedCount++;
+            cur = h.start + h.len;
+          }
+          const after = rTxt.slice(cur);
+          if (after) {
+            const ar = doc.createElementNS(W_NS, "w:r");
+            if (rPrOrig) ar.appendChild(rPrOrig.cloneNode(true));
+            const at = doc.createElementNS(W_NS, "w:t");
+            at.setAttributeNS(XML_NS, "xml:space", "preserve"); at.textContent = after;
+            ar.appendChild(at);
+            frag.appendChild(ar);
+          }
+          p.replaceChild(frag, r);
+        }
+      }
+    }
+
+    // 3. Remove converted definition paragraphs & divider lines
+    if (usedDefs.size > 0) {
+      for (const entry of usedDefs) {
+        if (entry.para.parentNode) entry.para.parentNode.removeChild(entry.para);
+        for (const cp of entry.continuations) if (cp.parentNode) cp.parentNode.removeChild(cp);
+      }
+      for (const dp of dividerParas) if (dp.parentNode) dp.parentNode.removeChild(dp);
+    }
+
+    const rep = repairFootnotesInOoxmlDoc(doc, body, opts);
+    rep.convertedCount = convertedCount;
+    rep.oxml = serializePackage(doc);
+    return rep;
+  }
+
+  function convertEndnotesToFootnotesInOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return { oxml, convertedCount: 0, remainingCount: 0 };
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const enPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/endnotes.xml");
+    if (!enPart) {
+      const r0 = repairFootnotesInOoxmlDoc(doc, body, opts);
+      r0.convertedCount = 0; r0.oxml = serializePackage(doc);
+      return r0;
+    }
+    const enRoot = enPart.getElementsByTagNameNS(W_NS, "endnotes")[0];
+    const fnPart = fnGetOrCreatePkgPart(
+      doc, "/word/footnotes.xml",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.footnotes+xml",
+      "w:footnotes", W_NS
+    );
+    const fnsRoot = fnPart.getElementsByTagNameNS(W_NS, "footnotes")[0];
+    fnEnsureSeparatorsInFootnotesRoot(doc, fnsRoot);
+
+    const enById = new Map();
+    for (const en of Array.from(enRoot.childNodes)) {
+      if (en.nodeType !== 1 || en.localName !== "endnote") continue;
+      const tp = en.getAttributeNS(W_NS, "type") || en.getAttribute("w:type") || "";
+      if (tp === "separator" || tp === "continuationSeparator" || tp === "continuationNotice") continue;
+      enById.set(en.getAttributeNS(W_NS, "id") || en.getAttribute("w:id") || "", en);
+    }
+
+    let nextId = 2000;
+    let moved = 0;
+    const enRefs = Array.from(body.getElementsByTagNameNS(W_NS, "endnoteReference"));
+    for (const er of enRefs) {
+      const eid = er.getAttributeNS(W_NS, "id") || er.getAttribute("w:id") || "";
+      const enNode = enById.get(eid);
+      if (!enNode) continue;
+      const newId = String(nextId++);
+      const fnEl = doc.createElementNS(W_NS, "w:footnote");
+      fnEl.setAttributeNS(W_NS, "w:id", newId);
+      while (enNode.firstChild) {
+        const ch = enNode.firstChild;
+        fnEl.appendChild(ch);
+      }
+      // Replace <w:endnoteRef/> inside cloned content with <w:footnoteRef/>
+      for (const eref of Array.from(fnEl.getElementsByTagNameNS(W_NS, "endnoteRef"))) {
+        eref.parentNode.replaceChild(doc.createElementNS(W_NS, "w:footnoteRef"), eref);
+      }
+      fnsRoot.appendChild(fnEl);
+      if (enNode.parentNode) enNode.parentNode.removeChild(enNode);
+
+      const newRef = doc.createElementNS(W_NS, "w:footnoteReference");
+      newRef.setAttributeNS(W_NS, "w:id", newId);
+      er.parentNode.replaceChild(newRef, er);
+      moved++;
+    }
+
+    const rep = repairFootnotesInOoxmlDoc(doc, body, opts);
+    rep.convertedCount = moved;
+    rep.oxml = serializePackage(doc);
+    return rep;
+  }
+
+  function inspectFootnotesInOoxml(oxml) {
+    const { doc, body } = parsePackage(oxml);
+    const items = [];
+    if (!body) return { total: 0, pages: [], items };
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const fnPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/footnotes.xml");
+    const fnTextById = new Map();
+    if (fnPart) {
+      for (const fn of Array.from(fnPart.getElementsByTagNameNS(W_NS, "footnote"))) {
+        const tp = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
+        if (tp === "separator" || tp === "continuationSeparator" || tp === "continuationNotice") continue;
+        const id = fn.getAttributeNS(W_NS, "id") || fn.getAttribute("w:id") || "";
+        fnTextById.set(id, (fn.textContent || "").trim());
+      }
+    }
+
+    let curPage = 1;
+    let seq = 0;
+    const walk = (node) => {
+      if (!node || node.nodeType !== 1) return;
+      const ln = node.localName;
+      if (ln === "lastRenderedPageBreak") { curPage++; return; }
+      if (ln === "br" && (node.getAttributeNS(W_NS, "type") || node.getAttribute("w:type") || "") === "page") { curPage++; return; }
+      if (ln === "footnoteReference") {
+        seq++;
+        const id = node.getAttributeNS(W_NS, "id") || node.getAttribute("w:id") || "";
+        const txt = fnTextById.get(id) || "";
+        items.push({ num: seq, id, page: curPage, snippet: txt.slice(0, 72) });
+        return;
+      }
+      for (const ch of Array.from(node.childNodes)) walk(ch);
+      if (ln === "p") {
+        const pPr = Array.from(node.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr");
+        if (pPr && Array.from(pPr.childNodes).some(c => c.nodeType === 1 && c.localName === "sectPr")) curPage++;
+      }
+    };
+    walk(body);
+    const pageSet = Array.from(new Set(items.map(it => it.page))).sort((a, b) => a - b);
+    return { total: items.length, pages: pageSet, items };
+  }
+
+  function deleteFootnotesInOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return { oxml, deletedCount: 0, remainingCount: 0 };
+    const mode = (opts && opts.mode) || "all";
+    const spec = (opts && opts.spec) || "";
+    const targetIds = new Set((opts && opts.ids) || []);
+    const includeEndnotes = !!(opts && opts.includeEndnotes);
+    const autoRenumber = !(opts && opts.autoRenumber === false);
+
+    const info = inspectFootnotesInOoxml(oxml);
+    const deleteIds = new Set();
+    if (mode === "all") {
+      info.items.forEach(it => deleteIds.add(it.id));
+    } else if (mode === "ids") {
+      targetIds.forEach(id => deleteIds.add(String(id)));
+    } else if (mode === "pages") {
+      const maxPg = info.pages.length > 0 ? info.pages[info.pages.length - 1] : 9999;
+      const pgSet = fnParseNumberSpec(spec, maxPg);
+      info.items.forEach(it => { if (pgSet.has(it.page)) deleteIds.add(it.id); });
+    } else if (mode === "numbers") {
+      const numSet = fnParseNumberSpec(spec, info.total);
+      info.items.forEach(it => { if (numSet.has(it.num)) deleteIds.add(it.id); });
+    }
+
+    let deletedCount = 0;
+    const refs = Array.from(body.getElementsByTagNameNS(W_NS, "footnoteReference"));
+    for (const ref of refs) {
+      const id = ref.getAttributeNS(W_NS, "id") || ref.getAttribute("w:id") || "";
+      if (deleteIds.has(id)) {
+        const pr = ref.parentNode;
+        if (pr && pr.localName === "r" && pr.getElementsByTagNameNS(W_NS, "t").length === 0) {
+          if (pr.parentNode) pr.parentNode.removeChild(pr);
+        } else if (pr) {
+          pr.removeChild(ref);
+        }
+        deletedCount++;
+      }
+    }
+
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const fnPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/footnotes.xml");
+    if (fnPart) {
+      for (const fn of Array.from(fnPart.getElementsByTagNameNS(W_NS, "footnote"))) {
+        const tp = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
+        if (tp === "separator" || tp === "continuationSeparator" || tp === "continuationNotice") continue;
+        const id = fn.getAttributeNS(W_NS, "id") || fn.getAttribute("w:id") || "";
+        if (deleteIds.has(id) && fn.parentNode) fn.parentNode.removeChild(fn);
+      }
+    }
+
+    if (includeEndnotes && mode === "all") {
+      for (const er of Array.from(body.getElementsByTagNameNS(W_NS, "endnoteReference"))) {
+        const pr = er.parentNode;
+        if (pr && pr.localName === "r" && pr.getElementsByTagNameNS(W_NS, "t").length === 0 && pr.parentNode) pr.parentNode.removeChild(pr);
+        else if (pr) pr.removeChild(er);
+        deletedCount++;
+      }
+      const enPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/endnotes.xml");
+      if (enPart) {
+        for (const en of Array.from(enPart.getElementsByTagNameNS(W_NS, "endnote"))) {
+          const tp = en.getAttributeNS(W_NS, "type") || en.getAttribute("w:type") || "";
+          if (tp !== "separator" && tp !== "continuationSeparator" && tp !== "continuationNotice" && en.parentNode) en.parentNode.removeChild(en);
+        }
+      }
+    }
+
+    let remainingCount = 0;
+    if (autoRenumber) {
+      const rep = repairFootnotesInOoxmlDoc(doc, body, { styleMode: "academic" });
+      remainingCount = rep.remainingCount;
+    } else {
+      remainingCount = body.getElementsByTagNameNS(W_NS, "footnoteReference").length;
+    }
+    return { oxml: serializePackage(doc), deletedCount, remainingCount };
+  }
+
+  function extractCopyAllPayloadFromOoxml(oxml) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return { plainText: "", wordHtml: "", footnoteCount: 0, paragraphCount: 0 };
+
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    const fnPart = parts.find(p => (p.getAttribute("pkg:name") || p.getAttribute("name") || "") === "/word/footnotes.xml");
+    const fnDataById = new Map();
+    if (fnPart) {
+      for (const fn of Array.from(fnPart.getElementsByTagNameNS(W_NS, "footnote"))) {
+        const tp = fn.getAttributeNS(W_NS, "type") || fn.getAttribute("w:type") || "";
+        if (tp === "separator" || tp === "continuationSeparator" || tp === "continuationNotice") continue;
+        const id = fn.getAttributeNS(W_NS, "id") || fn.getAttribute("w:id") || "";
+        let plain = "", html = "";
+        for (const r of Array.from(fn.getElementsByTagNameNS(W_NS, "r"))) {
+          if (Array.from(r.childNodes).some(c => c.nodeType === 1 && c.localName === "footnoteRef")) continue;
+          const t = Array.from(r.childNodes).filter(c => c.nodeType === 1 && c.localName === "t").map(x => x.textContent || "").join("");
+          if (!t) continue;
+          plain += t;
+          const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+          const isIt = !!(rPr && Array.from(rPr.childNodes).some(c => c.nodeType === 1 && (c.localName === "i" || c.localName === "iCs") && (c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "1") !== "0"));
+          html += isIt ? ("<i>" + escapeXml(t) + "</i>") : escapeXml(t);
+        }
+        fnDataById.set(id, { plain: plain.trim(), html: html.trim() });
+      }
+    }
+
+    const plainParas = [];
+    const htmlParas = [];
+    const orderedFns = [];
+    let fnSeq = 0;
+
+    const bodyPs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
+    for (const p of bodyPs) {
+      if (isInsideMathOrDrawing(p)) continue;
+      let pPlain = "", pHtml = "";
+      for (const ch of Array.from(p.childNodes)) {
+        if (ch.nodeType !== 1) continue;
+        const runs = ch.localName === "r" ? [ch] : (ch.localName === "hyperlink" ? Array.from(ch.getElementsByTagNameNS(W_NS, "r")) : []);
+        for (const r of runs) {
+          const fnRef = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "footnoteReference");
+          if (fnRef) {
+            const id = fnRef.getAttributeNS(W_NS, "id") || fnRef.getAttribute("w:id") || "";
+            const fd = fnDataById.get(id);
+            fnSeq++;
+            orderedFns.push({ num: fnSeq, plain: fd ? fd.plain : "", html: fd ? fd.html : "" });
+            pPlain += fnToUnicodeSuper(fnSeq);
+            pHtml += '<a style="mso-footnote-id:ftn' + fnSeq + '" href="#_ftn' + fnSeq + '" name="_ftnref' + fnSeq + '"><span class="MsoFootnoteReference"><sup>' + fnSeq + '</sup></span></a>';
+            continue;
+          }
+          const t = Array.from(r.childNodes).filter(c => c.nodeType === 1 && c.localName === "t").map(x => x.textContent || "").join("");
+          if (!t) continue;
+          pPlain += t;
+          const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr");
+          const isB = !!(rPr && Array.from(rPr.childNodes).some(c => c.nodeType === 1 && (c.localName === "b" || c.localName === "bCs") && (c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "1") !== "0"));
+          const isI = !!(rPr && Array.from(rPr.childNodes).some(c => c.nodeType === 1 && (c.localName === "i" || c.localName === "iCs") && (c.getAttributeNS(W_NS, "val") || c.getAttribute("w:val") || "1") !== "0"));
+          let seg = escapeXml(t);
+          if (isI) seg = "<i>" + seg + "</i>";
+          if (isB) seg = "<b>" + seg + "</b>";
+          pHtml += seg;
+        }
+      }
+      plainParas.push(pPlain);
+      htmlParas.push("<p>" + pHtml + "</p>");
+    }
+
+    let plainText = plainParas.join("\n");
+    let wordHtml = '<html><head><meta charset="utf-8"></head><body>' + htmlParas.join("\n");
+    if (orderedFns.length > 0) {
+      plainText += "\n\n--------------------\n" + orderedFns.map(f => fnToUnicodeSuper(f.num) + " " + f.plain).join("\n");
+      wordHtml += '\n<div style="mso-element:footnote-list"><hr align="left" size="1" width="33%"/>\n' +
+        orderedFns.map(f =>
+          '<div style="mso-element:footnote" id="ftn' + f.num + '"><p class="MsoFootnoteText" style="margin:0 0 2pt 0;font-size:10pt;font-family:\'Times New Roman\',\'Khmer OS Siemreap\',serif;">' +
+          '<a style="mso-footnote-id:ftn' + f.num + '" href="#_ftnref' + f.num + '" name="_ftn' + f.num + '"><span class="MsoFootnoteReference"><sup>' + f.num + '</sup></span></a> ' +
+          f.html + '</p></div>'
+        ).join("\n") + '\n</div>';
+    }
+    wordHtml += "</body></html>";
+
+    return { plainText, wordHtml, footnoteCount: orderedFns.length, paragraphCount: plainParas.length };
+  }
+
   global.VthoeurnOoxml = {
     repairKhmerPdfText,
     cleanAITextString,
@@ -5859,6 +7222,15 @@
     buildIconOoxml,
     buildShapeOoxml,
     buildSmartArtOoxml,
-    buildChartOoxmlFromTemplate
+    buildChartOoxmlFromTemplate,
+    // V1.2.0 Footnotes, Endnotes & Citations Engine
+    parseTextWithFootnotes,
+    buildFootnotePackageFromParsedText,
+    repairFootnotesInOoxml,
+    convertDetectedFootnotesInOoxml,
+    convertEndnotesToFootnotesInOoxml,
+    inspectFootnotesInOoxml,
+    deleteFootnotesInOoxml,
+    extractCopyAllPayloadFromOoxml
   };
 })(window);

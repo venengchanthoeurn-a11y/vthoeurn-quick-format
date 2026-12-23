@@ -1,11 +1,11 @@
 #!/bin/bash
-# E.C.THOEURN-Q-FORMAT (v43) — Unconditional macOS Add-in Auto-Repair (Word & PowerPoint)
-# Auto-heals Local Offline Server, refreshes latest v43 files, clears WebKit/WEF caches,
+# E.C.THOEURN-Q-FORMAT V1.2.0 — Unconditional macOS Add-in Auto-Repair (Word & PowerPoint)
+# Auto-heals Local Offline Server, refreshes latest V1.2.0 files, clears WebKit/WEF caches,
 # hard-links active-manifest.xml into Word & PowerPoint WEF folders & verifies Ribbon health!
 # Usage: curl -fsSL "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh?v=43" | bash
 
 echo "============================================================"
-echo "  E.C.THOEURN-Q-FORMAT (v43) — Auto-Repair (macOS Word & PPT)"
+echo "  E.C.THOEURN-Q-FORMAT V1.2.0 — Auto-Repair (macOS Word & PPT)"
 echo "============================================================"
 
 REMOTE_BASE="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format"
@@ -72,7 +72,7 @@ if [ "$USE_OFFLINE" -eq 0 ] && curl -fsSk --max-time 2 "https://localhost:$PORT/
 fi
 
 if [ "$USE_OFFLINE" -eq 1 ]; then
-  echo "  [OK] Local Offline HTTPS server is running — syncing latest v43 files..."
+  echo "  [OK] Local Offline HTTPS server is running — syncing latest V1.2.0 files..."
   curl -fsSk --max-time 25 "https://localhost:$PORT/api/sync?force=1&t=$(date +%s)" >/dev/null 2>&1 || true
   sleep 2
 else
@@ -136,7 +136,7 @@ if [ "$TCC_ERR" -eq 1 ]; then
   echo "  Then quit Terminal and run this command again!"
   open "x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles" 2>/dev/null || true
 else
-  echo "  REPAIR COMPLETE (v43)! Open Microsoft Word or PowerPoint now."
+  echo "  REPAIR COMPLETE V1.2.0! Open Microsoft Word or PowerPoint now."
   echo "  Look for the 'E.C.THOEURN-Q-FORMAT' tab on the top Ribbon (or Home -> Add-ins)."
 fi
 echo "============================================================"

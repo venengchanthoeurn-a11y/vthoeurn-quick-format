@@ -92,7 +92,8 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 43,
+    "version": 44,
+    "displayVersion": "V1.2.0",
     "updatedAt": "",
     "lang": "kh",
     "ribbonSeq": 1,
@@ -113,11 +114,11 @@ RIBBON_STRINGS_EN = {
     "G.Pro": "TOC • Tables • Visual Pro",
     "B.Brand": "E.C.THOEURN",
     "B.Lang": "Lang (KH/EN)",
-    "B.Upd": "Update (v43)",
+    "B.Upd": "Update V1.2.0",
     "I.LKh": "Khmer (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "Khmer + English",
-    "I.Sync": "Update / Sync (v43)",
+    "I.Sync": "Update / Sync V1.2.0",
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
     "B.Cln": "Clean AI",
@@ -222,7 +223,7 @@ RIBBON_STRINGS_BOTH = {
     "G.Pro": "មាតិកា • Visual Pro",
     "B.Brand": "អ.ច.ធឿន",
     "B.Lang": "ភាសា / Lang",
-    "B.Upd": "Update (v43)",
+    "B.Upd": "Update V1.2.0",
     "I.LKh": "ភាសាខ្មែរ (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "ខ្មែរ + English (KH+EN)",
@@ -2113,6 +2114,74 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
     def do_POST(self):
         parsed = urllib.parse.urlsplit(self.path)
         req_path = urllib.parse.unquote(parsed.path or "/")
+        if req_path == "/api/copy-rich-clipboard":
+            try:
+                clen = int(self.headers.get("Content-Length") or "0")
+                if clen <= 0 or clen > 32 * 1024 * 1024:
+                    self._send_json(400, {"ok": False, "error": "Invalid clipboard payload size"})
+                    return
+                payload = json.loads(self.rfile.read(clen).decode("utf-8", errors="replace"))
+                html_str = str(payload.get("html") or "")
+                plain_str = str(payload.get("text") or "")
+                ok_multi = False
+                if sys.platform == "darwin":
+                    rtf_bytes = b""
+                    if html_str:
+                        try:
+                            p_tu = subprocess.run(
+                                ["/usr/bin/textutil", "-stdin", "-stdout", "-format", "html", "-convert", "rtf"],
+                                input=html_str.encode("utf-8"),
+                                stdout=subprocess.PIPE,
+                                stderr=subprocess.PIPE,
+                                timeout=8,
+                            )
+                            if p_tu.returncode == 0 and p_tu.stdout:
+                                rtf_bytes = p_tu.stdout
+                        except Exception:
+                            rtf_bytes = b""
+                    try:
+                        with tempfile.TemporaryDirectory() as td:
+                            p_txt = os.path.join(td, "clip.txt")
+                            p_htm = os.path.join(td, "clip.html")
+                            p_rtf = os.path.join(td, "clip.rtf")
+                            with open(p_txt, "wb") as f:
+                                f.write(plain_str.encode("utf-8"))
+                            with open(p_htm, "wb") as f:
+                                f.write(html_str.encode("utf-8"))
+                            if rtf_bytes:
+                                with open(p_rtf, "wb") as f:
+                                    f.write(rtf_bytes)
+                            jxa = (
+                                "ObjC.import('AppKit');ObjC.import('Foundation');"
+                                "var pb=$.NSPasteboard.generalPasteboard;pb.clearContents;"
+                                f"var dTxt=$.NSData.dataWithContentsOfFile({json.dumps(p_txt)});"
+                                f"var dHtm=$.NSData.dataWithContentsOfFile({json.dumps(p_htm)});"
+                                f"var dRtf={('$.NSData.dataWithContentsOfFile(' + json.dumps(p_rtf) + ')') if rtf_bytes else 'null'};"
+                                "var types=[];"
+                                "if(dRtf)types.push('public.rtf');"
+                                "if(dHtm)types.push('public.html');"
+                                "if(dTxt)types.push('public.utf8-plain-text');"
+                                "pb.declareTypesOwner(types,null);"
+                                "if(dRtf)pb.setDataForType(dRtf,'public.rtf');"
+                                "if(dHtm)pb.setDataForType(dHtm,'public.html');"
+                                "if(dTxt)pb.setDataForType(dTxt,'public.utf8-plain-text');"
+                            )
+                            pr = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", jxa], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=8)
+                            if pr.returncode == 0:
+                                ok_multi = True
+                    except Exception:
+                        ok_multi = False
+                    if not ok_multi and plain_str:
+                        try:
+                            subprocess.run(["/usr/bin/pbcopy"], input=plain_str.encode("utf-8"), timeout=5, check=True)
+                            ok_multi = True
+                        except Exception:
+                            pass
+                self._send_json(200, {"ok": ok_multi, "multiFormat": ok_multi})
+            except Exception as exc:
+                self._send_json(500, {"ok": False, "error": str(exc)})
+            return
+
         if req_path == "/api/ppt-clean-ooxml":
             try:
                 clen = int(self.headers.get("Content-Length") or "0")
@@ -2240,6 +2309,31 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     "chip": dev["chip"],
                 },
             )
+            return
+
+        if req_path == "/api/read-rich-clipboard":
+            out_txt, out_html = "", ""
+            if sys.platform == "darwin":
+                try:
+                    jxa = (
+                        "ObjC.import('AppKit');ObjC.import('Foundation');"
+                        "var pb=$.NSPasteboard.generalPasteboard;"
+                        "var h=pb.stringForType('public.html');var t=pb.stringForType('public.utf8-plain-text');"
+                        "JSON.stringify({html:h?ObjC.unwrap(h):'',text:t?ObjC.unwrap(t):''});"
+                    )
+                    pr = subprocess.run(["/usr/bin/osascript", "-l", "JavaScript", "-e", jxa], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=5)
+                    if pr.returncode == 0 and pr.stdout:
+                        obj = json.loads(pr.stdout.decode("utf-8", errors="replace").strip() or "{}")
+                        out_html = str(obj.get("html") or "")
+                        out_txt = str(obj.get("text") or "")
+                except Exception:
+                    try:
+                        pr2 = subprocess.run(["/usr/bin/pbpaste"], stdout=subprocess.PIPE, timeout=4)
+                        if pr2.returncode == 0:
+                            out_txt = pr2.stdout.decode("utf-8", errors="replace")
+                    except Exception:
+                        pass
+            self._send_json(200, {"ok": bool(out_txt or out_html), "text": out_txt, "html": out_html})
             return
 
         if req_path == "/api/netcheck":
