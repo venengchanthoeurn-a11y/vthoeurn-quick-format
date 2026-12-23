@@ -1784,7 +1784,28 @@
     return 0;
   }
 
-  function ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, khmerMode, includeHeadings) {
+  function getDocTocTabPosDxa(doc, isWestern) {
+    const fallback = isWestern ? 8618 : 9071;
+    try {
+      const sectPrs = Array.from(doc.getElementsByTagNameNS(W_NS, "sectPr"));
+      for (let i = sectPrs.length - 1; i >= 0; i--) {
+        const sp = sectPrs[i];
+        const pgSz = Array.from(sp.childNodes).find(c => c.nodeType === 1 && c.localName === "pgSz");
+        const pgMar = Array.from(sp.childNodes).find(c => c.nodeType === 1 && c.localName === "pgMar");
+        if (pgSz && pgMar) {
+          const w = parseInt(pgSz.getAttributeNS(W_NS, "w") || pgSz.getAttribute("w:w") || "0", 10);
+          const l = parseInt(pgMar.getAttributeNS(W_NS, "left") || pgMar.getAttribute("w:left") || "0", 10);
+          const r = parseInt(pgMar.getAttributeNS(W_NS, "right") || pgMar.getAttribute("w:right") || "0", 10);
+          const g = parseInt(pgMar.getAttributeNS(W_NS, "gutter") || pgMar.getAttribute("w:gutter") || "0", 10);
+          const usable = w - l - r - (g > 0 && g < 3000 ? g : 0);
+          if (usable >= 6000 && usable <= 11200) return usable;
+        }
+      }
+    } catch (e) { /* fallback */ }
+    return fallback;
+  }
+
+  function ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, khmerMode, includeHeadings, explicitTabPosDxa) {
     // Upserts built-in Word TOC1..TOC6 styles (and Heading1..Heading6 ONLY when includeHeadings === true!)
     // in /word/styles.xml so Microsoft Word (MacBook M1 & Windows) renders our EXACT pure-black Khmer TOC layout
     // NATIVELY without EVER disturbing user heading styles during Auto TOC or +Level!
@@ -1792,7 +1813,9 @@
     const withHeadings = includeHeadings !== false;
     const headFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
     const bodyFont = isKh ? THESIS_KHMER_BODY : "Times New Roman";
-    const tabPos = isWestern ? 8618 : 9071;
+    const tabPos = (explicitTabPosDxa && explicitTabPosDxa >= 6000 && explicitTabPosDxa <= 11200)
+      ? Math.round(explicitTabPosDxa)
+      : getDocTocTabPosDxa(doc, isWestern);
     const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
     let stylesRoot = null;
     for (const part of parts) {
@@ -1887,20 +1910,13 @@
     }
   }
 
-  function applyCleanHeadingStyleToPara(doc, p, level1To6, stripDirectRuns) {
+  function applyCleanHeadingStyleToPara(doc, p, level1To6, stripDirectRuns, stylesRootOpt, styleCacheOpt) {
     if (!p || level1To6 < 1 || level1To6 > 6) return;
     const pPr = ensureChild(doc, p, W_NS, "pPr", true);
     if (!stripDirectRuns) {
-      // Non-destructive mode (e.g. Format Thesis with Typography unchecked): ONLY write outlineLvl, NEVER overwrite user's Style or Design!
-      removeDirectChild(pPr, W_NS, "outlineLvl");
-      const ol = doc.createElementNS(W_NS, "w:outlineLvl");
-      ol.setAttributeNS(W_NS, "w:val", String(level1To6 - 1));
-      let sectEl = null;
-      for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
-        if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
-      }
-      if (sectEl) pPr.insertBefore(ol, sectEl);
-      else pPr.appendChild(ol);
+      // Non-destructive mode (e.g. Format Thesis with Typography unchecked): preserve visual design AND unlock built-in Heading1..9 if locked to wrong level!
+      const sRoot = stylesRootOpt || getStylesRootInDoc(doc);
+      markParaHeadingPreserveDesignOoxml(doc, p, level1To6 - 1, sRoot, styleCacheOpt || null);
       return;
     }
     removeDirectChild(pPr, W_NS, "pStyle");
@@ -1976,9 +1992,16 @@
 
     try {
       const prevStyle = getParaStyleVal(p) || "Normal";
+      const hmPrev = prevStyle.match(/^(?:heading|ចំណងជើង)\s*([1-9])$/i);
+      const isBuiltInHeading = !!hmPrev;
+      const locksWrongLevel = !!(hmPrev && parseInt(hmPrev[1], 10) !== (lvl0Based + 1));
+
       if (/^VthKeepH\d+_/i.test(prevStyle)) {
-        writeOutlineOnly();
-        return;
+        const km = prevStyle.match(/^VthKeepH(\d+)_/i);
+        if (!km || parseInt(km[1], 10) === (lvl0Based + 1)) {
+          writeOutlineOnly();
+          return;
+        }
       }
 
       const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
@@ -1988,11 +2011,6 @@
         if (kids.some(k => k.nodeType === 1 && (k.localName === "drawing" || k.localName === "pict" || k.localName === "fldChar" || k.localName === "instrText" || k.localName === "footnoteReference" || k.localName === "endnoteReference"))) return false;
         return kids.some(k => k.nodeType === 1 && k.localName === "t" && (k.textContent || "").trim().length > 0);
       });
-
-      if (textRuns.length === 0) {
-        writeOutlineOnly();
-        return;
-      }
 
       const ser = new XMLSerializer();
       const getAttr = (el, nm) => el ? (el.getAttributeNS(W_NS, nm) || el.getAttribute("w:" + nm) || "") : "";
@@ -2015,21 +2033,37 @@
         return { key: ser.serializeToString(rPr), leaky, rPr };
       };
 
-      const firstInfo = extractKeyAndLeaky(textRuns[0]);
-      if (!firstInfo.leaky || !firstInfo.rPr) {
-        writeOutlineOnly();
-        return;
-      }
-      // Only promote when all text runs share uniform leaky formatting (mixed-color runs stay direct)
+      let firstInfo = textRuns.length > 0 ? extractKeyAndLeaky(textRuns[0]) : { key: "NONE", leaky: false, rPr: null };
+      let uniformRuns = true;
       for (let ri = 1; ri < textRuns.length; ri++) {
         const info = extractKeyAndLeaky(textRuns[ri]);
         if (info.key !== firstInfo.key) {
-          writeOutlineOnly();
-          return;
+          uniformRuns = false;
+          break;
         }
       }
 
-      const sig = `${lvl0Based}|${prevStyle}|${firstInfo.key}`;
+      if (!locksWrongLevel && (!firstInfo.leaky || !firstInfo.rPr || !uniformRuns)) {
+        writeOutlineOnly();
+        return;
+      }
+
+      // If unlocking a built-in Heading1..9 style whose runs didn't have direct rPr, pull rPr from the original Heading style in styles.xml
+      let promotedRPr = (uniformRuns && firstInfo.rPr) ? firstInfo.rPr : null;
+      if (!promotedRPr && locksWrongLevel) {
+        const prevStyleEl = Array.from(stylesRoot.childNodes).find(
+          n => n.nodeType === 1 && n.localName === "style" &&
+            (n.getAttributeNS(W_NS, "styleId") || n.getAttribute("w:styleId") || "") === prevStyle
+        );
+        if (prevStyleEl) {
+          promotedRPr = Array.from(prevStyleEl.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS) || null;
+        }
+      }
+
+      // CRITICAL: NEVER base VthKeepH on built-in Heading1..9 (Word's { TOC \o "1-6" } would still classify Heading1 sub-items into TOC1 centered!)
+      const safeBaseStyle = (isBuiltInHeading || /^VthKeepH\d+_/i.test(prevStyle)) ? "Normal" : prevStyle;
+      const rPrSig = promotedRPr ? ser.serializeToString(promotedRPr) : "NONE";
+      const sig = `${lvl0Based}|${safeBaseStyle}|${rPrSig}`;
       let styleId = styleCache && styleCache.get(sig);
       if (!styleId) {
         let h = 0;
@@ -2048,7 +2082,7 @@
           nmEl.setAttributeNS(W_NS, "w:val", styleId);
           stEl.appendChild(nmEl);
           const basedEl = doc.createElementNS(W_NS, "w:basedOn");
-          basedEl.setAttributeNS(W_NS, "w:val", prevStyle);
+          basedEl.setAttributeNS(W_NS, "w:val", safeBaseStyle);
           stEl.appendChild(basedEl);
           const nextEl = doc.createElementNS(W_NS, "w:next");
           nextEl.setAttributeNS(W_NS, "w:val", "Normal");
@@ -2058,9 +2092,11 @@
           stOl.setAttributeNS(W_NS, "w:val", String(lvl0Based));
           stPPr.appendChild(stOl);
           stEl.appendChild(stPPr);
-          const clonedRPr = firstInfo.rPr.cloneNode(true);
-          removeDirectChild(clonedRPr, W_NS, "rStyle");
-          stEl.appendChild(clonedRPr);
+          if (promotedRPr) {
+            const clonedRPr = promotedRPr.cloneNode(true);
+            removeDirectChild(clonedRPr, W_NS, "rStyle");
+            stEl.appendChild(clonedRPr);
+          }
           stylesRoot.appendChild(stEl);
         }
         if (styleCache) styleCache.set(sig, styleId);
@@ -2073,18 +2109,20 @@
       pPr.insertBefore(psEl, pPr.firstChild);
       writeOutlineOnly();
 
-      // Strip ONLY the now-redundant direct color/bold/italic/underline overrides on text runs
+      // Strip ONLY the now-redundant direct color/bold/italic/underline overrides on uniform text runs
       // so the paragraph looks 100% pixel-identical (via VthKeepH style) AND native Word Update Table stays pure black!
-      for (const r of textRuns) {
-        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
-        if (rPr) {
-          removeDirectChild(rPr, W_NS, "color");
-          removeDirectChild(rPr, W_NS, "b");
-          removeDirectChild(rPr, W_NS, "bCs");
-          removeDirectChild(rPr, W_NS, "i");
-          removeDirectChild(rPr, W_NS, "iCs");
-          removeDirectChild(rPr, W_NS, "u");
-          ensureChild(doc, rPr, W_NS, "noProof", false);
+      if (uniformRuns && firstInfo.leaky) {
+        for (const r of textRuns) {
+          const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+          if (rPr) {
+            removeDirectChild(rPr, W_NS, "color");
+            removeDirectChild(rPr, W_NS, "b");
+            removeDirectChild(rPr, W_NS, "bCs");
+            removeDirectChild(rPr, W_NS, "i");
+            removeDirectChild(rPr, W_NS, "iCs");
+            removeDirectChild(rPr, W_NS, "u");
+            ensureChild(doc, rPr, W_NS, "noProof", false);
+          }
         }
       }
     } catch (e) {
@@ -2092,13 +2130,16 @@
     }
   }
 
-  function buildNativeWordTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern, khmerMode, titleText) {
+  function buildNativeWordTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern, khmerMode, titleText, explicitTabPosDxa, titlePageBreakBefore) {
     // REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/>)
     // matching Microsoft's official Built-In "Automatic Table 1":
-    // - Title ("មាតិកា") + Column header row ("ចំណងជើង  ទំព័រ") + LIVE native { TOC \o "1-6" \n "1-1" \z \u } + trailing <w:p/>
+    // - Title ("មាតិកា") + Column header row ("ចំណងជើង  ទំព័រ") + LIVE native { TOC \o "1-6" \h \n "1-1" \z \u } + trailing <w:p/>
     //   ALL live INSIDE <w:sdt><w:sdtContent> so clicking ANYWHERE (including on "មាតិកា") opens Word's [Table of Contents | Update Table...] box!
+    // - \h makes EVERY entry clickable (Cmd+Click / Click jumps straight to the heading) while \z + pure-black/no-underline TOC1..6 styles keep ZERO blue underline!
     const isKh = khmerMode !== false;
-    const tabPos = isWestern ? 8618 : 9071;
+    const tabPos = (explicitTabPosDxa && explicitTabPosDxa >= 6000 && explicitTabPosDxa <= 11200)
+      ? Math.round(explicitTabPosDxa)
+      : (isWestern ? 8618 : 9071);
     const hdrFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
     const titleRPr = buildThesisRPr(hdrFont, 28, "000000", !isKh);
     const hdrRPr = buildThesisRPr(hdrFont, 22, "000000", !isKh);
@@ -2108,7 +2149,7 @@
 
     const resolvedTitle = (titleText === undefined || titleText === null) ? (isKh ? "មាតិកា" : "Table of Contents") : String(titleText);
     const titleRowXml = resolvedTitle
-      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/>${cleanBoxPPr}<w:spacing w:before="0" w:after="120"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/>${titlePageBreakBefore ? "<w:pageBreakBefore/>" : ""}${cleanBoxPPr}<w:spacing w:before="0" w:after="120"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${titleRPr}<w:t>${escXmlThesis(resolvedTitle)}</w:t></w:r></w:p>`
       : "";
 
@@ -2119,22 +2160,23 @@
         `<w:tabs><w:tab w:val="right" w:pos="${tabPos}"/></w:tabs>` +
         `<w:spacing w:before="20" w:after="100" w:line="276" w:lineRule="auto"/>` +
         `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
-        `<w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:jc w:val="left"/><w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${hdrRPr}<w:t>${escXmlThesis(colLeft)}</w:t></w:r>` +
         `<w:r>${hdrRPr}<w:tab/></w:r>` +
         `<w:r>${hdrRPr}<w:t>${escXmlThesis(colRight)}</w:t></w:r></w:p>`;
 
     const tocBeginRuns =
       `<w:r><w:fldChar w:fldCharType="begin"/></w:r>` +
-      `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-6" \\n "1-1" \\z \\u </w:instrText></w:r>` +
+      `<w:r><w:instrText xml:space="preserve"> TOC \\o "1-6" \\h \\n "1-1" \\z \\u </w:instrText></w:r>` +
       `<w:r><w:fldChar w:fldCharType="separate"/></w:r>`;
     const tocEndRun = `<w:r><w:fldChar w:fldCharType="end"/></w:r>`;
+    const cleanLinkRPr = `<w:rPr><w:color w:val="000000"/><w:u w:val="none"/><w:noProof/></w:rPr>`;
 
     let fieldParasXml = "";
     const list = Array.isArray(entries) ? entries : [];
     if (list.length === 0) {
       fieldParasXml =
-        `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:outlineLvl w:val="9"/></w:pPr>${tocBeginRuns}` +
+        `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:jc w:val="left"/><w:outlineLvl w:val="9"/></w:pPr>${tocBeginRuns}` +
         `<w:r><w:t>...</w:t></w:r>${tocEndRun}</w:p>`;
     } else {
       for (let i = 0; i < list.length; i++) {
@@ -2148,41 +2190,47 @@
         const suffixRuns = isLast ? tocEndRun : "";
 
         if (tocLvl === 1) {
-          // Level 1 (Chapters & Chapter Titles): Centered pure-black Khmer OS Muol Light via TOC1 style, NO underline, NO tab & NO page number!
-          // If 1-line chapter ("ជំពូកទី ៣៖ ប្រវត្តិច្បាប់..."), split into 2 clean centered lines via <w:br/> (matching Image 4)!
+          // Level 1 (Chapters & Chapter Titles): Centered pure-black Khmer OS Muol Light via TOC1 style, clickable hyperlink, NO underline, NO tab & NO page number!
+          // If 1-line chapter ("ជំពូកទី ៣៖ ប្រវត្តិច្បាប់..."), split into 2 clean centered lines via <w:br/>!
           const mCh2 = tClean.match(/^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)[\s\t\:\u17D6\u17C8\.\-\u2013\u2014]+(.+)$/i);
           let inner;
           if (mCh2) {
             const chNumRaw = (mCh2[1] || "").trim().replace(/[\:\u17D6\u17C8]+$/, "");
             const chDisp = (!isWestern && chNumRaw.indexOf("ជំពូក") === 0) ? (chNumRaw + "៖") : chNumRaw;
             const chTitle = (mCh2[2] || "").trim();
-            inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(chDisp)}</w:t><w:br/><w:t xml:space="preserve">${escXmlThesis(chTitle)}</w:t></w:r>`;
+            inner = `<w:r>${cleanLinkRPr}<w:t xml:space="preserve">${escXmlThesis(chDisp)}</w:t><w:br/><w:t xml:space="preserve">${escXmlThesis(chTitle)}</w:t></w:r>`;
           } else {
-            inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
+            inner = `<w:r>${cleanLinkRPr}<w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
           }
+          const linkedInner = it.bmName
+            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
+            : inner;
           fieldParasXml +=
-            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${prefixRuns}${inner}${suffixRuns}</w:p>`;
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${prefixRuns}${linkedInner}${suffixRuns}</w:p>`;
         } else {
-          // Level 2..6: Left-aligned via TOC2..TOC6 style + dotted right tab leader + live PAGEREF field!
+          // Level 2..6: Flush-left via TOC2..TOC6 style + dotted right tab leader + live clickable PAGEREF & hyperlink!
           let pgLabel = it.cachedPage || (it.isFront ? "i" : (pageNumMode === "arabic" ? "1" : (pageNumMode === "roman" ? "i" : "១")));
           if (resolvedPageMap && it.bmName && resolvedPageMap[it.bmName] != null) {
             pgLabel = String(resolvedPageMap[it.bmName]);
           }
           const pgFieldRuns = it.bmName
-            ? `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="begin"/></w:r>` +
-              `<w:r><w:rPr><w:noProof/></w:rPr><w:instrText xml:space="preserve"> PAGEREF ${escXmlThesis(it.bmName)} \\h </w:instrText></w:r>` +
-              `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="separate"/></w:r>` +
-              `<w:r><w:rPr><w:noProof/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>` +
-              `<w:r><w:rPr><w:noProof/></w:rPr><w:fldChar w:fldCharType="end"/></w:r>`
-            : `<w:r><w:rPr><w:noProof/></w:rPr><w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
+            ? `<w:r>${cleanLinkRPr}<w:fldChar w:fldCharType="begin"/></w:r>` +
+              `<w:r>${cleanLinkRPr}<w:instrText xml:space="preserve"> PAGEREF ${escXmlThesis(it.bmName)} \\h </w:instrText></w:r>` +
+              `<w:r>${cleanLinkRPr}<w:fldChar w:fldCharType="separate"/></w:r>` +
+              `<w:r>${cleanLinkRPr}<w:t>${escXmlThesis(pgLabel)}</w:t></w:r>` +
+              `<w:r>${cleanLinkRPr}<w:fldChar w:fldCharType="end"/></w:r>`
+            : `<w:r>${cleanLinkRPr}<w:t>${escXmlThesis(pgLabel)}</w:t></w:r>`;
 
           const indLeft = tocLvl === 3 ? 360 : (tocLvl === 4 ? 720 : 0);
           const inner =
-            `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>` +
-            `<w:r><w:rPr><w:noProof/></w:rPr><w:tab/></w:r>` +
+            `<w:r>${cleanLinkRPr}<w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>` +
+            `<w:r>${cleanLinkRPr}<w:tab/></w:r>` +
             pgFieldRuns;
+          const linkedInner = it.bmName
+            ? `<w:hyperlink w:anchor="${escXmlThesis(it.bmName)}" w:history="1">${inner}</w:hyperlink>`
+            : inner;
           fieldParasXml +=
-            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs><w:ind w:left="${indLeft}" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>${prefixRuns}${inner}${suffixRuns}</w:p>`;
+            `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:tabs><w:tab w:val="right" w:leader="dot" w:pos="${tabPos}"/></w:tabs><w:ind w:left="${indLeft}" w:right="0" w:firstLine="0"/><w:jc w:val="left"/></w:pPr>${prefixRuns}${linkedInner}${suffixRuns}</w:p>`;
         }
       }
     }
@@ -2381,7 +2429,8 @@
 
     // Ensure real Word TOC1..6 styles + auto-updateFields are embedded (includeHeadings = FALSE so user's Heading styles & body design are NEVER altered!)
     const docHasKhmer = containsKhmer(body.textContent || "");
-    ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer, false);
+    const tocTabPosDxa = getDocTocTabPosDxa(doc, isWestern);
+    ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer, false, tocTabPosDxa);
     ensureUpdateFieldsInSettingsDoc(doc);
 
     // 3. Direct body paragraphs + 1-row decorative Chapter Banner tables scan (strictly skips multi-row data tables, callout boxes, shapes & Cover section!)
@@ -2571,7 +2620,8 @@
 
         const isBullet = RX_THESIS_BULLET.test(txt);
         const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
-        const isFollowTitle = expectChTitle && !isBullet && !isPlaceholder && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt);
+        const hasNumPr = p.getElementsByTagNameNS(W_NS, "numPr").length > 0;
+        const isFollowTitle = expectChTitle && !isBullet && !isPlaceholder && !hasNumPr && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt) && !RX_THESIS_ROMAN_SUB.test(txt) && !RX_THESIS_NUM1.test(txt) && !RX_THESIS_KHMER_ALPHA.test(txt);
 
         // Single-section doc with Front Matter titles BEFORE first chapter -> Heading6 -> TOC6
         if (!seenAnyChapter && maj.isMajor && maj.fmIdx >= 0) {
@@ -2657,9 +2707,9 @@
       return { oxml: serializePackage(doc), tocEntries: [], count: 0, sdtTag };
     }
 
-    // 4. Insert REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/> + មាតិកា inside + { TOC \o "1-6" \n "1-1" \z \u })!
+    // 4. Insert REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/> + មាតិកា inside + { TOC \o "1-6" \h \n "1-1" \z \u })!
     const tocTitleText = docHasKhmer ? "មាតិកា" : "Table of Contents";
-    const sdtXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, docHasKhmer, tocTitleText);
+    const sdtXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, docHasKhmer, tocTitleText, tocTabPosDxa, false);
     const tocDoc = new DOMParser().parseFromString(sdtXml, "application/xml");
     const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
 
@@ -5814,7 +5864,8 @@
         const isBullet = RX_THESIS_BULLET.test(txt);
         const isPlaceholder = txt.indexOf("សូមបំពេញខ្លឹមសារ") === 0;
         const maj = classifyThesisMajor(txt, isWestern);
-        const isFollowTitle = isMainSec && expectChTitle && !isBullet && !isPlaceholder && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt);
+        const hasNumPrFt = p.getElementsByTagNameNS(W_NS, "numPr").length > 0;
+        const isFollowTitle = isMainSec && expectChTitle && !isBullet && !isPlaceholder && !hasNumPrFt && txt.length <= 120 && !RX_KH_NARRATIVE_CUE.test(txt) && !RX_THESIS_SUB.test(txt) && !RX_THESIS_SUBSUB.test(txt) && !RX_THESIS_SUBSUB4.test(txt) && !RX_THESIS_ROMAN_SUB.test(txt) && !RX_THESIS_NUM1.test(txt) && !RX_THESIS_KHMER_ALPHA.test(txt);
         if ((maj.isMajor && (isFrontSec ? maj.fmIdx >= 0 : true)) || isFollowTitle) {
           expectChTitle = false;
           if (maj.isRef) { inReferences = true; inAppendix = false; }
@@ -6042,7 +6093,8 @@
         }
       }
 
-      const tocXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true, "មាតិកា");
+      const thesisTocTabDxa = o.applyPaperAndMargins ? (isWestern ? 8618 : 9071) : getDocTocTabPosDxa(doc, isWestern);
+      const tocXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true, "មាតិកា", thesisTocTabDxa, frontSec > 0);
       const tocDoc = new DOMParser().parseFromString(tocXml, "application/xml");
       const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
       if (tocRoot) {

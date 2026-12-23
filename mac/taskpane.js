@@ -2402,8 +2402,55 @@
     } catch (e) { /* ignore */ }
 
     let updatedLiveToc = false;
+    let missingHyperlinkSwitch = false;
     try {
       if (!context.document.body.fields || typeof context.document.body.fields.load !== "function") return false;
+
+      // Pass 0 (WordApi 1.5+): Enforce built-in TOC 1..6 live styles directly on Mac Word BEFORE updating fields!
+      // (Because bodyRange.insertOoxml does NOT overwrite already-existing built-in TOC1..6 styles in an open document!)
+      try {
+        if (typeof context.document.getStyles === "function") {
+          const docStyles = context.document.getStyles();
+          const tocStyleSpecs = [
+            { name: "TOC 1", align: Word.Alignment.centered, ind: 0, font: "Khmer OS Muol Light", size: isWestern ? 13 : 12 },
+            { name: "TOC 2", align: Word.Alignment.left, ind: 0, font: "Khmer OS Siemreap", size: 11 },
+            { name: "TOC 3", align: Word.Alignment.left, ind: 18, font: "Khmer OS Siemreap", size: 11 },
+            { name: "TOC 4", align: Word.Alignment.left, ind: 36, font: "Khmer OS Siemreap", size: 11 },
+            { name: "TOC 5", align: Word.Alignment.left, ind: 0, font: "Khmer OS Muol Light", size: 11 },
+            { name: "TOC 6", align: Word.Alignment.left, ind: 0, font: "Khmer OS Siemreap", size: 11 }
+          ];
+          const loadedStyles = tocStyleSpecs.map(sp => {
+            const stObj = docStyles.getByNameOrNullObject(sp.name);
+            stObj.load("isNullObject");
+            return { sp, stObj };
+          });
+          await context.sync();
+          let touchedStyle = false;
+          for (let si = 0; si < loadedStyles.length; si++) {
+            const { sp, stObj } = loadedStyles[si];
+            if (stObj && !stObj.isNullObject) {
+              try {
+                if (stObj.font) {
+                  stObj.font.name = sp.font;
+                  stObj.font.size = sp.size;
+                  stObj.font.bold = false;
+                  stObj.font.italic = false;
+                  stObj.font.color = "#000000";
+                  stObj.font.underline = Word.UnderlineType.none;
+                }
+                if (stObj.paragraphFormat) {
+                  stObj.paragraphFormat.alignment = sp.align;
+                  stObj.paragraphFormat.leftIndent = sp.ind;
+                  stObj.paragraphFormat.rightIndent = 0;
+                  stObj.paragraphFormat.firstLineIndent = 0;
+                }
+                touchedStyle = true;
+              } catch (eSt) { /* ignore individual style property */ }
+            }
+          }
+          if (touchedStyle) await context.sync();
+        }
+      } catch (eStyles) { /* WordApi < 1.5 fallback handled per-paragraph below */ }
 
       // Pass 1: Update live { TOC } field(s) natively
       const flds = context.document.body.fields;
@@ -2414,6 +2461,9 @@
       for (let i = 0; i < flds.items.length; i++) {
         const code = String(flds.items[i].code || "").trim();
         if (/^TOC\b/i.test(code)) {
+          if (!/\\h\b/i.test(code)) {
+            missingHyperlinkSwitch = true;
+          }
           if (typeof flds.items[i].updateResult === "function") {
             flds.items[i].updateResult();
             updatedLiveToc = true;
@@ -2421,10 +2471,15 @@
           tocFields.push(flds.items[i]);
         }
       }
+      // If an older TOC field (without \h) was found during Update TOC (tocEntries === null), return false so caller rebuilds with \h!
+      if (missingHyperlinkSwitch && !tocEntries) {
+        return false;
+      }
       if (tocFields.length > 0) {
         await context.sync();
-        // Clean any leaked direct color/bold/underline/font (including WHITE text from Navy Banners!)
-        // AND split 1-line/tabbed TOC 1 chapters onto 2 clean centered lines via "\v" (Image 4) — ONLY inside TOC result!
+        // Clean any leaked direct color/bold/underline/font (including blue hyperlink / WHITE banner text),
+        // enforce exact alignment (TOC 1 centered ONLY; TOC 2..6 flush-left with exact indents 0/18/36pt — NEVER centered!),
+        // AND split 1-line/tabbed TOC 1 chapters onto 2 clean centered lines via "\v" — ONLY inside TOC result!
         try {
           const rxTocCh = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)([\s\t\:\u17D6\u17C8\.\-\u2013\u2014]+)(.+)$/i;
           for (let ti = 0; ti < tocFields.length; ti++) {
@@ -2437,8 +2492,19 @@
               const tp = tParas.items[pi];
               const st = String(tp.style || "").toUpperCase();
               if (st.indexOf("TOC") === -1) continue;
-              const isToc1 = /1\s*$/.test(st);
-              const isToc5 = /5\s*$/.test(st);
+              const lm = st.match(/([1-6])\s*$/);
+              const tocLvl = lm ? parseInt(lm[1], 10) : 2;
+              const isToc1 = (tocLvl === 1);
+              const isToc5 = (tocLvl === 5);
+
+              // Enforce exact paragraph alignment & indents (Chapters centered; ALL sub-items flush-left!)
+              try {
+                tp.alignment = isToc1 ? Word.Alignment.centered : Word.Alignment.left;
+                tp.firstLineIndent = 0;
+                tp.rightIndent = 0;
+                tp.leftIndent = (tocLvl === 3) ? 18 : ((tocLvl === 4) ? 36 : 0);
+              } catch (eAl) { /* best effort */ }
+
               const f = tp.font;
               f.color = "#000000";
               f.underline = Word.UnderlineType.none;
