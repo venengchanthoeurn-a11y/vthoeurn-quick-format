@@ -2919,11 +2919,26 @@
           localStorage.setItem("vthoeurn_last_thesis_hf", JSON.stringify(savedHf));
         } catch (e) { /* ignore storage quota */ }
 
-        for (let s = 0; s < secCount; s++) {
-          sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
-          sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
+        try {
+          for (let s = 0; s < secCount; s++) {
+            const hBody = sections.items[s].getHeader(Word.HeaderFooterType.primary);
+            const fBody = sections.items[s].getFooter(Word.HeaderFooterType.primary);
+            hBody.clear();
+            hBody.insertOoxml(hdrXml, Word.InsertLocation.replace);
+            fBody.clear();
+            fBody.insertOoxml(ftrXml, Word.InsertLocation.replace);
+          }
+          await context.sync();
+        } catch (hfErr) {
+          // Per-section fallback so an existing Header/Footer table can NEVER abort Step 5 (Auto TOC)!
+          for (let s = 0; s < secCount; s++) {
+            try {
+              sections.items[s].getHeader(Word.HeaderFooterType.primary).insertOoxml(hdrXml, Word.InsertLocation.replace);
+              sections.items[s].getFooter(Word.HeaderFooterType.primary).insertOoxml(ftrXml, Word.InsertLocation.replace);
+              await context.sync();
+            } catch (eSec) { /* keep going */ }
+          }
         }
-        await context.sync();
       }
 
       // 5. Ultra-Fast Exact TOC Page Number Sync (1 lightweight PAGEREF per row -> read real layout page numbers -> write crisp Khmer/Roman/Arabic directly into TOC!)
