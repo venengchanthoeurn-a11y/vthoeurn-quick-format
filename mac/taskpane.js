@@ -2423,13 +2423,16 @@
       }
       if (tocFields.length > 0) {
         await context.sync();
-        // Clean any leaked direct color/bold/underline/font ONLY inside the live TOC result (NEVER touches document body!)
+        // Clean any leaked direct color/bold/underline/font (including WHITE text from Navy Banners!)
+        // AND split 1-line/tabbed TOC 1 chapters onto 2 clean centered lines via "\v" (Image 4) — ONLY inside TOC result!
         try {
+          const rxTocCh = /^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)([\s\t\:\u17D6\u17C8\.\-\u2013\u2014]+)(.+)$/i;
           for (let ti = 0; ti < tocFields.length; ti++) {
             const tRes = tocFields[ti].result;
             const tParas = tRes.paragraphs;
-            tParas.load("items/style");
+            tParas.load("items/style,items/text");
             await context.sync();
+            const splitTasks = [];
             for (let pi = 0; pi < tParas.items.length; pi++) {
               const tp = tParas.items[pi];
               const st = String(tp.style || "").toUpperCase();
@@ -2443,9 +2446,32 @@
               f.bold = false;
               f.name = (isToc1 || isToc5) ? "Khmer OS Muol Light" : "Khmer OS Siemreap";
               f.size = isToc1 ? (isWestern ? 13 : 12) : 11;
+              if (isToc1) {
+                const rawTxt = String(tp.text || "").replace(/\r$/, "");
+                if (rawTxt.indexOf("\v") === -1 && rawTxt.indexOf("\u000B") === -1) {
+                  const mCh = rawTxt.match(rxTocCh);
+                  if (mCh) {
+                    const chNum = mCh[1];
+                    const sep = mCh[2];
+                    const chDisp = (!isWestern && chNum.trim().indexOf("ជំពូក") === 0) ? (chNum.trim() + "៖") : chNum.trim();
+                    const sr = tp.search(chNum + sep, { matchCase: false });
+                    sr.load("items");
+                    splitTasks.push({ sr, replacement: chDisp + "\v" });
+                  }
+                }
+              }
+            }
+            await context.sync();
+            if (splitTasks.length > 0) {
+              for (let si = 0; si < splitTasks.length; si++) {
+                const hits = splitTasks[si].sr.items;
+                if (hits && hits.length > 0) {
+                  hits[0].insertText(splitTasks[si].replacement, Word.InsertLocation.replace);
+                }
+              }
+              await context.sync();
             }
           }
-          await context.sync();
         } catch (eClean) { /* best effort style clean inside TOC result */ }
       }
 

@@ -1905,12 +1905,15 @@
     }
     removeDirectChild(pPr, W_NS, "pStyle");
     removeDirectChild(pPr, W_NS, "outlineLvl");
+    // Format Thesis Typography ON (Image 2): clear decorative Navy/Gold banner shading & borders for clean university standard!
+    removeDirectChild(pPr, W_NS, "shd");
+    removeDirectChild(pPr, W_NS, "pBdr");
     const ps = doc.createElementNS(W_NS, "w:pStyle");
     ps.setAttributeNS(W_NS, "w:val", "Heading" + level1To6);
     pPr.insertBefore(ps, pPr.firstChild);
 
-    // Strip direct font/bold/color overrides on plain text runs so Heading N style controls body look
-    // AND Word's native { TOC } field receives ZERO direct Muol/Bold leaks!
+    // Strip direct font/bold/color/shading overrides on plain text runs so Heading N style controls body look
+    // AND Word's native { TOC } field receives ZERO direct Muol/Bold/White-text leaks!
     const runs = Array.from(p.getElementsByTagNameNS(W_NS, "r"));
     for (const r of runs) {
       if (isInsideMathOrDrawing(r)) continue;
@@ -1925,6 +1928,8 @@
         removeDirectChild(rPr, W_NS, "iCs");
         removeDirectChild(rPr, W_NS, "u");
         removeDirectChild(rPr, W_NS, "color");
+        removeDirectChild(rPr, W_NS, "shd");
+        removeDirectChild(rPr, W_NS, "highlight");
         removeDirectChild(rPr, W_NS, "sz");
         removeDirectChild(rPr, W_NS, "szCs");
         ensureChild(doc, rPr, W_NS, "noProof", false);
@@ -1979,7 +1984,17 @@
 
         if (tocLvl === 1) {
           // Level 1 (Chapters & Chapter Titles): Centered pure-black Khmer OS Muol Light via TOC1 style, NO underline, NO tab & NO page number!
-          const inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
+          // If 1-line chapter ("ជំពូកទី ៣៖ ប្រវត្តិច្បាប់..."), split into 2 clean centered lines via <w:br/> (matching Image 4)!
+          const mCh2 = tClean.match(/^(ជំពូក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|ផ្នែក\s*(?:ទី)?\s*[\u17E0-\u17E90-9]+|CHAPTER\s+[\u17E0-\u17E90-9IVX]+|PART\s+[\u17E0-\u17E90-9IVX]+)[\s\t\:\u17D6\u17C8\.\-\u2013\u2014]+(.+)$/i);
+          let inner;
+          if (mCh2) {
+            const chNumRaw = (mCh2[1] || "").trim().replace(/[\:\u17D6\u17C8]+$/, "");
+            const chDisp = (!isWestern && chNumRaw.indexOf("ជំពូក") === 0) ? (chNumRaw + "៖") : chNumRaw;
+            const chTitle = (mCh2[2] || "").trim();
+            inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(chDisp)}</w:t><w:br/><w:t xml:space="preserve">${escXmlThesis(chTitle)}</w:t></w:r>`;
+          } else {
+            inner = `<w:r><w:rPr><w:noProof/></w:rPr><w:t xml:space="preserve">${escXmlThesis(tClean)}</w:t></w:r>`;
+          }
           fieldParasXml +=
             `<w:p><w:pPr><w:pStyle w:val="${styleId}"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/></w:pPr>${prefixRuns}${inner}${suffixRuns}</w:p>`;
         } else {
@@ -2293,7 +2308,17 @@
       const bodyProse = isThesisBodyProse(txt);
       const maj = classifyThesisMajor(txt, isWestern);
 
-      if (maj.isToc && !tocHeadingEl) tocHeadingEl = p;
+      if (maj.isToc) {
+        setParaOutlineClean(p, 9);
+        if (!tocHeadingEl) {
+          tocHeadingEl = p;
+        } else if (!endsSection && p.parentNode) {
+          // Remove duplicate មាតិកា heading so it NEVER appears twice (Image 1 fix)!
+          p.parentNode.removeChild(p);
+        }
+        if (endsSection) curSec++;
+        continue;
+      }
 
       // Manual-level preserve mode (used when user clicks + Level 1..4 / Remove from TOC / Update TOC)
       if (!o.rescanHeadings) {
@@ -5574,6 +5599,11 @@
             inReferences = false;
             inAppendix = false;
             if (o.applyTypography) {
+              // Convert stray <w:tab/> inside Format Thesis chapter heading to <w:br/> for crisp 2-line centered chapter (Image 2)!
+              const chTabs = Array.from(p.getElementsByTagNameNS(W_NS, "tab"));
+              for (const tb of chTabs) {
+                if (tb.parentNode) tb.parentNode.replaceChild(doc.createElementNS(W_NS, "w:br"), tb);
+              }
               applyThesisPPr(doc, p, {
                 jc: "center", before: 120, after: 80, keepNext: true,
                 pageBreakBefore: seenFirstCh, isWestern
@@ -5607,7 +5637,15 @@
           else if (maj.isApp) { inAppendix = true; inReferences = false; }
           else if (maj.fmIdx >= 0) { inReferences = false; inAppendix = false; }
 
-          if (maj.isToc && !tocHeadingEl) tocHeadingEl = p;
+          if (maj.isToc) {
+            if (!tocHeadingEl) {
+              tocHeadingEl = p;
+            } else if (!endsSection && p.parentNode) {
+              // Remove duplicate មាតិកា heading so it NEVER appears twice (Image 1 fix)!
+              p.parentNode.removeChild(p);
+              continue;
+            }
+          }
 
           let targetLvl = 1;
           if (maj.isToc) targetLvl = 10;
