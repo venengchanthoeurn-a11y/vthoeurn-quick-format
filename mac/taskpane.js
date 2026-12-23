@@ -2309,17 +2309,14 @@
       await context.sync();
 
       for (const p of batch) {
-        const clean = (p.text || "").replace(/[\u200B\uFEFF\u00A0\r\n]/g, "").trim();
+        const clean = (p.text || "").replace(/[\u200B\u200C\u200D\uFEFF]/g, "").replace(/[\x0B\u00A0\t]+/g, " ").replace(/[\x00-\x1F\x7F]/g, "").replace(/\s+/g, " ").trim();
         if (!clean || clean === "មាតិកា" || clean.toLowerCase() === "table of contents") continue;
+        if (VthoeurnOoxml.isThesisBodyProse && VthoeurnOoxml.isThesisBodyProse(clean)) continue;
 
-        let styleLvl = 0;
-        const st = String(p.style || "");
-        const sm = st.match(/(?:Heading|ចំណងជើង)\s*([1-4])/i);
-        if (sm) styleLvl = parseInt(sm[1], 10);
-
-        const detectedLvl = styleLvl > 0 ? styleLvl : VthoeurnOoxml.detectKhmerHeadingLevel(clean, false);
+        // Strict heading detection ONLY (never blindly trust leaked Word Heading styles on body prose!)
+        const detectedLvl = VthoeurnOoxml.detectKhmerHeadingLevel(clean, false);
         if (detectedLvl >= 1 && detectedLvl <= 4) {
-          candidates.push({ p, clean, level: detectedLvl, fromStyle: styleLvl > 0 });
+          candidates.push({ p, clean, level: detectedLvl, fromStyle: false });
         }
       }
       if (total > CHUNK) {
@@ -2393,12 +2390,15 @@
       await context.sync();
 
       const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      const existingThesis = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
       existing.load("items");
+      existingThesis.load("items");
       await context.sync();
-      if (existing.items.length > 0) {
+      const targetCc = existing.items.length > 0 ? existing.items[0] : (existingThesis.items.length > 0 ? existingThesis.items[0] : null);
+      if (targetCc) {
         const headings = await scanAndCollectHeadings(context);
         const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
-        existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
+        targetCc.getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
         await context.sync();
       }
       setStatus(level1Based <= 4 ? "បានបន្ថែមចូលមាតិកា កម្រិត " + level1Based + " និង Update រួចរាល់" : "បានដកចេញពីមាតិកា", "ok");
@@ -2409,14 +2409,17 @@
     await Word.run(async (context) => {
       const headings = await scanAndCollectHeadings(context);
       const existing = context.document.contentControls.getByTag("VTHOEURN_TOC");
+      const existingThesis = context.document.contentControls.getByTag("VTHOEURN_THESIS_TOC");
       existing.load("items");
+      existingThesis.load("items");
       await context.sync();
-      if (existing.items.length === 0) {
+      const targetCc = existing.items.length > 0 ? existing.items[0] : (existingThesis.items.length > 0 ? existingThesis.items[0] : null);
+      if (!targetCc) {
         setStatus("មិនទាន់មានមាតិកាទេ សូមចុច «បង្កើតមាតិកាស្វ័យប្រវត្តិ»", "error");
         return;
       }
       const tocOoxml = VthoeurnOoxml.buildTocInsertOoxml(headings);
-      existing.items[0].getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
+      targetCc.getRange().insertOoxml(tocOoxml, Word.InsertLocation.replace);
       await context.sync();
       setStatus("បាន Update មាតិកា (" + headings.length + " ចំណុច) រួចរាល់", "ok");
     });

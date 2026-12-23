@@ -1,11 +1,11 @@
 {
   "version": 43,
   "macVersion": "43.0.0.0",
-  "updatedAt": "2026-12-22T05:03:14Z",
+  "updatedAt": "2026-12-23T02:11:52Z",
   "notes": "v43: Mac Word & PowerPoint Normal-spacing Smart Justify (fixes Expanded letters), PowerPoint 1.5 line spacing on Smart Justify & Clean All Slides (+ Ctrl+A) while keeping Word 1.0, ultra-fast media-pruned Mac OOXML & single-run Windows PPT engine, and bulletproof Auto-Heal installers.",
   "wordDllName": "QuickFormatWordAddin_v43.dll",
   "wordDllUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v43.dll",
-  "wordDllSha256": "94e3cd8fe647113932f31cf284e88289c3852e0caa6d3b3eb2b7a19f767446af",
+  "wordDllSha256": "89cf633ade1c9086528da14058707b4e68491e8fe11bc246eb4bc54fe9921aaa",
   "pptDllName": "VthoeurnPptAddin_v43.dll",
   "pptDllUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v43.dll",
   "pptDllSha256": "7a338285134ee5a1adc4232286b74d72790973ec0ac90992a39a2bdf72ba9cc6",
@@ -19,6 +19,6 @@
   "winFixUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1",
   "macCheckUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh",
   "macFixUrl": "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh",
-  "winZipSha256": "f622e5d579d2fb520e648c09cab120d34898d4de1c224a74dce773cff66bbe0c",
-  "macZipSha256": "66b796f8ab80296a4fd39d73f00d670f853b49081be16e8aa0d5e6240bbe119a"
+  "winZipSha256": "e68404d5bd9a36a25de1cb343bdc9f59961cbc0d685abb7eebcc56b02a0a9265",
+  "macZipSha256": "860deddfa24cfed74627b98743d6ebf0ac55a1483d8a87d1b1a5f9e88653945c"
 }
