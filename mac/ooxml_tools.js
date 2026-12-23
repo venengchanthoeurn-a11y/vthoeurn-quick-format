@@ -1937,20 +1937,185 @@
     }
   }
 
-  function buildNativeWordTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern, khmerMode) {
+  function getStylesRootInDoc(doc) {
+    const parts = Array.from(doc.getElementsByTagNameNS(PKG_NS, "part"));
+    for (const part of parts) {
+      const pName = part.getAttribute("pkg:name") || part.getAttribute("name") || "";
+      if (pName === "/word/styles.xml") {
+        const els = part.getElementsByTagNameNS(W_NS, "styles");
+        if (els.length > 0) return els[0];
+      }
+    }
+    return null;
+  }
+
+  function markParaHeadingPreserveDesignOoxml(doc, p, lvl0Based, stylesRoot, styleCache) {
+    // 100% NON-DESTRUCTIVE Auto TOC / +Level heading marker for MacBook M1:
+    // - Keeps <w:shd> (Navy #1B2E59), <w:pBdr> (Gold bar #C59B27), <w:jc>, <w:spacing>, <w:ind>, <w:tabs> 100% untouched!
+    // - If the heading has uniform direct <w:color> (e.g. WHITE #FFFFFF on Navy Banner) / <w:b> / <w:i> / <w:u>,
+    //   promotes ONLY those exact run font properties into a custom document-local Paragraph Style ("VthKeepH...")
+    //   in /word/styles.xml so Word's native "Update Table" NEVER copies white/colored text into TOC 1..6!
+    if (!p) return;
+    const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+    const writeOutlineOnly = () => {
+      removeDirectChild(pPr, W_NS, "outlineLvl");
+      const ol = doc.createElementNS(W_NS, "w:outlineLvl");
+      ol.setAttributeNS(W_NS, "w:val", String(lvl0Based));
+      let sectEl = null;
+      for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
+        if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
+      }
+      if (sectEl) pPr.insertBefore(ol, sectEl);
+      else pPr.appendChild(ol);
+    };
+
+    if (lvl0Based < 0 || lvl0Based > 5 || !stylesRoot) {
+      writeOutlineOnly();
+      return;
+    }
+
+    try {
+      const prevStyle = getParaStyleVal(p) || "Normal";
+      if (/^VthKeepH\d+_/i.test(prevStyle)) {
+        writeOutlineOnly();
+        return;
+      }
+
+      const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
+      const textRuns = directRuns.filter(r => {
+        if (isInsideMathOrDrawing(r)) return false;
+        const kids = Array.from(r.childNodes);
+        if (kids.some(k => k.nodeType === 1 && (k.localName === "drawing" || k.localName === "pict" || k.localName === "fldChar" || k.localName === "instrText" || k.localName === "footnoteReference" || k.localName === "endnoteReference"))) return false;
+        return kids.some(k => k.nodeType === 1 && k.localName === "t" && (k.textContent || "").trim().length > 0);
+      });
+
+      if (textRuns.length === 0) {
+        writeOutlineOnly();
+        return;
+      }
+
+      const ser = new XMLSerializer();
+      const getAttr = (el, nm) => el ? (el.getAttributeNS(W_NS, nm) || el.getAttribute("w:" + nm) || "") : "";
+      const extractKeyAndLeaky = (r) => {
+        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+        if (!rPr) return { key: "NONE", leaky: false, rPr: null };
+        const colorEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "color");
+        const colorVal = getAttr(colorEl, "val").toUpperCase();
+        const bEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "b");
+        const bVal = bEl ? (getAttr(bEl, "val") || "1") : "0";
+        const bCsEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "bCs");
+        const bCsVal = bCsEl ? (getAttr(bCsEl, "val") || "1") : "0";
+        const iEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "i");
+        const iVal = iEl ? (getAttr(iEl, "val") || "1") : "0";
+        const uEl = Array.from(rPr.childNodes).find(c => c.nodeType === 1 && c.localName === "u");
+        const uVal = uEl ? (getAttr(uEl, "val") || "single") : "none";
+        const leaky = (colorVal && colorVal !== "000000" && colorVal !== "AUTO") ||
+          (bVal !== "0" && bVal !== "false") || (bCsVal !== "0" && bCsVal !== "false") ||
+          (iVal !== "0" && iVal !== "false") || (uVal && uVal !== "none");
+        return { key: ser.serializeToString(rPr), leaky, rPr };
+      };
+
+      const firstInfo = extractKeyAndLeaky(textRuns[0]);
+      if (!firstInfo.leaky || !firstInfo.rPr) {
+        writeOutlineOnly();
+        return;
+      }
+      // Only promote when all text runs share uniform leaky formatting (mixed-color runs stay direct)
+      for (let ri = 1; ri < textRuns.length; ri++) {
+        const info = extractKeyAndLeaky(textRuns[ri]);
+        if (info.key !== firstInfo.key) {
+          writeOutlineOnly();
+          return;
+        }
+      }
+
+      const sig = `${lvl0Based}|${prevStyle}|${firstInfo.key}`;
+      let styleId = styleCache && styleCache.get(sig);
+      if (!styleId) {
+        let h = 0;
+        for (let ci = 0; ci < sig.length; ci++) h = ((h * 31) + sig.charCodeAt(ci)) & 0x7FFFFFFF;
+        styleId = `VthKeepH${lvl0Based + 1}_${h % 99999}`;
+        const exists = Array.from(stylesRoot.childNodes).some(
+          n => n.nodeType === 1 && n.localName === "style" &&
+            (n.getAttributeNS(W_NS, "styleId") || n.getAttribute("w:styleId") || "") === styleId
+        );
+        if (!exists) {
+          const stEl = doc.createElementNS(W_NS, "w:style");
+          stEl.setAttributeNS(W_NS, "w:type", "paragraph");
+          stEl.setAttributeNS(W_NS, "w:customStyle", "1");
+          stEl.setAttributeNS(W_NS, "w:styleId", styleId);
+          const nmEl = doc.createElementNS(W_NS, "w:name");
+          nmEl.setAttributeNS(W_NS, "w:val", styleId);
+          stEl.appendChild(nmEl);
+          const basedEl = doc.createElementNS(W_NS, "w:basedOn");
+          basedEl.setAttributeNS(W_NS, "w:val", prevStyle);
+          stEl.appendChild(basedEl);
+          const nextEl = doc.createElementNS(W_NS, "w:next");
+          nextEl.setAttributeNS(W_NS, "w:val", "Normal");
+          stEl.appendChild(nextEl);
+          const stPPr = doc.createElementNS(W_NS, "w:pPr");
+          const stOl = doc.createElementNS(W_NS, "w:outlineLvl");
+          stOl.setAttributeNS(W_NS, "w:val", String(lvl0Based));
+          stPPr.appendChild(stOl);
+          stEl.appendChild(stPPr);
+          const clonedRPr = firstInfo.rPr.cloneNode(true);
+          removeDirectChild(clonedRPr, W_NS, "rStyle");
+          stEl.appendChild(clonedRPr);
+          stylesRoot.appendChild(stEl);
+        }
+        if (styleCache) styleCache.set(sig, styleId);
+      }
+
+      // Apply cloned style to paragraph while keeping 100% of <w:shd>, <w:pBdr>, <w:jc>, <w:spacing>, <w:ind>, <w:tabs> intact!
+      removeDirectChild(pPr, W_NS, "pStyle");
+      const psEl = doc.createElementNS(W_NS, "w:pStyle");
+      psEl.setAttributeNS(W_NS, "w:val", styleId);
+      pPr.insertBefore(psEl, pPr.firstChild);
+      writeOutlineOnly();
+
+      // Strip ONLY the now-redundant direct color/bold/italic/underline overrides on text runs
+      // so the paragraph looks 100% pixel-identical (via VthKeepH style) AND native Word Update Table stays pure black!
+      for (const r of textRuns) {
+        const rPr = Array.from(r.childNodes).find(c => c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === W_NS);
+        if (rPr) {
+          removeDirectChild(rPr, W_NS, "color");
+          removeDirectChild(rPr, W_NS, "b");
+          removeDirectChild(rPr, W_NS, "bCs");
+          removeDirectChild(rPr, W_NS, "i");
+          removeDirectChild(rPr, W_NS, "iCs");
+          removeDirectChild(rPr, W_NS, "u");
+          ensureChild(doc, rPr, W_NS, "noProof", false);
+        }
+      }
+    } catch (e) {
+      writeOutlineOnly();
+    }
+  }
+
+  function buildNativeWordTocSdtXml(entries, pageNumMode, resolvedPageMap, isWestern, khmerMode, titleText) {
     // REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/>)
-    // wrapping the preserved column header row ("ចំណងជើង  ទំព័រ") + LIVE native { TOC \o "1-6" \n "1-1" \h \z \u } field!
+    // matching Microsoft's official Built-In "Automatic Table 1":
+    // - Title ("មាតិកា") + Column header row ("ចំណងជើង  ទំព័រ") + LIVE native { TOC \o "1-6" \n "1-1" \z \u } + trailing <w:p/>
+    //   ALL live INSIDE <w:sdt><w:sdtContent> so clicking ANYWHERE (including on "មាតិកា") opens Word's [Table of Contents | Update Table...] box!
     const isKh = khmerMode !== false;
     const tabPos = isWestern ? 8618 : 9071;
     const hdrFont = isKh ? THESIS_KHMER_HEAD : "Times New Roman";
+    const titleRPr = buildThesisRPr(hdrFont, 28, "000000", !isKh);
     const hdrRPr = buildThesisRPr(hdrFont, 22, "000000", !isKh);
     const colLeft = isKh ? "ចំណងជើង" : "Title";
     const colRight = isKh ? "ទំព័រ" : "Page";
+    const cleanBoxPPr = `<w:pBdr><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/></w:pBdr><w:shd w:val="clear" w:color="auto" w:fill="auto"/>`;
+
+    const resolvedTitle = (titleText === undefined || titleText === null) ? (isKh ? "មាតិកា" : "Table of Contents") : String(titleText);
+    const titleRowXml = resolvedTitle
+      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/>${cleanBoxPPr}<w:spacing w:before="0" w:after="120"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="center"/><w:outlineLvl w:val="9"/></w:pPr>` +
+        `<w:r>${titleRPr}<w:t>${escXmlThesis(resolvedTitle)}</w:t></w:r></w:p>`
+      : "";
 
     const headerRowXml = isWestern
-      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/><w:spacing w:before="20" w:after="80" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/><w:outlineLvl w:val="9"/></w:pPr>` +
+      ? `<w:p><w:pPr><w:pStyle w:val="Normal"/>${cleanBoxPPr}<w:spacing w:before="20" w:after="80" w:line="240" w:lineRule="auto"/><w:ind w:left="0" w:right="0" w:firstLine="0"/><w:jc w:val="right"/><w:outlineLvl w:val="9"/></w:pPr>` +
         `<w:r>${hdrRPr}<w:t>${escXmlThesis(colRight)}</w:t></w:r></w:p>`
-      : `<w:p><w:pPr><w:pStyle w:val="Normal"/>` +
+      : `<w:p><w:pPr><w:pStyle w:val="Normal"/>${cleanBoxPPr}` +
         `<w:tabs><w:tab w:val="right" w:pos="${tabPos}"/></w:tabs>` +
         `<w:spacing w:before="20" w:after="100" w:line="276" w:lineRule="auto"/>` +
         `<w:ind w:left="0" w:right="0" w:firstLine="0"/>` +
@@ -2022,30 +2187,26 @@
       }
     }
 
+    const trailingSpacerXml = `<w:p><w:pPr><w:pStyle w:val="Normal"/>${cleanBoxPPr}<w:spacing w:before="0" w:after="0"/><w:outlineLvl w:val="9"/></w:pPr></w:p>`;
     const sdtId = String(184000000 + Math.floor(Math.random() * 899999));
-    return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:id w:val="${sdtId}"/><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtContent>${headerRowXml}${fieldParasXml}</w:sdtContent></w:sdt>`;
+    return `<w:sdt xmlns:w="${W_NS}"><w:sdtPr><w:id w:val="${sdtId}"/><w:docPartObj><w:docPartGallery w:val="Table of Contents"/><w:docPartUnique/></w:docPartObj></w:sdtPr><w:sdtContent>${titleRowXml}${headerRowXml}${fieldParasXml}${trailingSpacerXml}</w:sdtContent></w:sdt>`;
   }
 
   function setOutlineLevelInOoxml(oxml, level1Based) {
-    // 100% NON-DESTRUCTIVE (identical to Word's native References -> Add Text):
-    // ONLY sets <w:outlineLvl> — NEVER alters user's Style, Font, Color, Size, Bold, Shading, Borders, or Alignment!
+    // 100% NON-DESTRUCTIVE (identical to Word's native References -> Add Text, PLUS white-text/color leak immunity!):
+    // NEVER alters user's visual design (Navy/Gold banners, White text, fonts, sizes, borders, shading, alignment)!
     const { doc, body } = parsePackage(oxml);
     if (!body) return oxml;
+    const stylesRoot = getStylesRootInDoc(doc);
+    const styleCache = new Map();
     const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
     for (const p of paragraphs) {
       if (isInsideMathOrDrawing(p)) continue;
-      const pPr = ensureChild(doc, p, W_NS, "pPr", true);
-      removeDirectChild(pPr, W_NS, "outlineLvl");
       if (level1Based >= 1 && level1Based <= 6) {
-        const ol = doc.createElementNS(W_NS, "w:outlineLvl");
-        ol.setAttributeNS(W_NS, "w:val", String(level1Based - 1)); // OOXML is 0-based
-        let sectEl = null;
-        for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
-          if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
-        }
-        if (sectEl) pPr.insertBefore(ol, sectEl);
-        else pPr.appendChild(ol);
+        markParaHeadingPreserveDesignOoxml(doc, p, level1Based - 1, stylesRoot, styleCache);
       } else {
+        const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+        removeDirectChild(pPr, W_NS, "outlineLvl");
         const st = getParaStyleVal(p);
         if (/^(?:heading|ចំណងជើង)\s*[1-9]$/i.test(st)) removeDirectChild(pPr, W_NS, "pStyle");
         const ol = doc.createElementNS(W_NS, "w:outlineLvl");
@@ -2150,16 +2311,7 @@
         if (!existingInsertAnchor && sdt.parentNode === body) {
           existingInsertAnchor = sdt.nextSibling || bodySectPr;
         }
-        if (isBuiltInToc && sdt.parentNode === body) {
-          const innerPs = Array.from(sdt.getElementsByTagNameNS(W_NS, "p"));
-          for (const ip of innerPs) {
-            const ipTxt = getParaTextClean(ip);
-            if (ipTxt && classifyThesisMajor(ipTxt, isWestern).isToc) {
-              body.insertBefore(ip, sdt);
-              break;
-            }
-          }
-        }
+        // New <w:sdt> already embeds មាតិកា cleanly inside <w:sdtContent>, so remove old TOC SDT completely (ZERO duplicate មាតិកា!)
         sdt.parentNode.removeChild(sdt);
       }
     }
@@ -2232,8 +2384,30 @@
     ensureNativeTocAndHeadingStylesInDoc(doc, isWestern, docHasKhmer, false);
     ensureUpdateFieldsInSettingsDoc(doc);
 
-    // 3. Direct body paragraphs scan (strictly skips <w:tbl> & shapes/textboxes & Cover section!)
-    const directParas = Array.from(body.childNodes).filter(n => n.nodeType === 1 && n.localName === "p");
+    // 3. Direct body paragraphs + 1-row decorative Chapter Banner tables scan (strictly skips multi-row data tables, callout boxes, shapes & Cover section!)
+    const directNodes = Array.from(body.childNodes).filter(n => n.nodeType === 1 && (n.localName === "p" || n.localName === "tbl"));
+    const directParas = [];
+    for (const dn of directNodes) {
+      if (dn.localName === "p") {
+        directParas.push(dn);
+      } else if (dn.localName === "tbl") {
+        const rows = Array.from(dn.childNodes).filter(c => c.nodeType === 1 && c.localName === "tr");
+        if (rows.length === 1) {
+          const cells = Array.from(rows[0].childNodes).filter(c => c.nodeType === 1 && c.localName === "tc");
+          if (cells.length >= 1 && cells.length <= 2) {
+            const tblTxt = getParaTextClean(dn);
+            if (tblTxt && tblTxt.length <= 220 && RX_THESIS_CH.test(tblTxt) && !isThesisBodyProse(tblTxt)) {
+              for (const tc of cells) {
+                const cellPs = Array.from(tc.childNodes).filter(c => c.nodeType === 1 && c.localName === "p");
+                for (const cp of cellPs) {
+                  if (getParaTextClean(cp)) directParas.push(cp);
+                }
+              }
+            }
+          }
+        }
+      }
+    }
     const tocEntries = [];
     let curSec = 1;
     let expectChTitle = false;
@@ -2246,9 +2420,16 @@
     let fmPageCounter = 0;
     let estBodyPage = 1;
     let bodyCharsOnPage = 0;
+    const stylesRoot = getStylesRootInDoc(doc);
+    const keepStyleCache = new Map();
 
-    // 100% NON-DESTRUCTIVE: ONLY writes <w:outlineLvl>, NEVER changes w:pStyle to Heading1..6 and NEVER strips user's fonts/colors/shading/borders!
+    // 100% NON-DESTRUCTIVE: Preserves user's Navy/Gold banner shading, borders & White text 100% intact
+    // AND promotes risky direct font colors (like WHITE #FFFFFF) into an identical cloned style so native Update Table stays pure black!
     const setParaOutlineClean = (p, lvl0BasedOr9) => {
+      if (lvl0BasedOr9 >= 0 && lvl0BasedOr9 <= 5) {
+        markParaHeadingPreserveDesignOoxml(doc, p, lvl0BasedOr9, stylesRoot, keepStyleCache);
+        return;
+      }
       const pPr = ensureChild(doc, p, W_NS, "pPr", true);
       if (lvl0BasedOr9 === 9) {
         const st = getParaStyleVal(p);
@@ -2257,7 +2438,6 @@
       removeDirectChild(pPr, W_NS, "outlineLvl");
       const ol = doc.createElementNS(W_NS, "w:outlineLvl");
       ol.setAttributeNS(W_NS, "w:val", String(lvl0BasedOr9));
-      // Keep sectPr last inside pPr
       let sectEl = null;
       for (let ci = pPr.childNodes.length - 1; ci >= 0; ci--) {
         if (pPr.childNodes[ci].nodeType === 1 && pPr.childNodes[ci].localName === "sectPr") { sectEl = pPr.childNodes[ci]; break; }
@@ -2477,14 +2657,19 @@
       return { oxml: serializePackage(doc), tocEntries: [], count: 0, sdtTag };
     }
 
-    // 4. Insert REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/> + { TOC \o "1-6" \n "1-1" \h \z \u })!
-    const sdtXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, docHasKhmer);
+    // 4. Insert REAL Microsoft Word Table of Contents Gallery SDT (<w:docPartGallery w:val="Table of Contents"/> + មាតិកា inside + { TOC \o "1-6" \n "1-1" \z \u })!
+    const tocTitleText = docHasKhmer ? "មាតិកា" : "Table of Contents";
+    const sdtXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, docHasKhmer, tocTitleText);
     const tocDoc = new DOMParser().parseFromString(sdtXml, "application/xml");
     const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
 
     if (tocRoot) {
       const imported = doc.importNode(tocRoot, true);
       if (existingInsertAnchor && existingInsertAnchor.parentNode === body) {
+        // If an orphan standalone មាតិកា heading sits immediately above existingInsertAnchor, absorb it so មាតិកា is NEVER duplicated!
+        if (tocHeadingEl && tocHeadingEl.parentNode === body && !paraHasSectPr(tocHeadingEl)) {
+          tocHeadingEl.parentNode.removeChild(tocHeadingEl);
+        }
         body.insertBefore(imported, existingInsertAnchor);
       } else if (tocHeadingEl && tocHeadingEl.parentNode === body) {
         // Remove any stale manual dotted TOC paragraphs immediately below existing មាតិកា heading
@@ -2514,7 +2699,7 @@
           if (sn.parentNode) sn.parentNode.removeChild(sn);
         }
 
-        // Safely move <w:sectPr> if មាតិកា holds the section break
+        // Safely preserve <w:sectPr> if មាតិកា holds the section break, then absorb standalone មាតិកា into <w:sdt>!
         let movedSectPr = null;
         const tocPPr = Array.from(tocHeadingEl.childNodes).find(c => c.nodeType === 1 && c.localName === "pPr");
         if (tocPPr) {
@@ -2526,7 +2711,8 @@
             }
           }
         }
-        body.insertBefore(imported, tocHeadingEl.nextSibling || bodySectPr);
+        body.insertBefore(imported, tocHeadingEl);
+        tocHeadingEl.parentNode.removeChild(tocHeadingEl);
         if (movedSectPr) {
           const tbP = doc.createElementNS(W_NS, "w:p");
           const tbPPr = doc.createElementNS(W_NS, "w:pPr");
@@ -2536,8 +2722,6 @@
         }
       } else {
         const refTop = (body.firstChild && body.firstChild !== bodySectPr) ? body.firstChild : bodySectPr;
-        const hdrP = makeThesisParagraphEl(doc, "មាតិកា", THESIS_KHMER_HEAD, 28, "center", { before: 0, after: 160, outlineLvl: 9 });
-        body.insertBefore(hdrP, refTop);
         body.insertBefore(imported, refTop);
       }
     }
@@ -5858,13 +6042,14 @@
         }
       }
 
-      const tocXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true);
+      const tocXml = buildNativeWordTocSdtXml(tocEntries, o.pageNumMode, null, isWestern, true, "មាតិកា");
       const tocDoc = new DOMParser().parseFromString(tocXml, "application/xml");
       const tocRoot = tocDoc && tocDoc.documentElement && tocDoc.documentElement.localName !== "parsererror" ? tocDoc.documentElement : null;
       if (tocRoot) {
         const imported = doc.importNode(tocRoot, true);
-        const insertAfterRef = tocHeadingEl.nextSibling || bodySectPr;
-        body.insertBefore(imported, insertAfterRef);
+        // Absorb standalone មាតិកា heading cleanly into <w:sdt> so clicking "មាតិកា" opens [Table of Contents | Update Table...] with ZERO duplication!
+        body.insertBefore(imported, tocHeadingEl);
+        if (tocHeadingEl.parentNode) tocHeadingEl.parentNode.removeChild(tocHeadingEl);
 
         if (movedSectPr) {
           const trailingBreakP = doc.createElementNS(W_NS, "w:p");
