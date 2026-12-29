@@ -522,16 +522,23 @@
     let usedFallbackJustify = false;
     let handledCount = 0;
 
-    // PRIMARY ENGINE FOR SMART JUSTIFY ON MAC POWERPOINT:
-    // Standard Normal-spacing Justify (algn="just" + spc="0" — NEVER Expanded!) + 1.5 Line Spacing (spcPct=150000)
-    // + Apple ICU Khmer ZWSP + permanent noProof="1" + 100% Shape/Table/SmartArt/Cmd+A 1-500 slides!
+    // PRIMARY ENGINE FOR SMART JUSTIFY & REMOVE DOUBLE SPACES ON MAC POWERPOINT:
+    // Uses C-speed local Python OOXML engine across ALL Shapes, Nested Groups, Tables & SmartArt + permanent noProof="1" err="0" lang="km-KH"!
     if (mode === "justify") {
       try {
         const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "justify");
         if (oxRes && oxRes.cleanedSlides > 0) {
-          return "បានតម្រឹមសងខាងស្អាត (Normal + គម្លាតបន្ទាត់ 1.5) លើ " + oxRes.cleanedSlides + " Slide(s) រួចរាល់!";
+          return "បានតម្រឹមសងខាងស្អាត & លុបបន្ទាត់ក្រហម ១០០% លើ " + oxRes.cleanedSlides + " Slide(s) រួចរាល់!";
         }
       } catch (e) { /* graceful fallback to native PowerPoint.js engine for Cloud-only mode */ }
+    }
+    if (mode === "fixSpaces") {
+      try {
+        const oxRes = await tryCleanSlidesViaOoxmlEngine(false, "dedupspaces");
+        if (oxRes && oxRes.cleanedSlides > 0) {
+          return "បានលុបដកឃ្លាស្ទួន & បន្ទាត់ក្រហម ១០០% (គ្រប់ Shape/Table/Group) លើ " + oxRes.cleanedSlides + " Slide(s) រួចរាល់!";
+        }
+      } catch (e) { /* graceful fallback */ }
     }
 
     await PowerPoint.run(async (context) => {
@@ -558,7 +565,10 @@
               const fixed = orig.replace(/\u000B/g, "\r").replace(/\r?\n/g, "\r");
               if (fixed !== orig) setItemText(sh, fixed);
             } else if (mode === "fixSpaces") {
-              const fixed = VthoeurnOoxml.repairKhmerPdfText(orig).replace(/\n/g, "\r").replace(/[ ]{2,}/g, " ");
+              // Surgical Remove Double Spaces: normalize NBSP/Unicode spaces and collapse 2+ spaces -> 1 space without altering line breaks or alignment!
+              const fixed = orig
+                .replace(/[\u00A0\u2000-\u200A\u202F\u205F\u3000]/g, " ")
+                .replace(/[ ]{2,}/g, " ");
               if (fixed !== orig) setItemText(sh, fixed);
             }
           }
@@ -794,7 +804,26 @@
     const valParam = (extraOpts && extraOpts.val !== undefined && extraOpts.val !== null)
       ? ("&val=" + encodeURIComponent(String(extraOpts.val)))
       : "";
-    const reqTimeoutMs = targetIndices.length > 40 ? 45000 : (isLocalHost ? 15000 : 3500);
+    const reqTimeoutMs = targetIndices.length > 40 ? 60000 : 28000;
+    // Fast health probe when running from online GitHub Pages so we fail-fast (<1.2s) if local Mac server isn't running,
+    // while giving full 28s-60s processing headroom whenever the local Mac server IS running!
+    if (!isLocalHost) {
+      let hCtrl = null, hTimer = null;
+      try {
+        const hOpts = { method: "GET" };
+        if (typeof AbortController !== "undefined") {
+          hCtrl = new AbortController();
+          hOpts.signal = hCtrl.signal;
+          hTimer = setTimeout(() => { try { hCtrl.abort(); } catch (e) {} }, 1200);
+        }
+        const hr = await fetch(apiBase + "/api/health?t=" + Date.now(), hOpts);
+        if (!hr || !hr.ok) return null;
+      } catch (hErr) {
+        return null;
+      } finally {
+        if (hTimer) clearTimeout(hTimer);
+      }
+    }
     let ctrl = null;
     let timer = null;
     const fetchOpts = {

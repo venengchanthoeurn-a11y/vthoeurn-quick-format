@@ -80,6 +80,8 @@ SYNC_FILES = [
     "khmer_tools.js",
     "auto_slide_mac.js",
     "ppt_mac.js",
+    "mail_merge_mac.js",
+    "mail_merge_dialog.html",
     "assets/icon-16.png",
     "assets/icon-32.png",
     "assets/icon-80.png",
@@ -92,8 +94,8 @@ SYNC_FILES = [
 
 SYNC_LOCK = threading.Lock()
 SYNC_STATUS = {
-    "version": 44,
-    "displayVersion": "V1.2.0",
+    "version": 45,
+    "displayVersion": "V1.2.1",
     "updatedAt": "",
     "lang": "kh",
     "ribbonSeq": 1,
@@ -114,11 +116,11 @@ RIBBON_STRINGS_EN = {
     "G.Pro": "TOC • Tables • Visual Pro",
     "B.Brand": "E.C.THOEURN",
     "B.Lang": "Lang (KH/EN)",
-    "B.Upd": "Update V1.2.0",
+    "B.Upd": "Update V1.2.1",
     "I.LKh": "Khmer (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "Khmer + English",
-    "I.Sync": "Update / Sync V1.2.0",
+    "I.Sync": "Update / Sync V1.2.1",
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
     "B.Cln": "Clean AI",
@@ -159,7 +161,7 @@ RIBBON_STRINGS_EN = {
     "I.L20": "Line 2.0 (Double)",
     "B.Pr": "Para+",
     "I.ALft": "Align Left",
-    "I.FSpc": "Fix Extra Spaces",
+    "I.FSpc": "Remove Double Spaces",
     "I.FBrk": "Fix Shift+Enter",
     "I.PBp": "Space Before +6 pt",
     "I.PBm": "Space Before -6 pt",
@@ -214,6 +216,7 @@ RIBBON_STRINGS_EN = {
     "I.Cmp": "Compress Images",
     "B.TplW": "Coverbook 77",
     "B.TplP": "100 Slides",
+    "B.MailM": "Mail Merge 100",
     "B.Vis": "Visual Pro",
     "B.Pane": "Full Pane",
     "I.TplW": "School Coverbooks (77)",
@@ -233,7 +236,8 @@ RIBBON_STRINGS_BOTH = {
     "G.Pro": "មាតិកា • Visual Pro",
     "B.Brand": "អ.ច.ធឿន",
     "B.Lang": "ភាសា / Lang",
-    "B.Upd": "Update V1.2.0",
+    "B.Upd": "Update V1.2.1",
+    "B.MailM": "Mail Merge 100",
     "I.LKh": "ភាសាខ្មែរ (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "ខ្មែរ + English (KH+EN)",
@@ -753,8 +757,8 @@ def _segment_runs_exact_py(run_texts, clean_ai=True):
     return ["".join(b) for b in out_bufs]
 
 
-_ATTR_NO_PROOF_STRIP_RE = re.compile(r'\s+(?:noProof|err|dirty|smtClean)="[^"]*"')
-_ATTR_LANG_RE = re.compile(r'\s+lang="[^"]*"')
+_ATTR_NO_PROOF_STRIP_RE = re.compile(r'\s+(?:noProof|err|dirty|smtClean|lang|altLang)="[^"]*"')
+_ATTR_LANG_RE = re.compile(r'\s+(?:lang|altLang)="[^"]*"')
 _ATTR_UL_STRIKE_RE = re.compile(r'\s+(?:u|strike)="[^"]*"')
 _ATTR_SPC_RE = re.compile(r'\s+spc="[^"]*"')
 _ATTR_BOLD_RE = re.compile(r'\s+b="[^"]*"')
@@ -793,15 +797,11 @@ _REL_TARGET_RE = re.compile(r'Target="([^"]+)"')
 def _patch_rpr_tag_attrs(tag_name, attrs, self_close, force_noproof=True, set_kh_lang=False, strip_ul=False, strip_spc=False, force_unbold=False):
     a = attrs or ""
     if force_noproof:
+        # V1.2.1 Universal Mac PPT Red-Underline Elimination:
+        # ALWAYS strip lang/altLang/noProof/err/dirty/smtClean and force lang="km-KH" altLang="km-KH" noProof="1" err="0" dirty="0" smtClean="0"
+        # so macOS PowerPoint NEVER triggers English dictionary red squiggly lines on Khmer text!
         a = _ATTR_NO_PROOF_STRIP_RE.sub("", a)
-        if set_kh_lang:
-            a = _ATTR_LANG_RE.sub("", a)
-            a = ' lang="km-KH" noProof="1" err="0" dirty="0"' + a
-        else:
-            if 'lang="' not in a:
-                a = ' lang="km-KH" noProof="1" err="0" dirty="0"' + a
-            else:
-                a = ' noProof="1" err="0" dirty="0"' + a
+        a = ' lang="km-KH" altLang="km-KH" noProof="1" err="0" dirty="0" smtClean="0"' + a
     if strip_ul:
         a = _ATTR_UL_STRIKE_RE.sub("", a)
     if strip_spc:
@@ -842,22 +842,31 @@ def _set_rpr_typeface(rpr_xml, font_name, strip_highlight=False):
 
 
 def _inject_noproof_only_xml(xml_str):
-    """Inject permanent lang='km-KH' noProof='1' err='0' dirty='0' on every rPr/endParaRPr/defRPr
-    AND inject <a:defRPr> into any empty lvl1pPr..lvl9pPr/defPPr in SlideLayouts, SlideMasters, Notes & Presentation defaults
-    so newly typed/edited text NEVER brings back red spellcheck underlines!"""
+    """V1.2.1 Universal PPT Mac No-Proofing Sweeper:
+    Inject permanent lang='km-KH' altLang='km-KH' noProof='1' err='0' dirty='0' smtClean='0' on EVERY rPr/endParaRPr/defRPr,
+    add missing <a:rPr> to bare <a:r> runs, add missing <a:endParaRPr> to <a:p>, AND inject <a:defRPr> into any empty
+    lvl1pPr..lvl9pPr/defPPr in SlideLayouts, SlideMasters, Notes, SmartArt, Charts & Presentation defaults!"""
     def _rep_tag(m):
-        return _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=False, strip_ul=False)
+        return _patch_rpr_tag_attrs(m.group(1), m.group(2), m.group(3), force_noproof=True, set_kh_lang=True, strip_ul=False)
     out = _RPR_OPEN_RE.sub(_rep_tag, xml_str)
+
+    # Inject <a:rPr .../> into any <a:r> that has NO <a:rPr> child!
+    def _ensure_run_rpr(m):
+        r_xml = m.group(0)
+        if "<a:rPr" in r_xml:
+            return r_xml
+        return _RUN_OPEN_RE.sub(r'\1<a:rPr lang="km-KH" altLang="km-KH" noProof="1" err="0" dirty="0" smtClean="0"/>', r_xml, count=1)
+    out = _RUN_BLOCK_RE.sub(_ensure_run_rpr, out)
 
     def _ensure_lvl_defrpr(m):
         tag = m.group(1)
         attrs = m.group(2) or ""
         inner = m.group(3)
         if inner is None:
-            return f'<{tag}{attrs}><a:defRPr lang="km-KH" noProof="1" err="0" dirty="0"/></{tag}>'
+            return f'<{tag}{attrs}><a:defRPr lang="km-KH" altLang="km-KH" noProof="1" err="0" dirty="0" smtClean="0"/></{tag}>'
         if "<a:defRPr" in inner:
             return m.group(0)
-        ins = '<a:defRPr lang="km-KH" noProof="1" err="0" dirty="0"/>'
+        ins = '<a:defRPr lang="km-KH" altLang="km-KH" noProof="1" err="0" dirty="0" smtClean="0"/>'
         ext_m = re.search(r"<a:extLst\b", inner)
         if ext_m:
             inner = inner[:ext_m.start()] + ins + inner[ext_m.start():]
@@ -867,6 +876,50 @@ def _inject_noproof_only_xml(xml_str):
 
     out = _LST_LVL_RE.sub(_ensure_lvl_defrpr, out)
     return out
+
+
+def _dedup_spaces_in_block(block_xml):
+    """V1.2.1 Surgical Double-Space Remover for PPT Mac:
+    Collapses any 2+ consecutive spaces (normal, NBSP, Unicode spaces) across single & adjacent <a:t> runs
+    WITHOUT changing alignment, font, color, size, or layout — plus eliminates 100% of red spellcheck underlines!"""
+    _SPACE_LIKE = frozenset(" \u00A0\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200A\u202F\u205F\u3000")
+
+    def _proc_p_dedup(pm):
+        p_xml = pm.group(0)
+        run_matches = list(_RUN_BLOCK_RE.finditer(p_xml))
+        if not run_matches:
+            return p_xml
+        prev_sp = False
+        parts = []
+        last = 0
+        for rm in run_matches:
+            parts.append(p_xml[last:rm.start()])
+            r_xml = rm.group(0)
+            tm = _TEXT_TAG_RE.search(r_xml)
+            if tm:
+                orig_t = xml_unescape(tm.group(2))
+                out_chars = []
+                for ch in orig_t:
+                    if ch in _SPACE_LIKE:
+                        if prev_sp:
+                            continue
+                        out_chars.append(" ")
+                        prev_sp = True
+                    else:
+                        out_chars.append(ch)
+                        prev_sp = False
+                new_t = "".join(out_chars)
+                if new_t != orig_t:
+                    r_xml = r_xml[:tm.start(2)] + xml_escape(new_t) + r_xml[tm.end(2):]
+            else:
+                prev_sp = False
+            parts.append(r_xml)
+            last = rm.end()
+        parts.append(p_xml[last:])
+        return "".join(parts)
+
+    out = _PARA_BLOCK_RE.sub(_proc_p_dedup, block_xml)
+    return _inject_noproof_only_xml(out)
 
 
 def _normalize_ppr_for_thai_dist(ppr_xml, set_algn_thai=True, line_pct=150000):
@@ -1240,9 +1293,11 @@ def _apply_block_op_to_slide(xml_str, block_fn, target_shape_names=None):
     return _inject_noproof_only_xml(out)
 
 
-def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None):
-    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' + AI cleanup
-    + true Thai Distributed (algn='thaiDist') + Apple ICU Khmer ZWSP + real Line/Char/Paragraph Spacing, 100% shape/color/title-safe!"""
+def _clean_slide_xml_full(xml_str, clean_ai=True, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None, dedup_spaces=False):
+    """Full OOXML cleaner for a single slide XML: 100% permanent noProof='1' err='0' dirty='0' lang='km-KH' + AI cleanup
+    + Smart Justify + Apple ICU Khmer ZWSP + real Line/Char/Paragraph Spacing + Remove Double Spaces, 100% shape/color/title-safe!"""
+    if dedup_spaces:
+        return _apply_block_op_to_slide(xml_str, _dedup_spaces_in_block, target_shape_names)
     if line_spacing_mult is not None:
         return _apply_block_op_to_slide(xml_str, lambda b: _set_linespc_in_block(b, line_spacing_mult), target_shape_names)
     if char_spc_op is not None:
@@ -1434,7 +1489,7 @@ def _build_slim_batch_pptx(cleaned_files_map, all_slides_info, keep_slide_entrie
     return out_buf.getvalue()
 
 
-def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None):
+def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, batch_size=0, target_shape_names=None, line_spacing_mult=None, char_spc_op=None, para_spc_op=None, dedup_spaces=False):
     """Process an entire 1-500 slide .pptx package in memory with pure C-speed zipfile + regex.
     Injects permanent noProof='1' err='0' dirty='0' on slides, layouts, masters, notes, SmartArt (diagrams), charts & presentation defaults!
     Also applies FULL Thai Distributed + Khmer ICU ZWSP + Clean AI on SmartArt diagrams!"""
@@ -1493,12 +1548,14 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
             fname = item.filename
             if fname in target_set:
                 txt = raw.decode("utf-8", errors="ignore")
-                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names, line_spacing_mult=line_spacing_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op).encode("utf-8")
+                raw = _clean_slide_xml_full(txt, clean_ai=clean_ai, target_shape_names=active_shape_names, line_spacing_mult=line_spacing_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op, dedup_spaces=dedup_spaces).encode("utf-8")
                 cleaned_count += 1
             elif fname.startswith("ppt/diagrams/") and fname.endswith(".xml"):
                 txt = raw.decode("utf-8", errors="ignore")
                 if "drawing" in posixpath.basename(fname) or "data" in posixpath.basename(fname):
-                    if line_spacing_mult is not None:
+                    if dedup_spaces:
+                        raw = _dedup_spaces_in_block(txt).encode("utf-8")
+                    elif line_spacing_mult is not None:
                         raw = _set_linespc_in_block(txt, line_spacing_mult).encode("utf-8")
                     elif char_spc_op is not None:
                         raw = _set_charspc_in_block(txt, delta_pt=char_spc_op[0], reset=char_spc_op[1], is_abs=(len(char_spc_op) > 2 and char_spc_op[2])).encode("utf-8")
@@ -1547,6 +1604,213 @@ def clean_pptx_ooxml_package(pptx_bytes, target_indices=None, clean_ai=True, bat
 
         full_bytes = _build_slim_batch_pptx(cleaned_files_map, ordered_slides, ordered_slides)
         return full_bytes, selected_slide_ids, total_slides, cleaned_count
+
+
+def parse_xlsx_bytes_smart(xlsx_bytes):
+    """V1.2.1 Zero-Corruption Excel (.xlsx) Parser for Smart Mail Merge:
+    Reads xl/sharedStrings.xml, xl/styles.xml (built-in & custom numFmts), xl/workbook.xml (1904 Mac date flag),
+    and xl/worksheets/sheet1.xml — preserving exact Dates, Currencies, Leading Zeros & eliminating IEEE float noise!"""
+    import datetime as _dt
+    BUILTIN_DATE_IDS = {14, 15, 16, 17, 18, 19, 20, 21, 22, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 45, 46, 47, 50, 51, 52, 53, 54, 55, 56, 57, 58}
+    BUILTIN_FMT_CODES = {
+        1: "0", 2: "0.00", 3: "#,##0", 4: "#,##0.00",
+        9: "0%", 10: "0.00%", 14: "dd/mm/yyyy", 15: "d-mmm-yy", 16: "d-mmm", 17: "mmm-yy",
+        22: "dd/mm/yyyy hh:mm", 37: "#,##0", 38: "#,##0", 39: "#,##0.00", 40: "#,##0.00",
+        44: "$#,##0.00", 49: "@"
+    }
+
+    def _is_date_fmt(fmt_id, fmt_code):
+        if fmt_id in BUILTIN_DATE_IDS:
+            return True
+        if not fmt_code:
+            return False
+        s = re.sub(r'"[^"]*"|\[[^\]]*\]|\\.', "", fmt_code).lower()
+        return any(ch in s for ch in ("y", "d")) or ("m" in s and not ("#" in s or "0" in s))
+
+    def _col_idx_from_ref(ref):
+        m = re.match(r"([A-Za-z]+)", ref or "")
+        if not m:
+            return 0
+        idx = 0
+        for ch in m.group(1).upper():
+            idx = idx * 26 + (ord(ch) - 64)
+        return idx - 1
+
+    def _excel_serial_to_iso(serial, is_1904):
+        try:
+            v = float(serial)
+            base = _dt.datetime(1904, 1, 1) if is_1904 else _dt.datetime(1899, 12, 30)
+            d = base + _dt.timedelta(days=int(v))
+            return d.strftime("%Y-%m-%d")
+        except Exception:
+            return str(serial)
+
+    def _format_num_clean(raw_val, fmt_code):
+        try:
+            f = float(raw_val)
+            # Eliminate IEEE-754 float noise (e.g. 48.430000000000007 -> 48.43)
+            f_clean = round(f, 10)
+            fc = fmt_code or ""
+            if "%" in fc:
+                dec = 2 if ".00" in fc else (1 if ".0" in fc else 0)
+                return f"{f_clean * 100:,.{dec}f}%"
+            is_usd = "$" in fc
+            is_khr = ("៛" in fc) or ("KHR" in fc.upper())
+            m_dec = re.search(r"\.(0+)", fc)
+            if m_dec:
+                dec = len(m_dec.group(1))
+                num_s = f"{f_clean:,.{dec}f}" if "," in fc else f"{f_clean:.{dec}f}"
+            elif "," in fc:
+                num_s = f"{int(round(f_clean)):,}" if abs(f_clean - round(f_clean)) < 1e-9 else f"{f_clean:,.2f}"
+            else:
+                if abs(f_clean - round(f_clean)) < 1e-9:
+                    num_s = str(int(round(f_clean)))
+                else:
+                    num_s = f"{f_clean:.10f}".rstrip("0").rstrip(".")
+            if is_usd:
+                return "$" + num_s
+            if is_khr:
+                return num_s + " ៛"
+            return num_s
+        except Exception:
+            return str(raw_val)
+
+    with zipfile.ZipFile(io.BytesIO(xlsx_bytes), "r") as zf:
+        names = set(zf.namelist())
+        # 1. Check 1904 date system (common on Mac Excel!)
+        is_1904 = False
+        if "xl/workbook.xml" in names:
+            wb_txt = zf.read("xl/workbook.xml").decode("utf-8", errors="ignore")
+            if 'date1904="1"' in wb_txt or 'date1904="true"' in wb_txt:
+                is_1904 = True
+
+        # 2. Parse sharedStrings.xml
+        shared = []
+        if "xl/sharedStrings.xml" in names:
+            ss_root = ET.fromstring(zf.read("xl/sharedStrings.xml"))
+            for si in ss_root:
+                if si.tag.endswith("}si") or si.tag == "si":
+                    parts = []
+                    for t in si.iter():
+                        if t.tag.endswith("}t") or t.tag == "t":
+                            if t.text:
+                                parts.append(t.text)
+                    shared.append("".join(parts))
+
+        # 3. Parse styles.xml (custom numFmts + cellXfs)
+        custom_fmts = dict(BUILTIN_FMT_CODES)
+        xf_fmt_ids = []
+        if "xl/styles.xml" in names:
+            st_root = ET.fromstring(zf.read("xl/styles.xml"))
+            for el in st_root.iter():
+                tag = el.tag.split("}")[-1]
+                if tag == "numFmt":
+                    fid = int(el.attrib.get("numFmtId", "0") or "0")
+                    custom_fmts[fid] = el.attrib.get("formatCode", "")
+                elif tag == "cellXfs":
+                    for xf in el:
+                        if xf.tag.split("}")[-1] == "xf":
+                            xf_fmt_ids.append(int(xf.attrib.get("numFmtId", "0") or "0"))
+
+        # 4. Find first worksheet
+        sheet_path = "xl/worksheets/sheet1.xml"
+        if sheet_path not in names:
+            cands = sorted(n for n in names if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+            if not cands:
+                return {"ok": False, "error": "No worksheet found in .xlsx"}
+            sheet_path = cands[0]
+
+        sh_root = ET.fromstring(zf.read(sheet_path))
+        grid = []
+        col_types = {}
+        max_cols = 0
+
+        for row_el in sh_root.iter():
+            if row_el.tag.split("}")[-1] != "row":
+                continue
+            row_cells = {}
+            for c_el in row_el:
+                if c_el.tag.split("}")[-1] != "c":
+                    continue
+                ref = c_el.attrib.get("r", "")
+                ci = _col_idx_from_ref(ref)
+                ctype = c_el.attrib.get("t", "")
+                s_idx = int(c_el.attrib.get("s", "-1") or "-1")
+                fmt_id = xf_fmt_ids[s_idx] if 0 <= s_idx < len(xf_fmt_ids) else 0
+                fmt_code = custom_fmts.get(fmt_id, "")
+
+                val = ""
+                is_date = False
+                is_num = False
+                raw_num = None
+                if ctype == "inlineStr":
+                    parts = [t.text for t in c_el.iter() if t.tag.split("}")[-1] == "t" and t.text]
+                    val = "".join(parts)
+                else:
+                    v_el = next((ch for ch in c_el if ch.tag.split("}")[-1] == "v"), None)
+                    raw = (v_el.text or "") if v_el is not None else ""
+                    if ctype == "s":
+                        si_idx = int(raw) if raw.isdigit() else -1
+                        val = shared[si_idx] if 0 <= si_idx < len(shared) else ""
+                    elif ctype == "b":
+                        val = "TRUE" if raw == "1" else "FALSE"
+                    elif ctype in ("str", "e"):
+                        val = raw
+                    elif raw != "":
+                        if _is_date_fmt(fmt_id, fmt_code):
+                            is_date = True
+                            val = _excel_serial_to_iso(raw, is_1904)
+                        else:
+                            is_num = True
+                            raw_num = raw
+                            val = _format_num_clean(raw, fmt_code)
+
+                row_cells[ci] = {
+                    "v": val,
+                    "raw": raw_num if raw_num is not None else val,
+                    "t": "date" if is_date else ("num" if is_num else "text"),
+                    "fmt": fmt_code,
+                }
+                if ci + 1 > max_cols:
+                    max_cols = ci + 1
+            if row_cells:
+                grid.append(row_cells)
+
+        if not grid:
+            return {"ok": False, "error": "Worksheet is empty"}
+
+        # First non-empty row = headers
+        hdr_row = grid[0]
+        headers = []
+        for ci in range(max_cols):
+            h = (hdr_row.get(ci, {}).get("v") or "").strip()
+            headers.append(h if h else f"Col{ci + 1}")
+
+        rows = []
+        for r in grid[1:]:
+            obj = {}
+            meta = {}
+            any_val = False
+            for ci in range(max_cols):
+                cell = r.get(ci, {"v": "", "raw": "", "t": "text", "fmt": ""})
+                hk = headers[ci]
+                obj[hk] = cell["v"]
+                meta[hk] = {"raw": cell["raw"], "t": cell["t"], "fmt": cell["fmt"]}
+                if cell["v"].strip():
+                    any_val = True
+                if cell["t"] in ("date", "num") and hk not in col_types:
+                    col_types[hk] = cell["t"]
+            if any_val:
+                rows.append({"values": obj, "meta": meta})
+
+        return {
+            "ok": True,
+            "headers": headers,
+            "colTypes": col_types,
+            "rows": rows,
+            "rowCount": len(rows),
+            "is1904": is_1904,
+        }
 
 
 def get_macos_device_info():
@@ -2202,6 +2466,19 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "error": str(exc)})
             return
 
+        if req_path == "/api/parse-xlsx":
+            try:
+                clen = int(self.headers.get("Content-Length") or "0")
+                if clen <= 0 or clen > 40 * 1024 * 1024:
+                    self._send_json(400, {"ok": False, "error": "Invalid XLSX size"})
+                    return
+                body = self.rfile.read(clen)
+                parsed_xlsx = parse_xlsx_bytes_smart(body)
+                self._send_json(200, parsed_xlsx)
+            except Exception as ex:
+                self._send_json(500, {"ok": False, "error": str(ex)})
+            return
+
         if req_path == "/api/ppt-clean-ooxml":
             try:
                 clen = int(self.headers.get("Content-Length") or "0")
@@ -2211,7 +2488,8 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 body = self.rfile.read(clen)
                 qs = urllib.parse.parse_qs(parsed.query)
                 mode = (qs.get("mode", ["cleanai"])[0] or "cleanai").lower()
-                clean_ai = (mode != "justify")
+                clean_ai = (mode == "cleanai")
+                dedup_spaces = (mode == "dedupspaces")
                 line_mult = None
                 char_spc_op = None
                 para_spc_op = None
@@ -2258,7 +2536,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 batch_sz = int(qs.get("batchSize", ["25"])[0] or "25")
                 if batch_sz > 0:
                     run_batches, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=batch_sz, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op, dedup_spaces=dedup_spaces
                     )
                     runs_json = [
                         {
@@ -2284,7 +2562,7 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                     )
                 else:
                     cleaned_bytes, source_ids, total_slides, cleaned_cnt = clean_pptx_ooxml_package(
-                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op
+                        body, target_indices=target_indices, clean_ai=clean_ai, batch_size=0, target_shape_names=target_shape_names, line_spacing_mult=line_mult, char_spc_op=char_spc_op, para_spc_op=para_spc_op, dedup_spaces=dedup_spaces
                     )
                     b64 = base64.b64encode(cleaned_bytes).decode("ascii")
                     self._send_json(

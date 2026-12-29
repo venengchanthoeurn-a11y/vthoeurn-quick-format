@@ -5,11 +5,11 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>44.0.0.0</Version>
+  <Version>45.0.0.0</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
-  <Description DefaultValue="E.C.THOEURN-Q-FORMAT V1.2.0: Full Word &amp; PowerPoint Ribbon Tab, Khmer Calendar, Number to Words, Excel Calc &amp; Chart, Format Thesis, Auto Slide AI &amp; Smart Justify." />
+  <Description DefaultValue="E.C.THOEURN-Q-FORMAT V1.2.1: Full Word &amp; PowerPoint Ribbon Tab, Khmer Calendar, Number to Words, Excel Calc &amp; Chart, Format Thesis, Auto Slide AI &amp; Smart Justify." />
   <IconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-32.png" />
   <HighResolutionIconUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/assets/icon-80.png" />
   <SupportUrl DefaultValue="https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/taskpane.html" />
@@ -203,6 +203,21 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenThesis</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="W.BtnMailMerge">
+                  <Label resid="B.MailM" />
+                  <Supertip>
+                    <Title resid="B.MailM" />
+                    <Description resid="T.MailM" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.thesis.16" />
+                    <bt:Image size="32" resid="Ic.thesis.32" />
+                    <bt:Image size="80" resid="Ic.thesis.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenMailMerge</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Button" id="W.BtnJust">
@@ -1585,6 +1600,21 @@
                     <FunctionName>cmdOpenAutoSlide</FunctionName>
                   </Action>
                 </Control>
+                <Control xsi:type="Button" id="P.BtnMailMerge">
+                  <Label resid="B.MailM" />
+                  <Supertip>
+                    <Title resid="B.MailM" />
+                    <Description resid="T.MailM" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.thesis.16" />
+                    <bt:Image size="32" resid="Ic.thesis.32" />
+                    <bt:Image size="80" resid="Ic.thesis.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenMailMerge</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="P.BtnJust">
                   <Label resid="B.Just" />
                   <Supertip>
@@ -2901,10 +2931,11 @@
         <bt:String id="I.LKh" DefaultValue="ភាសាខ្មែរ (KH)" />
         <bt:String id="I.LEn" DefaultValue="English (EN)" />
         <bt:String id="I.LBo" DefaultValue="ខ្មែរ + English" />
-        <bt:String id="B.Upd" DefaultValue="Update V1.2.0" />
+        <bt:String id="B.Upd" DefaultValue="Update V1.2.1" />
         <bt:String id="B.Os" DefaultValue="macOS" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
         <bt:String id="B.Thesis" DefaultValue="Thesis" />
+        <bt:String id="B.MailM" DefaultValue="Mail Merge" />
         <bt:String id="B.Just" DefaultValue="តម្រឹម" />
         <bt:String id="B.Cln" DefaultValue="លុបAI" />
         <bt:String id="B.Paste" DefaultValue="Paste ស្អាត" />
@@ -2935,7 +2966,7 @@
         <bt:String id="I.L20" DefaultValue="បន្ទាត់ 2.0 (Double)" />
         <bt:String id="B.Pr" DefaultValue="កថាខណ្ឌ+" />
         <bt:String id="I.ALft" DefaultValue="តម្រឹមឆ្វេង" />
-        <bt:String id="I.FSpc" DefaultValue="លុបដកឃ្លាលើស" />
+        <bt:String id="I.FSpc" DefaultValue="លុបដកឃ្លាស្ទួន" />
         <bt:String id="I.FBrk" DefaultValue="កែ Shift+Enter" />
         <bt:String id="I.PBp" DefaultValue="គម្លាតមុន +6 pt" />
         <bt:String id="I.PBm" DefaultValue="គម្លាតមុន -6 pt" />
@@ -3005,17 +3036,18 @@
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
       </bt:ShortStrings>
       <bt:LongStrings>
-        <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync V1.2.0) លើ MacBook" />
+        <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync V1.2.1) លើ MacBook" />
         <bt:String id="H.WTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង Word (Offline + Auto-Sync)" />
         <bt:String id="H.PTip" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ក្នុង PowerPoint (Offline + Auto-Sync)" />
-        <bt:String id="T.Brand" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ពេញលេញ (Offline + Auto-Sync V1.2.0)" />
+        <bt:String id="T.Brand" DefaultValue="បើកផ្ទាំង E.C.THOEURN-Q-FORMAT ពេញលេញ (Offline + Auto-Sync V1.2.1)" />
         <bt:String id="T.Lang" DefaultValue="ផ្លាស់ប្តូរភាសាកម្មវិធី (ខ្មែរ / English / ខ្មែរ+English)" />
         <bt:String id="TI.LKh" DefaultValue="ប្តូរផ្ទាំងកម្មវិធីទៅភាសាខ្មែរ" />
         <bt:String id="TI.LEn" DefaultValue="Switch interface language to English" />
         <bt:String id="TI.LBo" DefaultValue="បង្ហាញទាំងភាសាខ្មែរ និងអង់គ្លេស" />
-        <bt:String id="T.Upd" DefaultValue="ពិនិត្យកំណែកម្មវិធី V1.2.0 និងទាញយកការអាប់ដេតថ្មីបំផុតស្វ័យប្រវត្តិ" />
-        <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in V1.2.0)" />
+        <bt:String id="T.Upd" DefaultValue="ពិនិត្យកំណែកម្មវិធី V1.2.1 និងទាញយកការអាប់ដេតថ្មីបំផុតស្វ័យប្រវត្តិ" />
+        <bt:String id="T.Os" DefaultValue="បង្ហាញព័ត៌មានប្រព័ន្ធម៉ាស៊ីន MacBook (macOS Version, Build, Chip &amp; Add-in V1.2.1)" />
         <bt:String id="T.Thesis" DefaultValue="Format Thesis — រៀបចំសារណាស្វ័យប្រវត្តិ (UME / WU / ស្តង់ដារ) ជាផ្ទាំង Floating" />
+        <bt:String id="T.MailM" DefaultValue="Mail Merge Pro &amp; ១០០ ម៉ូដ (បណ្ណសរសើរ សញ្ញាបត្រ កាត លិខិតអញ្ជើញ) — ភ្ជាប់ Excel ដោយរក្សាថ្ងៃខែ &amp; លុយ ១០០%" />
         <bt:String id="T.Just" DefaultValue="តម្រឹមសងខាងស្មើស្អាត និងកាត់ពាក្យខ្មែរលើ Slide (រក្សាពណ៌ និង Shape)" />
         <bt:String id="T.Cln" DefaultValue="លុប Format AI &amp; បំបាត់បន្ទាត់ក្រហម ១០០% លើ Slide (គាំទ្រ Cmd+A 1-500 Slides)" />
         <bt:String id="T.Paste" DefaultValue="Paste អត្ថបទពី PDF/Web/AI ស្អាតចូល Slide" />

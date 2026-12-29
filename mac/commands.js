@@ -2,7 +2,7 @@
 (function (global) {
   "use strict";
 
-  const SCRIPT_VER = "44a";
+  const SCRIPT_VER = "45a";
   const _loadedScripts = Object.create(null);
   let _activeActionLock = false;
   let _activeActionLockAt = 0;
@@ -57,8 +57,8 @@
           if (event && typeof event.completed === "function") event.completed();
         } catch (e) {}
       };
-      // Deadlock guard: if an Office.js IPC call stalled >15s, never lock the Ribbon on M1!
-      if (_activeActionLock && (Date.now() - _activeActionLockAt) < 15000) {
+      // Deadlock guard: if an Office.js IPC call stalled >8s, never lock the Ribbon on M1!
+      if (_activeActionLock && (Date.now() - _activeActionLockAt) < 8000) {
         done();
         return;
       }
@@ -120,21 +120,22 @@
   }
 
   const CMDS = {
-    // Group 1: Brand + 3 Stacked (ភាសា KH/EN, Update V1.2.0, macOS Version)
-    cmdLangKh: makeDialogCmd(async (done) => {
-      if (!global.VthoeurnMacActions) return done();
+    // Group 1: Brand + Instant Live Language Switch (ZERO Cmd+Q restart, ZERO blocking popup!)
+    cmdLangKh: makeCmd(async () => {
+      if (!global.VthoeurnMacActions) return;
       await global.VthoeurnMacActions.switchLanguageDirect("kh");
-      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "kh" });
     }),
-    cmdLangEn: makeDialogCmd(async (done) => {
-      if (!global.VthoeurnMacActions) return done();
+    cmdLangEn: makeCmd(async () => {
+      if (!global.VthoeurnMacActions) return;
       await global.VthoeurnMacActions.switchLanguageDirect("en");
-      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "en" });
     }),
-    cmdLangBoth: makeDialogCmd(async (done) => {
-      if (!global.VthoeurnMacActions) return done();
+    cmdLangBoth: makeCmd(async () => {
+      if (!global.VthoeurnMacActions) return;
       await global.VthoeurnMacActions.switchLanguageDirect("both");
-      return global.VthoeurnMacActions.openFloatingToolDialog("langdone", done, { setLang: "both" });
+    }),
+    cmdOpenMailMerge: makeDialogCmd(async (done) => {
+      if (!global.VthoeurnMacActions) return done();
+      return global.VthoeurnMacActions.openMailMergeModal(done);
     }),
     cmdSyncNow: makeDialogCmd((done) => {
       if (!global.VthoeurnMacActions) return done();

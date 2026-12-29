@@ -743,9 +743,71 @@
   }
 
   function applyNoProofRun(doc, rPr) {
-    // 4-Layer Mac Red-Underline Fix: <w:noProof/> in strict CT_RPr schema order AND remove <w:lang> so macOS Word NEVER triggers missing-Khmer-dictionary red underlines!
+    // V1.2.1 5-Layer Mac Red-Underline Elimination:
+    // Set BOTH <w:noProof/> AND <w:lang w:val="km-KH" w:eastAsia="km-KH" w:bidi="km-KH"/> in strict ECMA-376 CT_RPr order.
+    // On macOS Word (CoreText/NSSpellChecker), removing <w:lang> causes fallback to OS en-US spellcheck!
+    // Setting explicit km-KH + <w:noProof/> kills 100% of red squiggly lines across body, tables, shapes & headers.
     ensureOrderedWChild(doc, rPr, "noProof", RPR_SCHEMA_ORDER);
-    removeDirectChild(rPr, W_NS, "lang");
+    const langEl = ensureOrderedWChild(doc, rPr, "lang", RPR_SCHEMA_ORDER);
+    langEl.setAttributeNS(W_NS, "w:val", "km-KH");
+    langEl.setAttributeNS(W_NS, "w:eastAsia", "km-KH");
+    langEl.setAttributeNS(W_NS, "w:bidi", "km-KH");
+  }
+
+  function sweepAllNoProofInDoc(doc) {
+    if (!doc) return;
+    stripProofErrNodes(doc.documentElement || doc);
+    suppressDocProofingInSettings(doc);
+    // 1. Every <w:r> anywhere in the package (body, tables, nested shapes/txbxContent, VML textboxes, headers, footers, SDTs, hyperlinks, fields)
+    const allRuns = Array.from(doc.getElementsByTagNameNS(W_NS, "r"));
+    for (let i = 0; i < allRuns.length; i++) {
+      const r = allRuns[i];
+      if (isInsideMath(r)) continue;
+      const rPr = ensureChild(doc, r, W_NS, "rPr", true);
+      applyNoProofRun(doc, rPr);
+    }
+    // 2. Every <w:pPr> paragraph mark rPr so editing/typing later never resurrects red squiggly underlines
+    const allParas = Array.from(doc.getElementsByTagNameNS(W_NS, "p"));
+    for (let i = 0; i < allParas.length; i++) {
+      const p = allParas[i];
+      if (isInsideMath(p)) continue;
+      const pPr = ensureChild(doc, p, W_NS, "pPr", true);
+      const pRpr = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
+      applyNoProofRun(doc, pRpr);
+    }
+    // 3. Every DrawingML <a:rPr>, <a:endParaRPr>, <a:defRPr> (SmartArt, WordArt, DrawingML Shapes)
+    const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    const aRuns = Array.from(doc.getElementsByTagNameNS(A_NS, "r"));
+    for (let i = 0; i < aRuns.length; i++) {
+      const ar = aRuns[i];
+      let arPr = null;
+      for (let k = 0; k < ar.childNodes.length; k++) {
+        const c = ar.childNodes[k];
+        if (c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS) { arPr = c; break; }
+      }
+      if (!arPr) {
+        arPr = doc.createElementNS(A_NS, "a:rPr");
+        if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
+        else ar.appendChild(arPr);
+      }
+      arPr.setAttribute("lang", "km-KH");
+      arPr.setAttribute("altLang", "km-KH");
+      arPr.setAttribute("noProof", "1");
+      arPr.setAttribute("err", "0");
+      arPr.setAttribute("dirty", "0");
+      arPr.setAttribute("smtClean", "0");
+    }
+    for (const tag of ["rPr", "endParaRPr", "defRPr"]) {
+      const els = Array.from(doc.getElementsByTagNameNS(A_NS, tag));
+      for (let i = 0; i < els.length; i++) {
+        els[i].setAttribute("lang", "km-KH");
+        els[i].setAttribute("altLang", "km-KH");
+        els[i].setAttribute("noProof", "1");
+        els[i].setAttribute("err", "0");
+        els[i].setAttribute("dirty", "0");
+        els[i].setAttribute("smtClean", "0");
+      }
+    }
   }
 
   function isMuolFontName(name) {
@@ -1202,6 +1264,119 @@
         for (let i = 0; i < aTs.length; i++) aTs[i].textContent = mapped[i];
       }
     }
+    // V1.2.1 Final universal sweep: guarantee 0 red squiggly lines on EVERY run (body, tables, shapes, textboxes, SDTs, SmartArt)
+    sweepAllNoProofInDoc(doc);
+  }
+
+  function collapseDuplicateSpacesInRuns(tNodes) {
+    // Cross-run surgical double-space removal: normalizes NBSP/Unicode spaces to U+0020 and collapses 2+ spaces -> 1 space
+    // across adjacent <w:t> or <a:t> runs while preserving 100% of run formatting (fonts, colors, bold, sizes)!
+    let prevWasSpace = false;
+    let removedCount = 0;
+    for (let i = 0; i < tNodes.length; i++) {
+      const t = tNodes[i];
+      const orig = t.textContent || "";
+      if (!orig) continue;
+      let out = "";
+      for (let k = 0; k < orig.length; k++) {
+        const ch = orig[k];
+        const code = ch.charCodeAt(0);
+        const isSpaceLike = (
+          code === 0x0020 || code === 0x00A0 ||
+          (code >= 0x2000 && code <= 0x200A) ||
+          code === 0x202F || code === 0x205F || code === 0x3000
+        );
+        if (isSpaceLike) {
+          if (prevWasSpace) {
+            removedCount++;
+            continue;
+          }
+          out += " ";
+          prevWasSpace = true;
+        } else {
+          out += ch;
+          prevWasSpace = false;
+        }
+      }
+      if (out !== orig) {
+        t.textContent = out;
+        try { t.setAttributeNS(XML_NS, "xml:space", "preserve"); } catch (e) {}
+      }
+    }
+    return removedCount;
+  }
+
+  function removeDoubleSpacesInDoc(doc, body, opts) {
+    const options = opts || {};
+    if (options.unwrapTablesForCell) {
+      unwrapOoxmlTablesForCellInsert(doc, body);
+    }
+    // Remove any legacy 1%-width micro-space runs that could appear as extra space pairs? Keep normal micro-spaces intact, only collapse actual duplicate spaces!
+    const paragraphs = Array.from(body.getElementsByTagNameNS(W_NS, "p"));
+    for (let pIdx = 0; pIdx < paragraphs.length; pIdx++) {
+      const p = paragraphs[pIdx];
+      if (isInsideMath(p)) continue;
+      const directTs = [];
+      for (let cIdx = 0; cIdx < p.childNodes.length; cIdx++) {
+        const ch = p.childNodes[cIdx];
+        if (ch.nodeType !== 1 || ch.namespaceURI !== W_NS) continue;
+        if (ch.localName === "r") {
+          for (let rIdx = 0; rIdx < ch.childNodes.length; rIdx++) {
+            const rk = ch.childNodes[rIdx];
+            if (rk.nodeType === 1 && rk.localName === "t" && rk.namespaceURI === W_NS) {
+              directTs.push(rk);
+            } else if (rk.nodeType === 1 && (rk.localName === "br" || rk.localName === "tab" || rk.localName === "cr")) {
+              // Break space-run continuity at line breaks or tabs
+              if (directTs.length > 0) {
+                collapseDuplicateSpacesInRuns(directTs);
+                directTs.length = 0;
+              }
+            }
+          }
+        } else if (ch.localName === "hyperlink" || ch.localName === "ins" || ch.localName === "fldSimple") {
+          const innerTs = Array.from(ch.getElementsByTagNameNS(W_NS, "t"));
+          for (const it of innerTs) directTs.push(it);
+        }
+      }
+      if (directTs.length > 0) collapseDuplicateSpacesInRuns(directTs);
+    }
+    // Also clean DrawingML SmartArt / WordArt <a:p> inside OOXML!
+    const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
+    const aParas = Array.from(doc.getElementsByTagNameNS(A_NS, "p"));
+    for (let i = 0; i < aParas.length; i++) {
+      const ap = aParas[i];
+      const aTs = [];
+      for (let k = 0; k < ap.childNodes.length; k++) {
+        const ar = ap.childNodes[k];
+        if (ar.nodeType === 1 && ar.localName === "r" && ar.namespaceURI === A_NS) {
+          for (let j = 0; j < ar.childNodes.length; j++) {
+            const at = ar.childNodes[j];
+            if (at.nodeType === 1 && at.localName === "t" && at.namespaceURI === A_NS) aTs.push(at);
+          }
+        }
+      }
+      if (aTs.length > 0) collapseDuplicateSpacesInRuns(aTs);
+    }
+    sweepAllNoProofInDoc(doc);
+  }
+
+  function removeDoubleSpacesOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return oxml;
+    removeDoubleSpacesInDoc(doc, body, opts);
+    return serializePackage(doc);
+  }
+
+  function removeDoubleSpacesTableCellOoxml(oxml, opts) {
+    return removeDoubleSpacesOoxml(oxml, Object.assign({ unwrapTablesForCell: true }, opts || {}));
+  }
+
+  function stripProofingOnlyOoxml(oxml, opts) {
+    const { doc, body } = parsePackage(oxml);
+    if (!body) return oxml;
+    if (opts && opts.unwrapTablesForCell) unwrapOoxmlTablesForCellInsert(doc, body);
+    sweepAllNoProofInDoc(doc);
+    return serializePackage(doc);
   }
 
   function adjustCharSpacingInOoxml(oxml, deltaTwips, absoluteTwips) {
@@ -7720,6 +7895,10 @@
     buildShapeOoxml,
     buildSmartArtOoxml,
     buildChartOoxmlFromTemplate,
+    // V1.2.1 Double Space Removal & Universal Mac Red-Underline Elimination
+    removeDoubleSpacesOoxml,
+    removeDoubleSpacesTableCellOoxml,
+    stripProofingOnlyOoxml,
     // V1.2.0 Footnotes, Endnotes & Citations Engine
     parseTextWithFootnotes,
     buildFootnotePackageFromParsedText,

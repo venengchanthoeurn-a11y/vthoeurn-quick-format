@@ -12,9 +12,9 @@
   const DICT = {
     // Header & Tabs
     brandName: { kh: "អ.ច.ធឿន", en: "E.C.THOEURN" },
-    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook V1.2.0", en: "E.C.THOEURN-Q-FORMAT • MacBook V1.2.0" },
+    subtitle: { kh: "E.C.THOEURN-Q-FORMAT • MacBook V1.2.1", en: "E.C.THOEURN-Q-FORMAT • MacBook V1.2.1" },
     btnMacReload: { kh: "↻", en: "↻" },
-    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ V1.2.0", en: "Ready to use V1.2.0" },
+    statusReady: { kh: "រួចរាល់សម្រាប់ប្រើប្រាស់ V1.2.1", en: "Ready to use V1.2.1" },
 
     tabHome: { kh: "សំខាន់", en: "Home" },
     tabTools: { kh: "ទម្រង់", en: "Tools" },
@@ -31,6 +31,8 @@
     qFormatThesis: { kh: "Format Thesis (រៀបចំសារណាស្វ័យប្រវត្តិ)", en: "Format Thesis (Auto Academic)" },
     qAutoSlideGen: { kh: "បង្កើតស្លាយស្វ័យប្រវត្តិ (Auto Slide Design)", en: "Auto Slide Design (Text → Slides)" },
     qCoverbook: { kh: "គម្រប Coverbook សាលា (77 ម៉ូដ)", en: "School Coverbooks (77 Templates)" },
+    qMailMerge: { kh: "Mail Merge & 100 ម៉ូដ (បណ្ណសរសើរ • សញ្ញាបត្រ • កាត • លិខិតអញ្ជើញ)", en: "Mail Merge & 100 Templates (Cert • Diploma • Card • Invite)" },
+    qDedupSpaces: { kh: "លុបដកឃ្លាស្ទួន (គ្រប់តារាង/Shape)", en: "Remove Double Spaces (All)" },
     qSlideThemes: { kh: "គំរូ Slide ហូល & ក្បាច់ខ្មែរ (100 ម៉ូដ)", en: "Khmer Hol & Kbach Slides (100)" },
     qCharts: { kh: "Chart (+Excel)", en: "Charts (+Excel)" },
     qFootnotes: { kh: "Footnotes, Endnotes & Copy All ⌘+A", en: "Footnotes, Endnotes & Copy All ⌘+A" },
@@ -81,7 +83,7 @@
     justify: { kh: "តម្រឹមសងខាងស្អាត (Smart Justify)", en: "Smart Justify (Even Spacing)" },
     alignLeft: { kh: "តម្រឹមឆ្វេង", en: "Align Left" },
     fixLineBreaks: { kh: "កែ Shift+Enter", en: "Fix Shift+Enter" },
-    fixSpaces: { kh: "លុបដកឃ្លាលើស", en: "Fix Extra Spaces" },
+    fixSpaces: { kh: "លុបដកឃ្លាស្ទួន", en: "Remove Double Spaces" },
     paraReset: { kh: "គម្លាត 0 pt", en: "Reset Space 0 pt" },
     "paraBefore+6": { kh: "ខាងលើ +6 pt", en: "Before +6 pt" },
     "paraBefore-6": { kh: "ខាងលើ -6 pt", en: "Before -6 pt" },
