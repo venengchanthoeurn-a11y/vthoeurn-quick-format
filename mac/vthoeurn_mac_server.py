@@ -2149,7 +2149,7 @@ def sync_office_manifests_best_effort(ts):
     """Update master & active manifest inside our own Application Support folder (dual GitHub Pages + Raw mirror, ZERO macOS TCC prompts!)."""
     try:
         mdata = None
-        for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
+        for base_u in (REMOTE_MAC_RAW_BASE, REMOTE_MAC_BASE):
             try:
                 cand = fetch_bytes(f"{base_u}/manifest-offline.xml?t={ts}", timeout=12)
                 if b"<OfficeApp" in cand and b"7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10" in cand and b"ECThoeurn.WordTab" in cand:
@@ -2223,7 +2223,7 @@ def perform_sync(force=False):
 
         meta = None
         last_meta_err = None
-        for v_url in (REMOTE_VERSION_URL, REMOTE_VERSION_RAW_URL):
+        for v_url in (REMOTE_VERSION_RAW_URL, REMOTE_VERSION_URL):
             try:
                 raw_ver = fetch_bytes(f"{v_url}?t={ts}", timeout=8)
                 meta = json.loads(raw_ver.decode("utf-8-sig"))
@@ -2270,8 +2270,8 @@ def perform_sync(force=False):
         try:
             def _dl_one(rel):
                 urls = [
-                    f"{REMOTE_MAC_BASE}/{rel}?t={ts}",
                     f"{REMOTE_MAC_RAW_BASE}/{rel}?t={ts}",
+                    f"{REMOTE_MAC_BASE}/{rel}?t={ts}",
                 ]
                 last_err = None
                 for u in urls:
@@ -2320,7 +2320,7 @@ def perform_sync(force=False):
                 srv_path = os.path.join(BASE_DIR, "vthoeurn_mac_server.py")
                 if os.path.isfile(srv_path):
                     srv_bytes = None
-                    for base_u in (REMOTE_MAC_BASE, REMOTE_MAC_RAW_BASE):
+                    for base_u in (REMOTE_MAC_RAW_BASE, REMOTE_MAC_BASE):
                         try:
                             cand = fetch_bytes(f"{base_u}/vthoeurn_mac_server.py?t={ts}", timeout=12)
                             if b"def perform_sync" in cand and b"def check_internet_fast" in cand:

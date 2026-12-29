@@ -4,7 +4,7 @@
 
   const CURRENT_MAC_VERSION = 45;
   const DISPLAY_MAC_VERSION = "V1.2.1";
-  const ASSET_VER = "45c";
+  const ASSET_VER = "45d";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -80,30 +80,30 @@
     const defs = {
       kh: {
         tabLabel: "E.C.THOEURN (ខ្មែរ)",
-        gEss: "សំខាន់ (1-Click)", gClean: "សម្អាត & លុបដកឃ្លា", gTools: "Mail Merge & ឧបករណ៍",
-        bJust: "តម្រឹមសងខាង", bCln: "លុប Format AI", bClnAll: "សម្អាតទាំងអស់",
-        bDedup: "លុបដកឃ្លាស្ទួន", bPaste: "Paste ស្អាត", bMail: "Mail Merge 100",
-        bThesis: isPpt ? "បង្កើតស្លាយ AI" : "Format Thesis",
-        bTpl: isPpt ? "គំរូ Slide 100" : "Coverbook 77",
-        bVis: "Visual Pro", bKh: "ភាសាខ្មែរ", bEn: "English", bBo: "ខ្មែរ+EN"
+        gEss: "សំខាន់", gClean: "សម្អាត & ដកឃ្លា", gTools: "MailMerge & គំរូ",
+        bJust: "តម្រឹម", bCln: "លុបAI", bClnAll: "សម្អាត",
+        bDedup: "ដកឃ្លា", bPaste: "Pasteស្អាត", bMail: "MailMerge",
+        bThesis: isPpt ? "ស្លាយAI" : "Thesis",
+        bTpl: isPpt ? "១០០ស្លាយ" : "គម្រប៧៧",
+        bVis: "ក្រាហ្វិក", bKh: "ខ្មែរ", bEn: "ENG", bBo: "KH+EN"
       },
       en: {
         tabLabel: "E.C.THOEURN (EN)",
-        gEss: "Essentials (1-Click)", gClean: "Clean & Dedup Spaces", gTools: "Mail Merge & Pro Tools",
-        bJust: "Smart Justify", bCln: "Clean AI", bClnAll: "Clean All",
-        bDedup: "Remove Double Spaces", bPaste: "Smart Paste", bMail: "Mail Merge (100)",
-        bThesis: isPpt ? "Auto Slide AI" : "Format Thesis",
-        bTpl: isPpt ? "100 Slides" : "Coverbook 77",
-        bVis: "Visual Pro", bKh: "Khmer (KH)", bEn: "English (EN)", bBo: "KH + EN"
+        gEss: "Essentials", gClean: "Clean & Spaces", gTools: "MailMerge & Pro",
+        bJust: "Justify", bCln: "CleanAI", bClnAll: "CleanAll",
+        bDedup: "DedupSpc", bPaste: "SmartPaste", bMail: "MailMerge",
+        bThesis: isPpt ? "AutoSlide" : "Thesis",
+        bTpl: isPpt ? "100Slides" : "Cover77",
+        bVis: "VisualPro", bKh: "KH", bEn: "EN", bBo: "KH+EN"
       },
       both: {
         tabLabel: "E.C.THOEURN (KH+EN)",
-        gEss: "សំខាន់ • Essentials", gClean: "សម្អាត • Clean & Spaces", gTools: "Mail Merge • Pro",
-        bJust: "តម្រឹម•Justify", bCln: "លុប•CleanAI", bClnAll: "សម្អាត•CleanAll",
-        bDedup: "ដកឃ្លាស្ទួន•Dedup", bPaste: "Paste•ស្អាត", bMail: "Mail Merge 100",
-        bThesis: isPpt ? "ស្លាយ•SlideAI" : "Thesis•សារណា",
-        bTpl: isPpt ? "100 Slides" : "Coverbook 77",
-        bVis: "Visual Pro", bKh: "ខ្មែរ (KH)", bEn: "English (EN)", bBo: "ខ្មែរ+EN"
+        gEss: "សំខាន់•Ess", gClean: "សម្អាត•Clean", gTools: "MailMerge•Pro",
+        bJust: "តម្រឹម•Just", bCln: "លុប•AI", bClnAll: "សម្អាត•All",
+        bDedup: "ដកឃ្លា•Spc", bPaste: "Paste•ស្អាត", bMail: "MailMerge",
+        bThesis: isPpt ? "ស្លាយ•AI" : "Thesis",
+        bTpl: isPpt ? "100Slides" : "Cover77",
+        bVis: "VisualPro", bKh: "ខ្មែរ•KH", bEn: "EN", bBo: "KH+EN"
       }
     };
     const mkTab = (code) => {
@@ -118,23 +118,23 @@
             id: pfx + "GCreate", label: d.gEss, icon: icBrand,
             controls: [
               { type: "Button", id: pfx + "Thesis", label: d.bThesis, icon: ic(isPpt ? "autoslide" : "thesis"), actionId: isPpt ? "cmdOpenAutoSlide" : "cmdOpenThesis" },
-              { type: "Button", id: pfx + "Mail", label: d.bMail, icon: ic("thesis"), actionId: "cmdOpenMailMerge" },
+              { type: "Button", id: pfx + "Mail", label: d.bMail, icon: ic("mailmerge"), actionId: "cmdOpenMailMerge" },
               { type: "Button", id: pfx + "Paste", label: d.bPaste, icon: ic("paste"), actionId: "cmdSmartPaste" }
             ]
           },
           {
-            id: pfx + "GClean", label: d.gClean, icon: ic("para"),
+            id: pfx + "GClean", label: d.gClean, icon: ic("dedup"),
             controls: [
               { type: "Button", id: pfx + "Just", label: d.bJust, icon: ic("justify"), actionId: "cmdJustify" },
               { type: "Button", id: pfx + "Cln", label: d.bCln, icon: ic("cleanai"), actionId: "cmdCleanAISel" },
-              { type: "Button", id: pfx + "Dedup", label: d.bDedup, icon: ic("para"), actionId: "cmdFixSpaces" }
+              { type: "Button", id: pfx + "Dedup", label: d.bDedup, icon: ic("dedup"), actionId: "cmdFixSpaces" }
             ]
           },
           {
             id: pfx + "GDesign", label: d.gTools, icon: ic("visual"),
             controls: [
-              { type: "Button", id: pfx + "ClnAll", label: d.bClnAll, icon: ic("cleanai"), actionId: "cmdCleanAIDoc" },
-              { type: "Button", id: pfx + "Tpl", label: d.bTpl, icon: ic("visual"), actionId: "cmdOpenTemplates" },
+              { type: "Button", id: pfx + "ClnAll", label: d.bClnAll, icon: ic("cleanall"), actionId: "cmdCleanAIDoc" },
+              { type: "Button", id: pfx + "Tpl", label: d.bTpl, icon: ic("coverbook"), actionId: "cmdOpenTemplates" },
               { type: "Button", id: pfx + "Vis", label: d.bVis, icon: ic("visual"), actionId: "cmdOpenVisualPro" }
             ]
           },
@@ -1816,7 +1816,7 @@
         } catch (e) { /* older Word build without body.shapes */ }
       };
 
-      // Helper 0D: V1.2.1 ULTRA-FAST BATCHED Header & Footer Cleaner (Eliminates red underlines on official Khmer headers!)
+      // Helper 0D: V1.2.1 BULLETPROOF Header, Footer & Footnotes Cleaner (Per-type isolated sync so Primary ALWAYS cleans even if FirstPage/EvenPages don't exist, including Shape/Textbox headers & page numbers!)
       const cleanHeadersFootersFast = async () => {
         try {
           const secs = context.document.sections;
@@ -1825,79 +1825,57 @@
           if (!secs.items || secs.items.length === 0) return;
 
           const hfTypes = ["Primary", "FirstPage", "EvenPages"];
-          const candidates = [];
+          const hfTransform = isDedupSpaces
+            ? VthoeurnOoxml.removeDoubleSpacesOoxml
+            : VthoeurnOoxml.stripProofingOnlyOoxml;
+
           for (let i = 0; i < secs.items.length; i++) {
             const sec = secs.items[i];
             for (const ht of hfTypes) {
-              try {
-                const h = sec.getHeader(ht);
-                h.load("text");
-                candidates.push(h);
-              } catch (e) {}
-              try {
-                const f = sec.getFooter(ht);
-                f.load("text");
-                candidates.push(f);
-              } catch (e) {}
-            }
-          }
-          if (candidates.length === 0) return;
-          try { await context.sync(); } catch (e) {}
-
-          const nonEmpty = [];
-          for (const hf of candidates) {
-            try {
-              if ((hf.text || "").trim().length > 0) nonEmpty.push(hf);
-            } catch (e) {}
-          }
-          if (nonEmpty.length === 0) return;
-
-          const hfEntries = [];
-          for (const hf of nonEmpty) {
-            try {
-              const rng = hf.getRange();
-              const ox = rng.getOoxml();
-              hfEntries.push({ hf, rng, ox });
-            } catch (e) {}
-          }
-          if (hfEntries.length === 0) return;
-          try { await context.sync(); } catch (e) { return; }
-
-          const hfTransform = isDedupSpaces
-            ? VthoeurnOoxml.removeDoubleSpacesOoxml
-            : (isCleanAi ? VthoeurnOoxml.cleanAIOoxml : VthoeurnOoxml.stripProofingOnlyOoxml);
-
-          let wroteHf = false;
-          for (const ent of hfEntries) {
-            try {
-              if (ent.ox && ent.ox.value) {
-                const upd = hfTransform(ent.ox.value, { preserveSpecialAlign: true });
-                if (upd && upd !== ent.ox.value) {
-                  ent.rng.insertOoxml(upd, Word.InsertLocation.replace);
-                  wroteHf = true;
-                }
-              }
-            } catch (e) {}
-          }
-          if (wroteHf) {
-            try { await context.sync(); } catch (e) {
-              for (const ent of hfEntries) {
+              for (const isFooter of [false, true]) {
                 try {
-                  if (ent.ox && ent.ox.value) {
-                    const upd = hfTransform(ent.ox.value, { preserveSpecialAlign: true });
-                    if (upd) {
-                      ent.rng.insertOoxml(upd, Word.InsertLocation.replace);
+                  const hf = isFooter ? sec.getFooter(ht) : sec.getHeader(ht);
+                  const rng = hf.getRange();
+                  const ox = rng.getOoxml();
+                  await context.sync();
+                  if (ox && ox.value && (/<w:t\b|<a:t\b|<w:drawing\b|<w:txbxContent\b|<v:textbox\b/i.test(ox.value))) {
+                    const upd = hfTransform(ox.value, { preserveSpecialAlign: true });
+                    if (upd && upd !== ox.value) {
+                      rng.insertOoxml(upd, Word.InsertLocation.replace);
                       await context.sync();
                     }
                   }
-                } catch (e2) {}
+                  await formatShapesInPlaceSafe(hf);
+                } catch (hfErr) { /* FirstPage/EvenPages may not be enabled on this section — never block Primary! */ }
               }
             }
           }
-          for (const hf of nonEmpty) {
-            await formatShapesInPlaceSafe(hf);
-          }
         } catch (e) { /* skip if header API unavailable */ }
+
+        // Also sweep Footnotes & Endnotes if supported by this Word Mac build
+        try {
+          if (context.document.body.footnotes) {
+            const fns = context.document.body.footnotes;
+            fns.load("items");
+            await context.sync();
+            if (fns.items && fns.items.length > 0) {
+              for (const fn of fns.items) {
+                try {
+                  const rng = fn.body.getRange();
+                  const ox = rng.getOoxml();
+                  await context.sync();
+                  if (ox && ox.value) {
+                    const upd = isDedupSpaces ? VthoeurnOoxml.removeDoubleSpacesOoxml(ox.value) : VthoeurnOoxml.stripProofingOnlyOoxml(ox.value);
+                    if (upd && upd !== ox.value) {
+                      rng.insertOoxml(upd, Word.InsertLocation.replace);
+                      await context.sync();
+                    }
+                  }
+                } catch (eFn) {}
+              }
+            }
+          }
+        } catch (e) {}
       };
 
       // Helper 0C: V1.2.1 ULTRA-FAST BATCHED In-Place Table Cell Cleaner (50x faster on MacBook — ZERO freezing!)
@@ -1940,14 +1918,18 @@
               let wroteAny = false;
               for (const b of batch) {
                 try {
-                  if (b.ox && b.ox.value && !hasVisualXml(b.ox.value)) {
-                    const upd = cellTransformFn(b.ox.value, {
-                      forceInTable: true,
-                      isHeaderRow: b.item.isHeaderRow,
-                      isSingleCell: b.item.isSingleCell,
-                      preserveSpecialAlign: true
-                    });
-                    if (upd && upd.indexOf("<w:tbl") === -1) {
+                  if (b.ox && b.ox.value) {
+                    const upd = hasVisualXml(b.ox.value)
+                      ? (isDedupSpaces
+                          ? VthoeurnOoxml.removeDoubleSpacesTableCellOoxml(b.ox.value, { forceInTable: true })
+                          : VthoeurnOoxml.stripProofingOnlyOoxml(b.ox.value, { unwrapTablesForCell: true }))
+                      : cellTransformFn(b.ox.value, {
+                          forceInTable: true,
+                          isHeaderRow: b.item.isHeaderRow,
+                          isSingleCell: b.item.isSingleCell,
+                          preserveSpecialAlign: true
+                        });
+                    if (upd && upd !== b.ox.value && upd.indexOf("<w:tbl") === -1) {
                       b.rng.insertOoxml(upd, Word.InsertLocation.replace);
                       wroteAny = true;
                     }
@@ -2046,16 +2028,22 @@
           await context.sync();
           if (hasVisualXml(ox.value)) {
             sawVisualOrShapes = true;
-            if (plain) {
-              try {
-                const updatedVis = transformFn(ox.value, { preserveSpecialAlign: preserveSpecial });
-                if (updatedVis && updatedVis !== ox.value) {
-                  wholeR.insertOoxml(updatedVis, Word.InsertLocation.replace);
+            // CRITICAL MAC FIX: Paragraphs anchoring Shapes, Textboxes, Grouped Diagrams & Drawing Canvases have plain === ""!
+            // Always sweep their Flat OPC OOXML so 100% of red/blue underlines inside Shapes/Textboxes/Diagrams disappear!
+            try {
+              const targetR = nextP.isNullObject ? p.getRange(Word.RangeLocation.content) : wholeR;
+              const srcXml = nextP.isNullObject ? (await (async () => { const cOx = targetR.getOoxml(); await context.sync(); return cOx && cOx.value; })()) : ox.value;
+              if (srcXml) {
+                const updatedVis = plain
+                  ? transformFn(srcXml, { preserveSpecialAlign: preserveSpecial })
+                  : (isDedupSpaces ? VthoeurnOoxml.removeDoubleSpacesOoxml(srcXml) : VthoeurnOoxml.stripProofingOnlyOoxml(srcXml));
+                if (updatedVis && updatedVis !== srcXml) {
+                  targetR.insertOoxml(updatedVis, Word.InsertLocation.replace);
                   await context.sync();
                   return;
                 }
-              } catch (visErr) { /* fall back safely */ }
-            }
+              }
+            } catch (visErr) { /* fall back safely */ }
             await formatParagraphInPlaceSafe(p, textHint, alignHint, preserveSpecial);
             return;
           }
@@ -2157,14 +2145,17 @@
           const tailFallback = [];
           for (const item of pBatch) {
             const plain = (item.p.text || "").trim();
-            if (!plain) continue;
+            const isVis = !!(item.ox && item.ox.value && hasVisualXml(item.ox.value));
+            if (!plain && !isVis) continue;
             if (item.np && item.np.isNullObject) {
               tailFallback.push(item);
               continue;
             }
             if (item.ox && item.ox.value) {
               try {
-                const upd = transformFn(item.ox.value, { preserveSpecialAlign: preserveSpecial });
+                const upd = (!plain && isVis)
+                  ? (isDedupSpaces ? VthoeurnOoxml.removeDoubleSpacesOoxml(item.ox.value) : VthoeurnOoxml.stripProofingOnlyOoxml(item.ox.value))
+                  : transformFn(item.ox.value, { preserveSpecialAlign: preserveSpecial });
                 if (upd && upd !== item.ox.value) {
                   item.wr.insertOoxml(upd, Word.InsertLocation.replace);
                   queuedAny = true;

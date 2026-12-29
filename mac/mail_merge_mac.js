@@ -1087,29 +1087,46 @@
     const signerName = R(contentCfg.signerName || "");
     const badgeVal = R(contentCfg.badgeField || "");
 
+    const fontScale = Math.max(0.50, Math.min(1.60, ((fmtOpts && fmtOpts.fontScalePct) || 100) / 100));
+    const lineScale = Math.max(0.70, Math.min(1.60, ((fmtOpts && fmtOpts.lineSpacingPct) || 100) / 100));
+    const mTop = Math.max(-0.10, Math.min(0.20, ((fmtOpts && fmtOpts.marginTopPct) || 0) / 100));
+    const mBot = Math.max(-0.10, Math.min(0.20, ((fmtOpts && fmtOpts.marginBottomPct) || 0) / 100));
+    const mLeft = Math.max(-0.05, Math.min(0.20, ((fmtOpts && fmtOpts.marginLeftPct) || 0) / 100));
+    const mRight = Math.max(-0.05, Math.min(0.20, ((fmtOpts && fmtOpts.marginRightPct) || 0) / 100));
+
+    const safeTop = H * mTop;
+    const safeH = Math.max(H * 0.45, H * (1 - mTop - mBot));
+    const baseSide = tpl.category === "card" ? (tpl.frameStyle === 2 ? 0.11 : 0.09) : 0.10;
+    const safeLeft = W * Math.max(0.03, baseSide + mLeft);
+    const safeRight = W * Math.max(0.03, baseSide + mRight);
+    const safeW = Math.max(W * 0.45, W - safeLeft - safeRight);
+    const safeCx = safeLeft + safeW * 0.5;
+
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
     function drawFittedCanvasLines(textVal, fontFamily, weight, maxPx, minPx, cx, topY, boxW, boxH, maxLines) {
       const s = String(textVal || "").trim();
       if (!s) return;
-      let sz = Math.round(maxPx);
-      const lo = Math.max(10, Math.round(minPx));
+      const targetMax = Math.max(10, Math.round(maxPx * fontScale));
+      const lo = Math.max(9, Math.round(minPx * Math.min(1, fontScale)));
+      let sz = targetMax;
       let chosenLines = [s];
       while (sz >= lo) {
         ctx.font = (weight ? (weight + " ") : "") + sz + "px " + fontFamily;
         const lns = wrapKhmerLines(ctx, s, boxW);
-        const lineH = sz * 1.48;
+        const lineH = sz * 1.44 * lineScale;
         const maxW = lns.reduce((m, ln) => Math.max(m, ctx.measureText(ln).width), 0);
-        if (lns.length <= maxLines && lns.length * lineH <= boxH && maxW <= boxW * 1.02) {
+        if (lns.length <= maxLines && lns.length * lineH <= boxH * 1.06 && maxW <= boxW * 1.02) {
           chosenLines = lns;
           break;
         }
-        sz -= Math.max(1, Math.round((maxPx - lo) * 0.1));
+        sz -= Math.max(1, Math.round((targetMax - lo) * 0.09));
         chosenLines = lns.slice(0, maxLines);
       }
-      ctx.font = (weight ? (weight + " ") : "") + Math.max(lo, sz) + "px " + fontFamily;
-      const lineH = Math.max(lo, sz) * 1.44;
+      const finalSz = Math.max(lo, sz);
+      ctx.font = (weight ? (weight + " ") : "") + finalSz + "px " + fontFamily;
+      const lineH = finalSz * 1.42 * lineScale;
       const totalH = chosenLines.length * lineH;
       let y = topY + (boxH - totalH) * 0.5 + lineH * 0.5;
       for (const ln of chosenLines) {
@@ -1118,116 +1135,88 @@
       }
     }
 
-    // 3. Layout by Category
+    // 3. Layout by Category (User-adjustable Font Scale, Line Spacing & Top/Bottom/Left/Right Margins!)
     if (tpl.category === "card") {
       // Strictly non-overlapping vertical bands + auto-fit Khmer font scaling (Portrait 9x13, A6, PVC & Landscape PVC!)
-      const minD = Math.min(W, H);
-      const innerW = W * (tpl.frameStyle === 2 ? 0.78 : 0.82);
+      const minD = Math.min(safeW / 0.80, safeH);
       ctx.fillStyle = isDark ? tpl.accent : tpl.titleColor;
-      drawFittedCanvasLines(motto1, FONT_MUOL, "", minD * 0.056, minD * 0.026, W * 0.5, H * 0.060, innerW, H * 0.065, 1);
-      drawFittedCanvasLines(motto2, FONT_MUOL, "", minD * 0.044, minD * 0.022, W * 0.5, H * 0.125, innerW, H * 0.055, 1);
-      drawKhmerDivider(ctx, W * 0.5, H * 0.198, innerW * 0.46, isDark ? tpl.accent : tpl.titleColor);
+      drawFittedCanvasLines(motto1, FONT_MUOL, "", minD * 0.056, minD * 0.022, safeCx, safeTop + safeH * 0.060, safeW, safeH * 0.065, 1);
+      drawFittedCanvasLines(motto2, FONT_MUOL, "", minD * 0.044, minD * 0.018, safeCx, safeTop + safeH * 0.125, safeW, safeH * 0.055, 1);
+      drawKhmerDivider(ctx, safeCx, safeTop + safeH * 0.198, safeW * 0.46, isDark ? tpl.accent : tpl.titleColor);
 
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      drawFittedCanvasLines(title, FONT_MUOL, "", minD * 0.047, minD * 0.022, W * 0.5, H * 0.220, innerW, H * 0.275, 5);
+      drawFittedCanvasLines(title, FONT_MUOL, "", minD * 0.047, minD * 0.018, safeCx, safeTop + safeH * 0.220, safeW, safeH * 0.275, 5);
 
       ctx.fillStyle = isDark ? "#86EFAC" : (tpl.accent || "#166534");
-      drawFittedCanvasLines(subtitle, FONT_MUOL, "", minD * 0.040, minD * 0.020, W * 0.5, H * 0.505, innerW, H * 0.088, 2);
+      drawFittedCanvasLines(subtitle, FONT_MUOL, "", minD * 0.040, minD * 0.016, safeCx, safeTop + safeH * 0.505, safeW, safeH * 0.088, 2);
 
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      drawFittedCanvasLines(body, FONT_MUOL, "", minD * 0.048, minD * 0.022, W * 0.5, H * 0.600, innerW, H * 0.082, 2);
+      drawFittedCanvasLines(body, FONT_MUOL, "", minD * 0.048, minD * 0.018, safeCx, safeTop + safeH * 0.600, safeW, safeH * 0.082, 2);
 
       if (roleLine) {
         ctx.fillStyle = isDark ? "#FBBF24" : tpl.primary;
-        drawFittedCanvasLines(roleLine, FONT_MUOL, "", minD * 0.052, minD * 0.022, W * 0.5, H * 0.688, innerW, H * 0.078, 1);
+        drawFittedCanvasLines(roleLine, FONT_MUOL, "", minD * 0.052, minD * 0.018, safeCx, safeTop + safeH * 0.688, safeW, safeH * 0.078, 1);
       }
 
       ctx.fillStyle = isDark ? "#E2E8F0" : tpl.secondary;
-      drawFittedCanvasLines(dateLine1 + "\n" + dateLine2, FONT_BODY, "bold", minD * 0.031, minD * 0.016, W * 0.5, H * 0.778, innerW, H * 0.115, 2);
+      drawFittedCanvasLines(dateLine1 + "\n" + dateLine2, FONT_BODY, "bold", minD * 0.031, minD * 0.014, safeCx, safeTop + safeH * 0.778, safeW, safeH * 0.115, 2);
     } else if (tpl.category === "invite") {
       // Portrait Official Invitation / Ceremony Card
       ctx.fillStyle = isDark ? tpl.accent : tpl.primary;
-      ctx.font = Math.round(W * 0.042) + "px " + FONT_MUOL;
-      ctx.fillText(motto1, W * 0.5, H * 0.13);
-      ctx.font = Math.round(W * 0.034) + "px " + FONT_MUOL;
-      ctx.fillText(motto2, W * 0.5, H * 0.178);
-      drawKhmerDivider(ctx, W * 0.5, H * 0.218, W * 0.36, tpl.accent);
+      drawFittedCanvasLines(motto1, FONT_MUOL, "", safeW * 0.052, safeW * 0.022, safeCx, safeTop + safeH * 0.100, safeW, safeH * 0.055, 1);
+      drawFittedCanvasLines(motto2, FONT_MUOL, "", safeW * 0.042, safeW * 0.018, safeCx, safeTop + safeH * 0.155, safeW, safeH * 0.048, 1);
+      drawKhmerDivider(ctx, safeCx, safeTop + safeH * 0.215, safeW * 0.44, tpl.accent);
 
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(W * 0.068) + "px " + FONT_MUOL;
-      ctx.fillText(title, W * 0.5, H * 0.29);
+      drawFittedCanvasLines(title, FONT_MUOL, "", safeW * 0.082, safeW * 0.030, safeCx, safeTop + safeH * 0.245, safeW, safeH * 0.090, 2);
 
       ctx.fillStyle = isDark ? "#E2E8F0" : tpl.primary;
-      ctx.font = Math.round(W * 0.036) + "px " + FONT_MUOL;
-      ctx.fillText(subtitle, W * 0.5, H * 0.36);
+      drawFittedCanvasLines(subtitle, FONT_MUOL, "", safeW * 0.044, safeW * 0.018, safeCx, safeTop + safeH * 0.340, safeW, safeH * 0.062, 2);
 
       ctx.fillStyle = fgMain;
-      ctx.font = Math.round(W * 0.032) + "px " + FONT_BODY;
-      const bLines = wrapKhmerLines(ctx, body, W * 0.72);
-      let by = H * 0.44;
-      for (const ln of bLines.slice(0, 8)) {
-        ctx.fillText(ln, W * 0.5, by);
-        by += H * 0.048;
-      }
+      drawFittedCanvasLines(body, FONT_BODY, "", safeW * 0.038, safeW * 0.016, safeCx, safeTop + safeH * 0.410, safeW * 0.92, safeH * 0.295, 8);
 
       ctx.fillStyle = fgMuted;
-      ctx.font = Math.round(W * 0.026) + "px " + FONT_BODY;
-      ctx.fillText(dateLine1, W * 0.5, H * 0.74);
-      ctx.fillText(dateLine2, W * 0.5, H * 0.78);
+      drawFittedCanvasLines(dateLine1 + "\n" + dateLine2, FONT_BODY, "", safeW * 0.031, safeW * 0.014, safeCx, safeTop + safeH * 0.715, safeW, safeH * 0.090, 2);
       ctx.fillStyle = isDark ? tpl.accent : tpl.primary;
-      ctx.font = Math.round(W * 0.030) + "px " + FONT_MUOL;
-      ctx.fillText(signerRole, W * 0.5, H * 0.835);
-      ctx.fillText(signerName, W * 0.5, H * 0.885);
+      drawFittedCanvasLines(signerRole, FONT_MUOL, "", safeW * 0.036, safeW * 0.016, safeCx, safeTop + safeH * 0.812, safeW, safeH * 0.048, 1);
+      drawFittedCanvasLines(signerName, FONT_MUOL, "", safeW * 0.036, safeW * 0.016, safeCx, safeTop + safeH * 0.862, safeW, safeH * 0.048, 1);
     } else {
       // Landscape Certificate / Diploma (Matches Image 3!)
       ctx.fillStyle = isDark ? tpl.accent : "#1F2937";
-      ctx.font = Math.round(H * 0.032) + "px " + FONT_MUOL;
-      ctx.fillText(motto1, W * 0.5, H * 0.145);
-      ctx.font = Math.round(H * 0.027) + "px " + FONT_MUOL;
-      ctx.fillText(motto2, W * 0.5, H * 0.188);
+      drawFittedCanvasLines(motto1, FONT_MUOL, "", safeH * 0.034, safeH * 0.016, safeCx, safeTop + safeH * 0.115, safeW, safeH * 0.050, 1);
+      drawFittedCanvasLines(motto2, FONT_MUOL, "", safeH * 0.028, safeH * 0.014, safeCx, safeTop + safeH * 0.165, safeW, safeH * 0.045, 1);
 
       // Main Title (បណ្ណសរសើរ / សញ្ញាបត្រ)
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(H * 0.072) + "px " + FONT_MUOL;
-      ctx.fillText(title, W * 0.5, H * 0.275);
+      drawFittedCanvasLines(title, FONT_MUOL, "", safeH * 0.072, safeH * 0.028, safeCx, safeTop + safeH * 0.220, safeW, safeH * 0.105, 1);
 
       // Institution Subtitle
       ctx.fillStyle = isDark ? "#E2E8F0" : "#111827";
-      ctx.font = Math.round(H * 0.034) + "px " + FONT_MUOL;
-      ctx.fillText(subtitle, W * 0.5, H * 0.365);
+      drawFittedCanvasLines(subtitle, FONT_MUOL, "", safeH * 0.035, safeH * 0.016, safeCx, safeTop + safeH * 0.330, safeW, safeH * 0.068, 2);
 
       // Body Paragraph (Centered multi-line with crisp Khmer typography)
       ctx.fillStyle = fgMain;
-      ctx.font = Math.round(H * 0.032) + "px " + FONT_BODY;
-      const bodyLines = wrapKhmerLines(ctx, body, W * 0.76);
-      let by = H * 0.455;
-      const lineGap = H * 0.062;
-      for (const ln of bodyLines.slice(0, 5)) {
-        ctx.fillText(ln, W * 0.5, by);
-        by += lineGap;
-      }
+      drawFittedCanvasLines(body, FONT_BODY, "", safeH * 0.033, safeH * 0.016, safeCx, safeTop + safeH * 0.405, safeW * 0.94, safeH * 0.255, 5);
 
       // Bottom-left Medal Badge (Matches Image 3!)
-      drawMedalBadge(ctx, W * 0.175, H * 0.745, Math.round(H * 0.056), tpl.medal, badgeVal);
+      drawMedalBadge(ctx, safeLeft + safeW * 0.10, safeTop + safeH * 0.745, Math.round(safeH * 0.056), tpl.medal, badgeVal);
 
       // Bottom-right Date, Stamp & Signatory Block (Matches Image 3!)
-      const sx = W * 0.73;
+      const sx = safeLeft + safeW * 0.77;
+      const sBoxW = safeW * 0.44;
       ctx.fillStyle = fgMuted;
-      ctx.font = Math.round(H * 0.022) + "px " + FONT_BODY;
-      ctx.fillText(dateLine1, sx, H * 0.695);
-      ctx.fillText(dateLine2, sx, H * 0.732);
+      drawFittedCanvasLines(dateLine1 + "\n" + dateLine2, FONT_BODY, "", safeH * 0.023, safeH * 0.012, sx, safeTop + safeH * 0.665, sBoxW, safeH * 0.082, 2);
       ctx.fillStyle = isDark ? tpl.accent : "#111827";
-      ctx.font = Math.round(H * 0.025) + "px " + FONT_MUOL;
-      ctx.fillText(signerRole, sx, H * 0.772);
+      drawFittedCanvasLines(signerRole, FONT_MUOL, "", safeH * 0.025, safeH * 0.013, sx, safeTop + safeH * 0.752, sBoxW, safeH * 0.044, 1);
       if (stampImg) {
         ctx.save();
         ctx.globalAlpha = 0.82;
-        ctx.drawImage(stampImg, sx - H * 0.06, H * 0.76, H * 0.12, H * 0.12);
+        ctx.drawImage(stampImg, sx - safeH * 0.06, safeTop + safeH * 0.76, safeH * 0.12, safeH * 0.12);
         ctx.restore();
       }
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(H * 0.024) + "px " + FONT_MUOL;
-      ctx.fillText(signerName, sx, H * 0.872);
+      drawFittedCanvasLines(signerName, FONT_MUOL, "", safeH * 0.024, safeH * 0.013, sx, safeTop + safeH * 0.850, sBoxW, safeH * 0.044, 1);
     }
   }
 

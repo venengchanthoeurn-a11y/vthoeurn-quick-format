@@ -775,27 +775,29 @@
       const pRpr = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
       applyNoProofRun(doc, pRpr);
     }
-    // 3. Every DrawingML <a:rPr>, <a:endParaRPr>, <a:defRPr> (SmartArt, WordArt, DrawingML Shapes)
+    // 3. Every DrawingML <a:rPr>, <a:endParaRPr>, <a:defRPr> (SmartArt, WordArt, DrawingML Shapes, Diagrams, Fields)
     const A_NS = "http://schemas.openxmlformats.org/drawingml/2006/main";
-    const aRuns = Array.from(doc.getElementsByTagNameNS(A_NS, "r"));
-    for (let i = 0; i < aRuns.length; i++) {
-      const ar = aRuns[i];
-      let arPr = null;
-      for (let k = 0; k < ar.childNodes.length; k++) {
-        const c = ar.childNodes[k];
-        if (c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS) { arPr = c; break; }
+    for (const runTag of ["r", "fld"]) {
+      const aRuns = Array.from(doc.getElementsByTagNameNS(A_NS, runTag));
+      for (let i = 0; i < aRuns.length; i++) {
+        const ar = aRuns[i];
+        let arPr = null;
+        for (let k = 0; k < ar.childNodes.length; k++) {
+          const c = ar.childNodes[k];
+          if (c.nodeType === 1 && c.localName === "rPr" && c.namespaceURI === A_NS) { arPr = c; break; }
+        }
+        if (!arPr) {
+          arPr = doc.createElementNS(A_NS, "a:rPr");
+          if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
+          else ar.appendChild(arPr);
+        }
+        arPr.setAttribute("lang", "km-KH");
+        arPr.setAttribute("altLang", "km-KH");
+        arPr.setAttribute("noProof", "1");
+        arPr.setAttribute("err", "0");
+        arPr.setAttribute("dirty", "0");
+        arPr.setAttribute("smtClean", "0");
       }
-      if (!arPr) {
-        arPr = doc.createElementNS(A_NS, "a:rPr");
-        if (ar.firstChild) ar.insertBefore(arPr, ar.firstChild);
-        else ar.appendChild(arPr);
-      }
-      arPr.setAttribute("lang", "km-KH");
-      arPr.setAttribute("altLang", "km-KH");
-      arPr.setAttribute("noProof", "1");
-      arPr.setAttribute("err", "0");
-      arPr.setAttribute("dirty", "0");
-      arPr.setAttribute("smtClean", "0");
     }
     for (const tag of ["rPr", "endParaRPr", "defRPr"]) {
       const els = Array.from(doc.getElementsByTagNameNS(A_NS, tag));
@@ -808,6 +810,8 @@
         els[i].setAttribute("smtClean", "0");
       }
     }
+    // 4. Also suppress proofing in styles.xml (docDefaults + all styles) so Word Mac NEVER falls back to en-US spellcheck
+    scanStylesAndSuppressProofing(doc);
   }
 
   function isMuolFontName(name) {
@@ -1547,7 +1551,7 @@
       }
 
       const pRprOrd = ensureOrderedWChild(doc, pPr, "rPr", PPR_SCHEMA_ORDER);
-      applySmartKhmerFont11Run(doc, pRprOrd, paraIsMuol);
+      if (!inShape) applySmartKhmerFont11Run(doc, pRprOrd, paraIsMuol);
       applyNoProofRun(doc, pRprOrd);
 
       const directRuns = Array.from(p.childNodes).filter(c => c.nodeType === 1 && c.localName === "r" && c.namespaceURI === W_NS);
@@ -1571,11 +1575,11 @@
         removeDirectChild(rPr, W_NS, "spacing");
         removeDirectChild(rPr, W_NS, "w");
         removeDirectChild(rPr, W_NS, "kern");
-        // Strip AI text-run background shading (<w:rPr><w:shd>) in Body & Tables without EVER touching table cell shading (<w:tcPr><w:shd>)!
+        // Preserve custom diagram/shape box font sizes & colors inside Shapes/Textboxes while eliminating 100% of red & blue underlines!
         if (!inShape) {
           removeDirectChild(rPr, W_NS, "shd");
+          applySmartKhmerFont11Run(doc, rPr, runIsMuol);
         }
-        applySmartKhmerFont11Run(doc, rPr, runIsMuol);
         applyNoProofRun(doc, rPr);
 
         for (const rk of Array.from(r.childNodes)) {

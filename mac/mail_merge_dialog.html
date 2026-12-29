@@ -11,8 +11,8 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_tools.js?v=45c"></script>
-  <script src="mail_merge_mac.js?v=45c"></script>
+  <script src="khmer_tools.js?v=45d"></script>
+  <script src="mail_merge_mac.js?v=45d"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -177,6 +177,27 @@
       background: #f8fafc;
       border-top: 1px solid #e2e8f0;
     }
+    .adj-bar {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding: 6px 10px;
+      background: #eff6ff;
+      border-top: 1px solid #bfdbfe;
+      font-size: 11px;
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .adj-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .adj-num {
+      width: 54px; padding: 2px 5px; border: 1px solid #93c5fd; border-radius: 6px;
+      font-family: inherit; font-size: 11px; font-weight: 700; color: #0f172a; background: #fff; text-align: center;
+    }
+    .adj-step {
+      width: 24px; height: 22px; border: 1px solid #93c5fd; background: #fff; color: #1e3a8a;
+      border-radius: 6px; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    }
+    .adj-step:hover { background: #dbeafe; }
 
     label.fld-lbl { display: block; font-size: 11px; font-weight: 700; color: #334155; margin: 7px 0 3px; }
     input.fld, textarea.fld, select.fld {
@@ -333,6 +354,25 @@
       <div class="preview-stage">
         <canvas id="previewCanvas" width="1400" height="990"></canvas>
       </div>
+      <div class="adj-bar">
+        <div class="adj-row">
+          <span>ទំហំអក្សរ៖</span>
+          <button type="button" id="btnFontMinus" class="adj-step" title="បង្រួមអក្សរ">−</button>
+          <input id="inpFontScale" class="adj-num" type="number" min="50" max="160" step="5" value="100" />
+          <span>%</span>
+          <button type="button" id="btnFontPlus" class="adj-step" title="ពង្រីកអក្សរ">+</button>
+          <span style="margin-left:8px;">គម្លាតបន្ទាត់៖</span>
+          <input id="inpLineSpc" class="adj-num" type="number" min="70" max="160" step="5" value="100" />
+          <span>%</span>
+          <button type="button" id="btnResetAdj" class="btn btn-sm" style="margin-left:auto;padding:2px 8px;color:#0f766e;border-color:#99f6e4;"><svg class="ico" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg> ស្ដារដើម</button>
+        </div>
+        <div class="adj-row">
+          <span>គម្លាត លើ៖</span><input id="inpMTop" class="adj-num" type="number" min="-10" max="20" step="1" value="0" />
+          <span>ក្រោម៖</span><input id="inpMBot" class="adj-num" type="number" min="-10" max="20" step="1" value="0" />
+          <span>ឆ្វេង៖</span><input id="inpMLeft" class="adj-num" type="number" min="-5" max="20" step="1" value="0" />
+          <span>ស្តាំ៖</span><input id="inpMRight" class="adj-num" type="number" min="-5" max="20" step="1" value="0" />
+        </div>
+      </div>
       <div class="rec-bar">
         <div style="display:flex;align-items:center;gap:6px;">
           <button type="button" id="btnPrevRec" class="btn btn-sm"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> មុន</button>
@@ -388,11 +428,11 @@
 
         <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
 
-        <label class="fld-lbl">ចំណងជើងធំ (Title)៖</label>
+        <label id="edTitleLbl" class="fld-lbl">ចំណងជើងធំ (Title)៖</label>
         <textarea id="edTitle" class="fld" style="min-height:38px;"></textarea>
-        <label class="fld-lbl">ឈ្មោះសាលា / អង្គភាព (Subtitle)៖</label>
+        <label id="edSubLbl" class="fld-lbl">ឈ្មោះសាលា / អង្គភាព (Subtitle)៖</label>
         <input id="edSubtitle" class="fld" type="text" />
-        <label class="fld-lbl">ខ្លឹមសារគំរូ (Body — ប្រើ «ឈ្មោះ», «ថ្ងៃកំណើត»...)៖</label>
+        <label id="edBodyLbl" class="fld-lbl">ខ្លឹមសារគំរូ (Body — ប្រើ «ឈ្មោះ», «ថ្ងៃកំណើត»...)៖</label>
         <textarea id="edBody" class="fld"></textarea>
         <div id="cardRoleWrap" style="display:none;">
           <label class="fld-lbl">តួនាទីលើកាត (Role)៖</label>
@@ -412,7 +452,7 @@
         <input id="edDate1" class="fld" type="text" />
         <label class="fld-lbl">ថ្ងៃខែសុរិយគតិ / បន្ទាត់ទី២៖</label>
         <input id="edDate2" class="fld" type="text" />
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+        <div id="signerWrap" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
           <div>
             <label class="fld-lbl">តួនាទីអ្នកចុះហត្ថលេខា៖</label>
             <input id="edSignerRole" class="fld" type="text" />
@@ -558,7 +598,13 @@
           numMode: document.getElementById("numMode").value,
           khmerNumbers: document.getElementById("numMode").value === "khmer_digits",
           autoSyncRowDate: document.getElementById("chkSyncRowDate").checked,
-          dateLocation: (document.getElementById("edDateLoc").value || "ភ្នំពេញ").trim()
+          dateLocation: (document.getElementById("edDateLoc").value || "ភ្នំពេញ").trim(),
+          fontScalePct: parseInt(document.getElementById("inpFontScale").value || "100", 10) || 100,
+          lineSpacingPct: parseInt(document.getElementById("inpLineSpc").value || "100", 10) || 100,
+          marginTopPct: parseInt(document.getElementById("inpMTop").value || "0", 10) || 0,
+          marginBottomPct: parseInt(document.getElementById("inpMBot").value || "0", 10) || 0,
+          marginLeftPct: parseInt(document.getElementById("inpMLeft").value || "0", 10) || 0,
+          marginRightPct: parseInt(document.getElementById("inpMRight").value || "0", 10) || 0
         };
       }
 
@@ -613,7 +659,14 @@
         document.getElementById("edDate2").value = contentCfg.dateLine2 || "";
         document.getElementById("edSignerRole").value = contentCfg.signerRole || "";
         document.getElementById("edSignerName").value = contentCfg.signerName || "";
-        document.getElementById("cardRoleWrap").style.display = (activeTpl.category === "card") ? "block" : "none";
+        const isCard = (activeTpl.category === "card");
+        const isInv = (activeTpl.category === "invite");
+        const isDip = (activeTpl.category === "diploma");
+        document.getElementById("edTitleLbl").textContent = isCard ? "ចំណងជើងកម្មវិធីលើកាត (Card Title)៖" : (isInv ? "ចំណងជើងលិខិតអញ្ជើញ (Invite Title)៖" : (isDip ? "ចំណងជើងសញ្ញាបត្រ (Diploma Title)៖" : "ចំណងជើងបណ្ណសរសើរ (Certificate Title)៖"));
+        document.getElementById("edSubLbl").textContent = isCard ? "គណៈកម្មការ / អង្គភាព (Committee)៖" : (isInv ? "ឈ្មោះកម្មវិធី / ពិធីបុណ្យ (Event)៖" : "ឈ្មោះសាលា / គ្រឹះស្ថាន / អង្គភាព (Subtitle)៖");
+        document.getElementById("edBodyLbl").textContent = isCard ? "ឈ្មោះម្ចាស់កាត (ប្រើ «ឈ្មោះ»)៖" : (isInv ? "ខ្លឹមសារអញ្ជើញ (ប្រើ «ឈ្មោះ», «ថ្ងៃខែ»...)៖" : "ខ្លឹមសារគំរូ (Body — ប្រើ «ឈ្មោះ», «ថ្ងៃកំណើត»...)៖");
+        document.getElementById("cardRoleWrap").style.display = isCard ? "block" : "none";
+        document.getElementById("signerWrap").style.display = isCard ? "none" : "grid";
       }
 
       function readCfgFromEditor() {
@@ -776,6 +829,29 @@
 
       ["edTitle", "edSubtitle", "edBody", "edRole", "edDate1", "edDate2", "edSignerRole", "edSignerName"].forEach((id) => {
         document.getElementById(id).addEventListener("input", () => { readCfgFromEditor(); renderLivePreview(); });
+      });
+      ["inpFontScale", "inpLineSpc", "inpMTop", "inpMBot", "inpMLeft", "inpMRight"].forEach((id) => {
+        document.getElementById(id).addEventListener("input", () => renderLivePreview());
+        document.getElementById(id).addEventListener("change", () => renderLivePreview());
+      });
+      document.getElementById("btnFontMinus").addEventListener("click", () => {
+        const el = document.getElementById("inpFontScale");
+        el.value = Math.max(50, (parseInt(el.value || "100", 10) || 100) - 5);
+        renderLivePreview();
+      });
+      document.getElementById("btnFontPlus").addEventListener("click", () => {
+        const el = document.getElementById("inpFontScale");
+        el.value = Math.min(160, (parseInt(el.value || "100", 10) || 100) + 5);
+        renderLivePreview();
+      });
+      document.getElementById("btnResetAdj").addEventListener("click", () => {
+        document.getElementById("inpFontScale").value = 100;
+        document.getElementById("inpLineSpc").value = 100;
+        document.getElementById("inpMTop").value = 0;
+        document.getElementById("inpMBot").value = 0;
+        document.getElementById("inpMLeft").value = 0;
+        document.getElementById("inpMRight").value = 0;
+        renderLivePreview();
       });
       ["dateMode", "numMode"].forEach((id) => {
         document.getElementById(id).addEventListener("change", () => { renderDatasetPreview(); renderLivePreview(); });
