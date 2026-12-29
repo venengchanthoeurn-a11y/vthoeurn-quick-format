@@ -7,6 +7,76 @@
     "មករា", "កុម្ភៈ", "មីនា", "មេសា", "ឧសភា", "មិថុនា",
     "កក្កដា", "សីហា", "កញ្ញា", "តុលា", "វិច្ឆិកា", "ធ្នូ"
   ];
+  const FONT_MUOL = '"Khmer OS Muol Light", "Khmer OS Muol", "KhmerOSmuollight", "Moul", serif';
+  const FONT_BODY = '"Khmer OS Siemreap", "KhmerOSsiemreap", "Khmer OS Battambang", "Kantumruy Pro", sans-serif';
+
+  // Authentic Cambodia Standard Card & Paper Print Sizes (Exact cm -> EMU = 360,000 EMU/cm)
+  const CAMBODIA_SIZES = [
+    { id: "a4_land", label: "A4 ផ្តេក — បណ្ណសរសើរ/សញ្ញាបត្រ (29.7 × 21 cm — 1/A4)", widthCm: 28.0, heightCm: 19.8, cols: 1, rows: 1, pageLand: true, pxW: 1400, pxH: 990 },
+    { id: "a5_land", label: "A5 ផ្តេក — បណ្ណសរសើរខ្នាតតូច (21 × 14.8 cm — 2/A4)", widthCm: 19.5, heightCm: 13.7, cols: 1, rows: 2, pageLand: false, pxW: 1200, pxH: 846 },
+    { id: "kh_card_9x13", label: "កាតកម្មវិធីស្តង់ដារកម្ពុជា (9 × 13 cm — 4 កាត/A4)", widthCm: 9.0, heightCm: 13.0, cols: 2, rows: 2, pageLand: false, pxW: 900, pxH: 1300 },
+    { id: "a6_card", label: "កាតពាក់ក A6 កម្ពុជា (10.5 × 14.8 cm — 4 កាត/A4)", widthCm: 9.8, heightCm: 13.8, cols: 2, rows: 2, pageLand: false, pxW: 920, pxH: 1296 },
+    { id: "pvc_id_port", label: "កាត PVC ID បញ្ឈរ CR80 (5.4 × 8.56 cm — 9 កាត/A4)", widthCm: 5.4, heightCm: 8.56, cols: 3, rows: 3, pageLand: false, pxW: 760, pxH: 1204 },
+    { id: "pvc_id_land", label: "កាត PVC ID ផ្តេក CR80 (8.56 × 5.4 cm — 8 កាត/A4)", widthCm: 8.56, heightCm: 5.4, cols: 2, rows: 4, pageLand: false, pxW: 1204, pxH: 760 },
+    { id: "a5_port", label: "លិខិតអញ្ជើញ / ធៀប A5 (14.8 × 21 cm — 2/A4)", widthCm: 13.8, heightCm: 19.6, cols: 2, rows: 1, pageLand: true, pxW: 880, pxH: 1248 },
+    { id: "a4_port", label: "A4 បញ្ឈរ — លិខិតផ្លូវការ (21 × 29.7 cm — 1/A4)", widthCm: 19.6, heightCm: 27.8, cols: 1, rows: 1, pageLand: false, pxW: 990, pxH: 1400 }
+  ];
+
+  function getSizeSpec(sizeId, tpl) {
+    const legacyMap = { "1up": (tpl && tpl.orientation === "landscape") ? "a4_land" : "a4_port", "4up": "kh_card_9x13", "8up": "pvc_id_land" };
+    const id = legacyMap[sizeId] || sizeId;
+    const hit = CAMBODIA_SIZES.find((s) => s.id === id);
+    if (hit) return hit;
+    return CAMBODIA_SIZES.find((s) => s.id === defaultSizeForCategory(tpl && tpl.category, tpl && tpl.orientation)) || CAMBODIA_SIZES[0];
+  }
+
+  function defaultSizeForCategory(cat, orient) {
+    if (cat === "card") return orient === "landscape" ? "pvc_id_land" : "kh_card_9x13";
+    if (cat === "invite") return "a5_port";
+    return "a4_land";
+  }
+
+  // Always use a DOM-attached hidden canvas so macOS WKWebView resolves local Khmer OS Muol Light / Siemreap fonts 100% identically to Live Preview!
+  function getDomWorkCanvas(w, h) {
+    let c = typeof document !== "undefined" ? document.getElementById("__vthoeurnWorkCanvas") : null;
+    if (!c && typeof document !== "undefined" && document.body) {
+      c = document.createElement("canvas");
+      c.id = "__vthoeurnWorkCanvas";
+      c.style.cssText = 'position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;font-family:"Khmer OS Muol Light","Khmer OS Siemreap",serif;';
+      document.body.appendChild(c);
+    }
+    if (!c) c = document.createElement("canvas");
+    c.width = w;
+    c.height = h;
+    return c;
+  }
+
+  function buildTodayKhmerDateLines(dateObj, location, isCardStyle) {
+    const dt = (dateObj instanceof Date && !isNaN(dateObj.getTime())) ? dateObj : new Date();
+    const loc = (location && String(location).trim()) ? String(location).trim() : "ភ្នំពេញ";
+    const sDay2 = toKhmerDigits(pad2(dt.getDate()));
+    const sMon = KH_MONTHS[dt.getMonth()];
+    const sYr = toKhmerDigits(dt.getFullYear());
+    if (global.VthoeurnKhmerTools && typeof global.VthoeurnKhmerTools.convertSolarToKhmer === "function") {
+      try {
+        const info = global.VthoeurnKhmerTools.convertSolarToKhmer(dt, loc, "twoLines");
+        if (info && info.shortLunar) {
+          return {
+            dateLine1: info.shortLunar,
+            dateLine2: isCardStyle
+              ? ("ត្រូវនឹងថ្ងៃទី" + sDay2 + " ខែ" + sMon + " ឆ្នាំ" + sYr)
+              : (loc + " ថ្ងៃទី" + sDay2 + " ខែ" + sMon + " ឆ្នាំ" + sYr)
+          };
+        }
+      } catch (e) {}
+    }
+    return {
+      dateLine1: "ថ្ងៃទី" + sDay2 + " ខែ" + sMon + " ឆ្នាំ" + sYr,
+      dateLine2: isCardStyle
+        ? ("ត្រូវនឹងថ្ងៃទី" + sDay2 + " ខែ" + sMon + " ឆ្នាំ" + sYr)
+        : (loc + " ថ្ងៃទី" + sDay2 + " ខែ" + sMon + " ឆ្នាំ" + sYr)
+    };
+  }
 
   function toKhmerDigits(str) {
     return String(str == null ? "" : str).replace(/[0-9]/g, (d) => KH_DIGITS[d.charCodeAt(0) - 48]);
@@ -173,6 +243,7 @@
   const TEMPLATES = build100Templates();
 
   function getCategoryDefaults(cat) {
+    const dToday = buildTodayKhmerDateLines(new Date(), "ភ្នំពេញ", cat === "card");
     if (cat === "cert") {
       return {
         motto1: "ព្រះរាជាណាចក្រកម្ពុជា",
@@ -180,8 +251,8 @@
         title: "បណ្ណសរសើរ",
         subtitle: "នាយកវិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច",
         body: "សូមអបអរសាទរសិស្ស «ឈ្មោះ» ភេទ «ភេទ» ថ្នាក់ទី «ថ្នាក់» ថ្ងៃខែឆ្នាំកំណើត «ថ្ងៃកំណើត» ដែលទទួលបាននិទ្ទេស «និទ្ទេស» ចំណាត់ថ្នាក់លេខ «ចំណាត់ថ្នាក់» មធ្យមភាគ «មធ្យមភាគ» ប្រចាំខែ «ខែ» ឆ្នាំសិក្សា «ឆ្នាំសិក្សា»។",
-        dateLine1: "ថ្ងៃអង្គារ ៥រោច ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៧០",
-        dateLine2: "ស្រុកគំរូ ថ្ងៃទី២៩ ខែធ្នូ ឆ្នាំ២០២៦",
+        dateLine1: dToday.dateLine1,
+        dateLine2: dToday.dateLine2,
         signerRole: "នាយកសាលា",
         signerName: "លី ម៉ៅ",
         badgeField: "«និទ្ទេស»"
@@ -194,8 +265,8 @@
         title: "វិញ្ញាបនបត្របញ្ជាក់ការសិក្សា",
         subtitle: "សាកលវិទ្យាល័យគំរូកម្ពុជា",
         body: "សូមបញ្ជាក់ថា «ឈ្មោះ» ភេទ «ភេទ» ថ្ងៃខែឆ្នាំកំណើត «ថ្ងៃកំណើត» បានបញ្ចប់ការសិក្សាដោយជោគជ័យលើជំនាញ «ជំនាញ» ដោយទទួលបាននិទ្ទេស «និទ្ទេស» មធ្យមភាគ «មធ្យមភាគ» លេខកូដ «លេខកូដ»។",
-        dateLine1: "ថ្ងៃអង្គារ ៥រោច ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៧០",
-        dateLine2: "ភ្នំពេញ ថ្ងៃទី២៩ ខែធ្នូ ឆ្នាំ២០២៦",
+        dateLine1: dToday.dateLine1,
+        dateLine2: dToday.dateLine2,
         signerRole: "សាកលវិទ្យាធិការ",
         signerName: "បណ្ឌិត ឧទាហរណ៍",
         badgeField: "«និទ្ទេស»"
@@ -209,8 +280,8 @@
         subtitle: "«អង្គភាព»",
         body: "«ឈ្មោះ»",
         roleLine: "«តួនាទី»",
-        dateLine1: "ថ្ងៃសុក្រ ១១រោច ខែបុស្ស ឆ្នាំរោង ឆស័ក ព.ស.២៥៦៨",
-        dateLine2: "ត្រូវនឹងថ្ងៃទី២៤ ខែមករា ឆ្នាំ២០២៥",
+        dateLine1: dToday.dateLine1,
+        dateLine2: dToday.dateLine2,
         signerRole: "",
         signerName: "",
         badgeField: ""
@@ -222,8 +293,8 @@
       title: "លិខិតអញ្ជើញ",
       subtitle: "សូមគោរពអញ្ជើញ",
       body: "គោរពអញ្ជើញ «ឈ្មោះ» តួនាទី «តួនាទី» អង្គភាព «អង្គភាព» ចូលរួមក្នុងកម្មវិធី «កម្មវិធី» ដែលនឹងប្រព្រឹត្តទៅនៅថ្ងៃទី «ថ្ងៃខែ» ម៉ោង «ម៉ោង» នៅ «ទីតាំង»។ វិភាគទាន/ថវិកា៖ «ប្រាក់»។",
-      dateLine1: "ថ្ងៃអង្គារ ៥រោច ខែមិគសិរ ឆ្នាំមមី អដ្ឋស័ក ព.ស.២៥៧០",
-      dateLine2: "ភ្នំពេញ ថ្ងៃទី២៩ ខែធ្នូ ឆ្នាំ២០២៦",
+      dateLine1: dToday.dateLine1,
+      dateLine2: dToday.dateLine2,
       signerRole: "គណៈកម្មការរៀបចំកម្មវិធី",
       signerName: "ប្រធានគណៈកម្មការ",
       badgeField: ""
@@ -872,7 +943,7 @@
     // Center badge text (e.g. A, ១, ២)
     const label = String(textVal || (style === "silver2" ? "២" : style === "gold1" ? "១" : "A")).slice(0, 3);
     ctx.fillStyle = style === "silver2" ? "#1E293B" : "#78350F";
-    ctx.font = "bold " + Math.round(r * 0.72) + 'px "Khmer OS Muol Light", "Times New Roman", serif';
+    ctx.font = "bold " + Math.round(r * 0.72) + "px " + FONT_MUOL;
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(label, x, y + r * 0.04);
@@ -991,15 +1062,15 @@
     if (tpl.category === "card") {
       // Exact Image 4 Card Layout (Portrait or Landscape)
       ctx.fillStyle = isDark ? tpl.accent : tpl.titleColor;
-      ctx.font = Math.round(W * 0.056) + 'px "Khmer OS Muol Light", "Khmer OS Muol", serif';
+      ctx.font = Math.round(W * 0.056) + "px " + FONT_MUOL;
       ctx.fillText(motto1, W * 0.5, H * 0.105);
-      ctx.font = Math.round(W * 0.044) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.044) + "px " + FONT_MUOL;
       ctx.fillText(motto2, W * 0.5, H * 0.165);
       drawKhmerDivider(ctx, W * 0.5, H * 0.215, W * 0.42, tpl.titleColor);
 
       // Multi-line Event Title
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      ctx.font = Math.round(W * 0.047) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.047) + "px " + FONT_MUOL;
       const titleLines = wrapKhmerLines(ctx, title, W * 0.78);
       let ty = H * 0.30;
       const tStep = H * 0.062;
@@ -1010,7 +1081,7 @@
 
       // Committee / Department (Deep Green like Image 4!)
       ctx.fillStyle = isDark ? "#86EFAC" : (tpl.accent || "#166534");
-      ctx.font = Math.round(W * 0.040) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.040) + "px " + FONT_MUOL;
       const subLines = wrapKhmerLines(ctx, subtitle, W * 0.78);
       let sy = Math.max(ty + H * 0.025, H * 0.59);
       for (const ln of subLines.slice(0, 2)) {
@@ -1020,40 +1091,40 @@
 
       // Person Name (Royal Blue bold like Image 4!)
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      ctx.font = Math.round(W * 0.048) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.048) + "px " + FONT_MUOL;
       ctx.fillText(body, W * 0.5, sy + H * 0.02);
 
       // Role (Saffron Orange like Image 4!)
       if (roleLine) {
         ctx.fillStyle = isDark ? "#FBBF24" : tpl.primary;
-        ctx.font = Math.round(W * 0.052) + 'px "Khmer OS Muol Light", serif';
+        ctx.font = Math.round(W * 0.052) + "px " + FONT_MUOL;
         ctx.fillText(roleLine, W * 0.5, sy + H * 0.095);
       }
 
       // Lunar + Solar Dates at bottom
       ctx.fillStyle = isDark ? "#E2E8F0" : tpl.secondary;
-      ctx.font = "bold " + Math.round(W * 0.032) + 'px "Khmer OS Siemreap", "Khmer OS Battambang", sans-serif';
+      ctx.font = "bold " + Math.round(W * 0.032) + "px " + FONT_BODY;
       ctx.fillText(dateLine1, W * 0.5, H * 0.815);
       ctx.fillText(dateLine2, W * 0.5, H * 0.865);
     } else if (tpl.category === "invite") {
       // Portrait Official Invitation / Ceremony Card
       ctx.fillStyle = isDark ? tpl.accent : tpl.primary;
-      ctx.font = Math.round(W * 0.042) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.042) + "px " + FONT_MUOL;
       ctx.fillText(motto1, W * 0.5, H * 0.13);
-      ctx.font = Math.round(W * 0.034) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.034) + "px " + FONT_MUOL;
       ctx.fillText(motto2, W * 0.5, H * 0.178);
       drawKhmerDivider(ctx, W * 0.5, H * 0.218, W * 0.36, tpl.accent);
 
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(W * 0.068) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.068) + "px " + FONT_MUOL;
       ctx.fillText(title, W * 0.5, H * 0.29);
 
       ctx.fillStyle = isDark ? "#E2E8F0" : tpl.primary;
-      ctx.font = Math.round(W * 0.036) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.036) + "px " + FONT_MUOL;
       ctx.fillText(subtitle, W * 0.5, H * 0.36);
 
       ctx.fillStyle = fgMain;
-      ctx.font = Math.round(W * 0.032) + 'px "Khmer OS Siemreap", "Kantumruy Pro", sans-serif';
+      ctx.font = Math.round(W * 0.032) + "px " + FONT_BODY;
       const bLines = wrapKhmerLines(ctx, body, W * 0.72);
       let by = H * 0.44;
       for (const ln of bLines.slice(0, 8)) {
@@ -1062,34 +1133,34 @@
       }
 
       ctx.fillStyle = fgMuted;
-      ctx.font = Math.round(W * 0.026) + 'px "Khmer OS Siemreap", sans-serif';
+      ctx.font = Math.round(W * 0.026) + "px " + FONT_BODY;
       ctx.fillText(dateLine1, W * 0.5, H * 0.74);
       ctx.fillText(dateLine2, W * 0.5, H * 0.78);
       ctx.fillStyle = isDark ? tpl.accent : tpl.primary;
-      ctx.font = Math.round(W * 0.030) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(W * 0.030) + "px " + FONT_MUOL;
       ctx.fillText(signerRole, W * 0.5, H * 0.835);
       ctx.fillText(signerName, W * 0.5, H * 0.885);
     } else {
       // Landscape Certificate / Diploma (Matches Image 3!)
       ctx.fillStyle = isDark ? tpl.accent : "#1F2937";
-      ctx.font = Math.round(H * 0.032) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.032) + "px " + FONT_MUOL;
       ctx.fillText(motto1, W * 0.5, H * 0.145);
-      ctx.font = Math.round(H * 0.027) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.027) + "px " + FONT_MUOL;
       ctx.fillText(motto2, W * 0.5, H * 0.188);
 
       // Main Title (បណ្ណសរសើរ / សញ្ញាបត្រ)
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(H * 0.072) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.072) + "px " + FONT_MUOL;
       ctx.fillText(title, W * 0.5, H * 0.275);
 
       // Institution Subtitle
       ctx.fillStyle = isDark ? "#E2E8F0" : "#111827";
-      ctx.font = Math.round(H * 0.034) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.034) + "px " + FONT_MUOL;
       ctx.fillText(subtitle, W * 0.5, H * 0.365);
 
       // Body Paragraph (Centered multi-line with crisp Khmer typography)
       ctx.fillStyle = fgMain;
-      ctx.font = Math.round(H * 0.032) + 'px "Khmer OS Siemreap", "Kantumruy Pro", sans-serif';
+      ctx.font = Math.round(H * 0.032) + "px " + FONT_BODY;
       const bodyLines = wrapKhmerLines(ctx, body, W * 0.76);
       let by = H * 0.455;
       const lineGap = H * 0.062;
@@ -1104,11 +1175,11 @@
       // Bottom-right Date, Stamp & Signatory Block (Matches Image 3!)
       const sx = W * 0.73;
       ctx.fillStyle = fgMuted;
-      ctx.font = Math.round(H * 0.022) + 'px "Khmer OS Siemreap", sans-serif';
+      ctx.font = Math.round(H * 0.022) + "px " + FONT_BODY;
       ctx.fillText(dateLine1, sx, H * 0.695);
       ctx.fillText(dateLine2, sx, H * 0.732);
       ctx.fillStyle = isDark ? tpl.accent : "#111827";
-      ctx.font = Math.round(H * 0.025) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.025) + "px " + FONT_MUOL;
       ctx.fillText(signerRole, sx, H * 0.772);
       if (stampImg) {
         ctx.save();
@@ -1117,7 +1188,7 @@
         ctx.restore();
       }
       ctx.fillStyle = tpl.titleColor;
-      ctx.font = Math.round(H * 0.024) + 'px "Khmer OS Muol Light", serif';
+      ctx.font = Math.round(H * 0.024) + "px " + FONT_MUOL;
       ctx.fillText(signerName, sx, H * 0.872);
     }
   }
@@ -1219,12 +1290,11 @@
     );
   }
 
-  async function buildBatchMergedDocxBlob(tpl, contentCfg, rows, fmtOpts, extraAssets, layoutMode, onProgress) {
-    const isCardGrid = (tpl.category === "card" && (layoutMode === "4up" || layoutMode === "8up"));
-    const isLand = !isCardGrid && tpl.orientation === "landscape";
-    const canvas = document.createElement("canvas");
-    canvas.width = tpl.orientation === "landscape" ? 1400 : 880;
-    canvas.height = tpl.orientation === "landscape" ? 990 : 1240;
+  async function buildBatchMergedDocxBlob(tpl, contentCfg, rows, fmtOpts, extraAssets, sizeId, onProgress) {
+    const sz = getSizeSpec(sizeId, tpl);
+    const isGrid = (sz.cols * sz.rows > 1);
+    const isLand = sz.pageLand;
+    const canvas = getDomWorkCanvas(sz.pxW, sz.pxH);
 
     const zipFiles = [];
     const rels = [];
@@ -1234,8 +1304,8 @@
     const pgW = isLand ? 16838 : 11906;
     const pgH = isLand ? 11906 : 16838;
     const orientAttr = isLand ? ' w:orient="landscape"' : "";
-    const fullCx = isLand ? 10200000 : 7100000;
-    const fullCy = isLand ? 7210000 : 10000000;
+    const itemCx = Math.round(sz.widthCm * 360000);
+    const itemCy = Math.round(sz.heightCm * 360000);
 
     for (let i = 0; i < rows.length; i++) {
       await renderTemplateToCanvas(canvas, tpl, contentCfg, rows[i], fmtOpts, extraAssets);
@@ -1249,16 +1319,16 @@
       if (i % 6 === 5) await new Promise((r) => setTimeout(r, 0));
     }
 
-    if (isCardGrid) {
-      const perRow = 2;
-      const rowsPerPage = layoutMode === "8up" ? 4 : 2;
+    if (isGrid) {
+      const perRow = sz.cols;
+      const rowsPerPage = sz.rows;
       const perPage = perRow * rowsPerPage;
-      const cardCx = layoutMode === "8up" ? 3100000 : 3450000;
-      const cardCy = layoutMode === "8up" ? 2350000 : 4850000;
+      const tblW = isLand ? 15800 : 11100;
+      const cellW = Math.floor(tblW / perRow);
 
       for (let p = 0; p < rows.length; p += perPage) {
         if (p > 0) bodyParts.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
-        bodyParts.push(`<w:tbl><w:tblPr><w:tblW w:w="10800" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="dashed" w:sz="4" w:color="CBD5E1"/><w:insideV w:val="dashed" w:sz="4" w:color="CBD5E1"/></w:tblBorders></w:tblPr>`);
+        bodyParts.push(`<w:tbl><w:tblPr><w:tblW w:w="${tblW}" w:type="dxa"/><w:jc w:val="center"/><w:tblBorders><w:top w:val="none"/><w:left w:val="none"/><w:bottom w:val="none"/><w:right w:val="none"/><w:insideH w:val="dashed" w:sz="4" w:color="CBD5E1"/><w:insideV w:val="dashed" w:sz="4" w:color="CBD5E1"/></w:tblBorders></w:tblPr>`);
         for (let rr = 0; rr < rowsPerPage; rr++) {
           const rowStart = p + rr * perRow;
           if (rowStart >= rows.length) break;
@@ -1266,10 +1336,10 @@
           for (let cc = 0; cc < perRow; cc++) {
             const idx = rowStart + cc;
             if (idx < rows.length) {
-              const drw = buildDrawingXml("rId" + (idx + 10), cardCx, cardCy, idx + 1);
-              bodyParts.push(`<w:tc><w:tcPr><w:tcW w:w="5400" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="60" w:after="60"/></w:pPr><w:r>${drw}</w:r></w:p></w:tc>`);
+              const drw = buildDrawingXml("rId" + (idx + 10), itemCx, itemCy, idx + 1);
+              bodyParts.push(`<w:tc><w:tcPr><w:tcW w:w="${cellW}" w:type="dxa"/></w:tcPr><w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="40" w:after="40"/></w:pPr><w:r>${drw}</w:r></w:p></w:tc>`);
             } else {
-              bodyParts.push(`<w:tc><w:tcPr><w:tcW w:w="5400" w:type="dxa"/></w:tcPr><w:p/></w:tc>`);
+              bodyParts.push(`<w:tc><w:tcPr><w:tcW w:w="${cellW}" w:type="dxa"/></w:tcPr><w:p/></w:tc>`);
             }
           }
           bodyParts.push(`</w:tr>`);
@@ -1279,7 +1349,7 @@
     } else {
       for (let i = 0; i < rows.length; i++) {
         if (i > 0) bodyParts.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
-        const drw = buildDrawingXml("rId" + (i + 10), fullCx, fullCy, i + 1);
+        const drw = buildDrawingXml("rId" + (i + 10), itemCx, itemCy, i + 1);
         bodyParts.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r>${drw}</w:r></w:p>`);
       }
     }
@@ -1290,7 +1360,7 @@
       `xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" ` +
       `xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing">` +
       `<w:body>${bodyParts.join("")}` +
-      `<w:sectPr><w:pgSz w:w="${pgW}" w:h="${pgH}"${orientAttr}/><w:pgMar w:top="280" w:right="280" w:bottom="280" w:left="280" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>` +
+      `<w:sectPr><w:pgSz w:w="${pgW}" w:h="${pgH}"${orientAttr}/><w:pgMar w:top="240" w:right="240" w:bottom="240" w:left="240" w:header="0" w:footer="0" w:gutter="0"/></w:sectPr>` +
       `</w:body></w:document>`;
 
     const contentTypes =
@@ -1323,23 +1393,19 @@
     return new Blob([zipBytes], { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
   }
 
-  // Build Flat OPC OOXML for direct insertion into open Word document (up to ~25 pages cleanly inline)
-  async function buildFlatOpcForWordInsert(tpl, contentCfg, rows, fmtOpts, extraAssets, layoutMode) {
-    const isCardGrid = (tpl.category === "card" && (layoutMode === "4up" || layoutMode === "8up"));
-    const isLand = !isCardGrid && tpl.orientation === "landscape";
-    const canvas = document.createElement("canvas");
-    canvas.width = tpl.orientation === "landscape" ? 1200 : 780;
-    canvas.height = tpl.orientation === "landscape" ? 850 : 1100;
-
-    const fullCx = isLand ? 9600000 : 6800000;
-    const fullCy = isLand ? 6800000 : 9580000;
+  // Build Flat OPC OOXML for direct insertion into open Word document (up to ~30 pages cleanly inline)
+  async function buildFlatOpcForWordInsert(tpl, contentCfg, rows, fmtOpts, extraAssets, sizeId) {
+    const sz = getSizeSpec(sizeId, tpl);
+    const canvas = getDomWorkCanvas(sz.pxW, sz.pxH);
+    const itemCx = Math.round(sz.widthCm * 360000);
+    const itemCy = Math.round(sz.heightCm * 360000);
     const rels = [];
     const mediaParts = [];
     const bodyParts = [];
 
     for (let i = 0; i < rows.length; i++) {
       await renderTemplateToCanvas(canvas, tpl, contentCfg, rows[i], fmtOpts, extraAssets);
-      const b64 = canvas.toDataURL("image/jpeg", 0.88).split(",")[1];
+      const b64 = canvas.toDataURL("image/jpeg", 0.90).split(",")[1];
       const rId = "rIdMM" + (i + 1);
       const target = "media/mm_" + (i + 1) + ".jpg";
       rels.push(`<Relationship Id="${rId}" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="${target}"/>`);
@@ -1347,7 +1413,7 @@
         `<pkg:part pkg:name="/word/${target}" pkg:contentType="image/jpeg" pkg:compression="store"><pkg:binaryData>${b64}</pkg:binaryData></pkg:part>`
       );
       if (i > 0) bodyParts.push(`<w:p><w:r><w:br w:type="page"/></w:r></w:p>`);
-      bodyParts.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r>${buildDrawingXml(rId, fullCx, fullCy, i + 1)}</w:r></w:p>`);
+      bodyParts.push(`<w:p><w:pPr><w:jc w:val="center"/><w:spacing w:before="0" w:after="0"/></w:pPr><w:r>${buildDrawingXml(rId, itemCx, itemCy, i + 1)}</w:r></w:p>`);
     }
 
     return (
@@ -1368,6 +1434,33 @@
       `<w:body>${bodyParts.join("")}</w:body></w:document>` +
       `</pkg:xmlData></pkg:part></pkg:package>`
     );
+  }
+
+  // Build clean print-ready HTML sheet arranged in exact Cambodia A4 grid (cm dimensions) for native macOS browser print!
+  function buildPrintHtmlForPages(imgDataUrls, sizeSpec, titleText) {
+    const sz = sizeSpec || CAMBODIA_SIZES[0];
+    const perPage = Math.max(1, sz.cols * sz.rows);
+    const orientCss = sz.pageLand ? "A4 landscape" : "A4 portrait";
+    const pagesHtml = [];
+    for (let p = 0; p < imgDataUrls.length; p += perPage) {
+      const slice = imgDataUrls.slice(p, p + perPage);
+      const cells = slice.map((u) =>
+        `<div class="cell" style="width:${sz.widthCm}cm;height:${sz.heightCm}cm;"><img src="${u}" alt="Card" /></div>`
+      ).join("");
+      pagesHtml.push(`<section class="sheet"><div class="grid" style="grid-template-columns:repeat(${sz.cols}, ${sz.widthCm}cm);">${cells}</div></section>`);
+    }
+    return `<!DOCTYPE html><html lang="km"><head><meta charset="UTF-8"/><title>${String(titleText || "E.C.THOEURN Mail Merge Print").replace(/</g, "&lt;")}</title>` +
+      `<style>@page{size:${orientCss};margin:0.4cm;}*{box-sizing:border-box;}body{margin:0;background:#e2e8f0;font-family:"Khmer OS Siemreap",-apple-system,sans-serif;}` +
+      `.bar{position:sticky;top:0;background:#0f172a;color:#fff;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;z-index:10;}` +
+      `.bar button{background:#2563eb;color:#fff;border:none;border-radius:8px;padding:8px 16px;font-weight:700;cursor:pointer;font-size:13px;font-family:inherit;}` +
+      `.sheet{background:#fff;width:${sz.pageLand ? "29.7cm" : "21cm"};min-height:${sz.pageLand ? "20.2cm" : "28.9cm"};margin:14px auto;padding:0.4cm;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 16px rgba(0,0,0,0.15);page-break-after:always;}` +
+      `.sheet:last-of-type{page-break-after:auto;}.grid{display:grid;gap:0.2cm;align-items:center;justify-items:center;}` +
+      `.cell{border:${perPage > 1 ? "0.5pt dashed #cbd5e1" : "none"};display:flex;align-items:center;justify-content:center;overflow:hidden;}` +
+      `.cell img{width:100%;height:100%;object-fit:contain;display:block;}` +
+      `@media print{body{background:#fff;}.bar{display:none!important;}.sheet{margin:0;padding:0;box-shadow:none;width:auto;min-height:auto;}}</style>` +
+      `</head><body><div class="bar"><div><strong>🖨️ E.C.THOEURN Mail Merge Print — ${imgDataUrls.length} សន្លឹក (${sz.label})</strong></div>` +
+      `<button onclick="window.print()">🖨️ បោះពុម្ពឥឡូវនេះ (Print / Save PDF)</button></div>${pagesHtml.join("")}` +
+      `<script>window.addEventListener("load",function(){setTimeout(function(){try{window.print();}catch(e){}},350);});<\/script></body></html>`;
   }
 
   // Merge Excel rows directly into the user's OWN currently open Word document (`«Field»` / `{{Field}}`)!
@@ -1431,6 +1524,12 @@
 
   global.VthoeurnMailMergeMac = {
     TEMPLATES,
+    CAMBODIA_SIZES,
+    getSizeSpec,
+    defaultSizeForCategory,
+    getDomWorkCanvas,
+    buildTodayKhmerDateLines,
+    buildPrintHtmlForPages,
     getCategoryDefaults,
     getSampleDataset,
     parseDelimitedText,

@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>45.0.0.0</Version>
+  <Version>45.0.0.1</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -184,8 +184,8 @@
                   </Action>
                 </Control>
               </Group>
-              <Group id="W.GrpEss">
-                <Label resid="G.Ess" />
+              <Group id="W.GrpCreate">
+                <Label resid="G.Create" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.thesis.16" />
                   <bt:Image size="32" resid="Ic.thesis.32" />
@@ -221,6 +221,14 @@
                     <FunctionName>cmdOpenMailMerge</FunctionName>
                   </Action>
                 </Control>
+              </Group>
+              <Group id="W.GrpClean">
+                <Label resid="G.Clean" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.justify.16" />
+                  <bt:Image size="32" resid="Ic.justify.32" />
+                  <bt:Image size="80" resid="Ic.justify.80" />
+                </Icon>
                 <Control xsi:type="Button" id="W.BtnJust">
                   <Label resid="B.Just" />
                   <Supertip>
@@ -251,6 +259,44 @@
                     <FunctionName>cmdCleanAISel</FunctionName>
                   </Action>
                 </Control>
+                <Control xsi:type="Button" id="W.BtnDedup">
+                  <Label resid="B.Dedup" />
+                  <Supertip>
+                    <Title resid="B.Dedup" />
+                    <Description resid="T.Dedup" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.para.16" />
+                    <bt:Image size="32" resid="Ic.para.32" />
+                    <bt:Image size="80" resid="Ic.para.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdFixSpaces</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="W.GrpBatch">
+                <Label resid="G.Batch" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.cleanai.16" />
+                  <bt:Image size="32" resid="Ic.cleanai.32" />
+                  <bt:Image size="80" resid="Ic.cleanai.80" />
+                </Icon>
+                <Control xsi:type="Button" id="W.BtnClnAll">
+                  <Label resid="B.ClnDoc" />
+                  <Supertip>
+                    <Title resid="B.ClnDoc" />
+                    <Description resid="T.ClnAll" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.cleanai.16" />
+                    <bt:Image size="32" resid="Ic.cleanai.32" />
+                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdCleanAIDoc</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="W.BtnPaste">
                   <Label resid="B.Paste" />
                   <Supertip>
@@ -266,39 +312,68 @@
                     <FunctionName>cmdSmartPaste</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="W.BtnToc">
-                  <Label resid="B.Toc" />
+                <Control xsi:type="Button" id="W.BtnPdf">
+                  <Label resid="B.Pdf" />
                   <Supertip>
-                    <Title resid="B.Toc" />
-                    <Description resid="T.Toc" />
+                    <Title resid="B.Pdf" />
+                    <Description resid="T.Pdf" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.toc.16" />
-                    <bt:Image size="32" resid="Ic.toc.32" />
-                    <bt:Image size="80" resid="Ic.toc.80" />
+                    <bt:Image size="16" resid="Ic.mergepdf.16" />
+                    <bt:Image size="32" resid="Ic.mergepdf.32" />
+                    <bt:Image size="80" resid="Ic.mergepdf.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdTocAuto</FunctionName>
+                    <FunctionName>cmdMergePdf</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="W.BtnMath">
+                <Control xsi:type="Menu" id="W.MnuMth">
                   <Label resid="B.Math" />
                   <Supertip>
                     <Title resid="B.Math" />
-                    <Description resid="T.Math" />
+                    <Description resid="T.MthAll" />
                   </Supertip>
                   <Icon>
                     <bt:Image size="16" resid="Ic.math.16" />
                     <bt:Image size="32" resid="Ic.math.32" />
                     <bt:Image size="80" resid="Ic.math.80" />
                   </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMathSel</FunctionName>
-                  </Action>
+                  <Items>
+                    <Item id="W.ItMthS">
+                      <Label resid="B.Math" />
+                      <Supertip>
+                        <Title resid="B.Math" />
+                        <Description resid="T.Math" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathSel</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="W.ItMthA">
+                      <Label resid="B.MthDoc" />
+                      <Supertip>
+                        <Title resid="B.MthDoc" />
+                        <Description resid="T.MthAll" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathDoc</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
                 </Control>
               </Group>
-              <Group id="W.GrpFmt">
-                <Label resid="G.Fmt" />
+              <Group id="W.GrpKhmer">
+                <Label resid="G.Khmer" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.khdate.16" />
                   <bt:Image size="32" resid="Ic.khdate.32" />
@@ -420,6 +495,29 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenCalcChart</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="W.GrpSpace">
+                <Label resid="G.Space" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.fontsync.16" />
+                  <bt:Image size="32" resid="Ic.fontsync.32" />
+                  <bt:Image size="80" resid="Ic.fontsync.80" />
+                </Icon>
+                <Control xsi:type="Button" id="W.BtnFont">
+                  <Label resid="B.Font" />
+                  <Supertip>
+                    <Title resid="B.Font" />
+                    <Description resid="T.Font" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.fontsync.16" />
+                    <bt:Image size="32" resid="Ic.fontsync.32" />
+                    <bt:Image size="80" resid="Ic.fontsync.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenFontSync</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Menu" id="W.MnuChr">
@@ -764,59 +862,29 @@
                     </Item>
                   </Items>
                 </Control>
-                <Control xsi:type="Button" id="W.BtnClnAll">
-                  <Label resid="B.ClnDoc" />
-                  <Supertip>
-                    <Title resid="B.ClnDoc" />
-                    <Description resid="T.ClnAll" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdCleanAIDoc</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="W.BtnPdf">
-                  <Label resid="B.Pdf" />
-                  <Supertip>
-                    <Title resid="B.Pdf" />
-                    <Description resid="T.Pdf" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.mergepdf.16" />
-                    <bt:Image size="32" resid="Ic.mergepdf.32" />
-                    <bt:Image size="80" resid="Ic.mergepdf.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMergePdf</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="W.BtnMthAll">
-                  <Label resid="B.MthDoc" />
-                  <Supertip>
-                    <Title resid="B.MthDoc" />
-                    <Description resid="T.MthAll" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.math.16" />
-                    <bt:Image size="32" resid="Ic.math.32" />
-                    <bt:Image size="80" resid="Ic.math.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMathDoc</FunctionName>
-                  </Action>
-                </Control>
               </Group>
-              <Group id="W.GrpPro">
-                <Label resid="G.Pro" />
+              <Group id="W.GrpToc">
+                <Label resid="G.Toc" />
                 <Icon>
-                  <bt:Image size="16" resid="Ic.visual.16" />
-                  <bt:Image size="32" resid="Ic.visual.32" />
-                  <bt:Image size="80" resid="Ic.visual.80" />
+                  <bt:Image size="16" resid="Ic.toc.16" />
+                  <bt:Image size="32" resid="Ic.toc.32" />
+                  <bt:Image size="80" resid="Ic.toc.80" />
                 </Icon>
+                <Control xsi:type="Button" id="W.BtnToc">
+                  <Label resid="B.Toc" />
+                  <Supertip>
+                    <Title resid="B.Toc" />
+                    <Description resid="T.Toc" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.toc.16" />
+                    <bt:Image size="32" resid="Ic.toc.32" />
+                    <bt:Image size="80" resid="Ic.toc.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdTocAuto</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="W.BtnTocUp">
                   <Label resid="B.TocUp" />
                   <Supertip>
@@ -1019,6 +1087,14 @@
                     </Item>
                   </Items>
                 </Control>
+              </Group>
+              <Group id="W.GrpPage">
+                <Label resid="G.Page" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.pagenum.16" />
+                  <bt:Image size="32" resid="Ic.pagenum.32" />
+                  <bt:Image size="80" resid="Ic.pagenum.80" />
+                </Icon>
                 <Control xsi:type="Menu" id="W.MnuPg">
                   <Label resid="B.Pg" />
                   <Supertip>
@@ -1137,21 +1213,6 @@
                       </Action>
                     </Item>
                   </Items>
-                </Control>
-                <Control xsi:type="Button" id="W.BtnFont">
-                  <Label resid="B.Font" />
-                  <Supertip>
-                    <Title resid="B.Font" />
-                    <Description resid="T.Font" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.fontsync.16" />
-                    <bt:Image size="32" resid="Ic.fontsync.32" />
-                    <bt:Image size="80" resid="Ic.fontsync.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdOpenFontSync</FunctionName>
-                  </Action>
                 </Control>
                 <Control xsi:type="Menu" id="W.MnuIT">
                   <Label resid="B.IT" />
@@ -1346,6 +1407,30 @@
                     </Item>
                   </Items>
                 </Control>
+                <Control xsi:type="Button" id="W.BtnPane">
+                  <Label resid="B.Pane" />
+                  <Supertip>
+                    <Title resid="B.Pane" />
+                    <Description resid="T.Pane" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.brand.16" />
+                    <bt:Image size="32" resid="Ic.brand.32" />
+                    <bt:Image size="80" resid="Ic.brand.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
+                    <SourceLocation resid="TP.W" />
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="W.GrpDesign">
+                <Label resid="G.Design" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.visual.16" />
+                  <bt:Image size="32" resid="Ic.visual.32" />
+                  <bt:Image size="80" resid="Ic.visual.80" />
+                </Icon>
                 <Control xsi:type="Button" id="W.BtnTpl">
                   <Label resid="B.TplW" />
                   <Supertip>
@@ -1404,22 +1489,6 @@
                       </Action>
                     </Item>
                   </Items>
-                </Control>
-                <Control xsi:type="Button" id="W.BtnPane">
-                  <Label resid="B.Pane" />
-                  <Supertip>
-                    <Title resid="B.Pane" />
-                    <Description resid="T.Pane" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.brand.16" />
-                    <bt:Image size="32" resid="Ic.brand.32" />
-                    <bt:Image size="80" resid="Ic.brand.80" />
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>VthoeurnTaskpane</TaskpaneId>
-                    <SourceLocation resid="TP.W" />
-                  </Action>
                 </Control>
               </Group>
               <Label resid="Tab.Label" />
@@ -1579,8 +1648,8 @@
                   </Action>
                 </Control>
               </Group>
-              <Group id="P.GrpEss">
-                <Label resid="G.Ess" />
+              <Group id="P.GrpCreate">
+                <Label resid="G.Create" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.autoslide.16" />
                   <bt:Image size="32" resid="Ic.autoslide.32" />
@@ -1599,51 +1668,6 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenAutoSlide</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="P.BtnMailMerge">
-                  <Label resid="B.MailM" />
-                  <Supertip>
-                    <Title resid="B.MailM" />
-                    <Description resid="T.MailM" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.thesis.16" />
-                    <bt:Image size="32" resid="Ic.thesis.32" />
-                    <bt:Image size="80" resid="Ic.thesis.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdOpenMailMerge</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="P.BtnJust">
-                  <Label resid="B.Just" />
-                  <Supertip>
-                    <Title resid="B.Just" />
-                    <Description resid="T.Just" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.justify.16" />
-                    <bt:Image size="32" resid="Ic.justify.32" />
-                    <bt:Image size="80" resid="Ic.justify.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdJustify</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="P.BtnCln">
-                  <Label resid="B.Cln" />
-                  <Supertip>
-                    <Title resid="B.Cln" />
-                    <Description resid="T.Cln" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdCleanAISel</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Menu" id="P.MnuSlUpd">
@@ -1705,6 +1729,97 @@
                     </Item>
                   </Items>
                 </Control>
+                <Control xsi:type="Button" id="P.BtnMailMerge">
+                  <Label resid="B.MailM" />
+                  <Supertip>
+                    <Title resid="B.MailM" />
+                    <Description resid="T.MailM" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.thesis.16" />
+                    <bt:Image size="32" resid="Ic.thesis.32" />
+                    <bt:Image size="80" resid="Ic.thesis.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenMailMerge</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="P.GrpClean">
+                <Label resid="G.Clean" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.justify.16" />
+                  <bt:Image size="32" resid="Ic.justify.32" />
+                  <bt:Image size="80" resid="Ic.justify.80" />
+                </Icon>
+                <Control xsi:type="Button" id="P.BtnJust">
+                  <Label resid="B.Just" />
+                  <Supertip>
+                    <Title resid="B.Just" />
+                    <Description resid="T.Just" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.justify.16" />
+                    <bt:Image size="32" resid="Ic.justify.32" />
+                    <bt:Image size="80" resid="Ic.justify.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdJustify</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnCln">
+                  <Label resid="B.Cln" />
+                  <Supertip>
+                    <Title resid="B.Cln" />
+                    <Description resid="T.Cln" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.cleanai.16" />
+                    <bt:Image size="32" resid="Ic.cleanai.32" />
+                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdCleanAISel</FunctionName>
+                  </Action>
+                </Control>
+                <Control xsi:type="Button" id="P.BtnDedup">
+                  <Label resid="B.Dedup" />
+                  <Supertip>
+                    <Title resid="B.Dedup" />
+                    <Description resid="T.Dedup" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.para.16" />
+                    <bt:Image size="32" resid="Ic.para.32" />
+                    <bt:Image size="80" resid="Ic.para.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdFixSpaces</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="P.GrpBatch">
+                <Label resid="G.Batch" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.cleanai.16" />
+                  <bt:Image size="32" resid="Ic.cleanai.32" />
+                  <bt:Image size="80" resid="Ic.cleanai.80" />
+                </Icon>
+                <Control xsi:type="Button" id="P.BtnClnAll">
+                  <Label resid="B.ClnSl" />
+                  <Supertip>
+                    <Title resid="B.ClnSl" />
+                    <Description resid="T.ClnAll" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.cleanai.16" />
+                    <bt:Image size="32" resid="Ic.cleanai.32" />
+                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdCleanAIDoc</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="P.BtnPaste">
                   <Label resid="B.Paste" />
                   <Supertip>
@@ -1720,24 +1835,68 @@
                     <FunctionName>cmdSmartPaste</FunctionName>
                   </Action>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnToc">
-                  <Label resid="B.TocSl" />
+                <Control xsi:type="Button" id="P.BtnPdf">
+                  <Label resid="B.Pdf" />
                   <Supertip>
-                    <Title resid="B.TocSl" />
-                    <Description resid="T.TocSl" />
+                    <Title resid="B.Pdf" />
+                    <Description resid="T.Pdf" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.toc.16" />
-                    <bt:Image size="32" resid="Ic.toc.32" />
-                    <bt:Image size="80" resid="Ic.toc.80" />
+                    <bt:Image size="16" resid="Ic.mergepdf.16" />
+                    <bt:Image size="32" resid="Ic.mergepdf.32" />
+                    <bt:Image size="80" resid="Ic.mergepdf.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdTocAuto</FunctionName>
+                    <FunctionName>cmdMergePdf</FunctionName>
                   </Action>
                 </Control>
+                <Control xsi:type="Menu" id="P.MnuMth">
+                  <Label resid="B.Math" />
+                  <Supertip>
+                    <Title resid="B.Math" />
+                    <Description resid="T.MthAll" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.math.16" />
+                    <bt:Image size="32" resid="Ic.math.32" />
+                    <bt:Image size="80" resid="Ic.math.80" />
+                  </Icon>
+                  <Items>
+                    <Item id="P.ItMthS">
+                      <Label resid="I.MthS" />
+                      <Supertip>
+                        <Title resid="I.MthS" />
+                        <Description resid="TI.MthS" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathSel</FunctionName>
+                      </Action>
+                    </Item>
+                    <Item id="P.ItMthA">
+                      <Label resid="I.MthA" />
+                      <Supertip>
+                        <Title resid="I.MthA" />
+                        <Description resid="TI.MthA" />
+                      </Supertip>
+                      <Icon>
+                        <bt:Image size="16" resid="Ic.math.16" />
+                        <bt:Image size="32" resid="Ic.math.32" />
+                        <bt:Image size="80" resid="Ic.math.80" />
+                      </Icon>
+                      <Action xsi:type="ExecuteFunction">
+                        <FunctionName>cmdMathDoc</FunctionName>
+                      </Action>
+                    </Item>
+                  </Items>
+                </Control>
               </Group>
-              <Group id="P.GrpFmt">
-                <Label resid="G.Fmt" />
+              <Group id="P.GrpKhmer">
+                <Label resid="G.Khmer" />
                 <Icon>
                   <bt:Image size="16" resid="Ic.khdate.16" />
                   <bt:Image size="32" resid="Ic.khdate.32" />
@@ -1859,6 +2018,29 @@
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenCalcChart</FunctionName>
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="P.GrpSpace">
+                <Label resid="G.Space" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.fontsync.16" />
+                  <bt:Image size="32" resid="Ic.fontsync.32" />
+                  <bt:Image size="80" resid="Ic.fontsync.80" />
+                </Icon>
+                <Control xsi:type="Button" id="P.BtnFont">
+                  <Label resid="B.Font" />
+                  <Supertip>
+                    <Title resid="B.Font" />
+                    <Description resid="T.Font" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.fontsync.16" />
+                    <bt:Image size="32" resid="Ic.fontsync.32" />
+                    <bt:Image size="80" resid="Ic.fontsync.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdOpenFontSync</FunctionName>
                   </Action>
                 </Control>
                 <Control xsi:type="Menu" id="P.MnuChr">
@@ -2203,88 +2385,29 @@
                     </Item>
                   </Items>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnClnAll">
-                  <Label resid="B.ClnSl" />
-                  <Supertip>
-                    <Title resid="B.ClnSl" />
-                    <Description resid="T.ClnAll" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdCleanAIDoc</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Button" id="P.BtnPdf">
-                  <Label resid="B.Pdf" />
-                  <Supertip>
-                    <Title resid="B.Pdf" />
-                    <Description resid="T.Pdf" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.mergepdf.16" />
-                    <bt:Image size="32" resid="Ic.mergepdf.32" />
-                    <bt:Image size="80" resid="Ic.mergepdf.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdMergePdf</FunctionName>
-                  </Action>
-                </Control>
-                <Control xsi:type="Menu" id="P.MnuMth">
-                  <Label resid="B.Math" />
-                  <Supertip>
-                    <Title resid="B.Math" />
-                    <Description resid="T.MthAll" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.math.16" />
-                    <bt:Image size="32" resid="Ic.math.32" />
-                    <bt:Image size="80" resid="Ic.math.80" />
-                  </Icon>
-                  <Items>
-                    <Item id="P.ItMthS">
-                      <Label resid="I.MthS" />
-                      <Supertip>
-                        <Title resid="I.MthS" />
-                        <Description resid="TI.MthS" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.math.16" />
-                        <bt:Image size="32" resid="Ic.math.32" />
-                        <bt:Image size="80" resid="Ic.math.80" />
-                      </Icon>
-                      <Action xsi:type="ExecuteFunction">
-                        <FunctionName>cmdMathSel</FunctionName>
-                      </Action>
-                    </Item>
-                    <Item id="P.ItMthA">
-                      <Label resid="I.MthA" />
-                      <Supertip>
-                        <Title resid="I.MthA" />
-                        <Description resid="TI.MthA" />
-                      </Supertip>
-                      <Icon>
-                        <bt:Image size="16" resid="Ic.math.16" />
-                        <bt:Image size="32" resid="Ic.math.32" />
-                        <bt:Image size="80" resid="Ic.math.80" />
-                      </Icon>
-                      <Action xsi:type="ExecuteFunction">
-                        <FunctionName>cmdMathDoc</FunctionName>
-                      </Action>
-                    </Item>
-                  </Items>
-                </Control>
               </Group>
-              <Group id="P.GrpPro">
-                <Label resid="G.Pro" />
+              <Group id="P.GrpToc">
+                <Label resid="G.Toc" />
                 <Icon>
-                  <bt:Image size="16" resid="Ic.visual.16" />
-                  <bt:Image size="32" resid="Ic.visual.32" />
-                  <bt:Image size="80" resid="Ic.visual.80" />
+                  <bt:Image size="16" resid="Ic.toc.16" />
+                  <bt:Image size="32" resid="Ic.toc.32" />
+                  <bt:Image size="80" resid="Ic.toc.80" />
                 </Icon>
+                <Control xsi:type="Button" id="P.BtnToc">
+                  <Label resid="B.TocSl" />
+                  <Supertip>
+                    <Title resid="B.TocSl" />
+                    <Description resid="T.TocSl" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.toc.16" />
+                    <bt:Image size="32" resid="Ic.toc.32" />
+                    <bt:Image size="80" resid="Ic.toc.80" />
+                  </Icon>
+                  <Action xsi:type="ExecuteFunction">
+                    <FunctionName>cmdTocAuto</FunctionName>
+                  </Action>
+                </Control>
                 <Control xsi:type="Button" id="P.BtnTocUp">
                   <Label resid="B.TocUp" />
                   <Supertip>
@@ -2538,21 +2661,14 @@
                     </Item>
                   </Items>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnFont">
-                  <Label resid="B.Font" />
-                  <Supertip>
-                    <Title resid="B.Font" />
-                    <Description resid="T.Font" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.fontsync.16" />
-                    <bt:Image size="32" resid="Ic.fontsync.32" />
-                    <bt:Image size="80" resid="Ic.fontsync.80" />
-                  </Icon>
-                  <Action xsi:type="ExecuteFunction">
-                    <FunctionName>cmdOpenFontSync</FunctionName>
-                  </Action>
-                </Control>
+              </Group>
+              <Group id="P.GrpPage">
+                <Label resid="G.Page" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.imgtbl.16" />
+                  <bt:Image size="32" resid="Ic.imgtbl.32" />
+                  <bt:Image size="80" resid="Ic.imgtbl.80" />
+                </Icon>
                 <Control xsi:type="Menu" id="P.MnuIT">
                   <Label resid="B.IT" />
                   <Supertip>
@@ -2746,6 +2862,30 @@
                     </Item>
                   </Items>
                 </Control>
+                <Control xsi:type="Button" id="P.BtnPane">
+                  <Label resid="B.Pane" />
+                  <Supertip>
+                    <Title resid="B.Pane" />
+                    <Description resid="T.Pane" />
+                  </Supertip>
+                  <Icon>
+                    <bt:Image size="16" resid="Ic.brand.16" />
+                    <bt:Image size="32" resid="Ic.brand.32" />
+                    <bt:Image size="80" resid="Ic.brand.80" />
+                  </Icon>
+                  <Action xsi:type="ShowTaskpane">
+                    <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
+                    <SourceLocation resid="TP.P" />
+                  </Action>
+                </Control>
+              </Group>
+              <Group id="P.GrpDesign">
+                <Label resid="G.Design" />
+                <Icon>
+                  <bt:Image size="16" resid="Ic.visual.16" />
+                  <bt:Image size="32" resid="Ic.visual.32" />
+                  <bt:Image size="80" resid="Ic.visual.80" />
+                </Icon>
                 <Control xsi:type="Button" id="P.BtnTpl">
                   <Label resid="B.TplP" />
                   <Supertip>
@@ -2805,22 +2945,6 @@
                     </Item>
                   </Items>
                 </Control>
-                <Control xsi:type="Button" id="P.BtnPane">
-                  <Label resid="B.Pane" />
-                  <Supertip>
-                    <Title resid="B.Pane" />
-                    <Description resid="T.Pane" />
-                  </Supertip>
-                  <Icon>
-                    <bt:Image size="16" resid="Ic.brand.16" />
-                    <bt:Image size="32" resid="Ic.brand.32" />
-                    <bt:Image size="80" resid="Ic.brand.80" />
-                  </Icon>
-                  <Action xsi:type="ShowTaskpane">
-                    <TaskpaneId>VthoeurnPptTaskpane</TaskpaneId>
-                    <SourceLocation resid="TP.P" />
-                  </Action>
-                </Control>
               </Group>
               <Label resid="Tab.Label" />
             </CustomTab>
@@ -2830,96 +2954,96 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=44a" />
-        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=44a" />
-        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=44a" />
-        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=44a" />
-        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=44a" />
-        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=44a" />
-        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=44a" />
-        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=44a" />
-        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=44a" />
-        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=44a" />
-        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=44a" />
-        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=44a" />
-        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=44a" />
-        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=44a" />
-        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=44a" />
-        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=44a" />
-        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=44a" />
-        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=44a" />
-        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=44a" />
-        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=44a" />
-        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=44a" />
-        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=44a" />
-        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=44a" />
-        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=44a" />
-        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=44a" />
-        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=44a" />
-        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=44a" />
-        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=44a" />
-        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=44a" />
-        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=44a" />
-        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=44a" />
-        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=44a" />
-        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=44a" />
-        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=44a" />
-        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=44a" />
-        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=44a" />
-        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=44a" />
-        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=44a" />
-        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=44a" />
-        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=44a" />
-        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=44a" />
-        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=44a" />
-        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=44a" />
-        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=44a" />
-        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=44a" />
-        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=44a" />
-        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=44a" />
-        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=44a" />
-        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=44a" />
-        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=44a" />
-        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=44a" />
-        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=44a" />
-        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=44a" />
-        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=44a" />
-        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=44a" />
-        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=44a" />
-        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=44a" />
-        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=44a" />
-        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=44a" />
-        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=44a" />
-        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=44a" />
-        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=44a" />
-        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=44a" />
-        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=44a" />
-        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=44a" />
-        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=44a" />
-        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=44a" />
-        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=44a" />
-        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=44a" />
-        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=44a" />
-        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=44a" />
-        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=44a" />
-        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=44a" />
-        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=44a" />
-        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=44a" />
-        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=44a" />
-        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=44a" />
-        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=44a" />
+        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=45b" />
+        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=45b" />
+        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=45b" />
+        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=45b" />
+        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=45b" />
+        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=45b" />
+        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=45b" />
+        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=45b" />
+        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=45b" />
+        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=45b" />
+        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=45b" />
+        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=45b" />
+        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=45b" />
+        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=45b" />
+        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=45b" />
+        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=45b" />
+        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=45b" />
+        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=45b" />
+        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=45b" />
+        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=45b" />
+        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=45b" />
+        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=45b" />
+        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=45b" />
+        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=45b" />
+        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=45b" />
+        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=45b" />
+        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=45b" />
+        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=45b" />
+        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=45b" />
+        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=45b" />
+        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=45b" />
+        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=45b" />
+        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=45b" />
+        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=45b" />
+        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=45b" />
+        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=45b" />
+        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=45b" />
+        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=45b" />
+        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=45b" />
+        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=45b" />
+        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=45b" />
+        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=45b" />
+        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=45b" />
+        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=45b" />
+        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=45b" />
+        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=45b" />
+        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=45b" />
+        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=45b" />
+        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=45b" />
+        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=45b" />
+        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=45b" />
+        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=45b" />
+        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=45b" />
+        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=45b" />
+        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=45b" />
+        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=45b" />
+        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=45b" />
+        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=45b" />
+        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=45b" />
+        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=45b" />
+        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=45b" />
+        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=45b" />
+        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=45b" />
+        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=45b" />
+        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=45b" />
+        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=45b" />
+        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=45b" />
+        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=45b" />
+        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=45b" />
+        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=45b" />
+        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=45b" />
+        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=45b" />
+        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=45b" />
+        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=45b" />
+        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=45b" />
+        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=45b" />
+        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=45b" />
+        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=45b" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=44a" />
-        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=44a" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=44a" />
-        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=44a" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=44a" />
-        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=44a" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=44a" />
-        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=44a" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=44a" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=45b" />
+        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=45b" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=45b" />
+        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=45b" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=45b" />
+        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=45b" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=45b" />
+        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=45b" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=45b" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -3035,6 +3159,15 @@
         <bt:String id="I.MthA" DefaultValue="គណិត AI ទាំង Presentation" />
         <bt:String id="B.TplP" DefaultValue="100 Slides" />
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
+        <bt:String id="G.Create" DefaultValue="សារណា &amp; Mail Merge" />
+        <bt:String id="G.Clean" DefaultValue="តម្រឹម &amp; សម្អាត" />
+        <bt:String id="G.Batch" DefaultValue="សម្អាតទាំងអស់" />
+        <bt:String id="G.Khmer" DefaultValue="ឧបករណ៍ខ្មែរ" />
+        <bt:String id="G.Space" DefaultValue="ពុម្ពអក្សរ &amp; គម្លាត" />
+        <bt:String id="G.Toc" DefaultValue="មាតិកា &amp; Footnotes" />
+        <bt:String id="G.Page" DefaultValue="ទំព័រ &amp; តារាង" />
+        <bt:String id="G.Design" DefaultValue="គម្រប &amp; ក្រាហ្វិក" />
+        <bt:String id="B.Dedup" DefaultValue="លុបដកឃ្លាស្ទួន" />
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync V1.2.1) លើ MacBook" />
@@ -3142,6 +3275,7 @@
         <bt:String id="T.TocSl" DefaultValue="បង្កើតស្លាយមាតិកា (Agenda Slide) ស្វ័យប្រវត្តិ" />
         <bt:String id="TI.MthS" DefaultValue="បំលែងកូដ LaTeX លើ Slide បច្ចុប្បន្ន" />
         <bt:String id="TI.MthA" DefaultValue="បំលែងកូដ LaTeX ទាំងអស់គ្រប់ Slide" />
+        <bt:String id="T.Dedup" DefaultValue="លុបដកឃ្លាពីរដងជាប់គ្នាស្អាត ១០០% គ្រប់កថាខណ្ឌ តារាង Shape និង Header/Footer (គាំទ្រ Cmd+A)" />
       </bt:LongStrings>
     </Resources>
   </VersionOverrides>

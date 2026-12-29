@@ -4,7 +4,7 @@
 
   const CURRENT_MAC_VERSION = 45;
   const DISPLAY_MAC_VERSION = "V1.2.1";
-  const ASSET_VER = "45a";
+  const ASSET_VER = "45b";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {
@@ -115,27 +115,32 @@
         visible: false,
         groups: [
           {
-            id: pfx + "GEss", label: d.gEss, icon: icBrand,
+            id: pfx + "GCreate", label: d.gEss, icon: icBrand,
             controls: [
               { type: "Button", id: pfx + "Thesis", label: d.bThesis, icon: ic(isPpt ? "autoslide" : "thesis"), actionId: isPpt ? "cmdOpenAutoSlide" : "cmdOpenThesis" },
-              { type: "Button", id: pfx + "Just", label: d.bJust, icon: ic("justify"), actionId: "cmdJustify" },
-              { type: "Button", id: pfx + "Cln", label: d.bCln, icon: ic("cleanai"), actionId: "cmdCleanAISel" },
+              { type: "Button", id: pfx + "Mail", label: d.bMail, icon: ic("thesis"), actionId: "cmdOpenMailMerge" },
               { type: "Button", id: pfx + "Paste", label: d.bPaste, icon: ic("paste"), actionId: "cmdSmartPaste" }
             ]
           },
           {
             id: pfx + "GClean", label: d.gClean, icon: ic("para"),
             controls: [
-              { type: "Button", id: pfx + "ClnAll", label: d.bClnAll, icon: ic("cleanai"), actionId: "cmdCleanAIDoc" },
-              { type: "Button", id: pfx + "Dedup", label: d.bDedup, icon: ic("para"), actionId: "cmdFixSpaces" },
-              { type: "Button", id: pfx + "Mail", label: d.bMail, icon: ic("thesis"), actionId: "cmdOpenMailMerge" }
+              { type: "Button", id: pfx + "Just", label: d.bJust, icon: ic("justify"), actionId: "cmdJustify" },
+              { type: "Button", id: pfx + "Cln", label: d.bCln, icon: ic("cleanai"), actionId: "cmdCleanAISel" },
+              { type: "Button", id: pfx + "Dedup", label: d.bDedup, icon: ic("para"), actionId: "cmdFixSpaces" }
             ]
           },
           {
-            id: pfx + "GTools", label: d.gTools, icon: ic("lang"),
+            id: pfx + "GDesign", label: d.gTools, icon: ic("visual"),
             controls: [
+              { type: "Button", id: pfx + "ClnAll", label: d.bClnAll, icon: ic("cleanai"), actionId: "cmdCleanAIDoc" },
               { type: "Button", id: pfx + "Tpl", label: d.bTpl, icon: ic("visual"), actionId: "cmdOpenTemplates" },
-              { type: "Button", id: pfx + "Vis", label: d.bVis, icon: ic("visual"), actionId: "cmdOpenVisualPro" },
+              { type: "Button", id: pfx + "Vis", label: d.bVis, icon: ic("visual"), actionId: "cmdOpenVisualPro" }
+            ]
+          },
+          {
+            id: pfx + "GLang", label: "KH / EN", icon: ic("lang"),
+            controls: [
               { type: "Button", id: pfx + "LKh", label: d.bKh, icon: ic("lang"), actionId: "cmdLangKh" },
               { type: "Button", id: pfx + "LEn", label: d.bEn, icon: ic("lang"), actionId: "cmdLangEn" },
               { type: "Button", id: pfx + "LBo", label: d.bBo, icon: ic("lang"), actionId: "cmdLangBoth" }

@@ -112,6 +112,14 @@ RIBBON_STRINGS_EN = {
     "H.BtnLbl": "E.C.THOEURN-Q-FORMAT",
     "G.Brand": "E.C.THOEURN",
     "G.Ess": "Essentials (1-Click)",
+    "G.Create": "Thesis • Mail Merge",
+    "G.Clean": "Justify • Clean AI",
+    "G.Batch": "Clean All • Paste • Math",
+    "G.Khmer": "Khmer Calendar • Calc",
+    "G.Space": "Fonts • Spacing",
+    "G.Toc": "TOC • Lists • Footnotes",
+    "G.Page": "Pages • Tables • Speed",
+    "G.Design": "Templates • Visual Pro",
     "G.Fmt": "Calendar • Spacing • Clean",
     "G.Pro": "TOC • Tables • Visual Pro",
     "B.Brand": "E.C.THOEURN",
@@ -124,6 +132,7 @@ RIBBON_STRINGS_EN = {
     "B.Thesis": "Thesis",
     "B.Just": "Justify",
     "B.Cln": "Clean AI",
+    "B.Dedup": "Remove Spaces",
     "B.Paste": "Smart Paste",
     "B.Toc": "Auto TOC",
     "B.Math": "Math AI",
@@ -232,12 +241,21 @@ RIBBON_STRINGS_BOTH = {
     "H.BtnLbl": "E.C.THOEURN-Q-FORMAT",
     "G.Brand": "អ.ច.ធឿន • Brand",
     "G.Ess": "សំខាន់ • Essentials",
+    "G.Create": "សារណា • Mail Merge",
+    "G.Clean": "តម្រឹម • Clean AI",
+    "G.Batch": "សម្អាត • Paste • Math",
+    "G.Khmer": "ខ្មែរ • Calendar • Calc",
+    "G.Space": "Font • Spacing",
+    "G.Toc": "មាតិកា • Footnotes",
+    "G.Page": "ទំព័រ • តារាង • Speed",
+    "G.Design": "គំរូ • Visual Pro",
     "G.Fmt": "គម្លាត • Clean AI",
     "G.Pro": "មាតិកា • Visual Pro",
     "B.Brand": "អ.ច.ធឿន",
     "B.Lang": "ភាសា / Lang",
     "B.Upd": "Update V1.2.1",
     "B.MailM": "Mail Merge 100",
+    "B.Dedup": "ដកឃ្លាស្ទួន•Spc",
     "I.LKh": "ភាសាខ្មែរ (KH)",
     "I.LEn": "English (EN)",
     "I.LBo": "ខ្មែរ + English (KH+EN)",
@@ -347,6 +365,46 @@ _NETCHECK_CACHE = {"ts": 0.0, "online": None}
 _STATIC_CACHE = {}
 _STATIC_CACHE_LOCK = threading.Lock()
 _STATIC_CACHE_MAX = 160
+_PRINT_HTML_LOCK = threading.Lock()
+_LATEST_PRINT_HTML = b"<!DOCTYPE html><html><body style='font-family:sans-serif;padding:24px;'>No print preview queued yet.</body></html>"
+
+
+def save_file_to_downloads(filename, raw_bytes, open_file=True, reveal=False):
+    """Save generated .docx / .csv directly to ~/Downloads on macOS and optionally open it via /usr/bin/open.
+    Works reliably even from inside Office for Mac WKWebView sandbox dialogs where <a download> is blocked!"""
+    raw_name = os.path.basename(str(filename or "Vthoeurn_MailMerge.docx")).strip()
+    safe_name = re.sub(r'[<>:"/\\|?*\x00-\x1f]+', "_", raw_name).strip(" .")
+    if not safe_name:
+        safe_name = "Vthoeurn_MailMerge.docx"
+    dl_dir = os.path.join(os.path.expanduser("~"), "Downloads")
+    os.makedirs(dl_dir, exist_ok=True)
+    target = os.path.join(dl_dir, safe_name)
+    # If file exists and is open/locked, append timestamp suffix so we never fail
+    if os.path.exists(target):
+        stem, ext = os.path.splitext(safe_name)
+        target = os.path.join(dl_dir, f"{stem}_{time.strftime('%H%M%S')}{ext}")
+    tmp_path = target + ".tmp"
+    with open(tmp_path, "wb") as wf:
+        wf.write(raw_bytes)
+    os.replace(tmp_path, target)
+    opened = False
+    if sys.platform == "darwin":
+        try:
+            if reveal:
+                subprocess.Popen(["/usr/bin/open", "-R", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                opened = True
+            elif open_file:
+                subprocess.Popen(["/usr/bin/open", target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                opened = True
+        except Exception:
+            opened = False
+    return {
+        "ok": True,
+        "path": target,
+        "filename": os.path.basename(target),
+        "size": len(raw_bytes),
+        "opened": opened,
+    }
 
 # ==============================================================================
 # ULTRA-FAST OOXML POWERPOINT CLEAN ENGINE (1-500 SLIDES IN < 0.8s ON M1!)
@@ -2479,6 +2537,46 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
                 self._send_json(500, {"ok": False, "error": str(ex)})
             return
 
+        if req_path == "/api/save-and-open-file":
+            try:
+                clen = int(self.headers.get("Content-Length") or "0")
+                if clen <= 0 or clen > 100 * 1024 * 1024:
+                    self._send_json(400, {"ok": False, "error": "Invalid file size"})
+                    return
+                body = self.rfile.read(clen)
+                qs = urllib.parse.parse_qs(parsed.query)
+                fname = (qs.get("name", ["Vthoeurn_MailMerge.docx"])[0] or "Vthoeurn_MailMerge.docx")
+                open_flag = (qs.get("open", ["1"])[0] or "1") not in ("0", "false", "no")
+                reveal_flag = (qs.get("reveal", ["0"])[0] or "0") in ("1", "true", "yes")
+                res_save = save_file_to_downloads(fname, body, open_file=open_flag, reveal=reveal_flag)
+                self._send_json(200, res_save)
+            except Exception as ex:
+                self._send_json(500, {"ok": False, "error": str(ex)})
+            return
+
+        if req_path == "/api/print-mailmerge":
+            try:
+                clen = int(self.headers.get("Content-Length") or "0")
+                if clen <= 0 or clen > 100 * 1024 * 1024:
+                    self._send_json(400, {"ok": False, "error": "Invalid print payload size"})
+                    return
+                html_bytes = self.rfile.read(clen)
+                with _PRINT_HTML_LOCK:
+                    global _LATEST_PRINT_HTML
+                    _LATEST_PRINT_HTML = html_bytes
+                print_url = f"https://localhost:{PORT}/api/print-preview-page?t={int(time.time() * 1000)}"
+                opened = False
+                if sys.platform == "darwin":
+                    try:
+                        subprocess.Popen(["/usr/bin/open", print_url], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                        opened = True
+                    except Exception:
+                        opened = False
+                self._send_json(200, {"ok": True, "url": print_url, "opened": opened})
+            except Exception as ex:
+                self._send_json(500, {"ok": False, "error": str(ex)})
+            return
+
         if req_path == "/api/ppt-clean-ooxml":
             try:
                 clen = int(self.headers.get("Content-Length") or "0")
@@ -2661,6 +2759,12 @@ class VthoeurnHandler(http.server.BaseHTTPRequestHandler):
             force = qs.get("force", ["0"])[0] in ("1", "true", "yes")
             res = perform_sync(force=force)
             self._send_json(200, res)
+            return
+
+        if req_path == "/api/print-preview-page":
+            with _PRINT_HTML_LOCK:
+                payload_html = _LATEST_PRINT_HTML
+            self._send_bytes(200, "text/html; charset=utf-8", payload_html, cacheable=False)
             return
 
         if req_path in ("/", ""):

@@ -11,8 +11,8 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_tools.js?v=45a"></script>
-  <script src="mail_merge_mac.js?v=45a"></script>
+  <script src="khmer_tools.js?v=45b"></script>
+  <script src="mail_merge_mac.js?v=45b"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -274,6 +274,11 @@
   </style>
 </head>
 <body>
+  <!-- Prewarm local macOS Khmer fonts inside DOM so WKWebView canvas resolves Khmer OS Muol Light 100% consistently -->
+  <div aria-hidden="true" style="position:fixed;left:-9999px;top:-9999px;opacity:0;pointer-events:none;">
+    <span style="font-family:'Khmer OS Muol Light','Khmer OS Muol','Moul',serif;font-size:32px;">ព្រះរាជាណាចក្រកម្ពុជា បណ្ណសរសើរ កាតកម្មវិធី</span>
+    <span style="font-family:'Khmer OS Siemreap','Kantumruy Pro',sans-serif;font-size:20px;">ថ្ងៃខែឆ្នាំកំណើត និទ្ទេស មធ្យមភាគ</span>
+  </div>
   <header class="hdr">
     <div class="hdr-left">
       <img class="hdr-logo" src="assets/icon-80.png" alt="Logo" />
@@ -316,11 +321,7 @@
         <span id="activeTplTitle">មើលគំរូផ្ទាល់ (Live Preview)</span>
         <div style="display:flex;gap:6px;align-items:center;">
           <button type="button" id="btnPreviewAll" class="btn btn-primary btn-sm">👁️ មើលទាំងអស់ (Preview All)</button>
-          <select id="cardLayoutMode" class="fld" style="width:auto;padding:3px 6px;font-size:11px;">
-            <option value="1up">១ សន្លឹក / ទំព័រ (1-up A4)</option>
-            <option value="4up">៤ កាត / ទំព័រ (2×2 Grid A4)</option>
-            <option value="8up">៨ កាត / ទំព័រ (2×4 Grid A4)</option>
-          </select>
+          <select id="cardLayoutMode" class="fld" style="width:auto;max-width:255px;padding:3px 6px;font-size:11px;"></select>
         </div>
       </div>
       <div class="preview-stage">
@@ -391,6 +392,12 @@
           <label class="fld-lbl">តួនាទីលើកាត (Role)៖</label>
           <input id="edRole" class="fld" type="text" />
         </div>
+        <label class="fld-lbl">📅 ជ្រើសថ្ងៃខែស្វ័យប្រវត្តិ (ថ្ងៃខែខ្មែរ ចន្ទគតិ ↔ សុរិយគតិ)៖</label>
+        <div style="display:grid;grid-template-columns:1fr 90px auto;gap:5px;align-items:center;">
+          <input id="edDatePicker" class="fld" type="date" />
+          <input id="edDateLoc" class="fld" type="text" value="ភ្នំពេញ" placeholder="ទីតាំង..." />
+          <button type="button" id="btnDateToday" class="btn btn-primary btn-sm" title="ដាក់ថ្ងៃនេះស្វ័យប្រវត្តិ">ថ្ងៃនេះ</button>
+        </div>
         <label class="fld-lbl">ថ្ងៃខែចន្ទគតិ / បន្ទាត់ទី១៖</label>
         <input id="edDate1" class="fld" type="text" />
         <label class="fld-lbl">ថ្ងៃខែសុរិយគតិ / បន្ទាត់ទី២៖</label>
@@ -413,6 +420,7 @@
     <div id="statusMsg" class="status-txt">រួចរាល់ — ជ្រើសរើសគំរូ ១ ក្នុងចំណោម ១០០ ម៉ូដ និងទិន្នន័យ Excel របស់អ្នក</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;">
       <button type="button" id="btnPreviewAllFooter" class="btn">👁️ មើលទាំងអស់</button>
+      <button type="button" id="btnPrintFooter" class="btn">🖨️ បោះពុម្ព</button>
       <button type="button" id="btnMergeActiveDoc" class="btn btn-amber">📄 Merge លើឯកសារ Word កំពុងបើក</button>
       <button type="button" id="btnInsertWord" class="btn btn-teal">➕ បញ្ចូលចូល Word បច្ចុប្បន្ន</button>
       <button type="button" id="btnExportDocx" class="btn btn-primary">⬇️ ទាញយកឯកសារ Word (.docx) ទាំងអស់</button>
@@ -449,6 +457,74 @@
       let recIdx = 0;
       let extraAssets = { logoDataUrl: "", stampDataUrl: "" };
       let contentCfg = MM.getCategoryDefaults("cert");
+      const LOCAL_API_BASE = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")
+        ? ""
+        : "https://localhost:47821";
+
+      function initCambodiaSizesDropdown() {
+        const sel = document.getElementById("cardLayoutMode");
+        sel.innerHTML = "";
+        (MM.CAMBODIA_SIZES || []).forEach((s) => {
+          const opt = document.createElement("option");
+          opt.value = s.id;
+          opt.textContent = s.label;
+          sel.appendChild(opt);
+        });
+        sel.value = MM.defaultSizeForCategory(activeTpl.category, activeTpl.orientation);
+      }
+
+      function initDatePickerToday() {
+        const now = new Date();
+        const iso = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+        document.getElementById("edDatePicker").value = iso;
+      }
+
+      function applyPickedKhmerDate() {
+        const iso = document.getElementById("edDatePicker").value;
+        const loc = (document.getElementById("edDateLoc").value || "ភ្នំពេញ").trim();
+        let dt = new Date();
+        if (iso && /^\d{4}-\d{2}-\d{2}$/.test(iso)) {
+          const p = iso.split("-");
+          dt = new Date(parseInt(p[0], 10), parseInt(p[1], 10) - 1, parseInt(p[2], 10));
+        }
+        const dLines = MM.buildTodayKhmerDateLines(dt, loc, activeTpl.category === "card");
+        contentCfg.dateLine1 = dLines.dateLine1;
+        contentCfg.dateLine2 = dLines.dateLine2;
+        document.getElementById("edDate1").value = dLines.dateLine1;
+        document.getElementById("edDate2").value = dLines.dateLine2;
+        renderLivePreview();
+      }
+
+      async function saveOrDownloadMacFile(blob, filename, openFile) {
+        try {
+          const buf = await blob.arrayBuffer();
+          const url = LOCAL_API_BASE + "/api/save-and-open-file?name=" + encodeURIComponent(filename) + "&open=" + (openFile ? "1" : "0") + "&t=" + Date.now();
+          const resp = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/octet-stream" },
+            body: buf
+          });
+          if (resp && resp.ok) {
+            const j = await resp.json();
+            if (j && j.ok) return { viaServer: true, path: j.path, filename: j.filename };
+          }
+        } catch (e) { /* fallback to browser download below */ }
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        setTimeout(() => { try { document.body.removeChild(a); } catch (e) {} }, 300);
+        return { viaServer: false, filename };
+      }
+
+      async function waitForKhmerFonts() {
+        try {
+          if (document.fonts && document.fonts.ready) {
+            await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 400))]);
+          }
+        } catch (e) {}
+      }
 
       function sendParent(payload) {
         try {
@@ -560,6 +636,7 @@
             '<div class="tpl-name">' + tpl.num + ". " + tpl.nameKh + '</div>';
           card.addEventListener("click", () => {
             const prevCat = activeTpl.category;
+            const prevOrient = activeTpl.orientation;
             activeTpl = tpl;
             if (prevCat !== tpl.category) {
               contentCfg = MM.getCategoryDefaults(tpl.category);
@@ -569,6 +646,10 @@
                 renderDatasetPreview();
               }
               syncEditorFromCfg();
+              applyPickedKhmerDate();
+            }
+            if (prevCat !== tpl.category || prevOrient !== tpl.orientation) {
+              document.getElementById("cardLayoutMode").value = MM.defaultSizeForCategory(tpl.category, tpl.orientation);
             }
             renderTemplateGallery();
             renderLivePreview();
@@ -578,11 +659,13 @@
       }
 
       async function renderLivePreview() {
+        await waitForKhmerFonts();
         const canvas = document.getElementById("previewCanvas");
-        canvas.width = activeTpl.orientation === "landscape" ? 1400 : 880;
-        canvas.height = activeTpl.orientation === "landscape" ? 990 : 1240;
+        const sz = MM.getSizeSpec(document.getElementById("cardLayoutMode").value, activeTpl);
+        canvas.width = sz.pxW;
+        canvas.height = sz.pxH;
         const row = dataset.rows[recIdx] || dataset.rows[0];
-        document.getElementById("activeTplTitle").textContent = "#" + activeTpl.num + " — " + activeTpl.nameKh;
+        document.getElementById("activeTplTitle").textContent = "#" + activeTpl.num + " — " + activeTpl.nameKh + " (" + sz.widthCm + "×" + sz.heightCm + "cm)";
         document.getElementById("recIndicator").textContent = "ជួរទី " + (recIdx + 1) + " / " + Math.max(1, dataset.rows.length);
         await MM.renderTemplateToCanvas(canvas, activeTpl, contentCfg, row, getFmtOpts(), extraAssets);
       }
@@ -617,6 +700,10 @@
       ["dateMode", "numMode"].forEach((id) => {
         document.getElementById(id).addEventListener("change", () => { renderDatasetPreview(); renderLivePreview(); });
       });
+      document.getElementById("cardLayoutMode").addEventListener("change", () => renderLivePreview());
+      document.getElementById("edDatePicker").addEventListener("change", () => applyPickedKhmerDate());
+      document.getElementById("edDateLoc").addEventListener("input", () => applyPickedKhmerDate());
+      document.getElementById("btnDateToday").addEventListener("click", () => { initDatePickerToday(); applyPickedKhmerDate(); });
 
       document.getElementById("inpExcel").addEventListener("change", async (ev) => {
         const f = ev.target.files && ev.target.files[0];
@@ -648,17 +735,17 @@
         setStatus("✅ បានអានទិន្នន័យ " + parsed.rowCount + " ជួរ ពីការ Paste Excel!");
       });
 
-      document.getElementById("btnDownloadSample").addEventListener("click", () => {
+      document.getElementById("btnDownloadSample").addEventListener("click", async () => {
         const csvLines = [dataset.headers.join(",")];
         dataset.rows.forEach((r) => {
           csvLines.push(dataset.headers.map((h) => '"' + String(r.values[h] || "").replace(/"/g, '""') + '"').join(","));
         });
         const blob = new Blob(["\uFEFF" + csvLines.join("\r\n")], { type: "text/csv;charset=utf-8" });
-        const a = document.createElement("a");
-        a.href = URL.createObjectURL(blob);
-        a.download = "Vthoeurn_MailMerge_Sample_" + activeTpl.category + ".csv";
-        a.click();
-        setStatus("⬇️ បានទាញយកឯកសារគំរូ CSV (បើកក្នុង Excel បានភ្លាមៗ)!");
+        const fname = "Vthoeurn_MailMerge_Sample_" + activeTpl.category + ".csv";
+        const res = await saveOrDownloadMacFile(blob, fname, true);
+        setStatus(res.viaServer
+          ? ("✅ បានរក្សាទុកគំរូ CSV ក្នុង Downloads/" + res.filename + " និងបើករួចរាល់!")
+          : ("⬇️ បានទាញយកឯកសារគំរូ CSV (" + fname + ")!"));
       });
 
       const wireImgUpload = (inputId, key) => {
@@ -675,22 +762,62 @@
 
       document.getElementById("btnExportDocx").addEventListener("click", async () => {
         readCfgFromEditor();
+        await waitForKhmerFonts();
         setStatus("⏳ កំពុងបង្កើតឯកសារ Word (.docx) ចំនួន " + dataset.rows.length + " សន្លឹក...");
         try {
-          const layout = document.getElementById("cardLayoutMode").value;
+          const sizeId = document.getElementById("cardLayoutMode").value;
           const blob = await MM.buildBatchMergedDocxBlob(
-            activeTpl, contentCfg, dataset.rows, getFmtOpts(), extraAssets, layout,
+            activeTpl, contentCfg, dataset.rows, getFmtOpts(), extraAssets, sizeId,
             (cur, tot) => setStatus("⏳ កំពុងបង្កើតសន្លឹកទី " + cur + " / " + tot + "...")
           );
-          const a = document.createElement("a");
-          a.href = URL.createObjectURL(blob);
-          a.download = "Vthoeurn_MailMerge_" + activeTpl.id + "_" + dataset.rows.length + "pages.docx";
-          a.click();
-          setStatus("✅ បានបង្កើត & ទាញយកឯកសារ Word (.docx) ទាំង " + dataset.rows.length + " សន្លឹក រួចរាល់!");
+          const fname = "Vthoeurn_MailMerge_" + activeTpl.id + "_" + dataset.rows.length + "pages.docx";
+          const res = await saveOrDownloadMacFile(blob, fname, true);
+          setStatus(res.viaServer
+            ? ("✅ បានរក្សាទុកក្នុង Downloads/" + res.filename + " និងបើកក្នុង Word ស្វ័យប្រវត្តិ (" + dataset.rows.length + " សន្លឹក)!")
+            : ("✅ បានបង្កើត & ទាញយកឯកសារ Word (.docx) ទាំង " + dataset.rows.length + " សន្លឹក រួចរាល់!"));
         } catch (err) {
           setStatus("❌ កំហុសបង្កើត DOCX៖ " + (err && err.message ? err.message : String(err)), true);
         }
       });
+
+      async function handlePrintAllMac() {
+        readCfgFromEditor();
+        await waitForKhmerFonts();
+        const sz = MM.getSizeSpec(document.getElementById("cardLayoutMode").value, activeTpl);
+        setStatus("🖨️ កំពុងរៀបចំឯកសារបោះពុម្ព (" + dataset.rows.length + " សន្លឹក • " + sz.widthCm + "×" + sz.heightCm + "cm)...");
+        try {
+          const workCanvas = MM.getDomWorkCanvas(sz.pxW, sz.pxH);
+          const fOpts = getFmtOpts();
+          const imgs = [];
+          for (let i = 0; i < dataset.rows.length; i++) {
+            await MM.renderTemplateToCanvas(workCanvas, activeTpl, contentCfg, dataset.rows[i], fOpts, extraAssets);
+            imgs.push(workCanvas.toDataURL("image/jpeg", 0.92));
+            if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0));
+          }
+          const html = MM.buildPrintHtmlForPages(imgs, sz, activeTpl.nameKh);
+          try {
+            const resp = await fetch(LOCAL_API_BASE + "/api/print-mailmerge?t=" + Date.now(), {
+              method: "POST",
+              headers: { "Content-Type": "text/html; charset=utf-8" },
+              body: html
+            });
+            if (resp && resp.ok) {
+              const j = await resp.json();
+              if (j && j.ok) {
+                setStatus("✅ បានបើកផ្ទាំងបោះពុម្ព (Print Dialog) លើ Safari/Browser រួចរាល់!");
+                return;
+              }
+            }
+          } catch (e) {}
+          // Fallback: open print popup or window.print()
+          const w = window.open("", "_blank");
+          if (w) { w.document.open(); w.document.write(html); w.document.close(); }
+          else { window.print(); }
+          setStatus("✅ បានបើកផ្ទាំងបោះពុម្ពរួចរាល់!");
+        } catch (err) {
+          setStatus("❌ កំហុសបោះពុម្ព៖ " + (err && err.message ? err.message : String(err)), true);
+        }
+      }
 
       document.getElementById("btnInsertWord").addEventListener("click", async () => {
         readCfgFromEditor();
@@ -728,6 +855,7 @@
       let pvRenderToken = 0;
       async function openPreviewAll(mode) {
         readCfgFromEditor();
+        await waitForKhmerFonts();
         const ov = document.getElementById("pvOverlay");
         const grid = document.getElementById("pvGrid");
         const titleEl = document.getElementById("pvTitle");
@@ -739,15 +867,15 @@
         const fOpts = getFmtOpts();
 
         if (mode === "records") {
-          titleEl.textContent = "👁️ មើលលទ្ធផលទាំងអស់ (" + dataset.rows.length + " សន្លឹក — " + activeTpl.nameKh + ")";
-          const tmp = document.createElement("canvas");
-          tmp.width = activeTpl.orientation === "landscape" ? 700 : 480;
-          tmp.height = activeTpl.orientation === "landscape" ? 495 : 680;
+          const sz = MM.getSizeSpec(document.getElementById("cardLayoutMode").value, activeTpl);
+          titleEl.textContent = "👁️ មើលលទ្ធផលទាំងអស់ (" + dataset.rows.length + " សន្លឹក — " + activeTpl.nameKh + " • " + sz.widthCm + "×" + sz.heightCm + "cm)";
+          // CRITICAL MAC FONT FIX: Use DOM-attached hidden work canvas at FULL aspect ratio so Khmer OS Muol Light renders 100% identically to Live Preview!
+          const tmp = MM.getDomWorkCanvas(sz.pxW, sz.pxH);
           const firstKey = dataset.headers[0] || "ឈ្មោះ";
           for (let i = 0; i < dataset.rows.length; i++) {
             if (myToken !== pvRenderToken) return;
             await MM.renderTemplateToCanvas(tmp, activeTpl, contentCfg, dataset.rows[i], fOpts, extraAssets);
-            const url = tmp.toDataURL("image/jpeg", 0.84);
+            const url = tmp.toDataURL("image/jpeg", 0.88);
             const item = document.createElement("div");
             item.className = "pv-item";
             const nm = String((dataset.rows[i].values && dataset.rows[i].values[firstKey]) || "").slice(0, 40);
@@ -762,21 +890,21 @@
           }
         } else {
           titleEl.textContent = "🎨 មើលគំរូខ្មែរទាំង ១០០ ម៉ូដ (ចុចលើគំរូណាមួយដើម្បីជ្រើសប្រើ)";
-          const tmpLand = document.createElement("canvas"); tmpLand.width = 560; tmpLand.height = 396;
-          const tmpPort = document.createElement("canvas"); tmpPort.width = 400; tmpPort.height = 566;
           for (let i = 0; i < MM.TEMPLATES.length; i++) {
             if (myToken !== pvRenderToken) return;
             const tpl = MM.TEMPLATES[i];
-            const c = tpl.orientation === "landscape" ? tmpLand : tmpPort;
+            const szT = MM.getSizeSpec(MM.defaultSizeForCategory(tpl.category, tpl.orientation), tpl);
+            const c = MM.getDomWorkCanvas(Math.round(szT.pxW * 0.65), Math.round(szT.pxH * 0.65));
             const dCfg = MM.getCategoryDefaults(tpl.category);
             const sampleRow = (tpl.category === activeTpl.category && dataset.rows[0]) ? dataset.rows[0] : MM.getSampleDataset(tpl.category).rows[0];
             await MM.renderTemplateToCanvas(c, tpl, dCfg, sampleRow, fOpts, extraAssets);
-            const url = c.toDataURL("image/jpeg", 0.80);
+            const url = c.toDataURL("image/jpeg", 0.82);
             const item = document.createElement("div");
             item.className = "pv-item";
             item.innerHTML = '<img src="' + url + '" alt="#' + tpl.num + '" /><div class="pv-cap"><span>#' + tpl.num + '</span><span>' + tpl.nameKh.replace(/</g, "&lt;") + '</span></div>';
             item.addEventListener("click", () => {
               const prevCat = activeTpl.category;
+              const prevOrient = activeTpl.orientation;
               activeTpl = tpl;
               if (prevCat !== tpl.category) {
                 contentCfg = MM.getCategoryDefaults(tpl.category);
@@ -786,6 +914,10 @@
                   renderDatasetPreview();
                 }
                 syncEditorFromCfg();
+                applyPickedKhmerDate();
+              }
+              if (prevCat !== tpl.category || prevOrient !== tpl.orientation) {
+                document.getElementById("cardLayoutMode").value = MM.defaultSizeForCategory(tpl.category, tpl.orientation);
               }
               ov.classList.remove("open");
               renderTemplateGallery();
@@ -799,24 +931,26 @@
 
       document.getElementById("btnPreviewAll").addEventListener("click", () => openPreviewAll("records"));
       document.getElementById("btnPreviewAllFooter").addEventListener("click", () => openPreviewAll("records"));
+      document.getElementById("btnPrintFooter").addEventListener("click", () => handlePrintAllMac());
       document.getElementById("pvTabRecords").addEventListener("click", () => openPreviewAll("records"));
       document.getElementById("pvTab100").addEventListener("click", () => openPreviewAll("templates"));
       document.getElementById("pvCloseBtn").addEventListener("click", () => { pvRenderToken++; document.getElementById("pvOverlay").classList.remove("open"); });
-      document.getElementById("pvPrintBtn").addEventListener("click", () => window.print());
+      document.getElementById("pvPrintBtn").addEventListener("click", () => handlePrintAllMac());
       document.getElementById("pvExportBtn").addEventListener("click", () => document.getElementById("btnExportDocx").click());
 
-      if (window.Office && Office.onReady) {
-        Office.onReady(() => {
-          syncEditorFromCfg();
-          renderDatasetPreview();
-          renderTemplateGallery();
-          renderLivePreview();
-        });
-      } else {
+      function bootStudio() {
+        initCambodiaSizesDropdown();
+        initDatePickerToday();
         syncEditorFromCfg();
         renderDatasetPreview();
         renderTemplateGallery();
         renderLivePreview();
+      }
+
+      if (window.Office && Office.onReady) {
+        Office.onReady(bootStudio);
+      } else {
+        bootStudio();
       }
     })();
   </script>
