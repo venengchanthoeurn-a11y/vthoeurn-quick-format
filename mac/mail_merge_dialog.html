@@ -228,6 +228,49 @@
     }
     .status-txt { font-size: 12px; font-weight: 600; color: #0f766e; }
     .status-txt.err { color: #dc2626; }
+
+    /* Fullscreen Preview-All Modal */
+    .pv-overlay {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.78);
+      display: none; flex-direction: column; z-index: 9999; padding: 14px;
+    }
+    .pv-overlay.open { display: flex; }
+    .pv-box {
+      background: #f8fafc; border-radius: 14px; flex: 1; display: flex; flex-direction: column;
+      overflow: hidden; box-shadow: 0 20px 50px rgba(0,0,0,0.4); border: 1px solid #cbd5e1;
+    }
+    .pv-hdr {
+      background: linear-gradient(135deg, #0b1e3f, #184285); color: #fff;
+      padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .pv-tabs { display: flex; gap: 6px; }
+    .pv-tab {
+      background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 7px; padding: 5px 11px; font-family: inherit; font-size: 11.5px; font-weight: 700; cursor: pointer;
+    }
+    .pv-tab.active { background: #fff; color: #0f172a; }
+    .pv-grid {
+      flex: 1; overflow-y: auto; padding: 14px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(290px, 1fr)); gap: 14px;
+      align-content: start;
+    }
+    .pv-item {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 10px; padding: 8px;
+      display: flex; flex-direction: column; gap: 6px; cursor: pointer;
+      box-shadow: 0 2px 6px rgba(15,23,42,0.06); transition: transform 0.12s, border-color 0.12s;
+    }
+    .pv-item:hover { transform: translateY(-2px); border-color: #2563eb; }
+    .pv-item img, .pv-item canvas { width: 100%; height: auto; border-radius: 5px; display: block; border: 1px solid #e2e8f0; }
+    .pv-cap { font-size: 11px; font-weight: 700; color: #1e3a8a; display: flex; justify-content: space-between; gap: 6px; }
+    @media print {
+      body > *:not(#pvOverlay) { display: none !important; }
+      #pvOverlay { position: static; background: #fff; padding: 0; display: block !important; }
+      .pv-hdr { display: none !important; }
+      .pv-box { box-shadow: none; border: none; }
+      .pv-grid { display: block; padding: 0; }
+      .pv-item { page-break-after: always; border: none; box-shadow: none; padding: 0; margin: 0; }
+      .pv-cap { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -272,6 +315,7 @@
       <div class="panel-hdr">
         <span id="activeTplTitle">មើលគំរូផ្ទាល់ (Live Preview)</span>
         <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="btnPreviewAll" class="btn btn-primary btn-sm">👁️ មើលទាំងអស់ (Preview All)</button>
           <select id="cardLayoutMode" class="fld" style="width:auto;padding:3px 6px;font-size:11px;">
             <option value="1up">១ សន្លឹក / ទំព័រ (1-up A4)</option>
             <option value="4up">៤ កាត / ទំព័រ (2×2 Grid A4)</option>
@@ -368,11 +412,33 @@
   <footer class="footer">
     <div id="statusMsg" class="status-txt">រួចរាល់ — ជ្រើសរើសគំរូ ១ ក្នុងចំណោម ១០០ ម៉ូដ និងទិន្នន័យ Excel របស់អ្នក</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;">
+      <button type="button" id="btnPreviewAllFooter" class="btn">👁️ មើលទាំងអស់</button>
       <button type="button" id="btnMergeActiveDoc" class="btn btn-amber">📄 Merge លើឯកសារ Word កំពុងបើក</button>
       <button type="button" id="btnInsertWord" class="btn btn-teal">➕ បញ្ចូលចូល Word បច្ចុប្បន្ន</button>
       <button type="button" id="btnExportDocx" class="btn btn-primary">⬇️ ទាញយកឯកសារ Word (.docx) ទាំងអស់</button>
     </div>
   </footer>
+
+  <!-- FULLSCREEN PREVIEW ALL OVERLAY (All Merged Records + All 100 Templates) -->
+  <div id="pvOverlay" class="pv-overlay">
+    <div class="pv-box">
+      <div class="pv-hdr">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <strong id="pvTitle" style="font-size:13.5px;">👁️ មើលលទ្ធផលទាំងអស់ (Preview All)</strong>
+          <div class="pv-tabs">
+            <button type="button" id="pvTabRecords" class="pv-tab active">📄 មើលសន្លឹកទិន្នន័យទាំងអស់</button>
+            <button type="button" id="pvTab100" class="pv-tab">🎨 មើលគំរូទាំង ១០០ ម៉ូដ</button>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button type="button" id="pvPrintBtn" class="pv-tab">🖨️ បោះពុម្ព (Print)</button>
+          <button type="button" id="pvExportBtn" class="pv-tab" style="background:#0f766e;border-color:#14b8a6;">⬇️ ទាញយក Word (.docx)</button>
+          <button type="button" id="pvCloseBtn" class="btn-close">✕ បិទ</button>
+        </div>
+      </div>
+      <div id="pvGrid" class="pv-grid"></div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -657,6 +723,87 @@
         });
         if (!ok) setStatus("មុខងារនេះដំណើរការក្នុង Microsoft Word!", true);
       });
+
+      // ==================== PREVIEW ALL OVERLAY (ALL MERGED RECORDS + ALL 100 TEMPLATES) ====================
+      let pvRenderToken = 0;
+      async function openPreviewAll(mode) {
+        readCfgFromEditor();
+        const ov = document.getElementById("pvOverlay");
+        const grid = document.getElementById("pvGrid");
+        const titleEl = document.getElementById("pvTitle");
+        document.getElementById("pvTabRecords").classList.toggle("active", mode === "records");
+        document.getElementById("pvTab100").classList.toggle("active", mode === "templates");
+        ov.classList.add("open");
+        grid.innerHTML = "";
+        const myToken = ++pvRenderToken;
+        const fOpts = getFmtOpts();
+
+        if (mode === "records") {
+          titleEl.textContent = "👁️ មើលលទ្ធផលទាំងអស់ (" + dataset.rows.length + " សន្លឹក — " + activeTpl.nameKh + ")";
+          const tmp = document.createElement("canvas");
+          tmp.width = activeTpl.orientation === "landscape" ? 700 : 480;
+          tmp.height = activeTpl.orientation === "landscape" ? 495 : 680;
+          const firstKey = dataset.headers[0] || "ឈ្មោះ";
+          for (let i = 0; i < dataset.rows.length; i++) {
+            if (myToken !== pvRenderToken) return;
+            await MM.renderTemplateToCanvas(tmp, activeTpl, contentCfg, dataset.rows[i], fOpts, extraAssets);
+            const url = tmp.toDataURL("image/jpeg", 0.84);
+            const item = document.createElement("div");
+            item.className = "pv-item";
+            const nm = String((dataset.rows[i].values && dataset.rows[i].values[firstKey]) || "").slice(0, 40);
+            item.innerHTML = '<img src="' + url + '" alt="Page ' + (i + 1) + '" /><div class="pv-cap"><span>សន្លឹកទី ' + (i + 1) + '</span><span>' + nm.replace(/</g, "&lt;") + '</span></div>';
+            item.addEventListener("click", () => {
+              recIdx = i;
+              ov.classList.remove("open");
+              renderLivePreview();
+            });
+            grid.appendChild(item);
+            if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
+          }
+        } else {
+          titleEl.textContent = "🎨 មើលគំរូខ្មែរទាំង ១០០ ម៉ូដ (ចុចលើគំរូណាមួយដើម្បីជ្រើសប្រើ)";
+          const tmpLand = document.createElement("canvas"); tmpLand.width = 560; tmpLand.height = 396;
+          const tmpPort = document.createElement("canvas"); tmpPort.width = 400; tmpPort.height = 566;
+          for (let i = 0; i < MM.TEMPLATES.length; i++) {
+            if (myToken !== pvRenderToken) return;
+            const tpl = MM.TEMPLATES[i];
+            const c = tpl.orientation === "landscape" ? tmpLand : tmpPort;
+            const dCfg = MM.getCategoryDefaults(tpl.category);
+            const sampleRow = (tpl.category === activeTpl.category && dataset.rows[0]) ? dataset.rows[0] : MM.getSampleDataset(tpl.category).rows[0];
+            await MM.renderTemplateToCanvas(c, tpl, dCfg, sampleRow, fOpts, extraAssets);
+            const url = c.toDataURL("image/jpeg", 0.80);
+            const item = document.createElement("div");
+            item.className = "pv-item";
+            item.innerHTML = '<img src="' + url + '" alt="#' + tpl.num + '" /><div class="pv-cap"><span>#' + tpl.num + '</span><span>' + tpl.nameKh.replace(/</g, "&lt;") + '</span></div>';
+            item.addEventListener("click", () => {
+              const prevCat = activeTpl.category;
+              activeTpl = tpl;
+              if (prevCat !== tpl.category) {
+                contentCfg = MM.getCategoryDefaults(tpl.category);
+                if (!window.__userLoadedCustomExcel) {
+                  dataset = MM.getSampleDataset(tpl.category);
+                  recIdx = 0;
+                  renderDatasetPreview();
+                }
+                syncEditorFromCfg();
+              }
+              ov.classList.remove("open");
+              renderTemplateGallery();
+              renderLivePreview();
+            });
+            grid.appendChild(item);
+            if (i % 5 === 4) await new Promise((r) => setTimeout(r, 0));
+          }
+        }
+      }
+
+      document.getElementById("btnPreviewAll").addEventListener("click", () => openPreviewAll("records"));
+      document.getElementById("btnPreviewAllFooter").addEventListener("click", () => openPreviewAll("records"));
+      document.getElementById("pvTabRecords").addEventListener("click", () => openPreviewAll("records"));
+      document.getElementById("pvTab100").addEventListener("click", () => openPreviewAll("templates"));
+      document.getElementById("pvCloseBtn").addEventListener("click", () => { pvRenderToken++; document.getElementById("pvOverlay").classList.remove("open"); });
+      document.getElementById("pvPrintBtn").addEventListener("click", () => window.print());
+      document.getElementById("pvExportBtn").addEventListener("click", () => document.getElementById("btnExportDocx").click());
 
       if (window.Office && Office.onReady) {
         Office.onReady(() => {

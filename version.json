@@ -2,14 +2,14 @@
     "version":  45,
     "displayVersion":  "V1.2.1",
     "macVersion":  "45.0.0.0",
-    "updatedAt":  "2026-12-29T14:06:40Z",
+    "updatedAt":  "2026-12-29T14:16:13Z",
     "notes":  "V1.2.1: Mail Merge Pro + 100 Khmer Templates (Certificates, Diplomas, Cards, Invitations with exact Excel Date \u0026 Currency preservation), Remove Double Spaces everywhere (Body/Tables/Shapes/Headers/Footers/SmartArt on Win \u0026 Mac), 100% Mac Word/PPT red-underline elimination, instant Mac language switching without restart, and batched zero-freeze Mac performance engine.",
     "wordDllName":  "QuickFormatWordAddin_v45.dll",
     "wordDllUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/QuickFormatWordAddin_v45.dll",
-    "wordDllSha256":  "AA7A09E1F5B6A7C5C742138B8FE99D70315958D640FCCC3A3267B4F0D2E04B0B",
+    "wordDllSha256":  "7233A4E4DBFBE33B569386D14ACD7F2A08D46BD26CA03A7F2D68CB82D26C77D8",
     "pptDllName":  "VthoeurnPptAddin_v45.dll",
     "pptDllUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/VthoeurnPptAddin_v45.dll",
-    "pptDllSha256":  "BA16B4250F9DE5639B063925D46C9376571E7B509876843D98B73D6F27ACD5A0",
+    "pptDllSha256":  "65FF788D4248F2DAE3D5B782BBA68DED53216A19F0DBAFD829DDDC93AB7A9E1F",
     "macManifestUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/manifest.xml",
     "macOfflineManifestUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/manifest-offline.xml",
     "macInstallerUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/install-mac.sh",
@@ -20,6 +20,6 @@
     "winFixUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/win/fix-win.ps1",
     "macCheckUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/check-mac.sh",
     "macFixUrl":  "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/mac/fix-mac.sh",
-    "winZipSha256":  "3C3C6E1DB3ABF1E979057D028CF7D6B5C6BDB2169FC428A9AF21A8BB13277340",
-    "macZipSha256":  "2AF24B1E5A8C0D7CC8799169399144259BC9BCDD6F0631A91D9BCED905B24201"
+    "winZipSha256":  "51364E29A751D52347A69D03BCBD94A81A524EEA270494DEE41A418DE339B386",
+    "macZipSha256":  "73C6D923F50C70261660DCA933B743BBE1122EF6B041F811A2E7D1C5AB06B5B5"
 }
