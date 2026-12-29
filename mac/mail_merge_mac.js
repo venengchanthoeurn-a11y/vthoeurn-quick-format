@@ -249,12 +249,12 @@
         motto1: "ព្រះរាជាណាចក្រកម្ពុជា",
         motto2: "ជាតិ សាសនា ព្រះមហាក្សត្រ",
         title: "បណ្ណសរសើរ",
-        subtitle: "នាយកវិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច",
+        subtitle: "នាយកវិទ្យាល័យគំរូកម្ពុជា",
         body: "សូមអបអរសាទរសិស្ស «ឈ្មោះ» ភេទ «ភេទ» ថ្នាក់ទី «ថ្នាក់» ថ្ងៃខែឆ្នាំកំណើត «ថ្ងៃកំណើត» ដែលទទួលបាននិទ្ទេស «និទ្ទេស» ចំណាត់ថ្នាក់លេខ «ចំណាត់ថ្នាក់» មធ្យមភាគ «មធ្យមភាគ» ប្រចាំខែ «ខែ» ឆ្នាំសិក្សា «ឆ្នាំសិក្សា»។",
         dateLine1: dToday.dateLine1,
         dateLine2: dToday.dateLine2,
         signerRole: "នាយកសាលា",
-        signerName: "លី ម៉ៅ",
+        signerName: "វណ្ណ សំណាង",
         badgeField: "«និទ្ទេស»"
       };
     }
@@ -276,7 +276,7 @@
       return {
         motto1: "ព្រះរាជាណាចក្រកម្ពុជា",
         motto2: "ជាតិ សាសនា ព្រះមហាក្សត្រ",
-        title: "ពិធីផ្សព្វផ្សាយខ្លឹមសារ\nសង្ឃប្រកាសអនុសំវច្ឆរមហាសន្និបាត\nមន្ត្រីសង្ឃទូទាំងប្រទេសលើកទី៣២\nខេត្តកំពង់ចាម",
+        title: "កម្មវិធីសិក្ខាសាលាថ្នាក់ជាតិ\nស្តីពីការអភិវឌ្ឍសមត្ថភាពឌីជីថល\nនិងនវានុវត្តន៍អប់រំ ប្រចាំឆ្នាំ\nរាជធានីភ្នំពេញ",
         subtitle: "«អង្គភាព»",
         body: "«ឈ្មោះ»",
         roleLine: "«តួនាទី»",
@@ -301,15 +301,39 @@
     };
   }
 
+  function getTodayIsoString() {
+    const d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  function isIssueDateCol(colName) {
+    const s = String(colName || "").trim();
+    if (!s || /កំណើត|dob|birth/i.test(s)) return false;
+    return /ថ្ងៃខែ|ថ្ងៃទី|ថ្ងៃចេញ|ថ្ងៃធ្វើ|date|issue/i.test(s);
+  }
+
+  function extractRowIssueDate(rowObj) {
+    if (!rowObj || !rowObj.values) return null;
+    const keys = Object.keys(rowObj.values);
+    for (let i = 0; i < keys.length; i++) {
+      if (isIssueDateCol(keys[i])) {
+        const dt = parseIsoOrFlexibleDate(rowObj.values[keys[i]]);
+        if (dt) return new Date(dt.y, dt.m - 1, dt.d);
+      }
+    }
+    return null;
+  }
+
   function getSampleDataset(cat) {
+    const todayIso = getTodayIsoString();
     if (cat === "card") {
       return {
         headers: ["ឈ្មោះ", "តួនាទី", "អង្គភាព", "លេខកូដ", "ថ្ងៃខែ"],
         colTypes: { "ថ្ងៃខែ": "date" },
         rows: [
-          { values: { "ឈ្មោះ": "ព្រះធម្មានុលក្ខណ៍ សេង ម៉េងលក្ខ័ណ", "តួនាទី": "ប្រធាន", "អង្គភាព": "គណៈកម្មការផ្គត់ផ្គង់ និងរៀបចំកន្លែង", "លេខកូដ": "ID-001", "ថ្ងៃខែ": "2025-01-24" }, meta: { "ថ្ងៃខែ": { t: "date", raw: "2025-01-24" } } },
-          { values: { "ឈ្មោះ": "ព្រះគ្រូវិន័យធរ ចាន់ សុខា", "តួនាទី": "អនុប្រធាន", "អង្គភាព": "គណៈកម្មការពិធីការ និងទទួលភ្ញៀវ", "លេខកូដ": "ID-002", "ថ្ងៃខែ": "2025-01-24" }, meta: { "ថ្ងៃខែ": { t: "date", raw: "2025-01-24" } } },
-          { values: { "ឈ្មោះ": "លោក សុខ ដារ៉ា", "តួនាទី": "សមាជិក", "អង្គភាព": "គណៈកម្មការព័ត៌មាន និងសោតទស្សន៍", "លេខកូដ": "ID-003", "ថ្ងៃខែ": "2025-01-24" }, meta: { "ថ្ងៃខែ": { t: "date", raw: "2025-01-24" } } }
+          { values: { "ឈ្មោះ": "លោក កែវ វិបុល", "តួនាទី": "ប្រធាន", "អង្គភាព": "គណៈកម្មការរៀបចំកម្មវិធី និងភស្តុភារ", "លេខកូដ": "ID-001", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃខែ": { t: "date", raw: todayIso } } },
+          { values: { "ឈ្មោះ": "លោកស្រី លឹម សុភា", "តួនាទី": "អនុប្រធាន", "អង្គភាព": "គណៈកម្មការពិធីការ និងទទួលភ្ញៀវ", "លេខកូដ": "ID-002", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃខែ": { t: "date", raw: todayIso } } },
+          { values: { "ឈ្មោះ": "កញ្ញា ពេជ្រ ម៉ាលី", "តួនាទី": "សមាជិក", "អង្គភាព": "គណៈកម្មការព័ត៌មាន និងសោតទស្សន៍", "លេខកូដ": "ID-003", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃខែ": { t: "date", raw: todayIso } } }
         ]
       };
     }
@@ -318,19 +342,19 @@
         headers: ["ឈ្មោះ", "តួនាទី", "អង្គភាព", "កម្មវិធី", "ថ្ងៃខែ", "ម៉ោង", "ទីតាំង", "ប្រាក់"],
         colTypes: { "ថ្ងៃខែ": "date", "ប្រាក់": "num" },
         rows: [
-          { values: { "ឈ្មោះ": "ឯកឧត្តម សុខ ដារ៉ា", "តួនាទី": "ប្រធាននាយកដ្ឋាន", "អង្គភាព": "ក្រសួងអប់រំ យុវជន និងកីឡា", "កម្មវិធី": "ពិធីប្រគល់សញ្ញាបត្រ និងបណ្ណសរសើរ", "ថ្ងៃខែ": "2026-12-29", "ម៉ោង": "០៨:០០ ព្រឹក", "ទីតាំង": "សាលប្រជុំធំ ខេត្តកំពង់ចាម", "ប្រាក់": "1250.5" }, meta: { "ថ្ងៃខែ": { t: "date", raw: "2026-12-29" }, "ប្រាក់": { t: "num", raw: "1250.5", fmt: "$#,##0.00" } } },
-          { values: { "ឈ្មោះ": "លោកស្រី ចាន់ ស្រីនាង", "តួនាទី": "នាយិកាសាលា", "អង្គភាព": "វិទ្យាល័យ ហ៊ុន សែន កំពង់ត្រឡាច", "កម្មវិធី": "ពិធីប្រគល់សញ្ញាបត្រ និងបណ្ណសរសើរ", "ថ្ងៃខែ": "2026-12-29", "ម៉ោង": "០៨:០០ ព្រឹក", "ទីតាំង": "សាលប្រជុំធំ ខេត្តកំពង់ចាម", "ប្រាក់": "450000" }, meta: { "ថ្ងៃខែ": { t: "date", raw: "2026-12-29" }, "ប្រាក់": { t: "num", raw: "450000", fmt: "#,##0 ៛" } } }
+          { values: { "ឈ្មោះ": "លោក កែវ វិបុល", "តួនាទី": "ប្រធាននាយកដ្ឋាន", "អង្គភាព": "វិទ្យាស្ថានបណ្តុះបណ្តាលគំរូ", "កម្មវិធី": "ពិធីប្រគល់សញ្ញាបត្រ និងបណ្ណសរសើរ", "ថ្ងៃខែ": todayIso, "ម៉ោង": "០៨:០០ ព្រឹក", "ទីតាំង": "សាលប្រជុំធំ រាជធានីភ្នំពេញ", "ប្រាក់": "1250.5" }, meta: { "ថ្ងៃខែ": { t: "date", raw: todayIso }, "ប្រាក់": { t: "num", raw: "1250.5", fmt: "$#,##0.00" } } },
+          { values: { "ឈ្មោះ": "លោកស្រី លឹម សុភា", "តួនាទី": "នាយិកាសាលា", "អង្គភាព": "វិទ្យាល័យគំរូកម្ពុជា", "កម្មវិធី": "ពិធីប្រគល់សញ្ញាបត្រ និងបណ្ណសរសើរ", "ថ្ងៃខែ": todayIso, "ម៉ោង": "០៨:០០ ព្រឹក", "ទីតាំង": "សាលប្រជុំធំ រាជធានីភ្នំពេញ", "ប្រាក់": "450000" }, meta: { "ថ្ងៃខែ": { t: "date", raw: todayIso }, "ប្រាក់": { t: "num", raw: "450000", fmt: "#,##0 ៛" } } }
         ]
       };
     }
     return {
-      headers: ["ឈ្មោះ", "ភេទ", "ថ្នាក់", "ថ្ងៃកំណើត", "និទ្ទេស", "ចំណាត់ថ្នាក់", "មធ្យមភាគ", "ខែ", "ឆ្នាំសិក្សា", "ជំនាញ", "លេខកូដ", "ប្រាក់"],
-      colTypes: { "ថ្ងៃកំណើត": "date", "មធ្យមភាគ": "num", "ប្រាក់": "num" },
+      headers: ["ឈ្មោះ", "ភេទ", "ថ្នាក់", "ថ្ងៃកំណើត", "និទ្ទេស", "ចំណាត់ថ្នាក់", "មធ្យមភាគ", "ខែ", "ឆ្នាំសិក្សា", "ជំនាញ", "លេខកូដ", "ថ្ងៃខែ"],
+      colTypes: { "ថ្ងៃកំណើត": "date", "ថ្ងៃខែ": "date", "មធ្យមភាគ": "num" },
       rows: [
-        { values: { "ឈ្មោះ": "សុខ ដារ៉ា", "ភេទ": "ប្រុស", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2014-01-10", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "១", "មធ្យមភាគ": "48.43", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "ព័ត៌មានវិទ្យា", "លេខកូដ": "CERT-001", "ប្រាក់": "250.00" }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2014-01-10" }, "មធ្យមភាគ": { t: "num", raw: "48.43", fmt: "0.00" }, "ប្រាក់": { t: "num", raw: "250", fmt: "$#,##0.00" } } },
-        { values: { "ឈ្មោះ": "ចាន់ ស្រីនាង", "ភេទ": "ស្រី", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2013-02-11", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "២", "មធ្យមភាគ": "48.00", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "គ្រប់គ្រងពាណិជ្ជកម្ម", "លេខកូដ": "CERT-002", "ប្រាក់": "200.00" }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2013-02-11" }, "មធ្យមភាគ": { t: "num", raw: "48", fmt: "0.00" }, "ប្រាក់": { t: "num", raw: "200", fmt: "$#,##0.00" } } },
-        { values: { "ឈ្មោះ": "ហេង បុប្ផា", "ភេទ": "ប្រុស", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2012-03-12", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "៣", "មធ្យមភាគ": "47.85", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "គណនេយ្យ", "លេខកូដ": "CERT-003", "ប្រាក់": "150.00" }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2012-03-12" }, "មធ្យមភាគ": { t: "num", raw: "47.85", fmt: "0.00" }, "ប្រាក់": { t: "num", raw: "150", fmt: "$#,##0.00" } } },
-        { values: { "ឈ្មោះ": "សុវណ្ណារិទ្ធិ ច័ន្ទពិសិដ្ឋ", "ភេទ": "ស្រី", "ថ្នាក់": "7B", "ថ្ងៃកំណើត": "2012-02-16", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "១", "មធ្យមភាគ": "46.27", "ខែ": "វិច្ឆិកា ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "ភាសាអង់គ្លេស", "លេខកូដ": "CERT-004", "ប្រាក់": "300.00" }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2012-02-16" }, "មធ្យមភាគ": { t: "num", raw: "46.27", fmt: "0.00" }, "ប្រាក់": { t: "num", raw: "300", fmt: "$#,##0.00" } } }
+        { values: { "ឈ្មោះ": "គង់ សុវណ្ណ", "ភេទ": "ប្រុស", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2014-01-10", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "១", "មធ្យមភាគ": "48.43", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "ព័ត៌មានវិទ្យា", "លេខកូដ": "CERT-001", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2014-01-10" }, "ថ្ងៃខែ": { t: "date", raw: todayIso }, "មធ្យមភាគ": { t: "num", raw: "48.43", fmt: "0.00" } } },
+        { values: { "ឈ្មោះ": "ញ៉ែម រតនា", "ភេទ": "ស្រី", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2013-02-11", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "២", "មធ្យមភាគ": "48.00", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "គ្រប់គ្រងពាណិជ្ជកម្ម", "លេខកូដ": "CERT-002", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2013-02-11" }, "ថ្ងៃខែ": { t: "date", raw: todayIso }, "មធ្យមភាគ": { t: "num", raw: "48", fmt: "0.00" } } },
+        { values: { "ឈ្មោះ": "ទៀង ពិសី", "ភេទ": "ស្រី", "ថ្នាក់": "7A", "ថ្ងៃកំណើត": "2012-03-12", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "៣", "មធ្យមភាគ": "47.85", "ខែ": "ធ្នូ ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "គណនេយ្យ", "លេខកូដ": "CERT-003", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2012-03-12" }, "ថ្ងៃខែ": { t: "date", raw: todayIso }, "មធ្យមភាគ": { t: "num", raw: "47.85", fmt: "0.00" } } },
+        { values: { "ឈ្មោះ": "ជា វិសាល", "ភេទ": "ប្រុស", "ថ្នាក់": "7B", "ថ្ងៃកំណើត": "2012-02-16", "និទ្ទេស": "A", "ចំណាត់ថ្នាក់": "១", "មធ្យមភាគ": "46.27", "ខែ": "វិច្ឆិកា ២០២៦", "ឆ្នាំសិក្សា": "២០២៦-២០២៧", "ជំនាញ": "ភាសាអង់គ្លេស", "លេខកូដ": "CERT-004", "ថ្ងៃខែ": todayIso }, meta: { "ថ្ងៃកំណើត": { t: "date", raw: "2012-02-16" }, "ថ្ងៃខែ": { t: "date", raw: todayIso }, "មធ្យមភាគ": { t: "num", raw: "46.27", fmt: "0.00" } } }
       ]
     };
   }
@@ -1049,8 +1073,16 @@
     const subtitle = R(contentCfg.subtitle);
     const body = R(contentCfg.body);
     const roleLine = R(contentCfg.roleLine || "");
-    const dateLine1 = R(contentCfg.dateLine1 || "");
-    const dateLine2 = R(contentCfg.dateLine2 || "");
+    let dateLine1 = R(contentCfg.dateLine1 || "");
+    let dateLine2 = R(contentCfg.dateLine2 || "");
+    if (!fmtOpts || fmtOpts.autoSyncRowDate !== false) {
+      const rDt = extractRowIssueDate(rowObj);
+      if (rDt) {
+        const pair = buildTodayKhmerDateLines(rDt, (fmtOpts && fmtOpts.dateLocation) || "ភ្នំពេញ", tpl.category === "card");
+        dateLine1 = pair.dateLine1;
+        dateLine2 = pair.dateLine2;
+      }
+    }
     const signerRole = R(contentCfg.signerRole || "");
     const signerName = R(contentCfg.signerName || "");
     const badgeVal = R(contentCfg.badgeField || "");
@@ -1058,54 +1090,60 @@
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
 
+    function drawFittedCanvasLines(textVal, fontFamily, weight, maxPx, minPx, cx, topY, boxW, boxH, maxLines) {
+      const s = String(textVal || "").trim();
+      if (!s) return;
+      let sz = Math.round(maxPx);
+      const lo = Math.max(10, Math.round(minPx));
+      let chosenLines = [s];
+      while (sz >= lo) {
+        ctx.font = (weight ? (weight + " ") : "") + sz + "px " + fontFamily;
+        const lns = wrapKhmerLines(ctx, s, boxW);
+        const lineH = sz * 1.48;
+        const maxW = lns.reduce((m, ln) => Math.max(m, ctx.measureText(ln).width), 0);
+        if (lns.length <= maxLines && lns.length * lineH <= boxH && maxW <= boxW * 1.02) {
+          chosenLines = lns;
+          break;
+        }
+        sz -= Math.max(1, Math.round((maxPx - lo) * 0.1));
+        chosenLines = lns.slice(0, maxLines);
+      }
+      ctx.font = (weight ? (weight + " ") : "") + Math.max(lo, sz) + "px " + fontFamily;
+      const lineH = Math.max(lo, sz) * 1.44;
+      const totalH = chosenLines.length * lineH;
+      let y = topY + (boxH - totalH) * 0.5 + lineH * 0.5;
+      for (const ln of chosenLines) {
+        ctx.fillText(ln, cx, y);
+        y += lineH;
+      }
+    }
+
     // 3. Layout by Category
     if (tpl.category === "card") {
-      // Exact Image 4 Card Layout (Portrait or Landscape)
+      // Strictly non-overlapping vertical bands + auto-fit Khmer font scaling (Portrait 9x13, A6, PVC & Landscape PVC!)
+      const minD = Math.min(W, H);
+      const innerW = W * (tpl.frameStyle === 2 ? 0.78 : 0.82);
       ctx.fillStyle = isDark ? tpl.accent : tpl.titleColor;
-      ctx.font = Math.round(W * 0.056) + "px " + FONT_MUOL;
-      ctx.fillText(motto1, W * 0.5, H * 0.105);
-      ctx.font = Math.round(W * 0.044) + "px " + FONT_MUOL;
-      ctx.fillText(motto2, W * 0.5, H * 0.165);
-      drawKhmerDivider(ctx, W * 0.5, H * 0.215, W * 0.42, tpl.titleColor);
+      drawFittedCanvasLines(motto1, FONT_MUOL, "", minD * 0.056, minD * 0.026, W * 0.5, H * 0.060, innerW, H * 0.065, 1);
+      drawFittedCanvasLines(motto2, FONT_MUOL, "", minD * 0.044, minD * 0.022, W * 0.5, H * 0.125, innerW, H * 0.055, 1);
+      drawKhmerDivider(ctx, W * 0.5, H * 0.198, innerW * 0.46, isDark ? tpl.accent : tpl.titleColor);
 
-      // Multi-line Event Title
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      ctx.font = Math.round(W * 0.047) + "px " + FONT_MUOL;
-      const titleLines = wrapKhmerLines(ctx, title, W * 0.78);
-      let ty = H * 0.30;
-      const tStep = H * 0.062;
-      for (const ln of titleLines.slice(0, 5)) {
-        ctx.fillText(ln, W * 0.5, ty);
-        ty += tStep;
-      }
+      drawFittedCanvasLines(title, FONT_MUOL, "", minD * 0.047, minD * 0.022, W * 0.5, H * 0.220, innerW, H * 0.275, 5);
 
-      // Committee / Department (Deep Green like Image 4!)
       ctx.fillStyle = isDark ? "#86EFAC" : (tpl.accent || "#166534");
-      ctx.font = Math.round(W * 0.040) + "px " + FONT_MUOL;
-      const subLines = wrapKhmerLines(ctx, subtitle, W * 0.78);
-      let sy = Math.max(ty + H * 0.025, H * 0.59);
-      for (const ln of subLines.slice(0, 2)) {
-        ctx.fillText(ln, W * 0.5, sy);
-        sy += H * 0.052;
-      }
+      drawFittedCanvasLines(subtitle, FONT_MUOL, "", minD * 0.040, minD * 0.020, W * 0.5, H * 0.505, innerW, H * 0.088, 2);
 
-      // Person Name (Royal Blue bold like Image 4!)
       ctx.fillStyle = isDark ? "#FFFFFF" : tpl.titleColor;
-      ctx.font = Math.round(W * 0.048) + "px " + FONT_MUOL;
-      ctx.fillText(body, W * 0.5, sy + H * 0.02);
+      drawFittedCanvasLines(body, FONT_MUOL, "", minD * 0.048, minD * 0.022, W * 0.5, H * 0.600, innerW, H * 0.082, 2);
 
-      // Role (Saffron Orange like Image 4!)
       if (roleLine) {
         ctx.fillStyle = isDark ? "#FBBF24" : tpl.primary;
-        ctx.font = Math.round(W * 0.052) + "px " + FONT_MUOL;
-        ctx.fillText(roleLine, W * 0.5, sy + H * 0.095);
+        drawFittedCanvasLines(roleLine, FONT_MUOL, "", minD * 0.052, minD * 0.022, W * 0.5, H * 0.688, innerW, H * 0.078, 1);
       }
 
-      // Lunar + Solar Dates at bottom
       ctx.fillStyle = isDark ? "#E2E8F0" : tpl.secondary;
-      ctx.font = "bold " + Math.round(W * 0.032) + "px " + FONT_BODY;
-      ctx.fillText(dateLine1, W * 0.5, H * 0.815);
-      ctx.fillText(dateLine2, W * 0.5, H * 0.865);
+      drawFittedCanvasLines(dateLine1 + "\n" + dateLine2, FONT_BODY, "bold", minD * 0.031, minD * 0.016, W * 0.5, H * 0.778, innerW, H * 0.115, 2);
     } else if (tpl.category === "invite") {
       // Portrait Official Invitation / Ceremony Card
       ctx.fillStyle = isDark ? tpl.accent : tpl.primary;
@@ -1530,6 +1568,9 @@
     getDomWorkCanvas,
     buildTodayKhmerDateLines,
     buildPrintHtmlForPages,
+    isIssueDateCol,
+    extractRowIssueDate,
+    parseIsoOrFlexibleDate,
     getCategoryDefaults,
     getSampleDataset,
     parseDelimitedText,

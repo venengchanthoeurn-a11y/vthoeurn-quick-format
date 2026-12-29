@@ -5,7 +5,7 @@
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
   <Id>7a4e9c21-5f8b-4d3a-9e12-6c3b8a9f4d10</Id>
-  <Version>45.0.0.1</Version>
+  <Version>45.0.0.2</Version>
   <ProviderName>E.C.THOEURN-Q-FORMAT</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -213,9 +213,9 @@
                     <Description resid="T.MailM" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.thesis.16" />
-                    <bt:Image size="32" resid="Ic.thesis.32" />
-                    <bt:Image size="80" resid="Ic.thesis.80" />
+                    <bt:Image size="16" resid="Ic.mailmerge.16" />
+                    <bt:Image size="32" resid="Ic.mailmerge.32" />
+                    <bt:Image size="80" resid="Ic.mailmerge.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenMailMerge</FunctionName>
@@ -266,9 +266,9 @@
                     <Description resid="T.Dedup" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.para.16" />
-                    <bt:Image size="32" resid="Ic.para.32" />
-                    <bt:Image size="80" resid="Ic.para.80" />
+                    <bt:Image size="16" resid="Ic.dedup.16" />
+                    <bt:Image size="32" resid="Ic.dedup.32" />
+                    <bt:Image size="80" resid="Ic.dedup.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdFixSpaces</FunctionName>
@@ -289,9 +289,9 @@
                     <Description resid="T.ClnAll" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                    <bt:Image size="16" resid="Ic.cleanall.16" />
+                    <bt:Image size="32" resid="Ic.cleanall.32" />
+                    <bt:Image size="80" resid="Ic.cleanall.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdCleanAIDoc</FunctionName>
@@ -1026,9 +1026,9 @@
                     <Description resid="T.Fn" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.toc.16" />
-                    <bt:Image size="32" resid="Ic.toc.32" />
-                    <bt:Image size="80" resid="Ic.toc.80" />
+                    <bt:Image size="16" resid="Ic.footnotes.16" />
+                    <bt:Image size="32" resid="Ic.footnotes.32" />
+                    <bt:Image size="80" resid="Ic.footnotes.80" />
                   </Icon>
                   <Items>
                     <Item id="W.ItFnC">
@@ -1438,9 +1438,9 @@
                     <Description resid="T.TplBtn" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.thesis.16" />
-                    <bt:Image size="32" resid="Ic.thesis.32" />
-                    <bt:Image size="80" resid="Ic.thesis.80" />
+                    <bt:Image size="16" resid="Ic.coverbook.16" />
+                    <bt:Image size="32" resid="Ic.coverbook.32" />
+                    <bt:Image size="80" resid="Ic.coverbook.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenTemplates</FunctionName>
@@ -1736,9 +1736,9 @@
                     <Description resid="T.MailM" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.thesis.16" />
-                    <bt:Image size="32" resid="Ic.thesis.32" />
-                    <bt:Image size="80" resid="Ic.thesis.80" />
+                    <bt:Image size="16" resid="Ic.mailmerge.16" />
+                    <bt:Image size="32" resid="Ic.mailmerge.32" />
+                    <bt:Image size="80" resid="Ic.mailmerge.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdOpenMailMerge</FunctionName>
@@ -1789,9 +1789,9 @@
                     <Description resid="T.Dedup" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.para.16" />
-                    <bt:Image size="32" resid="Ic.para.32" />
-                    <bt:Image size="80" resid="Ic.para.80" />
+                    <bt:Image size="16" resid="Ic.dedup.16" />
+                    <bt:Image size="32" resid="Ic.dedup.32" />
+                    <bt:Image size="80" resid="Ic.dedup.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdFixSpaces</FunctionName>
@@ -1812,9 +1812,9 @@
                     <Description resid="T.ClnAll" />
                   </Supertip>
                   <Icon>
-                    <bt:Image size="16" resid="Ic.cleanai.16" />
-                    <bt:Image size="32" resid="Ic.cleanai.32" />
-                    <bt:Image size="80" resid="Ic.cleanai.80" />
+                    <bt:Image size="16" resid="Ic.cleanall.16" />
+                    <bt:Image size="32" resid="Ic.cleanall.32" />
+                    <bt:Image size="80" resid="Ic.cleanall.80" />
                   </Icon>
                   <Action xsi:type="ExecuteFunction">
                     <FunctionName>cmdCleanAIDoc</FunctionName>
@@ -2954,96 +2954,111 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=45b" />
-        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=45b" />
-        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=45b" />
-        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=45b" />
-        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=45b" />
-        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=45b" />
-        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=45b" />
-        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=45b" />
-        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=45b" />
-        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=45b" />
-        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=45b" />
-        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=45b" />
-        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=45b" />
-        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=45b" />
-        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=45b" />
-        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=45b" />
-        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=45b" />
-        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=45b" />
-        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=45b" />
-        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=45b" />
-        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=45b" />
-        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=45b" />
-        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=45b" />
-        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=45b" />
-        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=45b" />
-        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=45b" />
-        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=45b" />
-        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=45b" />
-        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=45b" />
-        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=45b" />
-        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=45b" />
-        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=45b" />
-        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=45b" />
-        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=45b" />
-        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=45b" />
-        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=45b" />
-        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=45b" />
-        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=45b" />
-        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=45b" />
-        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=45b" />
-        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=45b" />
-        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=45b" />
-        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=45b" />
-        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=45b" />
-        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=45b" />
-        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=45b" />
-        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=45b" />
-        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=45b" />
-        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=45b" />
-        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=45b" />
-        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=45b" />
-        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=45b" />
-        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=45b" />
-        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=45b" />
-        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=45b" />
-        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=45b" />
-        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=45b" />
-        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=45b" />
-        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=45b" />
-        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=45b" />
-        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=45b" />
-        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=45b" />
-        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=45b" />
-        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=45b" />
-        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=45b" />
-        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=45b" />
-        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=45b" />
-        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=45b" />
-        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=45b" />
-        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=45b" />
-        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=45b" />
-        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=45b" />
-        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=45b" />
-        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=45b" />
-        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=45b" />
-        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=45b" />
-        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=45b" />
-        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=45b" />
+        <bt:Image id="Ic.brand.16" DefaultValue="https://localhost:47821/assets/icon-16.png?v=45c" />
+        <bt:Image id="Ic.brand.32" DefaultValue="https://localhost:47821/assets/icon-32.png?v=45c" />
+        <bt:Image id="Ic.brand.80" DefaultValue="https://localhost:47821/assets/icon-80.png?v=45c" />
+        <bt:Image id="Ic.thesis.16" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_16.png?v=45c" />
+        <bt:Image id="Ic.thesis.32" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_32.png?v=45c" />
+        <bt:Image id="Ic.thesis.80" DefaultValue="https://localhost:47821/assets/ribbon/r_thesis_80.png?v=45c" />
+        <bt:Image id="Ic.autoslide.16" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_16.png?v=45c" />
+        <bt:Image id="Ic.autoslide.32" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_32.png?v=45c" />
+        <bt:Image id="Ic.autoslide.80" DefaultValue="https://localhost:47821/assets/ribbon/r_autoslide_80.png?v=45c" />
+        <bt:Image id="Ic.slideupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_16.png?v=45c" />
+        <bt:Image id="Ic.slideupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_32.png?v=45c" />
+        <bt:Image id="Ic.slideupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_slideupd_80.png?v=45c" />
+        <bt:Image id="Ic.justify.16" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_16.png?v=45c" />
+        <bt:Image id="Ic.justify.32" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_32.png?v=45c" />
+        <bt:Image id="Ic.justify.80" DefaultValue="https://localhost:47821/assets/ribbon/r_justify_80.png?v=45c" />
+        <bt:Image id="Ic.cleanai.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_16.png?v=45c" />
+        <bt:Image id="Ic.cleanai.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_32.png?v=45c" />
+        <bt:Image id="Ic.cleanai.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanai_80.png?v=45c" />
+        <bt:Image id="Ic.paste.16" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_16.png?v=45c" />
+        <bt:Image id="Ic.paste.32" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_32.png?v=45c" />
+        <bt:Image id="Ic.paste.80" DefaultValue="https://localhost:47821/assets/ribbon/r_paste_80.png?v=45c" />
+        <bt:Image id="Ic.toc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_16.png?v=45c" />
+        <bt:Image id="Ic.toc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_32.png?v=45c" />
+        <bt:Image id="Ic.toc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_toc_80.png?v=45c" />
+        <bt:Image id="Ic.math.16" DefaultValue="https://localhost:47821/assets/ribbon/r_math_16.png?v=45c" />
+        <bt:Image id="Ic.math.32" DefaultValue="https://localhost:47821/assets/ribbon/r_math_32.png?v=45c" />
+        <bt:Image id="Ic.math.80" DefaultValue="https://localhost:47821/assets/ribbon/r_math_80.png?v=45c" />
+        <bt:Image id="Ic.khdate.16" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_16.png?v=45c" />
+        <bt:Image id="Ic.khdate.32" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_32.png?v=45c" />
+        <bt:Image id="Ic.khdate.80" DefaultValue="https://localhost:47821/assets/ribbon/r_khdate_80.png?v=45c" />
+        <bt:Image id="Ic.numword.16" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_16.png?v=45c" />
+        <bt:Image id="Ic.numword.32" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_32.png?v=45c" />
+        <bt:Image id="Ic.numword.80" DefaultValue="https://localhost:47821/assets/ribbon/r_numword_80.png?v=45c" />
+        <bt:Image id="Ic.calc.16" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_16.png?v=45c" />
+        <bt:Image id="Ic.calc.32" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_32.png?v=45c" />
+        <bt:Image id="Ic.calc.80" DefaultValue="https://localhost:47821/assets/ribbon/r_calc_80.png?v=45c" />
+        <bt:Image id="Ic.char.16" DefaultValue="https://localhost:47821/assets/ribbon/r_char_16.png?v=45c" />
+        <bt:Image id="Ic.char.32" DefaultValue="https://localhost:47821/assets/ribbon/r_char_32.png?v=45c" />
+        <bt:Image id="Ic.char.80" DefaultValue="https://localhost:47821/assets/ribbon/r_char_80.png?v=45c" />
+        <bt:Image id="Ic.line.16" DefaultValue="https://localhost:47821/assets/ribbon/r_line_16.png?v=45c" />
+        <bt:Image id="Ic.line.32" DefaultValue="https://localhost:47821/assets/ribbon/r_line_32.png?v=45c" />
+        <bt:Image id="Ic.line.80" DefaultValue="https://localhost:47821/assets/ribbon/r_line_80.png?v=45c" />
+        <bt:Image id="Ic.para.16" DefaultValue="https://localhost:47821/assets/ribbon/r_para_16.png?v=45c" />
+        <bt:Image id="Ic.para.32" DefaultValue="https://localhost:47821/assets/ribbon/r_para_32.png?v=45c" />
+        <bt:Image id="Ic.para.80" DefaultValue="https://localhost:47821/assets/ribbon/r_para_80.png?v=45c" />
+        <bt:Image id="Ic.mergepdf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_16.png?v=45c" />
+        <bt:Image id="Ic.mergepdf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_32.png?v=45c" />
+        <bt:Image id="Ic.mergepdf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mergepdf_80.png?v=45c" />
+        <bt:Image id="Ic.tocupd.16" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_16.png?v=45c" />
+        <bt:Image id="Ic.tocupd.32" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_32.png?v=45c" />
+        <bt:Image id="Ic.tocupd.80" DefaultValue="https://localhost:47821/assets/ribbon/r_tocupd_80.png?v=45c" />
+        <bt:Image id="Ic.list.16" DefaultValue="https://localhost:47821/assets/ribbon/r_list_16.png?v=45c" />
+        <bt:Image id="Ic.list.32" DefaultValue="https://localhost:47821/assets/ribbon/r_list_32.png?v=45c" />
+        <bt:Image id="Ic.list.80" DefaultValue="https://localhost:47821/assets/ribbon/r_list_80.png?v=45c" />
+        <bt:Image id="Ic.pagenum.16" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_16.png?v=45c" />
+        <bt:Image id="Ic.pagenum.32" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_32.png?v=45c" />
+        <bt:Image id="Ic.pagenum.80" DefaultValue="https://localhost:47821/assets/ribbon/r_pagenum_80.png?v=45c" />
+        <bt:Image id="Ic.fontsync.16" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_16.png?v=45c" />
+        <bt:Image id="Ic.fontsync.32" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_32.png?v=45c" />
+        <bt:Image id="Ic.fontsync.80" DefaultValue="https://localhost:47821/assets/ribbon/r_fontsync_80.png?v=45c" />
+        <bt:Image id="Ic.imgtbl.16" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_16.png?v=45c" />
+        <bt:Image id="Ic.imgtbl.32" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_32.png?v=45c" />
+        <bt:Image id="Ic.imgtbl.80" DefaultValue="https://localhost:47821/assets/ribbon/r_imgtbl_80.png?v=45c" />
+        <bt:Image id="Ic.perf.16" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_16.png?v=45c" />
+        <bt:Image id="Ic.perf.32" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_32.png?v=45c" />
+        <bt:Image id="Ic.perf.80" DefaultValue="https://localhost:47821/assets/ribbon/r_perf_80.png?v=45c" />
+        <bt:Image id="Ic.visual.16" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_16.png?v=45c" />
+        <bt:Image id="Ic.visual.32" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_32.png?v=45c" />
+        <bt:Image id="Ic.visual.80" DefaultValue="https://localhost:47821/assets/ribbon/r_visual_80.png?v=45c" />
+        <bt:Image id="Ic.lang.16" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_16.png?v=45c" />
+        <bt:Image id="Ic.lang.32" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_32.png?v=45c" />
+        <bt:Image id="Ic.lang.80" DefaultValue="https://localhost:47821/assets/ribbon/r_lang_80.png?v=45c" />
+        <bt:Image id="Ic.update.16" DefaultValue="https://localhost:47821/assets/ribbon/r_update_16.png?v=45c" />
+        <bt:Image id="Ic.update.32" DefaultValue="https://localhost:47821/assets/ribbon/r_update_32.png?v=45c" />
+        <bt:Image id="Ic.update.80" DefaultValue="https://localhost:47821/assets/ribbon/r_update_80.png?v=45c" />
+        <bt:Image id="Ic.sysinfo.16" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_16.png?v=45c" />
+        <bt:Image id="Ic.sysinfo.32" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_32.png?v=45c" />
+        <bt:Image id="Ic.sysinfo.80" DefaultValue="https://localhost:47821/assets/ribbon/r_sysinfo_80.png?v=45c" />
+        <bt:Image id="Ic.mailmerge.16" DefaultValue="https://localhost:47821/assets/ribbon/r_mailmerge_16.png?v=45c" />
+        <bt:Image id="Ic.mailmerge.32" DefaultValue="https://localhost:47821/assets/ribbon/r_mailmerge_32.png?v=45c" />
+        <bt:Image id="Ic.mailmerge.80" DefaultValue="https://localhost:47821/assets/ribbon/r_mailmerge_80.png?v=45c" />
+        <bt:Image id="Ic.dedup.16" DefaultValue="https://localhost:47821/assets/ribbon/r_dedup_16.png?v=45c" />
+        <bt:Image id="Ic.dedup.32" DefaultValue="https://localhost:47821/assets/ribbon/r_dedup_32.png?v=45c" />
+        <bt:Image id="Ic.dedup.80" DefaultValue="https://localhost:47821/assets/ribbon/r_dedup_80.png?v=45c" />
+        <bt:Image id="Ic.cleanall.16" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanall_16.png?v=45c" />
+        <bt:Image id="Ic.cleanall.32" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanall_32.png?v=45c" />
+        <bt:Image id="Ic.cleanall.80" DefaultValue="https://localhost:47821/assets/ribbon/r_cleanall_80.png?v=45c" />
+        <bt:Image id="Ic.coverbook.16" DefaultValue="https://localhost:47821/assets/ribbon/r_coverbook_16.png?v=45c" />
+        <bt:Image id="Ic.coverbook.32" DefaultValue="https://localhost:47821/assets/ribbon/r_coverbook_32.png?v=45c" />
+        <bt:Image id="Ic.coverbook.80" DefaultValue="https://localhost:47821/assets/ribbon/r_coverbook_80.png?v=45c" />
+        <bt:Image id="Ic.footnotes.16" DefaultValue="https://localhost:47821/assets/ribbon/r_footnotes_16.png?v=45c" />
+        <bt:Image id="Ic.footnotes.32" DefaultValue="https://localhost:47821/assets/ribbon/r_footnotes_32.png?v=45c" />
+        <bt:Image id="Ic.footnotes.80" DefaultValue="https://localhost:47821/assets/ribbon/r_footnotes_80.png?v=45c" />
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GS.Url" DefaultValue="https://localhost:47821/taskpane.html" />
-        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=45b" />
-        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=45b" />
-        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=45b" />
-        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=45b" />
-        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=45b" />
-        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=45b" />
-        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=45b" />
-        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=45b" />
-        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=45b" />
+        <bt:Url id="CmdUrl" DefaultValue="https://localhost:47821/commands.html?v=45c" />
+        <bt:Url id="TP.W" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;v=45c" />
+        <bt:Url id="TP.WTpl" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=templates&amp;v=45c" />
+        <bt:Url id="TP.WVis" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=visual&amp;v=45c" />
+        <bt:Url id="TP.WFnt" DefaultValue="https://localhost:47821/taskpane.html?host=word&amp;tab=tools&amp;open=fontsync&amp;v=45c" />
+        <bt:Url id="TP.P" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;v=45c" />
+        <bt:Url id="TP.PTpl" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=templates&amp;v=45c" />
+        <bt:Url id="TP.PVis" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=visual&amp;v=45c" />
+        <bt:Url id="TP.PFnt" DefaultValue="https://localhost:47821/taskpane.html?host=ppt&amp;tab=tools&amp;open=fontsync&amp;v=45c" />
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GS.Title" DefaultValue="E.C.THOEURN-Q-FORMAT" />
@@ -3060,11 +3075,11 @@
         <bt:String id="B.Os" DefaultValue="macOS" />
         <bt:String id="G.Ess" DefaultValue="មុខងារសំខាន់ (1-Click)" />
         <bt:String id="B.Thesis" DefaultValue="Thesis" />
-        <bt:String id="B.MailM" DefaultValue="Mail Merge" />
+        <bt:String id="B.MailM" DefaultValue="MailMerge" />
         <bt:String id="B.Just" DefaultValue="តម្រឹម" />
         <bt:String id="B.Cln" DefaultValue="លុបAI" />
         <bt:String id="B.Paste" DefaultValue="Paste ស្អាត" />
-        <bt:String id="B.Toc" DefaultValue="មាតិកាស្វ័យប្រវត្តិ" />
+        <bt:String id="B.Toc" DefaultValue="មាតិកា" />
         <bt:String id="B.Math" DefaultValue="គណិត AI" />
         <bt:String id="G.Fmt" DefaultValue="ប្រតិទិន • គម្លាត • សម្អាត" />
         <bt:String id="B.Date" DefaultValue="ថ្ងៃខែខ្មែរ" />
@@ -3074,7 +3089,7 @@
         <bt:String id="B.Num" DefaultValue="លេខ→អក្សរ" />
         <bt:String id="I.NmSel" DefaultValue="បំលែងលេខដែល Select ភ្លាម" />
         <bt:String id="I.NmDlg" DefaultValue="បើកផ្ទាំង លេខ→អក្សរខ្មែរ" />
-        <bt:String id="B.Calc" DefaultValue="គណនា Chart" />
+        <bt:String id="B.Calc" DefaultValue="គណនា+" />
         <bt:String id="B.Chr" DefaultValue="គម្លាតអក្សរ" />
         <bt:String id="I.CM1" DefaultValue="បង្រួម -0.1 pt" />
         <bt:String id="I.CP1" DefaultValue="ពង្រីក +0.1 pt" />
@@ -3098,7 +3113,7 @@
         <bt:String id="I.PAp" DefaultValue="គម្លាតក្រោយ +6 pt" />
         <bt:String id="I.PAm" DefaultValue="គម្លាតក្រោយ -6 pt" />
         <bt:String id="I.PRst" DefaultValue="ស្ដារកថាខណ្ឌ (0 pt)" />
-        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតទាំងអស់" />
+        <bt:String id="B.ClnDoc" DefaultValue="សម្អាតអស់" />
         <bt:String id="B.Pdf" DefaultValue="តភ្ជាប់ PDF" />
         <bt:String id="B.MthDoc" DefaultValue="គណិតទាំងអស់" />
         <bt:String id="G.Pro" DefaultValue="មាតិកា • តារាង • ក្រាហ្វិក" />
@@ -3129,8 +3144,8 @@
         <bt:String id="I.PgX" DefaultValue="លុបលេខទំព័រ" />
         <bt:String id="I.Sec" DefaultValue="បំបែក Section ថ្មី" />
         <bt:String id="I.Lnd" DefaultValue="ទំព័រផ្តេក (Landscape)" />
-        <bt:String id="B.Font" DefaultValue="Font ខ្មែរ+EN" />
-        <bt:String id="B.IT" DefaultValue="រូប &amp; តារាង" />
+        <bt:String id="B.Font" DefaultValue="Fontខ្មែរ" />
+        <bt:String id="B.IT" DefaultValue="រូប•តារាង" />
         <bt:String id="I.ImI" DefaultValue="រូបភាព In Line" />
         <bt:String id="I.ImT" DefaultValue="រូបភាព Top &amp; Bottom" />
         <bt:String id="I.ImS" DefaultValue="រូបភាព Square" />
@@ -3140,24 +3155,24 @@
         <bt:String id="I.TbA" DefaultValue="ជួសជុលតារាងទាំងអស់" />
         <bt:String id="I.TbH2" DefaultValue="ក្បាលតារាង ២ ជួរ" />
         <bt:String id="I.TbF" DefaultValue="តម្រូវតារាងពេញទំព័រ" />
-        <bt:String id="B.Prf" DefaultValue="ល្បឿន &amp; PDF" />
+        <bt:String id="B.Prf" DefaultValue="ល្បឿន" />
         <bt:String id="I.Opt" DefaultValue="បង្កើនល្បឿនឯកសារ" />
         <bt:String id="I.Cmp" DefaultValue="បង្រួមទំហំរូបភាព" />
-        <bt:String id="B.TplW" DefaultValue="Coverbook 77" />
-        <bt:String id="B.Vis" DefaultValue="ក្រាហ្វិក Pro" />
+        <bt:String id="B.TplW" DefaultValue="គម្រប៧៧" />
+        <bt:String id="B.Vis" DefaultValue="ក្រាហ្វិក" />
         <bt:String id="I.TplW" DefaultValue="គម្រប Coverbook 77 ម៉ូដ" />
         <bt:String id="I.Vis" DefaultValue="Chart (+Excel) &amp; SmartArt" />
         <bt:String id="B.Pane" DefaultValue="ផ្ទាំងពេញ" />
         <bt:String id="B.AutoSl" DefaultValue="ស្លាយAI" />
-        <bt:String id="B.SlUpd" DefaultValue="Update ស្លាយ" />
+        <bt:String id="B.SlUpd" DefaultValue="កែស្លាយ" />
         <bt:String id="I.SlLay" DefaultValue="Update ទម្រង់ស្លាយ" />
         <bt:String id="I.SlTpl" DefaultValue="Update គំរូ/ពណ៌ស្លាយ" />
         <bt:String id="I.SlRed" DefaultValue="Redesign ស្លាយចាស់" />
-        <bt:String id="B.TocSl" DefaultValue="មាតិកា Slide" />
-        <bt:String id="B.ClnSl" DefaultValue="សម្អាតទាំង Slide" />
+        <bt:String id="B.TocSl" DefaultValue="មាតិកា" />
+        <bt:String id="B.ClnSl" DefaultValue="សម្អាតអស់" />
         <bt:String id="I.MthS" DefaultValue="គណិត AI (Slide នេះ)" />
         <bt:String id="I.MthA" DefaultValue="គណិត AI ទាំង Presentation" />
-        <bt:String id="B.TplP" DefaultValue="100 Slides" />
+        <bt:String id="B.TplP" DefaultValue="១០០ស្លាយ" />
         <bt:String id="I.TplP" DefaultValue="គំរូ Slide ហូលខ្មែរ 100 ម៉ូដ" />
         <bt:String id="G.Create" DefaultValue="សារណា &amp; Mail Merge" />
         <bt:String id="G.Clean" DefaultValue="តម្រឹម &amp; សម្អាត" />
@@ -3167,7 +3182,7 @@
         <bt:String id="G.Toc" DefaultValue="មាតិកា &amp; Footnotes" />
         <bt:String id="G.Page" DefaultValue="ទំព័រ &amp; តារាង" />
         <bt:String id="G.Design" DefaultValue="គម្រប &amp; ក្រាហ្វិក" />
-        <bt:String id="B.Dedup" DefaultValue="លុបដកឃ្លាស្ទួន" />
+        <bt:String id="B.Dedup" DefaultValue="លុបដកឃ្លា" />
       </bt:ShortStrings>
       <bt:LongStrings>
         <bt:String id="GS.Desc" DefaultValue="រៀបចំឯកសារខ្មែរ អង់គ្លេស សារណាស្វ័យប្រវត្តិ និងស្លាយ (Offline + Auto-Sync V1.2.1) លើ MacBook" />

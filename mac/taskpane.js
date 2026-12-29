@@ -4,7 +4,7 @@
 
   const CURRENT_MAC_VERSION = 45;
   const DISPLAY_MAC_VERSION = "V1.2.1";
-  const ASSET_VER = "45b";
+  const ASSET_VER = "45c";
   const VERSION_JSON_URL = "https://venengchanthoeurn-a11y.github.io/vthoeurn-quick-format/version.json";
   const IS_LOCAL_OFFLINE_HOST = (window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1");
   const FLOATING_MODE = (() => {

@@ -11,8 +11,8 @@
       document.write('<script src="' + src + '"><\/script>');
     })();
   </script>
-  <script src="khmer_tools.js?v=45b"></script>
-  <script src="mail_merge_mac.js?v=45b"></script>
+  <script src="khmer_tools.js?v=45c"></script>
+  <script src="mail_merge_mac.js?v=45c"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -211,10 +211,16 @@
       width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 6px;
     }
     .tbl-mini th, .tbl-mini td {
-      border: 1px solid #e2e8f0; padding: 3px 5px; text-align: left; max-width: 90px;
+      border: 1px solid #e2e8f0; padding: 3px 5px; text-align: left; max-width: 110px;
       overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
     }
     .tbl-mini th { background: #f1f5f9; color: #1e3a8a; font-weight: 700; }
+    .tbl-mini tr.active-row td { background: #eff6ff; }
+    .tbl-mini td[contenteditable="true"]:focus { outline: 2px solid #2563eb; background: #fff; white-space: normal; }
+    .ico { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .ico-lg { width: 18px; height: 18px; vertical-align: -3px; }
+    .hdr-title, .panel-hdr > span, .fld-lbl, .cat-btn, .pv-tab { display: inline-flex; align-items: center; gap: 5px; }
+    .fld-lbl { display: flex; }
 
     .footer {
       background: #fff;
@@ -283,13 +289,13 @@
     <div class="hdr-left">
       <img class="hdr-logo" src="assets/icon-80.png" alt="Logo" />
       <div>
-        <div class="hdr-title">🏅 Mail Merge Pro &amp; គំរូខ្មែរ ១០០ ម៉ូដ (Certificates • Diplomas • Cards • Invitations)</div>
-        <div class="hdr-sub">ភ្ជាប់ Excel (.xlsx / .csv) ដោយរក្សាទម្រង់ថ្ងៃខែ &amp; លេខលុយ ១០០% — បង្កើតរាប់រយសន្លឹកក្នុងប៉ុន្មានវិនាទី</div>
+        <div class="hdr-title"><svg class="ico ico-lg" viewBox="0 0 24 24"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> Mail Merge Pro &amp; គំរូខ្មែរ ១០០ ម៉ូដ (Certificates • Diplomas • Cards • Invitations)</div>
+        <div class="hdr-sub">ភ្ជាប់ Excel (.xlsx / .csv) ដោយរក្សាទម្រង់ថ្ងៃខែ &amp; លេខលុយ ១០០% — ទំហំស្តង់ដារកម្ពុជា</div>
       </div>
     </div>
     <div class="hdr-right">
       <span class="pill">V1.2.1 • 100 Templates</span>
-      <button type="button" id="btnCloseDlg" class="btn-close">✕ បិទ</button>
+      <button type="button" id="btnCloseDlg" class="btn-close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> បិទ</button>
     </div>
   </header>
 
@@ -297,18 +303,18 @@
     <!-- LEFT: 100 TEMPLATES GALLERY -->
     <section class="panel">
       <div class="panel-hdr">
-        <span>🎨 គំរូរចនា (100 ម៉ូដ)</span>
+        <span><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> គំរូរចនា (100 ម៉ូដ)</span>
         <span id="tplCountBadge" style="font-size:11px;color:#475569;">100</span>
       </div>
       <div class="cat-bar" id="catBar">
-        <button class="cat-btn active" data-cat="all">ទាំងអស់ (100)</button>
-        <button class="cat-btn" data-cat="cert">បណ្ណសរសើរ (30)</button>
-        <button class="cat-btn" data-cat="diploma">សញ្ញាបត្រ (25)</button>
-        <button class="cat-btn" data-cat="card">កាត (25)</button>
-        <button class="cat-btn" data-cat="invite">លិខិតអញ្ជើញ (20)</button>
+        <button class="cat-btn active" data-cat="all"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> ទាំងអស់ (100)</button>
+        <button class="cat-btn" data-cat="cert"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5"/><path d="M9 13 7.5 21 12 18.5 16.5 21 15 13"/></svg> បណ្ណសរសើរ (30)</button>
+        <button class="cat-btn" data-cat="diploma"><svg class="ico" viewBox="0 0 24 24"><path d="M22 10 12 5 2 10l10 5 10-5Z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg> សញ្ញាបត្រ (25)</button>
+        <button class="cat-btn" data-cat="card"><svg class="ico" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M8 17h8"/></svg> កាត (25)</button>
+        <button class="cat-btn" data-cat="invite"><svg class="ico" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 7L2 7"/></svg> លិខិតអញ្ជើញ (20)</button>
       </div>
       <div class="search-box">
-        <input id="tplSearch" type="text" placeholder="🔍 ស្វែងរកគំរូ (ឧ. ខៀវ, មាស, កាត, បុណ្យ)..." />
+        <input id="tplSearch" type="text" placeholder="ស្វែងរកគំរូ (ឧ. ខៀវ, មាស, កាត, បុណ្យ)..." />
       </div>
       <div class="panel-body">
         <div id="tplGrid" class="tpl-grid"></div>
@@ -320,7 +326,7 @@
       <div class="panel-hdr">
         <span id="activeTplTitle">មើលគំរូផ្ទាល់ (Live Preview)</span>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" id="btnPreviewAll" class="btn btn-primary btn-sm">👁️ មើលទាំងអស់ (Preview All)</button>
+          <button type="button" id="btnPreviewAll" class="btn btn-primary btn-sm"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> មើលទាំងអស់ (Preview All)</button>
           <select id="cardLayoutMode" class="fld" style="width:auto;max-width:255px;padding:3px 6px;font-size:11px;"></select>
         </div>
       </div>
@@ -329,38 +335,38 @@
       </div>
       <div class="rec-bar">
         <div style="display:flex;align-items:center;gap:6px;">
-          <button type="button" id="btnPrevRec" class="btn btn-sm">◀ មុន</button>
+          <button type="button" id="btnPrevRec" class="btn btn-sm"><svg class="ico" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg> មុន</button>
           <span id="recIndicator" style="font-size:11.5px;font-weight:700;color:#1e3a8a;">ជួរទី 1 / 4</span>
-          <button type="button" id="btnNextRec" class="btn btn-sm">បន្ទាប់ ▶</button>
+          <button type="button" id="btnNextRec" class="btn btn-sm">បន្ទាប់ <svg class="ico" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
         </div>
         <div style="display:flex;gap:6px;">
-          <label class="btn btn-sm" style="margin:0;">🖼️ Logo Watermark<input type="file" id="inpLogo" accept="image/*" style="display:none;" /></label>
-          <label class="btn btn-sm" style="margin:0;">🔴 ត្រា/ហត្ថលេខា<input type="file" id="inpStamp" accept="image/*" style="display:none;" /></label>
+          <label class="btn btn-sm" style="margin:0;"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg> Logo Watermark<input type="file" id="inpLogo" accept="image/*" style="display:none;" /></label>
+          <label class="btn btn-sm" style="margin:0;"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg> ត្រា/ហត្ថលេខា<input type="file" id="inpStamp" accept="image/*" style="display:none;" /></label>
         </div>
       </div>
     </section>
 
     <!-- RIGHT: EXCEL DATA, FORMAT FIXES & CUSTOMIZATION -->
     <section class="panel">
-      <div class="panel-hdr"><span>📊 ទិន្នន័យ Excel &amp; ទម្រង់ថ្ងៃខែ/លុយ</span></div>
+      <div class="panel-hdr"><span><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg> ទិន្នន័យ Excel &amp; ទម្រង់ថ្ងៃខែ/លុយ</span></div>
       <div class="panel-body">
         <div class="btn-row" style="margin-top:0;">
-          <label class="btn btn-teal" style="flex:1;margin:0;">📂 ជ្រើស Excel (.xlsx/.csv)<input type="file" id="inpExcel" accept=".xlsx,.csv,.tsv,.txt" style="display:none;" /></label>
-          <button type="button" id="btnDownloadSample" class="btn btn-sm">⬇️ គំរូ CSV</button>
+          <label class="btn btn-teal" style="flex:1;margin:0;"><svg class="ico" viewBox="0 0 24 24"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z"/></svg> ជ្រើស Excel (.xlsx/.csv)<input type="file" id="inpExcel" accept=".xlsx,.csv,.tsv,.txt" style="display:none;" /></label>
+          <button type="button" id="btnDownloadSample" class="btn btn-sm"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> គំរូ CSV</button>
         </div>
 
-        <label class="fld-lbl">ឬ Paste តារាងពី Excel ផ្ទាល់ (Cmd+V)៖</label>
+        <label class="fld-lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> ឬ Paste តារាងពី Excel ផ្ទាល់ (Cmd+V)៖</label>
         <div style="display:flex;gap:5px;">
           <textarea id="pasteExcelBox" class="fld" style="min-height:44px;" placeholder="Copy ពី Excel រួច Paste នៅទីនេះ..."></textarea>
           <button type="button" id="btnParsePaste" class="btn btn-primary btn-sm">អាន</button>
         </div>
 
         <div id="excelSummary" style="margin-top:6px;font-size:11px;color:#0f766e;font-weight:700;"></div>
-        <div style="overflow-x:auto;max-height:92px;overflow-y:auto;">
+        <div style="overflow-x:auto;max-height:106px;overflow-y:auto;">
           <table class="tbl-mini" id="excelMiniTbl"></table>
         </div>
 
-        <label class="fld-lbl">📅 ការពារទម្រង់ថ្ងៃខែ (Date Format Fix)៖</label>
+        <label class="fld-lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ការពារទម្រង់ថ្ងៃខែ (Date Format Fix)៖</label>
         <select id="dateMode" class="fld">
           <option value="ddmmyyyy_kh">DD/MM/YYYY លេខខ្មែរ (១០/០១/២០១៤)</option>
           <option value="ddmmyyyy">DD/MM/YYYY លេខអង់គ្លេស (10/01/2014)</option>
@@ -368,7 +374,7 @@
           <option value="khmer_lunar">ចន្ទគតិ + សុរិយគតិខ្មែរ</option>
         </select>
 
-        <label class="fld-lbl">💰 ការពារទម្រង់លេខ &amp; លុយ (Number/Currency Fix)៖</label>
+        <label class="fld-lbl"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.5 2.5 1.5-1 1.5-2.5 2-2.5 1-2.5 2 1 1.5 2.5 1.5 2.5-.5 2.5-1.5"/></svg> ការពារទម្រង់លេខ &amp; លុយ (Number/Currency Fix)៖</label>
         <select id="numMode" class="fld">
           <option value="auto_clean">រក្សាដូច Excel ១០០% (កាត់លេខលើស .000001)</option>
           <option value="fixed2">ទសភាគ ២ ខ្ទង់ (48.00)</option>
@@ -377,7 +383,7 @@
           <option value="khmer_digits">បម្លែងជាលេខខ្មែរ (៤៨.៤៣)</option>
         </select>
 
-        <label class="fld-lbl">🏷️ ចុចបញ្ចូល Field ពី Excel (ចូលប្រអប់ខ្លឹមសារ ឬ Word)៖</label>
+        <label class="fld-lbl"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><circle cx="7" cy="7" r="1.5"/></svg> ចុចបញ្ចូល Field ពី Excel (ចូលប្រអប់ខ្លឹមសារ ឬ Word)៖</label>
         <div id="fieldChips" class="chip-row"></div>
 
         <hr style="border:none;border-top:1px solid #e2e8f0;margin:10px 0;" />
@@ -392,12 +398,16 @@
           <label class="fld-lbl">តួនាទីលើកាត (Role)៖</label>
           <input id="edRole" class="fld" type="text" />
         </div>
-        <label class="fld-lbl">📅 ជ្រើសថ្ងៃខែស្វ័យប្រវត្តិ (ថ្ងៃខែខ្មែរ ចន្ទគតិ ↔ សុរិយគតិ)៖</label>
-        <div style="display:grid;grid-template-columns:1fr 90px auto;gap:5px;align-items:center;">
+        <label class="fld-lbl"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg> ជ្រើសថ្ងៃខែស្វ័យប្រវត្តិ (ថ្ងៃខែខ្មែរ ចន្ទគតិ ↔ សុរិយគតិ)៖</label>
+        <div style="display:grid;grid-template-columns:1fr 86px auto;gap:5px;align-items:center;">
           <input id="edDatePicker" class="fld" type="date" />
           <input id="edDateLoc" class="fld" type="text" value="ភ្នំពេញ" placeholder="ទីតាំង..." />
           <button type="button" id="btnDateToday" class="btn btn-primary btn-sm" title="ដាក់ថ្ងៃនេះស្វ័យប្រវត្តិ">ថ្ងៃនេះ</button>
         </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:10.5px;color:#0f766e;font-weight:700;margin-top:5px;cursor:pointer;">
+          <input type="checkbox" id="chkSyncRowDate" checked />
+          <span>កែថ្ងៃលើជួរឈរ Excel ឱ្យបំលែងទាំង ២ បន្ទាត់ស្វ័យប្រវត្តិ</span>
+        </label>
         <label class="fld-lbl">ថ្ងៃខែចន្ទគតិ / បន្ទាត់ទី១៖</label>
         <input id="edDate1" class="fld" type="text" />
         <label class="fld-lbl">ថ្ងៃខែសុរិយគតិ / បន្ទាត់ទី២៖</label>
@@ -419,11 +429,11 @@
   <footer class="footer">
     <div id="statusMsg" class="status-txt">រួចរាល់ — ជ្រើសរើសគំរូ ១ ក្នុងចំណោម ១០០ ម៉ូដ និងទិន្នន័យ Excel របស់អ្នក</div>
     <div style="display:flex;gap:7px;flex-wrap:wrap;">
-      <button type="button" id="btnPreviewAllFooter" class="btn">👁️ មើលទាំងអស់</button>
-      <button type="button" id="btnPrintFooter" class="btn">🖨️ បោះពុម្ព</button>
-      <button type="button" id="btnMergeActiveDoc" class="btn btn-amber">📄 Merge លើឯកសារ Word កំពុងបើក</button>
-      <button type="button" id="btnInsertWord" class="btn btn-teal">➕ បញ្ចូលចូល Word បច្ចុប្បន្ន</button>
-      <button type="button" id="btnExportDocx" class="btn btn-primary">⬇️ ទាញយកឯកសារ Word (.docx) ទាំងអស់</button>
+      <button type="button" id="btnPreviewAllFooter" class="btn"><svg class="ico" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg> មើលទាំងអស់</button>
+      <button type="button" id="btnPrintFooter" class="btn"><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> បោះពុម្ព</button>
+      <button type="button" id="btnMergeActiveDoc" class="btn btn-amber"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg> Merge លើឯកសារ Word កំពុងបើក</button>
+      <button type="button" id="btnInsertWord" class="btn btn-teal"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg> បញ្ចូលចូល Word បច្ចុប្បន្ន</button>
+      <button type="button" id="btnExportDocx" class="btn btn-primary"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ទាញយកឯកសារ Word (.docx) ទាំងអស់</button>
     </div>
   </footer>
 
@@ -432,16 +442,16 @@
     <div class="pv-box">
       <div class="pv-hdr">
         <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <strong id="pvTitle" style="font-size:13.5px;">👁️ មើលលទ្ធផលទាំងអស់ (Preview All)</strong>
+          <strong id="pvTitle" style="font-size:13.5px;">មើលលទ្ធផលទាំងអស់ (Preview All)</strong>
           <div class="pv-tabs">
-            <button type="button" id="pvTabRecords" class="pv-tab active">📄 មើលសន្លឹកទិន្នន័យទាំងអស់</button>
-            <button type="button" id="pvTab100" class="pv-tab">🎨 មើលគំរូទាំង ១០០ ម៉ូដ</button>
+            <button type="button" id="pvTabRecords" class="pv-tab active"><svg class="ico" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><polyline points="14 2 14 8 20 8"/></svg> មើលសន្លឹកទិន្នន័យទាំងអស់</button>
+            <button type="button" id="pvTab100" class="pv-tab"><svg class="ico" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg> មើលគំរូទាំង ១០០ ម៉ូដ</button>
           </div>
         </div>
         <div style="display:flex;gap:6px;align-items:center;">
-          <button type="button" id="pvPrintBtn" class="pv-tab">🖨️ បោះពុម្ព (Print)</button>
-          <button type="button" id="pvExportBtn" class="pv-tab" style="background:#0f766e;border-color:#14b8a6;">⬇️ ទាញយក Word (.docx)</button>
-          <button type="button" id="pvCloseBtn" class="btn-close">✕ បិទ</button>
+          <button type="button" id="pvPrintBtn" class="pv-tab"><svg class="ico" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg> បោះពុម្ព (Print)</button>
+          <button type="button" id="pvExportBtn" class="pv-tab" style="background:#0f766e;border-color:#14b8a6;"><svg class="ico" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> ទាញយក Word (.docx)</button>
+          <button type="button" id="pvCloseBtn" class="btn-close"><svg class="ico" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg> បិទ</button>
         </div>
       </div>
       <div id="pvGrid" class="pv-grid"></div>
@@ -546,8 +556,52 @@
         return {
           dateMode: document.getElementById("dateMode").value,
           numMode: document.getElementById("numMode").value,
-          khmerNumbers: document.getElementById("numMode").value === "khmer_digits"
+          khmerNumbers: document.getElementById("numMode").value === "khmer_digits",
+          autoSyncRowDate: document.getElementById("chkSyncRowDate").checked,
+          dateLocation: (document.getElementById("edDateLoc").value || "ភ្នំពេញ").trim()
         };
+      }
+
+      function applyKhmerDateToEditors(dtObj) {
+        if (!dtObj || isNaN(dtObj.getTime())) return;
+        const iso = dtObj.getFullYear() + "-" + String(dtObj.getMonth() + 1).padStart(2, "0") + "-" + String(dtObj.getDate()).padStart(2, "0");
+        document.getElementById("edDatePicker").value = iso;
+        const loc = (document.getElementById("edDateLoc").value || "ភ្នំពេញ").trim();
+        const dLines = MM.buildTodayKhmerDateLines(dtObj, loc, activeTpl.category === "card");
+        contentCfg.dateLine1 = dLines.dateLine1;
+        contentCfg.dateLine2 = dLines.dateLine2;
+        document.getElementById("edDate1").value = dLines.dateLine1;
+        document.getElementById("edDate2").value = dLines.dateLine2;
+      }
+
+      function syncDateFromActiveRowIfEnabled() {
+        if (!document.getElementById("chkSyncRowDate").checked || !dataset.rows.length) return;
+        const row = dataset.rows[recIdx] || dataset.rows[0];
+        const rDt = MM.extractRowIssueDate(row);
+        if (rDt) applyKhmerDateToEditors(rDt);
+      }
+
+      function switchActiveTemplate(tpl) {
+        if (!tpl) return;
+        const prevCat = activeTpl.category;
+        const prevOrient = activeTpl.orientation;
+        activeTpl = tpl;
+        if (prevCat !== tpl.category) {
+          contentCfg = MM.getCategoryDefaults(tpl.category);
+          if (!window.__userLoadedCustomExcel) {
+            dataset = MM.getSampleDataset(tpl.category);
+            recIdx = 0;
+            renderDatasetPreview();
+          }
+          syncEditorFromCfg();
+          applyPickedKhmerDate();
+          syncDateFromActiveRowIfEnabled();
+        }
+        if (prevCat !== tpl.category || prevOrient !== tpl.orientation) {
+          document.getElementById("cardLayoutMode").value = MM.defaultSizeForCategory(tpl.category, tpl.orientation);
+        }
+        renderTemplateGallery();
+        renderLivePreview();
       }
 
       function syncEditorFromCfg() {
@@ -577,7 +631,7 @@
         const sumEl = document.getElementById("excelSummary");
         const tbl = document.getElementById("excelMiniTbl");
         const chips = document.getElementById("fieldChips");
-        sumEl.textContent = "✅ ទិន្នន័យសកម្ម៖ " + dataset.rows.length + " ជួរ (" + dataset.headers.length + " ជួរឈរ)";
+        sumEl.textContent = "ទិន្នន័យសកម្ម៖ " + dataset.rows.length + " ជួរ (" + dataset.headers.length + " ជួរឈរ — ចុចកែថ្ងៃខែក្នុងតារាងបានផ្ទាល់)";
 
         chips.innerHTML = "";
         dataset.headers.forEach((h) => {
@@ -597,17 +651,54 @@
           chips.appendChild(b);
         });
 
-        const showCols = dataset.headers.slice(0, 5);
-        let html = "<thead><tr>" + showCols.map((h) => "<th>" + h + "</th>").join("") + "</tr></thead><tbody>";
-        const fOpts = getFmtOpts();
-        dataset.rows.slice(0, 4).forEach((r) => {
-          html += "<tr>" + showCols.map((h) => {
-            const v = MM.formatSmartCellValue(r.values[h], r.meta && r.meta[h], h, fOpts);
-            return "<td>" + v.replace(/</g, "&lt;") + "</td>";
-          }).join("") + "</tr>";
+        const showCols = dataset.headers.slice(0, 6);
+        tbl.innerHTML = "";
+        const thead = document.createElement("thead");
+        const hr = document.createElement("tr");
+        showCols.forEach((h) => { const th = document.createElement("th"); th.textContent = h; hr.appendChild(th); });
+        thead.appendChild(hr);
+        tbl.appendChild(thead);
+
+        const tbody = document.createElement("tbody");
+        dataset.rows.slice(0, 15).forEach((r, rowIndex) => {
+          const tr = document.createElement("tr");
+          if (rowIndex === recIdx) tr.className = "active-row";
+          tr.addEventListener("click", () => {
+            if (recIdx !== rowIndex) {
+              recIdx = rowIndex;
+              tbody.querySelectorAll("tr").forEach((x, idx) => x.classList.toggle("active-row", idx === recIdx));
+              syncDateFromActiveRowIfEnabled();
+              renderLivePreview();
+            }
+          });
+          showCols.forEach((h) => {
+            const td = document.createElement("td");
+            td.contentEditable = "true";
+            td.spellcheck = false;
+            td.textContent = String((r.values && r.values[h]) != null ? r.values[h] : "");
+            td.addEventListener("keydown", (ev) => {
+              if (ev.key === "Enter") { ev.preventDefault(); td.blur(); }
+            });
+            td.addEventListener("blur", () => {
+              const newVal = (td.textContent || "").trim();
+              r.values[h] = newVal;
+              recIdx = rowIndex;
+              const parsed = MM.parseIsoOrFlexibleDate(newVal);
+              if (parsed) {
+                r.meta = r.meta || {};
+                r.meta[h] = { raw: newVal, t: "date", fmt: "dd/mm/yyyy" };
+                if (MM.isIssueDateCol(h) || document.getElementById("chkSyncRowDate").checked) {
+                  applyKhmerDateToEditors(new Date(parsed.y, parsed.m - 1, parsed.d));
+                  setStatus("បានបំលែងថ្ងៃខែពីជួរឈរ «" + h + "» ទៅជាចន្ទគតិ + សុរិយគតិទាំង ២ បន្ទាត់ស្វ័យប្រវត្តិ!");
+                }
+              }
+              renderLivePreview();
+            });
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
         });
-        html += "</tbody>";
-        tbl.innerHTML = html;
+        tbl.appendChild(tbody);
       }
 
       function renderTemplateGallery() {
@@ -634,26 +725,7 @@
               '<div style="width:45%;height:2px;margin-top:3px;background:' + tpl.accent + ';"></div>' +
             '</div>' +
             '<div class="tpl-name">' + tpl.num + ". " + tpl.nameKh + '</div>';
-          card.addEventListener("click", () => {
-            const prevCat = activeTpl.category;
-            const prevOrient = activeTpl.orientation;
-            activeTpl = tpl;
-            if (prevCat !== tpl.category) {
-              contentCfg = MM.getCategoryDefaults(tpl.category);
-              if (!window.__userLoadedCustomExcel) {
-                dataset = MM.getSampleDataset(tpl.category);
-                recIdx = 0;
-                renderDatasetPreview();
-              }
-              syncEditorFromCfg();
-              applyPickedKhmerDate();
-            }
-            if (prevCat !== tpl.category || prevOrient !== tpl.orientation) {
-              document.getElementById("cardLayoutMode").value = MM.defaultSizeForCategory(tpl.category, tpl.orientation);
-            }
-            renderTemplateGallery();
-            renderLivePreview();
-          });
+          card.addEventListener("click", () => switchActiveTemplate(tpl));
           grid.appendChild(card);
         });
       }
@@ -680,6 +752,10 @@
           document.querySelectorAll("#catBar .cat-btn").forEach((x) => x.classList.remove("active"));
           b.classList.add("active");
           activeCat = b.getAttribute("data-cat") || "all";
+          if (activeCat !== "all" && activeTpl.category !== activeCat) {
+            const firstMatch = MM.TEMPLATES.find((t) => t.category === activeCat);
+            if (firstMatch) { switchActiveTemplate(firstMatch); return; }
+          }
           renderTemplateGallery();
         });
       });
@@ -687,10 +763,14 @@
       document.getElementById("tplSearch").addEventListener("input", renderTemplateGallery);
       document.getElementById("btnPrevRec").addEventListener("click", () => {
         recIdx = (recIdx - 1 + dataset.rows.length) % Math.max(1, dataset.rows.length);
+        syncDateFromActiveRowIfEnabled();
+        renderDatasetPreview();
         renderLivePreview();
       });
       document.getElementById("btnNextRec").addEventListener("click", () => {
         recIdx = (recIdx + 1) % Math.max(1, dataset.rows.length);
+        syncDateFromActiveRowIfEnabled();
+        renderDatasetPreview();
         renderLivePreview();
       });
 
@@ -701,14 +781,32 @@
         document.getElementById(id).addEventListener("change", () => { renderDatasetPreview(); renderLivePreview(); });
       });
       document.getElementById("cardLayoutMode").addEventListener("change", () => renderLivePreview());
-      document.getElementById("edDatePicker").addEventListener("change", () => applyPickedKhmerDate());
+      document.getElementById("chkSyncRowDate").addEventListener("change", () => { syncDateFromActiveRowIfEnabled(); renderLivePreview(); });
+      document.getElementById("edDatePicker").addEventListener("change", () => {
+        const iso = document.getElementById("edDatePicker").value;
+        if (iso && dataset.rows[recIdx]) {
+          for (const h of dataset.headers) {
+            if (MM.isIssueDateCol(h)) {
+              dataset.rows[recIdx].values[h] = iso;
+              dataset.rows[recIdx].meta = dataset.rows[recIdx].meta || {};
+              dataset.rows[recIdx].meta[h] = { raw: iso, t: "date", fmt: "dd/mm/yyyy" };
+              renderDatasetPreview();
+              break;
+            }
+          }
+        }
+        applyPickedKhmerDate();
+      });
       document.getElementById("edDateLoc").addEventListener("input", () => applyPickedKhmerDate());
-      document.getElementById("btnDateToday").addEventListener("click", () => { initDatePickerToday(); applyPickedKhmerDate(); });
+      document.getElementById("btnDateToday").addEventListener("click", () => {
+        initDatePickerToday();
+        document.getElementById("edDatePicker").dispatchEvent(new Event("change"));
+      });
 
       document.getElementById("inpExcel").addEventListener("change", async (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
-        setStatus("⏳ កំពុងអានឯកសារ Excel (" + f.name + ")...");
+        setStatus("កំពុងអានឯកសារ Excel (" + f.name + ")...");
         try {
           const parsed = await MM.parseExcelFileSmart(f);
           if (!parsed || !parsed.ok) throw new Error((parsed && parsed.error) || "អានឯកសារមិនបាន");
@@ -716,23 +814,25 @@
           window.__userLoadedCustomExcel = true;
           recIdx = 0;
           renderDatasetPreview();
+          syncDateFromActiveRowIfEnabled();
           renderLivePreview();
-          setStatus("✅ បានផ្ទុកទិន្នន័យ " + parsed.rowCount + " ជួរ ពី " + f.name + " (រក្សាទម្រង់ថ្ងៃខែ & លេខលុយត្រឹមត្រូវ ១០០%!)");
+          setStatus("បានផ្ទុកទិន្នន័យ " + parsed.rowCount + " ជួរ ពី " + f.name + " (រក្សាទម្រង់ថ្ងៃខែ & លេខលុយត្រឹមត្រូវ ១០០%!)");
         } catch (err) {
-          setStatus("❌ កំហុសអាន Excel៖ " + (err && err.message ? err.message : String(err)), true);
+          setStatus("កំហុសអាន Excel៖ " + (err && err.message ? err.message : String(err)), true);
         }
       });
 
       document.getElementById("btnParsePaste").addEventListener("click", () => {
         const txt = document.getElementById("pasteExcelBox").value;
         const parsed = MM.parseDelimitedText(txt);
-        if (!parsed.ok) { setStatus("❌ " + parsed.error, true); return; }
+        if (!parsed.ok) { setStatus(parsed.error, true); return; }
         dataset = parsed;
         window.__userLoadedCustomExcel = true;
         recIdx = 0;
         renderDatasetPreview();
+        syncDateFromActiveRowIfEnabled();
         renderLivePreview();
-        setStatus("✅ បានអានទិន្នន័យ " + parsed.rowCount + " ជួរ ពីការ Paste Excel!");
+        setStatus("បានអានទិន្នន័យ " + parsed.rowCount + " ជួរ ពីការ Paste Excel!");
       });
 
       document.getElementById("btnDownloadSample").addEventListener("click", async () => {
@@ -744,8 +844,8 @@
         const fname = "Vthoeurn_MailMerge_Sample_" + activeTpl.category + ".csv";
         const res = await saveOrDownloadMacFile(blob, fname, true);
         setStatus(res.viaServer
-          ? ("✅ បានរក្សាទុកគំរូ CSV ក្នុង Downloads/" + res.filename + " និងបើករួចរាល់!")
-          : ("⬇️ បានទាញយកឯកសារគំរូ CSV (" + fname + ")!"));
+          ? ("បានរក្សាទុកគំរូ CSV ក្នុង Downloads/" + res.filename + " និងបើករួចរាល់!")
+          : ("បានទាញយកឯកសារគំរូ CSV (" + fname + ")!"));
       });
 
       const wireImgUpload = (inputId, key) => {
@@ -763,20 +863,20 @@
       document.getElementById("btnExportDocx").addEventListener("click", async () => {
         readCfgFromEditor();
         await waitForKhmerFonts();
-        setStatus("⏳ កំពុងបង្កើតឯកសារ Word (.docx) ចំនួន " + dataset.rows.length + " សន្លឹក...");
+        setStatus("កំពុងបង្កើតឯកសារ Word (.docx) ចំនួន " + dataset.rows.length + " សន្លឹក...");
         try {
           const sizeId = document.getElementById("cardLayoutMode").value;
           const blob = await MM.buildBatchMergedDocxBlob(
             activeTpl, contentCfg, dataset.rows, getFmtOpts(), extraAssets, sizeId,
-            (cur, tot) => setStatus("⏳ កំពុងបង្កើតសន្លឹកទី " + cur + " / " + tot + "...")
+            (cur, tot) => setStatus("កំពុងបង្កើតសន្លឹកទី " + cur + " / " + tot + "...")
           );
           const fname = "Vthoeurn_MailMerge_" + activeTpl.id + "_" + dataset.rows.length + "pages.docx";
           const res = await saveOrDownloadMacFile(blob, fname, true);
           setStatus(res.viaServer
-            ? ("✅ បានរក្សាទុកក្នុង Downloads/" + res.filename + " និងបើកក្នុង Word ស្វ័យប្រវត្តិ (" + dataset.rows.length + " សន្លឹក)!")
-            : ("✅ បានបង្កើត & ទាញយកឯកសារ Word (.docx) ទាំង " + dataset.rows.length + " សន្លឹក រួចរាល់!"));
+            ? ("បានរក្សាទុកក្នុង Downloads/" + res.filename + " និងបើកក្នុង Word ស្វ័យប្រវត្តិ (" + dataset.rows.length + " សន្លឹក)!")
+            : ("បានបង្កើត & ទាញយកឯកសារ Word (.docx) ទាំង " + dataset.rows.length + " សន្លឹក រួចរាល់!"));
         } catch (err) {
-          setStatus("❌ កំហុសបង្កើត DOCX៖ " + (err && err.message ? err.message : String(err)), true);
+          setStatus("កំហុសបង្កើត DOCX៖ " + (err && err.message ? err.message : String(err)), true);
         }
       });
 
@@ -784,7 +884,7 @@
         readCfgFromEditor();
         await waitForKhmerFonts();
         const sz = MM.getSizeSpec(document.getElementById("cardLayoutMode").value, activeTpl);
-        setStatus("🖨️ កំពុងរៀបចំឯកសារបោះពុម្ព (" + dataset.rows.length + " សន្លឹក • " + sz.widthCm + "×" + sz.heightCm + "cm)...");
+        setStatus("កំពុងរៀបចំឯកសារបោះពុម្ព (" + dataset.rows.length + " សន្លឹក • " + sz.widthCm + "×" + sz.heightCm + "cm)...");
         try {
           const workCanvas = MM.getDomWorkCanvas(sz.pxW, sz.pxH);
           const fOpts = getFmtOpts();
@@ -804,18 +904,17 @@
             if (resp && resp.ok) {
               const j = await resp.json();
               if (j && j.ok) {
-                setStatus("✅ បានបើកផ្ទាំងបោះពុម្ព (Print Dialog) លើ Safari/Browser រួចរាល់!");
+                setStatus("បានបើកផ្ទាំងបោះពុម្ព (Print Dialog) លើ Safari/Browser រួចរាល់!");
                 return;
               }
             }
           } catch (e) {}
-          // Fallback: open print popup or window.print()
           const w = window.open("", "_blank");
           if (w) { w.document.open(); w.document.write(html); w.document.close(); }
           else { window.print(); }
-          setStatus("✅ បានបើកផ្ទាំងបោះពុម្ពរួចរាល់!");
+          setStatus("បានបើកផ្ទាំងបោះពុម្ពរួចរាល់!");
         } catch (err) {
-          setStatus("❌ កំហុសបោះពុម្ព៖ " + (err && err.message ? err.message : String(err)), true);
+          setStatus("កំហុសបោះពុម្ព៖ " + (err && err.message ? err.message : String(err)), true);
         }
       }
 
@@ -868,7 +967,7 @@
 
         if (mode === "records") {
           const sz = MM.getSizeSpec(document.getElementById("cardLayoutMode").value, activeTpl);
-          titleEl.textContent = "👁️ មើលលទ្ធផលទាំងអស់ (" + dataset.rows.length + " សន្លឹក — " + activeTpl.nameKh + " • " + sz.widthCm + "×" + sz.heightCm + "cm)";
+          titleEl.textContent = "មើលលទ្ធផលទាំងអស់ (" + dataset.rows.length + " សន្លឹក — " + activeTpl.nameKh + " • " + sz.widthCm + "×" + sz.heightCm + "cm)";
           // CRITICAL MAC FONT FIX: Use DOM-attached hidden work canvas at FULL aspect ratio so Khmer OS Muol Light renders 100% identically to Live Preview!
           const tmp = MM.getDomWorkCanvas(sz.pxW, sz.pxH);
           const firstKey = dataset.headers[0] || "ឈ្មោះ";
@@ -889,7 +988,7 @@
             if (i % 4 === 3) await new Promise((r) => setTimeout(r, 0));
           }
         } else {
-          titleEl.textContent = "🎨 មើលគំរូខ្មែរទាំង ១០០ ម៉ូដ (ចុចលើគំរូណាមួយដើម្បីជ្រើសប្រើ)";
+          titleEl.textContent = "មើលគំរូខ្មែរទាំង ១០០ ម៉ូដ (ចុចលើគំរូណាមួយដើម្បីជ្រើសប្រើ)";
           for (let i = 0; i < MM.TEMPLATES.length; i++) {
             if (myToken !== pvRenderToken) return;
             const tpl = MM.TEMPLATES[i];
